@@ -54,9 +54,9 @@ CATS = {
     "cercle-conteur": {"name": "Langage oral", "desc": "Outils et contes pour mener des cercles conteurs en GS et CP.", "domain": "francais"},
     "lecture": {"name": "Lecture-compréhension", "desc": "Jeux et outils numériques pour lire plus vite et avec plaisir au CP et au CE1 : tachistoscope, téléprompteurs, jeux de déchiffrage et de compréhension.", "domain": "francais"},
     "etude-langue": {"name": "Étude de la langue", "desc": "Jeux et outils pour travailler l'orthographe, la grammaire, la conjugaison et le vocabulaire au cycle 2 : dictées, mots à retenir, machine à conjuguer.", "domain": "francais"},
-    "numeration": {"name": "Numération", "desc": "Activités et outils pour lire, dire et manipuler les nombres au cycle 2.", "domain": "maths"},
+    "numeration": {"name": "Numération", "desc": "Jeux et activités pour lire, écrire, dire et comparer les nombres au cycle 2 : dizaines et unités, tableau des nombres, plus grand ou plus petit, fractions.", "domain": "maths"},
     "problemes": {"name": "Résolution de problèmes", "desc": "Jeux pour apprendre à résoudre des problèmes au CP et au CE1 : lire l'énoncé, se représenter la situation, choisir l'opération, trouver la réponse.", "domain": "maths"},
-    "maitre-e": {"name": "Enseignant spécialisé à dominante pédagogique (Maître E)", "desc": "Synthèses de recherche et pistes pratiques pour l'aide pédagogique spécialisée en RASED.", "domain": "divers"},
+    "maitre-e": {"name": "Enseignant spécialisé à dominante pédagogique (Maître E)", "desc": "Synthèses de recherche et pistes pratiques pour l'aide pédagogique spécialisée en RASED (maître E) : difficultés d'apprentissage, analyse de la lecture, prévention.", "domain": "divers"},
     "metacognition": {"name": "Métacognition", "desc": "Jeux pour aider les élèves à réfléchir à leur façon d'apprendre : nommer les attitudes qui aident, vérifier, demander de l'aide, apprendre de ses erreurs.", "domain": "divers"},
     "memorisation": {"name": "Mémorisation", "desc": "Ressources pour aider les élèves à comprendre comment fonctionne leur mémoire et à apprendre leurs leçons efficacement.", "domain": "divers"},
     "methode": {"name": "Méthode", "desc": "Des modes d'emploi à donner aux élèves et aux familles pour apprendre efficacement : dictée, leçons, mots à retenir.", "domain": "divers"},
@@ -424,6 +424,8 @@ PARENTS_BESOINS = [
      ["les-explorateurs-du-cerveau", "la-tour-de-controle"]),
 ]
 
+SLUGS_PARENTS = {s for _, _, lst in PARENTS_BESOINS for s in lst}
+
 PARENTS_ICONES = {"Reconnaître les sons et lire des syllabes": "🔤", "Confondre b, d, p, q": "🔍", "Lire les mots plus vite": "⚡",
     "Lire des phrases avec fluidité": "📖", "Comprendre ce qu'il lit": "💡", "Apprendre sa dictée et l'orthographe": "✏️",
     "Lire et comprendre les nombres": "🔢", "Apprendre les tables d'addition et calculer": "➕", "Apprendre les tables de multiplication": "✖️",
@@ -625,7 +627,7 @@ SEO_TITRES = {
     "/post/la-minute-des-syllabes/": "La minute des syllabes : jeu de fluence en 1 minute, CP-CE1",
     "/post/les-fusees-des-syllabes/": "Les fusées des syllabes : combinatoire GS, CP, CE1",
     "/post/la-roue-du-magicien/": "La roue du magicien : discrimination b, d, p, q GS-CE1",
-    "/post/le-sous-marin-des-syllabes/": "Le sous-marin des syllabes : pla, pra, bla, discrimination GS-CE1",
+    "/post/le-sous-marin-des-syllabes/": "Le sous-marin des syllabes : pla, pra, bla, GS-CE1",
     "/post/la-tour-de-controle/": "La tour de contrôle : suivre les résultats de chaque élève",
     "/post/les-fleches-de-robin/": "Les flèches de Robin : discrimination et empan visuel",
     "/post/bilan-de-lecture/": "Bilan de lecture cycle 2 : test de lecture GS-CP-CE1-CE2",
@@ -678,7 +680,7 @@ SEO_TITRES = {
     "/post/la-dictee-a-trous/": "Dictée à trous en ligne et à imprimer, du CP au CM",
     "/post/la-dictee-de-la-feuille-pliee/": "Prépare ta dictée ! Jeu de la feuille pliée, CP-CE2",
     "/post/redis-la-regle/": "Redis la règle : mémoriser les règles d'orthographe CP-CM2",
-    "/post/images-du-quotidien/": "Quelle phrase pour cette image ? Compréhension de phrases CP-CE1",
+    "/post/images-du-quotidien/": "Quelle phrase pour cette image ? Compréhension CP-CE1",
     "/post/la-tour-des-nombres/": "La tour des nombres : lecture rapide de nombres GS-CE1",
     "/post/le-puzzle-magique-des-additions/": "Puzzle magique des additions : jeu coopératif CP-CE1",
     "/post/le-puzzle-magique-des-multiplications/": "Puzzle magique des multiplications : jeu coopératif CE1-CE2",
@@ -687,6 +689,7 @@ SEO_TITRES = {
 
 # Descriptions pour Google quand l'extrait de l'article ressemble trop à celui d'un autre
 SEO_DESCS = {
+    "/post/le-jackpot-des-contes/": "Une machine à histoires pour le cercle conteur en GS et CP : personnage, lieu et objet tirés au sort pour inventer un conte à l'oral, ensemble.",
     "/post/le-puzzle-magique-des-multiplications/": "Jeu coopératif sur les tables de multiplication (CE1, CE2) : chaque bonne réponse sur un écran d'élève pose une pièce du puzzle projeté au tableau.",
 }
 
@@ -717,11 +720,42 @@ def dimensions(content):
     return re.sub(r"<img\b[^>]*>", f, content)
 
 
+def ld_collection(path, content):
+    """Pages d'onglet et de rubrique : CollectionPage + liste des jeux (ItemList), lisibles par Google."""
+    if path.endswith(".html") or path.startswith("/post/") or "CollectionPage" in content or "<h1" not in content:
+        return content
+    titre = re.search(r"<title>(.*?)</title>", content)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', content)
+    nom = html.unescape(titre.group(1)) if titre else SITE_NAME
+    if path == "/qui-suis-je/":
+        ld = {"@context": "https://schema.org", "@type": "AboutPage", "name": nom, "url": SITE + path, "inLanguage": "fr-FR",
+              "about": AUTEUR, "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE + "/"}}
+    elif path in ("/", "/confidentialite/", "/404.html"):
+        return content
+    else:
+        liens = []
+        motif = r'href="(/(?:post/[a-z0-9-]+|(?:francais|maths|divers)/[a-z0-9-]+)/)"' if path in ("/francais/", "/maths/", "/divers/") else r'href="(/post/[a-z0-9-]+/)"'
+        main_ = content.split("<main", 1)[-1].split("</main>", 1)[0] if "<main" in content else content
+        for h in re.findall(motif, main_):
+            if h not in liens:
+                liens.append(h)
+        if not liens:
+            return content
+        ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": nom, "url": SITE + path, "inLanguage": "fr-FR",
+              **({"description": html.unescape(desc.group(1))} if desc else {}),
+              "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE + "/"},
+              "mainEntity": {"@type": "ItemList", "numberOfItems": len(liens), "itemListElement": [
+                  {"@type": "ListItem", "position": i + 1, "url": SITE + h} for i, h in enumerate(liens)]}}
+    return content.replace('<link rel="icon"', f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<link rel="icon"', 1)
+
+
 def write(path, content, canonical=None, lastmod=None, sitemap=True):
     """Écrit une page ; `canonical` désigne la page de référence si le contenu est dupliqué ailleurs."""
     content = content.replace("__CANONICAL__", SITE + (canonical or path))
     if sitemap and not canonical and not path.endswith(".html"):
-        SITEMAP.append((path, lastmod))
+        img = re.search(r'<meta property="og:image" content="([^"]+)"', content)
+        img = html.unescape(img.group(1)) if img else ""
+        SITEMAP.append((path, lastmod, img if img.startswith(SITE) and img != SITE + DEFAULT_IMAGE.removeprefix(SITE) else ""))
     m = re.search(r"<title>(.*?)</title>", content)
     if m and not path.endswith(".html"):
         TITRES[path] = html.unescape(m.group(1)).replace(" | Toujours cap !", "")
@@ -743,6 +777,7 @@ def write(path, content, canonical=None, lastmod=None, sitemap=True):
             {"@type": "ListItem", "position": 1, "name": DOM_NOMS[rub.group(1)], "item": f"{SITE}/{rub.group(1)}/"},
             {"@type": "ListItem", "position": 2, "name": nom, "item": SITE + path}]}
         content = content.replace("<link rel=\"icon\"", f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<link rel="icon"', 1)
+    content = ld_collection(path, content)
     # Jeux en iframe : adresse finale sans .html (Cloudflare redirige sinon → « Page avec redirection » dans la Search Console)
     content = re.sub(r'((?:src|href)="/outils/[^"?#]+)\.html(?=[?#"])', r"\1", content)
     content = dimensions(content)
@@ -838,7 +873,9 @@ def main():
                "mainEntityOfPage": url, "url": url, "articleSection": cat["name"],
                **({"image": SITE + p["cover"] if p["cover"].startswith("/") else p["cover"]} if p["cover"] else {}),
                "dateModified": p.get("updated") or p["date"], "isAccessibleForFree": True,
-               "audience": {"@type": "EducationalAudience", "educationalRole": "teacher"},
+               "audience": [{"@type": "EducationalAudience", "educationalRole": "teacher"}]
+                   + ([{"@type": "EducationalAudience", "educationalRole": "parent"}] if p["slug"] in SLUGS_PARENTS else []),
+               **({"learningResourceType": "Jeu éducatif en ligne"} if p.get("jeu") else {}),
                **({"educationalLevel": (p.get("jeu") or {}).get("niveaux")} if (p.get("jeu") or {}).get("niveaux") else {}),
                "author": AUTEUR,
                "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE + "/", "logo": SITE + "/logo.png"}},
@@ -1176,10 +1213,11 @@ def main():
     with open(os.path.join(OUT, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n")
     defaut = max(p["date"] for p in posts)[:10]
-    urls = "".join(f"  <url><loc>{SITE}{path}</loc><lastmod>{lm or defaut}</lastmod></url>\n"
-                   for path, lm in sorted(SITEMAP, key=lambda x: (x[0] != "/", x[0])))
+    urls = "".join(f"  <url><loc>{SITE}{path}</loc><lastmod>{lm or defaut}</lastmod>"
+                   + (f"<image:image><image:loc>{esc(img)}</image:loc></image:image>" if img else "") + "</url>\n"
+                   for path, lm, img in sorted(SITEMAP, key=lambda x: (x[0] != "/", x[0])))
     with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
-        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n{urls}</urlset>\n')
     # Mesure d'audience des jeux (parties, temps de jeu, documents) : mesure.js chargé en premier dans chaque jeu.
     for nom in os.listdir(os.path.join(OUT, "outils")):
         if nom.endswith(".html"):
