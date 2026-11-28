@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="/outils/mesure.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bilan approfondi : numération et calcul — cycle 2</title><link rel="canonical" href="https://toujourscap.com/post/bilan-approfondi-numeration-calcul/"><meta name="description" content="Un bilan pour repérer le type d&#x27;erreur d&#x27;un élève du CP au CE2 en numération et en calcul : écriture des nombres, valeur des chiffres, droite graduée, faits…">
+<title>Repérer les difficultés en numération et en calcul — cycle 2</title><link rel="canonical" href="https://toujourscap.com/post/bilan-approfondi-numeration-calcul/"><meta name="description" content="Un bilan pour repérer le type d&#x27;erreur d&#x27;un élève du CP au CE2 en numération et en calcul : écriture des nombres, valeur des chiffres, droite graduée, faits…">
 <link rel="stylesheet" href="/fonts/polices.css">
 <style>
 :root{--fond:#fdf8ef;--carte:#fff;--encre:#2c3440;--doux:#6b7280;--vert:#2f9e62;--orange:#e8912d;--rouge:#d64545;--bleu:#2f6fb2;--ligne:#e7dfcf;--jaune:#fff3c4;--titre:#24527a}
@@ -112,7 +112,7 @@ details summary{cursor:pointer;color:var(--titre);font-weight:700;margin:6px 0}
 </style>
 </head>
 <body>
-<header><h1>🔎 Bilan approfondi — numération et calcul (CP–CE2)</h1><span id="hdrInfo"></span></header>
+<header><h1>🔎 Repérer les difficultés en numération et en calcul (CP–CE2)</h1><span id="hdrInfo"></span></header>
 <main id="app"></main>
 <script>
 "use strict";
@@ -546,7 +546,7 @@ function bilan(){
   <div class="procs">${Object.entries(PROCS).map(([k,[ic,t]])=>`<span style="border-left:6px solid ${PCOUL[k]}">${ic} ${t} : <b>${A.procs[k]}</b>${A.procs[k]?` (${A.procOk[k]} justes)`:''}</span>`).join('')}</div>
   <p>${comptage>=50?`<b>L'élève calcule surtout en comptant (${comptage} % des calculs).</b> Même quand le résultat est juste, les faits numériques ne sont pas encore mémorisés : le comptage occupe la mémoire de travail et rend les calculs plus longs très coûteux. C'est une priorité, plus que la technique.`:comptage>=25?`L'élève compte encore pour une partie des calculs (${comptage} %) : les faits numériques sont en cours de mémorisation.`:`L'élève retrouve la plupart des résultats de tête ou par décomposition : bon point d'appui.`} <span class="note">Les programmes du cycle 2 visent une mémorisation progressive des faits numériques (compléments à 10, doubles, tables d'addition, puis de multiplication).</span></p></div>`:'';
  const lnHtml=A.ecMoy!==null?`<p class="note">Droite graduée : écart moyen de <b>${A.ecMoy} %</b> de la longueur de la droite (repère : moins de 10 % est précis).</p>`:'';
- const html=`<h1 style="color:var(--titre);margin:0 0 4px">Bilan approfondi — numération et calcul</h1>
+ const html=`<h1 style="color:var(--titre);margin:0 0 4px">Repérer les difficultés en numération et en calcul</h1>
  <p class="note" style="margin:0 0 8px">${esc([reg.prenom,reg.classe&&'Niveau : '+reg.classe,PERIODES[reg.periode],v&&'version '+v,new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · '))}</p>
  <div class="enbref"><h3>En bref</h3>
   ${appuis.length?`<p><b>✅ Points d'appui :</b> ${appuis.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
@@ -592,8 +592,8 @@ function tableModule(k){const r=res[k];return `<h4 style="margin:8px 0 4px">${es
 function telecharger(){
  const pr=reg.prenom;const corps=R.html.replace(/<details>|<\/details>/g,'').replace(/<summary>[^<]*<\/summary>/g,'<h4>Détail des réponses</h4>').replace(/var\(--titre\)/g,'#24527a');
  const css='body{font-family:Arial,sans-serif;font-size:11pt;color:#222}h1{font-size:16pt;color:#24527a}h3{font-size:12pt;color:#24527a}h4{font-size:11pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3px 5px;font-size:9.5pt;vertical-align:top}th{background:#eef3f9}.err{border-left:4pt solid #e8912d;padding:3pt 6pt;margin:4pt 0}.note,.avert{font-size:9pt;color:#666}.pastille{font-weight:bold}.enbref{border:1.5pt solid #24527a;padding:6pt}.fam{border:1pt solid #ccc;padding:6pt;margin:6pt 0}.barreP{display:none}';
- const html=`<html><head><meta charset="utf-8"><title>Bilan approfondi</title><style>${css}</style></head><body>${corps}<p style="font-size:8pt;color:#777">Toujours cap ! — toujourscap.com — licence CC BY-NC-SA 4.0</p></body></html>`;
- const nom=('Bilan approfondi maths '+(pr||reg.classe||'')+' '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]/g,'').trim()+'.doc';
+ const html=`<html><head><meta charset="utf-8"><title>Repérer les difficultés en numération et en calcul</title><style>${css}</style></head><body>${corps}<p style="font-size:8pt;color:#777">Toujours cap ! — toujourscap.com — licence CC BY-NC-SA 4.0</p></body></html>`;
+ const nom=('Difficultés numération calcul '+(pr||reg.classe||'')+' '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]/g,'').trim()+'.doc';
  try{const u=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));const a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#msg').textContent='Document téléchargé : '+nom;try{TCStats.doc('word')}catch(e){}}catch(e){$('#msg').textContent='Téléchargement impossible ici : utilisez « Imprimer ».'}
 }
 
@@ -603,7 +603,7 @@ function docPapier(v){
  try{TCStats.doc('doc')}catch(e){}
  const mods=modulesDe(v);const pages=[];
  const ent=`<div class="dent"><span>Prénom :</span><span>Niveau : ${esc(reg.classe||v)}</span><span>Moment : ${esc(PERIODES[reg.periode])}</span><span>Date :</span></div>`;
- let fiche=`<div class="dpage"><h1>Bilan approfondi — numération et calcul (version ${v})</h1>${ent}<p style="font-size:10pt;margin:0 0 2mm">Fiche de l'adulte : notez la réponse exacte de l'élève (même fausse), et pour les calculs la procédure : ⚡ de tête · 🧩 décompose · ✋ doigts · 🐢 recompte tout. Arrêtez une épreuve après 3 erreurs de suite.</p>`;
+ let fiche=`<div class="dpage"><h1>Repérer les difficultés en numération et en calcul (version ${v})</h1>${ent}<p style="font-size:10pt;margin:0 0 2mm">Fiche de l'adulte : notez la réponse exacte de l'élève (même fausse), et pour les calculs la procédure : ⚡ de tête · 🧩 décompose · ✋ doigts · 🐢 recompte tout. Arrêtez une épreuve après 3 erreurs de suite.</p>`;
  mods.forEach(k=>{const m=MODULES[k],its=m[v]();
   fiche+=`<h2>${FAMILLES[m.fam].ic} ${esc(m.titre)}</h2><table><tr><th style="width:42%">Item</th><th style="width:20%">Attendu</th><th>Réponse / procédure</th><th style="width:28%">Erreurs à repérer</th></tr>${its.map(x=>`<tr><td>${esc(libItem(x))}${x.type==='choix'?'<br><span style="font-size:8.5pt">'+x.choix.map(esc).join(' / ')+'</span>':''}</td><td>${esc(x.type==='obs'&&typeof x.att==='string'&&x.att.length>40?x.att.slice(0,40)+'…':nb(x.att))}</td><td></td><td style="font-size:8pt">${x.type==='obs'?x.tags.map(t=>esc(TAGS[t].lib.split('(')[0])).join(' · '):x.type==='ligne'?'écart &gt; 10 % ; petits nombres trop loin':x.pose?'retenue oubliée / écrite ; petit − grand':x.proc?'±1 ; passage dizaine ; inversion':'juxtaposition ; zéro ; ordre'}</td></tr>`).join('')}</table>`});
  fiche+=`<p class="dpied">⚠️ ${esc(AVERT)}</p></div>`;pages.push(fiche);

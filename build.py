@@ -632,7 +632,7 @@ SEO_TITRES = {
     "/post/les-fleches-de-robin/": "Les flèches de Robin : discrimination et empan visuel",
     "/post/bilan-de-lecture/": "Bilan de lecture cycle 2 : test de lecture GS-CP-CE1-CE2",
     "/post/bilan-de-maths/": "Bilan de maths du cycle 2 : une évaluation par niveau",
-    "/post/bilan-approfondi-numeration-calcul/": "Bilan approfondi numération et calcul CP-CE2",
+    "/post/bilan-approfondi-numeration-calcul/": "Repérer les difficultés en numération et calcul CP-CE2",
     "/post/bilan-de-phonologie/": "Bilan de phonologie GS-CP : mieux repérer les difficultés",
     "/post/le-chemin-des-sons/": "Le chemin des sons : lire des mots avec ou, an, in, eu au CP",
     "/francais/": "Français cycle 2 : contes et outils de lecture GS, CP, CE1",
