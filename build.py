@@ -720,6 +720,51 @@ def dimensions(content):
     return re.sub(r"<img\b[^>]*>", f, content)
 
 
+# Texte de présentation en bas des pages d'onglet et de rubrique (référencement : pages trop courtes sinon)
+TEXTES_PAGES = {
+    "/francais/": ("Des jeux de français pour la GS, le CP et le CE1",
+        ["Les ressources de français sont rangées par compétence. Le langage oral passe par les contes du cercle conteur, à raconter ensemble en GS et en CP. La lecture-compréhension réunit les jeux pour lire des syllabes, des mots puis des phrases, et pour comprendre ce qu'on lit. L'étude de la langue propose la dictée, les règles d'orthographe et la conjugaison. La discrimination visuelle aide les élèves qui confondent encore b, d, p et q.",
+         "Sur chaque vignette, vous trouvez le niveau (GS, CP, CE1, CE2…), le nombre de joueurs et les supports : à l'écran, à projeter au tableau ou à imprimer. Tous les jeux sont gratuits, sans publicité et sans inscription, en classe comme à la maison."]),
+    "/maths/": ("Des jeux de maths pour le cycle 2",
+        ["Les ressources de mathématiques suivent les grands domaines du cycle 2. En numération, les élèves lisent, écrivent et comparent les nombres, et comprennent les dizaines et les unités. En calcul, ils automatisent les doubles, les compléments à 10, les tables d'addition et de multiplication, puis posent les opérations en colonne. En résolution de problèmes, ils apprennent à lire l'énoncé, à se représenter la situation et à choisir le bon calcul.",
+         "La plupart des jeux se jouent seul sur une tablette, à plusieurs ou avec toute la classe au tableau. Une fiche d'exercices à imprimer, avec son corrigé, accompagne la plupart d'entre eux. Tout est gratuit, sans publicité et sans inscription."]),
+    "/divers/": ("Apprendre à apprendre, aider les élèves en difficulté",
+        ["Cet onglet réunit ce qui ne relève pas d'une seule matière. La métacognition et la mémorisation aident les élèves à comprendre comment ils apprennent : les attitudes qui aident, le rôle de l'erreur, la façon de retenir une leçon. La rubrique Méthode donne des modes d'emploi simples, à transmettre aux élèves et aux familles.",
+         "La rubrique Maître E s'adresse aux enseignants spécialisés et à leurs collègues : synthèses de recherche, outils pour analyser la lecture d'un élève, pistes pour la prévention des difficultés. Les évaluations permettent de faire le point avec un élève, en lecture comme en maths."]),
+    "/divers/memorisation/": ("Comprendre sa mémoire pour mieux apprendre",
+        ["Beaucoup d'élèves pensent qu'apprendre une leçon, c'est la relire. Les ressources de cette rubrique leur montrent autre chose : le cerveau se muscle, l'attention compte, on retient mieux en se redisant la leçon de mémoire, en y revenant plusieurs jours de suite et en dormant bien. L'erreur fait partie de l'apprentissage.",
+         "Le diaporama se projette en classe pour lancer la discussion, le jeu se fait ensuite seul à l'écran. Ces ressources conviennent surtout au CE1 et au CE2, et peuvent servir aux parents qui accompagnent les leçons à la maison."]),
+    "/divers/methode/": ("Des méthodes simples pour apprendre",
+        ["Savoir ce qu'il faut apprendre ne suffit pas : il faut aussi savoir comment s'y prendre. Cette rubrique propose des modes d'emploi courts, étape par étape, que l'élève peut suivre seul ou avec un adulte. Le premier explique comment préparer sa dictée avec une simple feuille pliée : copier, repérer les difficultés, cacher le modèle, écrire, corriger, recommencer.",
+         "Ces méthodes s'impriment pour être collées dans le cahier ou données aux familles. Vous y trouverez aussi une présentation de tout ce que le site permet aux enseignants."]),
+    "/divers/metacognition/": ("La métacognition au cycle 2",
+        ["La métacognition, c'est la capacité à réfléchir à sa propre façon d'apprendre. Au cycle 2, cela commence par des questions simples : est-ce que j'ai bien lu la consigne ? Est-ce que j'ai vérifié ? Qu'est-ce qui m'aide à réussir ? Les jeux de cette rubrique aident les élèves à mettre des mots sur les attitudes qui aident à apprendre, et sur celles qui les freinent.",
+         "Un jeu se projette au tableau pour en parler avec toute la classe. Un autre garde les résultats de chaque élève dans tous les jeux du site, pour qu'il voie ses progrès d'une séance à l'autre."]),
+    "/divers/maitre-e/": ("Ressources pour l'aide pédagogique spécialisée",
+        ["Cette rubrique s'adresse aux enseignants spécialisés à dominante pédagogique (maîtres E) des RASED, et à tous les collègues qui accompagnent des élèves en difficulté. Les articles résument ce que dit la recherche, en France et à l'étranger, et le traduisent en outils utilisables : une grille pour écouter un élève lire, une carte des différentes dimensions des difficultés d'apprentissage, des pistes de prévention."]),
+    "/maths/problemes/": ("Apprendre à résoudre des problèmes au CP et au CE1",
+        ["Résoudre un problème demande plusieurs étapes que les jeunes élèves mélangent souvent : lire l'énoncé, comprendre la situation, choisir l'opération, calculer, puis répondre à la question. Les jeux de cette rubrique décomposent ces étapes une par une, avec des images pour se représenter la situation.",
+         "On y travaille aussi la monnaie à partir d'une situation de la vie quotidienne : lire les prix, payer, rendre la monnaie. Les jeux se font seul à l'écran ou avec toute la classe au tableau."]),
+    "/francais/evaluations/": ("Faire le point sur la lecture d'un élève",
+        ["Le bilan de lecture se fait en tête-à-tête, entre un adulte et un élève, de la GS au CE2. Il regarde les sons, les syllabes, les mots, la lecture d'un texte à voix haute (fluence), la discrimination de b, d, p, q et l'empan visuel. L'épreuve s'adapte au niveau de l'élève : s'il lit déjà bien, on passe directement à la suite.",
+         "À la fin, un bilan écrit se télécharge. Aucun prénom n'est enregistré sur le site. Ce bilan aide à repérer où en est l'élève ; il n'a pas de valeur officielle."]),
+    "/maths/evaluations/": ("Faire le point sur les maths d'un élève",
+        ["Le bilan de maths se fait en tête-à-tête avec un élève, avec une épreuve différente pour chaque niveau, de la fin de GS à la fin du CE2, d'après les attendus de fin d'année. Il porte sur les nombres, le calcul, les problèmes, les mesures et la géométrie, avec des exercices de plus en plus difficiles.",
+         "L'élève peut le faire en autonomie ou avec l'enseignant qui valide chaque réponse. Un bilan écrit se télécharge à la fin. Aucun prénom n'est enregistré sur le site ; ce bilan n'a pas de valeur officielle."]),
+    "/qui-suis-je/": ("Ce que vous trouverez sur ce site",
+        ["Toujours cap ! rassemble des jeux et des outils pédagogiques pour les cycles 2 et 3 : lecture, contes, orthographe, numération, calcul, résolution de problèmes, mémorisation et métacognition. Ils sont pensés d'abord pour la classe et l'aide spécialisée, et peuvent aussi servir aux parents pour les devoirs à la maison.",
+         "Tout est gratuit, sans publicité et sans inscription. Les ressources sont partagées sous licence Creative Commons BY-NC-SA : vous pouvez les utiliser et les adapter pour un usage non commercial."]),
+}
+
+
+def texte_page(path):
+    t = TEXTES_PAGES.get(path)
+    if not t:
+        return ""
+    paras = "".join(f"<p>{esc(x)}</p>" for x in t[1])
+    return f'<section class="wrap narrow prose texte-page">\n  <h2>{esc(t[0])}</h2>\n  {paras}\n</section>\n'
+
+
 def ld_collection(path, content):
     """Pages d'onglet et de rubrique : CollectionPage + liste des jeux (ItemList), lisibles par Google."""
     if path.endswith(".html") or path.startswith("/post/") or "CollectionPage" in content or "<h1" not in content:
@@ -777,6 +822,8 @@ def write(path, content, canonical=None, lastmod=None, sitemap=True):
             {"@type": "ListItem", "position": 1, "name": DOM_NOMS[rub.group(1)], "item": f"{SITE}/{rub.group(1)}/"},
             {"@type": "ListItem", "position": 2, "name": nom, "item": SITE + path}]}
         content = content.replace("<link rel=\"icon\"", f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<link rel="icon"', 1)
+    if path in TEXTES_PAGES and "texte-page" not in content:
+        content = content.replace("\n</main>", "\n" + texte_page(path) + "</main>", 1)
     content = ld_collection(path, content)
     # Jeux en iframe : adresse finale sans .html (Cloudflare redirige sinon → « Page avec redirection » dans la Search Console)
     content = re.sub(r'((?:src|href)="/outils/[^"?#]+)\.html(?=[?#"])', r"\1", content)
