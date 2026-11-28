@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilan approfondi : numération et calcul — cycle 2</title><link rel="canonical" href="https://toujourscap.com/post/bilan-approfondi-numeration-calcul/"><meta name="description" content="Un bilan pour repérer le type d&#x27;erreur d&#x27;un élève du CP au CE2 en numération et en calcul : écriture des nombres, valeur des chiffres, droite graduée, faits…">
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+:root{--fond:#fdf8ef;--carte:#fff;--encre:#2c3440;--doux:#6b7280;--vert:#2f9e62;--orange:#e8912d;--rouge:#d64545;--bleu:#2f6fb2;--ligne:#e7dfcf;--jaune:#fff3c4;--titre:#24527a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Andika","Comic Sans MS",Arial,sans-serif;background:var(--fond);color:var(--encre);font-size:17px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:var(--titre);color:#fff;flex-wrap:wrap}
+header h1{margin:0;font-size:1.2rem}
+#hdrInfo{font-size:.95rem;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+h2{margin:.1em 0 .5em;font-size:1.3rem;color:var(--titre)}
+h3{margin:.8em 0 .3em;font-size:1.05rem}
+label{cursor:pointer}
+input[type=text],select{font:inherit;padding:6px 10px;border:1px solid #cfc6b4;border-radius:8px;background:#fff}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px}
+.groupe{border:1px dashed var(--ligne);border-radius:12px;padding:10px 12px}
+.groupe h3{margin-top:0}
+.groupe label{display:block;padding:3px 0}
+.groupe .note{display:block;margin-left:24px;margin-top:-2px}
+.b{font:inherit;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:#e9eef5;color:var(--encre);font-weight:700;transition:transform .08s}
+.b:active{transform:scale(.97)}
+.b.prim{background:var(--bleu);color:#fff;font-size:1.1rem;padding:12px 22px}
+.b.ok{background:var(--vert);color:#fff}
+.b.ko{background:#fdecea;color:#b3261e;border:2px solid #f2b8b2;font-weight:600}
+.b.ns{background:#f1f1f1;color:#555}
+.b.petit{padding:6px 10px;font-size:.9rem;font-weight:400}
+.b.proc{background:#eef3f9;border:2px solid #c5d5ea;color:var(--titre);text-align:left;line-height:1.25}
+.b.proc small{display:block;font-weight:400;font-size:.8rem;color:var(--doux)}
+kbd{font-family:inherit;font-size:.75em;background:rgba(0,0,0,.08);border-radius:4px;padding:0 5px;margin-left:4px}
+.barre{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.95rem;color:var(--doux);margin-bottom:6px}
+.barre b{color:var(--encre)}
+.prog{height:8px;background:#eee4d2;border-radius:6px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--bleu);border-radius:6px}
+.scene{background:#fff;border:2px solid var(--ligne);border-radius:20px;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;margin-bottom:14px;position:relative}
+.stim{line-height:1.15;text-align:center;user-select:none}
+.stim.xl{font-size:min(20vw,140px)}
+.stim.l{font-size:min(12vw,80px)}
+.stim.m{font-size:min(7vw,46px)}
+.stim.s{font-size:clamp(20px,3vw,28px);line-height:1.5;max-width:820px}
+.choix{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.choix button{font-family:inherit;font-size:min(9vw,52px);min-width:min(30vw,170px);padding:6px 18px;border-radius:18px;border:3px solid #cfd8e3;background:#fff;color:var(--encre);cursor:pointer;line-height:1.2}
+.choix button:hover{border-color:var(--bleu)}
+.choix.phr button{font-size:min(6vw,28px)}
+.choix .num{display:block;font-family:Arial,sans-serif;font-size:14px;color:#8a94a3;margin:2px 0}
+.adulte{background:#eef3f9;border-radius:14px;padding:12px 14px}
+.adulte .lab{font-weight:700;color:var(--titre);margin-right:6px}
+.adulte .rangee{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.consigne{background:var(--jaune);border-radius:12px;padding:12px 14px;margin:10px 0 14px;line-height:1.45}
+.adire{font-size:1.25rem;font-weight:700;color:var(--titre)}
+.cache{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.mot-cache{font-size:1.15rem;min-width:9ch;padding:2px 12px;border-radius:10px;background:#e3e3e3;color:transparent;user-select:none}
+.mot-cache.vu{color:var(--encre);background:var(--jaune)}
+.question{font-size:clamp(20px,3vw,28px);text-align:center;margin:0 0 14px;color:var(--titre);font-weight:700;max-width:860px;line-height:1.35}
+.saisie{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.saisie input{font-family:inherit;font-size:1.6rem;width:min(60vw,220px);text-align:center;border-radius:12px;border:3px solid #cfd8e3;padding:4px 10px}
+.pave{display:grid;grid-template-columns:repeat(6,46px);gap:6px}
+.pave button{font-family:inherit;font-size:1.25rem;padding:4px 0;border-radius:10px;border:2px solid #cfd8e3;background:#fff;cursor:pointer;touch-action:manipulation}
+.pave .eff{color:#b3261e}
+.col{display:inline-grid;gap:0;font-size:min(10vw,64px);font-variant-numeric:tabular-nums;line-height:1.15;text-align:right;border-collapse:collapse}
+.col div{letter-spacing:.35em;padding-right:.1em}
+.col .op{border-bottom:.07em solid currentColor}
+.scene svg{max-width:100%;height:auto}
+.ligneN{width:100%;max-width:880px;cursor:crosshair;touch-action:manipulation}
+table.res{width:100%;border-collapse:collapse;font-size:.93rem}
+table.res th,table.res td{border-bottom:1px solid var(--ligne);padding:6px 6px;text-align:left;vertical-align:top}
+table.res th{background:#f4efe4}
+.ok-t{color:#1d6b40;font-weight:700}.ko-t{color:#b3261e;font-weight:700}.ns-t{color:#888}
+.pastille{display:inline-block;padding:1px 10px;border-radius:20px;color:#fff;font-size:.85rem;white-space:nowrap;font-weight:700}
+.p-a{background:var(--vert)}.p-e{background:var(--orange)}.p-n{background:var(--rouge)}.p-0{background:#9aa3ad}
+.note{color:var(--doux);font-size:.88rem}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.avert{color:#a35a00;font-size:.88rem}
+.enbref{background:#eef4fb;border:2px solid var(--titre);border-radius:12px;padding:12px 16px;margin:12px 0 16px}
+.enbref h3{margin:.2em 0 .4em}.enbref ul{margin:.2em 0 .6em;padding-left:20px}.enbref li{margin:3px 0}
+.fam{border:2px solid #cfd8e3;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.fam.f-a{border-color:#9fd3b4}.fam.f-e{border-color:#f0c48a}.fam.f-n{border-color:#ec9f97}
+.fam h3{margin:.1em 0 .4em;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.err{border-left:6px solid #e8912d;background:#fff9f0;border-radius:4px;padding:6px 10px;margin:6px 0}
+.err.grave{border-left-color:#d0453a;background:#fdf3f2}
+.err b{display:block}
+.err .pist{font-size:.9rem;color:#3a4a5c;margin-top:3px}
+.err .pist a{color:var(--bleu)}
+.procs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.procs span{background:#f2f5f9;border-radius:10px;padding:4px 10px;font-size:.9rem}
+.barreP{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:6px 0;max-width:520px}
+.barreP i{display:block;height:100%}
+details summary{cursor:pointer;color:var(--titre);font-weight:700;margin:6px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:20px;z-index:9;overflow:auto}
+.modal .carte{max-width:900px;width:100%}
+/* Document à imprimer */
+.dpage{background:#fff;color:#222;padding:12mm 13mm;margin:0 auto 14px;max-width:210mm;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.dpage h1{font-size:16pt;margin:0 0 2mm;color:var(--titre)}
+.dpage h2{font-size:12.5pt;margin:5mm 0 2mm;color:var(--titre);border-bottom:1.5px solid var(--titre);padding-bottom:1mm}
+.dpage table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:2mm}
+.dpage th,.dpage td{border:1px solid #aaa;padding:1.2mm 2mm;text-align:left;vertical-align:top}
+.dpage th{background:#eef3f9}
+.dent{display:flex;gap:6mm;flex-wrap:wrap;font-size:11pt;margin:0 0 3mm}.dent span{border-bottom:1px dotted #777;padding:0 2mm 1mm 0;min-width:30mm}
+.dgr{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:2mm 0 4mm}
+.dgr div{border:1.5px solid #bbb;border-radius:3mm;text-align:center;padding:3mm 2mm;font-size:24pt;position:relative;break-inside:avoid}
+.dgr div i{position:absolute;top:1mm;left:2mm;font-size:8pt;color:#999;font-style:normal}
+.dgr.op div{font-size:18pt;text-align:right;padding-right:6mm;min-height:40mm;font-variant-numeric:tabular-nums;letter-spacing:.2em;line-height:1.25}
+.dpied{font-size:8.5pt;color:#a35a00;border-top:1px solid #ddd;margin-top:6mm;padding-top:1.5mm}
+@media print{@page{size:A4;margin:12mm}header,.actions,.noprint{display:none!important}body{background:#fff}main{max-width:none;padding:0}.carte{box-shadow:none;border:0;padding:0}.dpage{box-shadow:none;margin:0;padding:0;max-width:none;page-break-after:always;break-after:page}.dpage:last-child{page-break-after:auto;break-after:auto}.fam,.err{break-inside:avoid}}
+@media(max-width:640px){.pave{grid-template-columns:repeat(6,40px)}.b.proc{flex:1 1 45%}}
+</style>
+</head>
+<body>
+<header><h1>🔎 Bilan approfondi — numération et calcul (CP–CE2)</h1><span id="hdrInfo"></span></header>
+<main id="app"></main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nb=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const chiffres=s=>String(s).replace(/[^\d]/g,'');
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const AVERT="Ce bilan est un outil d'observation proposé par le site Toujours cap ! (toujourscap.com). Il s'appuie sur les programmes de mathématiques du cycle 2 (2025) et sur les erreurs les plus souvent décrites par la recherche, mais il n'a aucune valeur officielle ni normée : il aide à formuler des hypothèses, à confirmer par l'observation en classe.";
+
+/* ---------- Nombres en lettres (orthographe traditionnelle) ---------- */
+const U=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'];
+const T={2:'vingt',3:'trente',4:'quarante',5:'cinquante',6:'soixante'};
+function lt100(n){if(n<17)return U[n];if(n<20)return 'dix-'+U[n-10];const d=n/10|0,u=n%10;
+ if(d<7)return T[d]+(u===0?'':u===1?' et un':'-'+U[u]);
+ if(d===7)return 'soixante'+(u===1?' et onze':'-'+lt100(10+u));
+ if(d===8)return 'quatre-vingt'+(u===0?'s':'-'+U[u]);
+ return 'quatre-vingt-'+lt100(10+u)}
+function lt1000(n,fin){const h=n/100|0,r=n%100;if(!h)return lt100(r);
+ return (h===1?'cent':U[h]+' cent'+(r===0&&fin?'s':''))+(r?' '+lt100(r):'')}
+function lettres(n){if(n===0)return 'zéro';const k=n/1000|0,r=n%1000;
+ return [k?(k===1?'mille':lt1000(k,false)+' mille'):'',r?lt1000(r,true):''].filter(Boolean).join(' ')}
+
+/* ---------- Analyse automatique des erreurs ---------- */
+// Morceaux entendus à l'oral (ex. 172 → 100 | 60 | 12 ; 2 008 → 2000 | 8)
+function morceaux(n){const p=[],k=n/1000|0,h=(n%1000)/100|0,r=n%100;
+ if(k)p.push(k*1000);if(h)p.push(h*100);
+ if(r){if(r<17||(r<70&&r%10===0)||r===80)p.push(r);
+  else if(r<20)p.push(10,r-10);else if(r<70)p.push(r-r%10,r%10);
+  else if(r<80)p.push(60,r-60);else if(r<90)p.push(80,r-80);else p.push(80,r-80)}
+ return p}
+// Toutes les écritures « comme on entend » (juxtaposition des morceaux)
+function juxtapositions(n){const p=morceaux(n),out=new Set();
+ const rec=(i,acc)=>{if(i>=p.length){out.add(acc);return}let s=0;for(let j=i;j<p.length;j++){s+=p[j];rec(j+1,acc+String(s));if(s===80)rec(j+1,acc+'420')}};
+ rec(0,'');
+ // « quatre-vingt » écrit 4 20 à l'intérieur d'un nombre
+ [...out].forEach(x=>{if(x.includes('80'))out.add(x.replace('80','420'))});
+ out.delete(String(n));return out}
+const sansZeros=s=>s.replace(/0/g,'');
+function unChiffre(a,b){if(a.length!==b.length)return -1;let k=-1,n=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){n++;k=i}return n===1?k:-1}
+function inverse(a,b){if(a.length!==b.length)return false;for(let i=0;i<a.length-1;i++){if(a[i]!==b[i]){return a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2)}}return false}
+// Dictée de nombres (oral → chiffres)
+function diagDictee(rep,it){const att=it.att,r=chiffres(rep),a=String(att);if(r===a)return null;
+ if(juxtapositions(att).has(r))return 'tr_syntaxe';
+ if(a.includes('0')&&r.length<a.length&&sansZeros(a)===sansZeros(r))return 'tr_zero';
+ if(inverse(r,a))return 'tr_inversion';
+ const k=unChiffre(r,a),dz=att%100;
+ if(k>=0){if(k>=a.length-2&&((dz>=70)||(dz>=11&&dz<=16)))return 'tr_70_99';return 'tr_lexical'}
+ return 'tr_autre'}
+// Calcul : comparaisons avec les erreurs les plus fréquentes
+const digits=n=>String(n).split('').map(Number);
+function colonnes(a,b){const A=digits(a).reverse(),B=digits(b).reverse(),n=Math.max(A.length,B.length);return [...Array(n)].map((_,i)=>[A[i]||0,B[i]||0])}
+const deCol=cs=>Number(cs.slice().reverse().join(''))||0;
+function bugsAdd(a,b){const c=colonnes(a,b),o={};
+ o.po_retenue_oubli=deCol(c.map(([x,y])=>(x+y)%10));
+ o.po_retenue_ecrite=Number(c.slice().reverse().map(([x,y])=>x+y).join(''));return o}
+function bugsSub(a,b){const c=colonnes(a,b),o={};
+ o.po_petitgrand=deCol(c.map(([x,y])=>Math.abs(x-y)));
+ o.po_retenue_oubli=deCol(c.map(([x,y])=>x>=y?x-y:x+10-y));
+ // emprunt sur un zéro : le 0 devient 9 mais la centaine n'est pas diminuée (602 − 347 → 355)
+ const A=c.map(([x])=>x),out=[];for(let i=0;i<c.length;i++){let x=A[i];const y=c[i][1];if(x<y){x+=10;let j=i+1;if(A[j]===0)A[j]=9;else if(j<A.length)A[j]--}out.push(x-y)}
+ o.po_zero=deCol(out);return o}
+function bugsMul(a,b){const A=digits(a).reverse(),o={};
+ o.po_retenue_oubli=deCol(A.map(x=>(x*b)%10).concat([]));
+ o.po_retenue_ecrite=Number(A.slice().reverse().map(x=>x*b).join(''));
+ let r=0;o.po_retenue_mult=deCol(A.map(x=>{const p=(x+r)*b;r=p/10|0;return p%10}).concat(r?[r]:[]));
+ return o}
+function diagCalcul(rep,it){const r=Number(chiffres(rep)),a=it.att;if(chiffres(rep)==='')return 'ns';if(r===a)return null;
+ const [x,op,y]=it.ops||[];
+ if(it.pose){const bugs=op==='+'?bugsAdd(x,y):op==='−'?bugsSub(x,y):bugsMul(x,y);
+  for(const [t,v] of Object.entries(bugs))if(v===r&&v!==a)return t;
+  const k=unChiffre(String(r),String(a));
+  if(k>=0){const d=(Number(String(r)[k])-Number(String(a)[k])+10)%10;if((op==='−'&&d===1)||(op!=='−'&&d===9))return 'po_retenue_oubli';return 'po_fait'}
+  return 'po_autre'}
+ if(op==='×'){if(r===x+y)return 'mul_plus';if(r===(x+1)*y||r===(x-1)*y||r===x*(y+1)||r===x*(y-1))return 'mul_voisin';return 'mul_fait'}
+ if(op==='double'||op==='moitié'){if(Math.abs(r-a)===1)return 'cm_compte1';return 'mul_double'}
+ if(Math.abs(r-a)===1)return 'cm_compte1';
+ if(op==='−'&&r===x+y)return 'cm_inverse';
+ if(op==='+'&&it.passage&&r===a-10)return 'cm_passage';
+ if(op==='+'&&it.passage&&y<10&&String(r)===String(Math.floor(x/10)*10/10)+String(x%10+y))return 'cm_concat';
+ if(op==='−'&&y<10&&x>=10&&r===x-x%10+Math.abs(x%10-y))return 'cm_petitgrand';
+ if(op==='−'&&it.passage&&r===a+10)return 'cm_echange';
+ if(op==='−'&&y>=10&&r===bugsSub(x,y).po_petitgrand)return 'cm_petitgrand';
+ if(Math.abs(r-a)===10||Math.abs(r-a)===100)return 'cm_dizaines';
+ return it.fait?'cm_fait':'cm_autre'}
+
+/* ---------- Les erreurs repérées : explication et pistes ---------- */
+const L={farceurs:['Les nombres farceurs','/post/les-nombres-farceurs/'],bal:['Le bal masqué des nombres','/post/le-bal-masque-des-nombres/'],barres:["L'atelier des barres",'/post/l-atelier-des-barres/'],croco:['Le crocodile glouton','/post/le-crocodile-glouton/'],roue:['La grande roue des compléments','/post/la-grande-roue-des-complements/'],jumeaux:['Les jumeaux des doubles','/post/les-jumeaux-des-doubles/'],courseA:['La course des additions','/post/la-course-des-additions/'],taupe:['Le tape-taupe des additions','/post/le-tape-taupe-des-additions/'],courseM:['La course des multiplications','/post/la-course-des-multiplications/'],colA:['Les additions en colonne','/post/les-additions-en-colonne/'],colM:['Les multiplications en colonne','/post/les-multiplications-en-colonne/'],pyramide:['Le secret de la pyramide','/post/le-secret-de-la-pyramide/'],marche:['Le jour du marché','/post/le-jour-du-marche/'],chateau:['Le château des nombres','/post/le-chateau-des-nombres/'],tour:['La tour des nombres','/post/la-tour-des-nombres/'],puzzle:['Le puzzle du château des nombres','/post/le-puzzle-du-chateau-des-nombres/']};
+const TAGS={
+ ct_dizaine:{lib:'Bloque au passage de la dizaine ou de la centaine',expl:"La comptine est connue par morceaux : l'élève ne sait pas ce qui vient après 29, 69, 99 ou 199 (il dit « vingt-dix », « cent-dix » au lieu de « mille »…). La suite des mots-nombres n'est pas encore pensée comme une structure régulière.",piste:"Réciter en s'arrêtant sur les changements de dizaine, avec le tableau des nombres sous les yeux ; faire remarquer ce qui change et ce qui ne change pas.",liens:['puzzle','chateau']},
+ ct_70_99:{lib:'Erreurs entre 70 et 99 (ou de 11 à 16)',expl:"Les mots-nombres irréguliers (onze à seize, soixante-dix à quatre-vingt-dix-neuf) ne suivent pas la logique des dizaines : c'est la zone d'erreur la plus fréquente en français.",piste:"Travailler explicitement les « nombres farceurs » : décomposer à voix haute (soixante-douze = soixante + douze), associer le mot à l'écriture chiffrée.",liens:['farceurs','chateau']},
+ ct_rebours:{lib:'Ne sait pas compter à rebours',expl:"Compter à l'envers demande de retrouver le nombre précédent sans repartir du début : c'est un indicateur de la maîtrise réelle de la suite numérique, et une base pour la soustraction.",piste:"Jeux de « fusée » (compte à rebours), nombre d'avant / nombre d'après sur la file numérique, d'abord dans une même dizaine.",liens:['chateau']},
+ ct_saut:{lib:'Oublie ou répète des nombres',expl:"La comptine n'est pas stable : des nombres sont sautés ou répétés. Le dénombrement et le calcul par comptage en seront fragilisés.",piste:"Comptines quotidiennes courtes, en pointant les nombres sur une bande numérique.",liens:['puzzle']},
+ ct_pas:{lib:'Ne compte pas de 2 en 2, de 10 en 10 ou de 100 en 100',expl:"Compter par bonds en partant d'un nombre quelconque (46, 56, 66…) suppose de comprendre que seul le chiffre des dizaines (ou des centaines) change.",piste:"Bonds sur la file numérique et avec des barres de dix ; faire verbaliser « je rajoute une dizaine, seul ce chiffre change ».",liens:['barres']},
+ den_correspondance:{lib:'Pointage non coordonné (oublie ou recompte des objets)',expl:"Chaque objet doit être pointé une fois et une seule, en même temps qu'un mot-nombre : quand ce n'est pas le cas, le résultat du comptage varie.",piste:"Déplacer les objets comptés, barrer sur papier, organiser la collection en ligne avant de compter.",liens:[]},
+ den_cardinal:{lib:"Le dernier mot-nombre n'est pas pris comme la quantité",expl:"À la question « combien ? », l'élève recompte ou récite toute la suite : il n'a pas compris que le dernier mot dit représente la quantité de toute la collection (principe cardinal).",piste:"Après chaque comptage, faire dire « il y en a 9 » et montrer les 9 ensemble ; boîtes fermées : « combien y en a-t-il dans la boîte ? ».",liens:[]},
+ den_un_a_un:{lib:"Compte un à un au lieu d'utiliser les groupements de dix",expl:"Devant des paquets de dix ou des barres, l'élève recompte tout un par un : la dizaine n'est pas encore une unité qu'on peut compter (« une, deux, trois dizaines »).",piste:"Manipuler des bûchettes en paquets, des barres de dix ; compter les paquets de 10 en 10 puis les objets seuls.",liens:['barres']},
+ vp_kamii:{lib:'Le chiffre est lu pour lui-même, pas pour sa valeur',expl:"Dans 16, l'élève pense que le 1 vaut « un objet » ; dans 243, que le 4 vaut « quatre ». C'est le signe classique (épreuve de C. Kamii) que la numération de position n'est pas comprise, même si l'élève lit et écrit correctement les nombres.",piste:"Faire constamment le lien entre écriture chiffrée et matériel groupé (barres, plaques) ; écrire les décompositions 243 = 200 + 40 + 3 ; tableau de numération avec le matériel posé dans les colonnes.",liens:['barres','bal']},
+ vp_nbdiz:{lib:'Confond « chiffre des dizaines » et « nombre de dizaines »',expl:"À « combien de dizaines dans 254 ? », l'élève répond 5 au lieu de 25 : il cherche une colonne, sans voir que les 2 centaines sont aussi 20 dizaines. Cela gêne le calcul mental et la division plus tard.",piste:"Échanges avec le matériel (1 plaque = 10 barres) ; questions « combien de barres de dix peut-on faire avec 254 cubes ? » ; lecture du nombre sous plusieurs formes.",liens:['barres','bal']},
+ vp_zero:{lib:"Oublie le zéro quand un rang est vide",expl:"Pour « 3 centaines et 6 unités », l'élève écrit 36 : il n'a pas compris que le zéro garde la place des dizaines absentes.",piste:"Tableau de numération avec colonnes vides à compléter par 0 ; matériel : « il n'y a aucune barre, j'écris 0 barre ».",liens:['bal','barres']},
+ vp_echange:{lib:"Ne fait pas l'échange au changement de dizaine ou de centaine",expl:"Pour 10 de plus que 296, l'élève écrit 2 106 ou 396 : il ajoute dans la bonne colonne mais ne transforme pas 10 dizaines en 1 centaine.",piste:"Ajouter et retirer 1, 10, 100 avec le matériel en faisant les échanges à voix haute ; « l'atelier des barres » permet de casser et regrouper.",liens:['barres']},
+ gr_juxtapose:{lib:'Juxtapose les nombres sans convertir (1 dizaine et 13 unités → 113)',expl:"Quand une quantité n'est pas « rangée » (plus de 9 unités, plus de 9 dizaines), l'élève écrit les nombres côte à côte : il ne sait pas que 10 unités forment une dizaine.",piste:"Collections à regrouper avant d'écrire ; jeux d'échanges (10 cubes contre 1 barre) ; écrire 1 dizaine + 13 unités = 10 + 13 = 23.",liens:['barres']},
+ gr_ordre:{lib:"Écrit les chiffres dans l'ordre de l'énoncé",expl:"Pour « 5 unités et 2 dizaines », l'élève écrit 52 : il recopie l'ordre des mots sans penser à la valeur de chaque chiffre.",piste:"Tableau de numération : placer chaque quantité dans sa colonne avant d'écrire le nombre ; varier l'ordre des énoncés.",liens:['bal']},
+ gr_conversion:{lib:'Ne convertit pas les dizaines ou centaines en nombre (18 dizaines → 18)',expl:"L'élève ne sait pas que 18 dizaines représentent 180 unités : les unités de numération ne sont pas encore reliées entre elles.",piste:"Compter de 10 en 10 avec des barres (18 barres = 180 cubes) ; écrire 18 dizaines = 180.",liens:['barres']},
+ tr_syntaxe:{lib:'Écrit le nombre comme il l\'entend, morceau par morceau (100 7 → 1007)',expl:"Erreur de transcodage dite « syntaxique » : l'élève écrit chaque mot entendu en chiffres (cent → 100, sept → 7) et les met bout à bout. Il connaît les mots-nombres mais pas la règle d'écriture en position.",piste:"Décomposer l'oral (cent sept = 100 + 7) puis superposer les écritures (cartes à glisser l'une sur l'autre) ; dictées courtes de nombres avec zéros.",liens:['bal','farceurs']},
+ tr_zero:{lib:'Oublie le zéro en écrivant un nombre dicté',expl:"L'élève écrit 47 pour « quatre cent sept » : rien n'est dit pour les dizaines, donc rien n'est écrit.",piste:"Faire dire « zéro dizaine » ; tableau de numération ; cartes-nombres superposables (400 puis 7 posé sur le dernier 0).",liens:['bal']},
+ tr_inversion:{lib:'Inverse deux chiffres (61 écrit 16)',expl:"L'ordre des mots (« seize » / « soixante et un ») ou le sens de l'écriture n'est pas stabilisé. Isolée, l'erreur peut être une étourderie ; répétée, elle signale une confusion d'ordre.",piste:"Faire vérifier en relisant à voix haute ; repérer « je commence par les dizaines ».",liens:['chateau']},
+ tr_lexical:{lib:'Confond deux mots-nombres (cinquante / soixante, douze / deux)',expl:"Erreur « lexicale » : la structure est bonne mais un mot-nombre est remplacé par un autre. Le lexique des nombres n'est pas encore sûr.",piste:"Lecture rapide de nombres ; associer mot entendu, écriture chiffrée et quantité.",liens:['chateau','tour']},
+ tr_70_99:{lib:'Erreurs sur les nombres irréguliers (11 à 16, 70 à 99)',expl:"Soixante-douze écrit 62, quatre-vingt-quinze écrit 85 : la décomposition cachée dans le mot (60 + 12, 80 + 15) n'est pas faite.",piste:"Les « nombres farceurs » : décomposer chaque mot irrégulier, l'associer aux barres de dix.",liens:['farceurs']},
+ tr_autre:{lib:'Autre erreur d\'écriture de nombre',expl:"Erreur qui ne correspond pas aux types habituels : à observer de plus près (attention, mémoire, geste d'écriture).",piste:"Refaire dire le nombre à l'élève et lui faire expliquer comment il l'a écrit.",liens:['bal']},
+ lu_chiffre:{lib:'Lit chiffre par chiffre (« deux, quatre » pour 24)',expl:"L'élève connaît les chiffres mais ne lit pas encore le nombre comme un tout : la lecture des dizaines n'est pas automatisée.",piste:"Lecture rapide de nombres, château des nombres, en commençant par les dizaines entières.",liens:['tour','chateau']},
+ lu_lexical:{lib:'Dit un mot-nombre à la place d\'un autre',expl:"La structure du nombre est comprise mais le mot est mal récupéré (soixante pour cinquante, douze pour deux).",piste:"Lecture quotidienne de quelques nombres, mots-nombres affichés au tableau.",liens:['tour','chateau']},
+ lu_zero:{lib:'Lecture fausse quand le nombre contient un zéro (403 lu « quarante-trois »)',expl:"Le zéro est ignoré ou fait lire le nombre dans une autre structure : la valeur de position n'est pas utilisée pour lire.",piste:"Lire en s'appuyant sur le tableau de numération (« 4 centaines, 0 dizaine, 3 unités »).",liens:['bal']},
+ lu_70_99:{lib:'Lecture fausse entre 70 et 99',expl:"Lecture « logique » (septante, huitante, « soixante-quatorze » lu « soixante-dix-quatre »…) ou confusion entre 70 et 80.",piste:"Les nombres farceurs ; lecture rapide ciblée sur 60–99.",liens:['farceurs','tour']},
+ cmp_longueur:{lib:'Ne tient pas compte du nombre de chiffres',expl:"L'élève choisit 98 plutôt que 102, 990 plutôt que 1 002 : il compare les premiers chiffres sans voir qu'un nombre plus long est plus grand.",piste:"Comparer avec le matériel (une plaque de 100 contre 9 barres) ; règle « le plus de chiffres d'abord ».",liens:['croco']},
+ cmp_chiffre:{lib:'Compare un chiffre au hasard (souvent celui des unités)',expl:"Pour 59 et 61, l'élève choisit 59 « parce que 9 est plus grand que 1 » : il ne compare pas en partant du chiffre de plus grand rang.",piste:"Comparer dans le tableau de numération, colonne par colonne en partant de la gauche ; placer les deux nombres sur la droite graduée.",liens:['croco']},
+ ln_imprecis:{lib:'Place les nombres loin de leur position sur la droite graduée',expl:"La représentation mentale de la grandeur des nombres (la « ligne numérique mentale ») est encore imprécise : utile pour l'estimation et le contrôle des calculs.",piste:"Placer des nombres sur une droite graduée avec repères (milieu, quarts), jeux d'estimation « plus près de 0 ou de 100 ? ».",liens:['croco']},
+ ln_compression:{lib:'Écrase les grands nombres : les petits nombres sont placés trop loin',expl:"Typique des jeunes élèves (travaux de R. Siegler) : 10 est placé presque au quart de la droite 0–100, comme si les nombres se tassaient vers la fin. La représentation n'est pas encore « linéaire » (chaque dizaine prend la même place).",piste:"Droites graduées de 0 à 10, puis 0 à 100 : chercher d'abord le milieu (50), puis 25 et 75 ; comparer les écarts avec des barres de dix.",liens:['barres']},
+ cm_compte1:{lib:'Erreur de 1 en comptant (comptage sur les doigts)',expl:"Résultat à un près : signe que le calcul est fait en comptant (sur les doigts ou dans la tête) et que le point de départ est mal géré (« je compte 7, 8, 9 pour 7 + 3 »).",piste:"Surcompter à partir du plus grand nombre en disant le premier nombre « dans sa tête » ; puis viser la mémorisation des faits.",liens:['courseA','taupe']},
+ cm_fait:{lib:'Faits numériques non mémorisés',expl:"Le résultat de petites additions ou soustractions n'est pas retrouvé en mémoire. Tant que l'élève calcule en comptant, sa mémoire de travail est occupée et les calculs plus longs deviennent très coûteux (M. Fayol).",piste:"Entraînement court et quotidien : compléments à 10, doubles, presque-doubles (7 + 8 = 7 + 7 + 1), puis le reste des tables ; s'appuyer sur ce qui est connu.",liens:['roue','jumeaux','courseA','taupe']},
+ cm_inverse:{lib:"Fait une addition au lieu d'une soustraction",expl:"L'élève additionne quand il faut soustraire : signe de lecture rapide du signe ou de sens de la soustraction peu installé.",piste:"Faire lire le calcul à voix haute avant de répondre ; relier « − » à « enlever » et à « écart ».",liens:['taupe']},
+ cm_passage:{lib:'Oublie la dizaine au passage (47 + 8 → 45)',expl:"L'élève additionne les unités mais ne fait pas passer la dizaine : la stratégie « aller à la dizaine » (47 + 3 + 5) n'est pas disponible.",piste:"Décomposer pour passer par la dizaine (47 + 8 = 47 + 3 + 5), s'appuyer sur les compléments à 10 ; barres de dix.",liens:['roue','barres']},
+ cm_concat:{lib:'Écrit la somme des unités à côté des dizaines (27 + 5 → 212)',expl:"Le calcul des unités est fait (7 + 5 = 12) mais le 12 est collé aux dizaines : la dizaine formée n'est pas regroupée.",piste:"Matériel : 12 cubes deviennent 1 barre et 2 cubes ; verbaliser l'échange.",liens:['barres']},
+ cm_echange:{lib:'Oublie de casser une dizaine en soustrayant (52 − 7 → 55 ou 45 + 10)',expl:"Quand les unités ne suffisent pas, l'élève ne sait pas « casser » une dizaine : il retire mal ou ignore le passage.",piste:"Soustraire en passant par la dizaine (52 − 2 − 5) ; matériel : casser une barre en 10 cubes.",liens:['barres']},
+ cm_petitgrand:{lib:'Soustrait le petit chiffre du grand (52 − 7 → 55)',expl:"Erreur très fréquente : dans chaque rang, l'élève enlève le plus petit chiffre du plus grand, quel que soit le sens. Il applique une règle du type « on ne peut pas enlever 7 à 2 ».",piste:"Vérifier par l'addition (55 + 7 = 62 ≠ 52) ; matériel et passage par la dizaine.",liens:['barres']},
+ cm_dizaines:{lib:'Erreur de 10 ou de 100',expl:"Les unités sont justes mais les dizaines (ou centaines) sont fausses : retenue mal gérée ou confusion de rang dans le calcul mental.",piste:"Calculer d'abord les dizaines puis les unités, en écrivant les résultats intermédiaires.",liens:['barres']},
+ cm_autre:{lib:'Autre erreur de calcul',expl:"Erreur qui ne correspond pas aux types habituels : demander à l'élève d'expliquer comment il a fait.",piste:"Entretien d'explicitation : « comment as-tu trouvé ? ».",liens:[]},
+ mul_plus:{lib:'Additionne au lieu de multiplier (3 × 4 → 7)',expl:"Le signe × n'est pas encore associé à l'addition répétée de groupes égaux.",piste:"Lire « 3 fois 4 », représenter 3 paquets de 4 ; jeux de tables.",liens:['courseM']},
+ mul_voisin:{lib:'Donne un résultat voisin de la table (7 × 8 → 48 ou 63)',expl:"Le résultat d'un fait proche est récupéré à la place du bon : les tables sont en cours de mémorisation, avec des interférences entre résultats voisins.",piste:"S'appuyer sur un fait connu (7 × 8 = 7 × 7 + 7) ; entraînement court et régulier.",liens:['courseM']},
+ mul_fait:{lib:'Tables de multiplication non mémorisées',expl:"Le résultat n'est pas retrouvé et l'élève ne dispose pas de stratégie pour le reconstruire.",piste:"Construire les tables avec des quadrillages, commencer par ×2, ×5, ×10, puis s'appuyer sur la commutativité (3 × 8 = 8 × 3).",liens:['courseM']},
+ mul_double:{lib:'Doubles ou moitiés non connus',expl:"Les doubles sont un point d'appui majeur pour le calcul mental (presque-doubles, moitiés) : ils ne sont pas encore disponibles.",piste:"Jeux de doubles avec les doigts, les dés, les dominos ; « les jumeaux des doubles ».",liens:['jumeaux']},
+ po_retenue_oubli:{lib:'Oublie la retenue dans le calcul posé',expl:"Chaque colonne est calculée seule et la retenue est perdue (47 + 36 → 73). La technique est appliquée sans lien avec la numération (10 unités = 1 dizaine).",piste:"Gabarits avec case de retenue visible, verbalisation « 13 unités, c'est 1 dizaine et 3 unités » ; estimer le résultat avant de calculer.",liens:['colA','colM']},
+ po_retenue_ecrite:{lib:'Écrit tout le résultat de la colonne (7 + 6 → 13 en bas)',expl:"L'élève écrit 13 sous la colonne des unités : la retenue n'est pas comprise comme une dizaine à reporter.",piste:"Faire le lien avec le matériel et le tableau de numération ; gabarit avec une seule case par colonne.",liens:['colA']},
+ po_retenue_mult:{lib:'Multiplie aussi la retenue dans la multiplication posée',expl:"La retenue est ajoutée avant de multiplier au lieu d'être ajoutée après : l'ordre des étapes n'est pas compris.",piste:"Écrire le produit partiel de chaque chiffre à part, puis l'additionner ; gabarit avec cases de retenue.",liens:['colM']},
+ po_petitgrand:{lib:'Soustraction posée : enlève le petit chiffre du grand',expl:"Erreur très connue des recherches sur les « bugs » de calcul (Brown & Burton, VanLehn) : dans chaque colonne, l'élève fait la différence entre le grand et le petit chiffre (72 − 38 → 46).",piste:"Faire vérifier par l'addition ; revenir à l'idée d'échange (casser une dizaine) avec le matériel avant la technique.",liens:['barres']},
+ po_zero:{lib:"Soustraction posée : bloque sur un zéro (602 − 347)",expl:"Quand il faut emprunter sur une colonne contenant 0, l'élève ne sait pas où prendre la dizaine.",piste:"Lire 602 comme « 60 dizaines et 2 unités » ; matériel : casser une plaque en barres puis une barre en cubes.",liens:['barres']},
+ po_fait:{lib:'Calcul posé : technique juste, erreur dans un résultat de table',expl:"La technique est maîtrisée mais un fait numérique est faux dans une colonne : ce sont les tables qui posent problème, pas la technique.",piste:"Laisser la table à portée de main pendant le calcul posé ; entraîner les faits à part.",liens:['courseA','courseM']},
+ po_autre:{lib:'Calcul posé : autre erreur',expl:"Erreur qui ne correspond pas aux types habituels : regarder la feuille de l'élève (alignement des colonnes, sens du calcul, oubli d'une ligne).",piste:"Gabarits en couleur pour bien aligner les colonnes.",liens:['colA','colM']},
+ so_motcle:{lib:'Choisit l\'opération d\'après un mot de l\'énoncé (« de plus » → addition)',expl:"Dans les problèmes où le mot trompe (« Tom a 3 billes de plus que Zoé, combien en a Zoé ? »), l'élève choisit l'opération du mot-clé au lieu de se représenter la situation.",piste:"Faire dessiner ou mimer la situation avant de calculer ; trier des problèmes par structure, pas par mots.",liens:['pyramide']},
+ so_complement:{lib:'Ne voit pas la soustraction dans une recherche de complément',expl:"« Combien manque-t-il ? » n'est pas relié à la soustraction (ou à l'addition à trou) : le sens « écart » de la soustraction n'est pas installé.",piste:"Droite numérique : faire le bond de 7 à 10 ; écrire 7 + … = 10 puis 10 − 7.",liens:['pyramide','marche']},
+ so_mult:{lib:'Ne reconnaît pas une situation de multiplication',expl:"Des groupes égaux (3 boîtes de 6) sont additionnés comme deux quantités (3 + 6).",piste:"Représenter les groupes (dessin, matériel), relier « 3 fois 6 » à 6 + 6 + 6 puis à 3 × 6.",liens:['pyramide','courseM']},
+ so_partage:{lib:'Ne reconnaît pas une situation de partage',expl:"Le partage en parts égales est traité par une soustraction ou une addition : le lien avec la multiplication (… × 4 = 20) n'est pas fait.",piste:"Partages réels avec du matériel, puis « combien de fois 4 dans 20 ? ».",liens:['pyramide']},
+ so_fois:{lib:'« Fois plus » compris comme « de plus »',expl:"« 3 fois plus cher » est traité comme « 3 € de plus » : confusion entre comparaison additive et multiplicative.",piste:"Comparer avec des bandes de papier : 3 fois la longueur / 3 cm de plus.",liens:['pyramide']},
+ so_etapes:{lib:'Ne fait qu\'une étape d\'un problème à deux étapes',expl:"L'élève utilise les deux nombres visibles en une seule opération, sans chercher l'étape intermédiaire.",piste:"Schéma en barres ; faire formuler la question intermédiaire avant de calculer.",liens:['pyramide']},
+ autre:{lib:'Autre erreur',expl:"À préciser par l'observation.",piste:'',liens:[]}
+};
+
+/* ---------- Dessins ---------- */
+const svg=(w,h,c,cl='')=>`<svg class="${cl}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" font-family="Andika,Arial,sans-serif">${c}</svg>`;
+function graine(s){let x=s;return ()=>(x=(x*16807)%2147483647)/2147483647}
+function nuage(n,s=7){const r=graine(s*97+n),cols=Math.ceil(Math.sqrt(n*1.8)),rows=Math.ceil(n*1.8/cols),cw=520/cols,ch=300/rows;
+ const cells=[...Array(cols*rows).keys()];for(let i=cells.length-1;i>0;i--){const j=r()*(i+1)|0;[cells[i],cells[j]]=[cells[j],cells[i]]}
+ return svg(540,320,cells.slice(0,n).map(c=>{const x=10+(c%cols)*cw+cw*(.25+r()*.5),y=10+(c/cols|0)*ch+ch*(.25+r()*.5);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.min(15,cw/3)}" fill="#e8912d" stroke="#a35a00" stroke-width="2"/>`}).join(''))}
+function materiel(c,d,u){let x=8,o='';const sq=11;
+ for(let i=0;i<c;i++){o+=`<g transform="translate(${x},8)">`;for(let a=0;a<10;a++)for(let b=0;b<10;b++)o+=`<rect x="${b*sq}" y="${a*sq}" width="${sq}" height="${sq}" fill="#f6c453" stroke="#a35a00" stroke-width="1"/>`;o+='</g>';x+=10*sq+12}
+ for(let i=0;i<d;i++){o+=`<g transform="translate(${x},8)">`;for(let a=0;a<10;a++)o+=`<rect x="0" y="${a*sq}" width="${sq}" height="${sq}" fill="#7fb3e0" stroke="#2f6fb2" stroke-width="1"/>`;o+='</g>';x+=sq+8}
+ let k=0;for(let i=0;i<u;i++){o+=`<rect x="${x+(k%3)*(sq+4)}" y="${8+(k/3|0)*(sq+4)}" width="${sq}" height="${sq}" fill="#8fd19e" stroke="#2f9e62" stroke-width="1"/>`;k++}
+ x+=u?3*(sq+4)+8:0;return svg(Math.max(x,60),10*sq+16,o)}
+function pose(a,op,b){const w=Math.max(String(a).length,String(b).length+1);const p=s=>String(s).padStart(w,' ');
+ return `<div class="col"><div>${p(a)}</div><div class="op">${op}${String(b).padStart(w-1,' ')}</div><div>&nbsp;</div></div>`}
+function droite(max){const W=860,y=70;let t='';for(let i=0;i<=10;i++){const x=30+i*(W-60)/10;t+=`<line x1="${x}" y1="${y-(i%10===0?18:8)}" x2="${x}" y2="${y+(i%10===0?18:8)}" stroke="#2c3440" stroke-width="${i%10===0?3:1.5}" ${i%10===0?'':'opacity=".0"'}/>`}
+ return svg(W,120,`<line x1="30" y1="${y}" x2="${W-30}" y2="${y}" stroke="#2c3440" stroke-width="4"/>${t}<text x="30" y="${y+46}" font-size="26" text-anchor="middle">0</text><text x="${W-30}" y="${y+46}" font-size="26" text-anchor="middle">${nb(max)}</text><g id="marque"></g>`,'ligneN')}
+
+/* ---------- Les épreuves ---------- */
+// Types d'items : obs (l'adulte observe et coche l'erreur), saisie (l'adulte tape la réponse de l'élève : analyse automatique),
+// choix (l'élève montre une réponse), ligne (l'élève touche la droite graduée).
+const O=(q,att,tags,o={})=>Object.assign({type:'obs',q,att,tags},o);
+const S=(q,att,o={})=>Object.assign({type:'saisie',q,att},o);
+const CH=(q,bonne,choix,diag,o={})=>Object.assign({type:'choix',q,bonne:String(bonne),choix:choix.map(String),diag},o);
+const LN=(cible,max)=>({type:'ligne',q:`Montre où se trouve <b>${nb(cible)}</b>.`,att:cible,max});
+const CT=['ct_dizaine','ct_70_99','ct_saut','ct_rebours','ct_pas'];
+const suite=(a,b,p)=>{const o=[];if(p>0)for(let x=a;x<=b;x+=p)o.push(nb(x));else for(let x=a;x>=b;x+=p)o.push(nb(x));return o.join(', ')};
+const comptine=(lst)=>lst.map(([q,a,b,p])=>O(q,suite(a,b,p),CT,{ecran:`<div class="stim m">${nb(a)} → ${nb(b)}</div>`}));
+function dictee(l){return l.map(n=>S(`Dictez : <span class="adire">« ${lettres(n)} »</span>`,n,{dire:lettres(n),diag:diagDictee,ecran:`<div class="stim l">🎧</div><p class="note">L'élève écrit le nombre sur sa feuille (ou sur l'ardoise).</p>`}))}
+function lire(l){return l.map(n=>O('Faites lire ce nombre à voix haute.',lettres(n),['lu_chiffre','lu_lexical','lu_zero','lu_70_99'],{ecran:`<div class="stim xl">${nb(n)}</div>`}))}
+const cmpDiag=(a,b)=>ch=>{const p=Number(ch),q=Number(p===a?b:a);return String(p).length!==String(q).length?'cmp_longueur':'cmp_chiffre'};
+function comparer(l){return l.map(([a,b])=>CH('Montre le nombre le plus grand.',Math.max(a,b),[a,b],cmpDiag(a,b),{nbs:true}))}
+const calc=(x,op,y,o={})=>S(`Calcul à dire à l'élève :`,op==='+'?x+y:op==='−'?x-y:op==='×'?x*y:0,Object.assign({ops:[x,op,y],ecran:`<div class="stim l">${nb(x)} ${op} ${nb(y)}</div>`,diag:diagCalcul,proc:true},o));
+const passe=(x,op,y)=>op==='+'?(x%10+y%10>=10):(x%10<y%10);
+const faits=l=>l.map(([x,op,y])=>calc(x,op,y,{fait:true}));
+const reflechi=l=>l.map(([x,op,y])=>calc(x,op,y,{passage:passe(x,op,y)}));
+const dbl=(n,m)=>S(`Calcul à dire à l'élève :`,m==='double'?2*n:n/2,{ops:[n,m,0],ecran:`<div class="stim m">${m==='double'?'le double de':'la moitié de'} ${n}</div>`,diag:diagCalcul,proc:true,fait:true});
+const poses=l=>l.map(([x,op,y])=>S("L'élève pose et calcule l'opération sur sa feuille. Tapez son résultat.",op==='+'?x+y:op==='−'?x-y:x*y,{ops:[x,op,y],pose:true,ecran:pose(x,op,y),diag:diagCalcul}));
+const prob=(txt,bonne,choix,mauvais)=>CH(txt,bonne,choix,ch=>mauvais[ch]||'autre',{lu:true});
+
+const MODULES={
+ comptine:{titre:'Comptine numérique',fam:'comptage',consigne:"Demandez à l'élève de compter à voix haute comme indiqué. La suite attendue est sous 👁. S'il se trompe, cochez la ou les erreurs observées (on peut en cocher plusieurs), puis « Suivant ».",multi:true,
+  CP:()=>comptine([['Compte à partir de 1 jusqu\'à 31.',1,31,1],['Compte à partir de 18 jusqu\'à 34.',18,34,1],['Compte à partir de 57 jusqu\'à 74.',57,74,1],['Compte à partir de 76 jusqu\'à 100.',76,100,1],['Compte à rebours de 15 à 0.',15,0,-1],['Compte à rebours de 33 à 18.',33,18,-1],['Compte de 10 en 10 jusqu\'à 100.',0,100,10],['Compte de 2 en 2 jusqu\'à 20.',0,20,2]]),
+  CE1:()=>comptine([['Compte à partir de 85 jusqu\'à 112.',85,112,1],['Compte à partir de 194 jusqu\'à 211.',194,211,1],['Compte à rebours de 104 à 92.',104,92,-1],['Compte de 10 en 10 à partir de 46 jusqu\'à 146.',46,146,10],['Compte de 100 en 100 jusqu\'à 1 000.',0,1000,100],['Compte de 5 en 5 jusqu\'à 60.',0,60,5],['Compte de 2 en 2 à partir de 31 jusqu\'à 51.',31,51,2]]),
+  CE2:()=>comptine([['Compte à partir de 988 jusqu\'à 1 012.',988,1012,1],['Compte à rebours de 2 004 à 1 994.',2004,1994,-1],['Compte de 10 en 10 à partir de 1 270 jusqu\'à 1 350.',1270,1350,10],['Compte de 100 en 100 à partir de 650 jusqu\'à 1 450.',650,1450,100],['Compte de 1 000 en 1 000 jusqu\'à 10 000.',0,10000,1000],['Compte de 25 en 25 jusqu\'à 200.',0,200,25],['Compte à rebours de 10 en 10 à partir de 1 030 jusqu\'à 950.',1030,950,-10]])},
+ denombrer:{titre:'Dénombrer une collection',fam:'comptage',niveaux:['CP','CE1','CE2'],consigne:"Demandez « Combien y a-t-il d'objets ? ». Observez comment l'élève compte : pointe-t-il chaque objet une fois ? Utilise-t-il les groupements ? Répond-il par le dernier nombre dit ?",multi:true,
+  CP:()=>[O("Combien y a-t-il de ronds ?",9,['den_correspondance','den_cardinal','ct_saut'],{ecran:nuage(9,1)}),O("Combien y a-t-il de ronds ?",17,['den_correspondance','den_cardinal','ct_saut'],{ecran:nuage(17,2)}),O("Combien y a-t-il de ronds ?",26,['den_correspondance','ct_saut','ct_dizaine'],{ecran:nuage(26,3)}),O("Combien y a-t-il de petits cubes ? (barres de dix et cubes seuls)",34,['den_un_a_un','den_correspondance'],{ecran:materiel(0,3,4)}),O("Combien y a-t-il de petits cubes ?",52,['den_un_a_un','den_correspondance'],{ecran:materiel(0,5,2)})],
+  CE1:()=>[O("Combien y a-t-il de ronds ? (proposez de faire des paquets sur papier si besoin)",38,['den_correspondance','den_un_a_un','ct_saut'],{ecran:nuage(38,4)}),O("Combien y a-t-il de petits cubes ?",67,['den_un_a_un','den_correspondance'],{ecran:materiel(0,6,7)}),O("Combien y a-t-il de petits cubes ?",143,['den_un_a_un','vp_kamii'],{ecran:materiel(1,4,3)}),O("Combien y a-t-il de petits cubes ? (attention : plus de 9 cubes seuls)",265,['den_un_a_un','gr_juxtapose','vp_echange'],{ecran:materiel(2,5,15)}),O("Combien y a-t-il de petits cubes ?",302,['den_un_a_un','vp_zero'],{ecran:materiel(3,0,2)})],
+  CE2:()=>[O("Combien y a-t-il de petits cubes ?",246,['den_un_a_un','vp_kamii'],{ecran:materiel(2,4,6)}),O("Combien y a-t-il de petits cubes ? (attention : plus de 9 cubes seuls)",318,['gr_juxtapose','vp_echange','den_un_a_un'],{ecran:materiel(2,10,18)}),O("Combien y a-t-il de petits cubes ?",405,['vp_zero','den_un_a_un'],{ecran:materiel(4,0,5)}),O("Combien y a-t-il de petits cubes ? (attention : plus de 9 barres)",370,['gr_juxtapose','vp_echange'],{ecran:materiel(2,17,0)})]},
+ lire:{titre:'Lire des nombres',fam:'transcodage',consigne:"L'élève lit le nombre à voix haute. Le nombre en lettres est sous 👁. S'il se trompe, cochez le type d'erreur.",
+  CP:()=>lire([13,15,26,40,57,61,70,74,83,96]),
+  CE1:()=>lire([108,160,315,470,509,672,784,896,913]),
+  CE2:()=>lire([1200,2060,3507,4180,6015,7790,8096,9371])},
+ dictee:{titre:'Écrire des nombres dictés',fam:'transcodage',consigne:"Dites le nombre (ou 🔊). L'élève l'écrit en chiffres sur sa feuille ; tapez exactement ce qu'il a écrit, même faux : le type d'erreur est trouvé automatiquement (écriture « comme on l'entend », oubli du zéro, inversion, nombres irréguliers…).",
+  CP:()=>dictee([12,14,30,45,61,72,78,85,91,99]),
+  CE1:()=>dictee([106,170,214,380,407,590,678,793,812,999]),
+  CE2:()=>dictee([1050,2008,3470,6090,7300,9016,4875,8097,5600])},
+ valeur:{titre:'Valeur des chiffres',fam:'position',consigne:"Lisez la question à l'élève. Tapez sa réponse : l'analyse est automatique. Pour la question avec les jetons, cochez ce que l'élève montre.",
+  CP:()=>[O("Écrivez 16 sur une feuille, posez 16 jetons. Montrez le 6 : « Montre avec les jetons ce que veut dire ce chiffre. » Puis montrez le 1 : « Et celui-ci ? »","6 jetons pour le 6 ; 10 jetons pour le 1",['vp_kamii'],{ecran:`<div class="stim xl">16</div>`}),
+   S("Dans 47, quel est le chiffre des dizaines ?",4,{ecran:`<div class="stim xl">47</div>`,diag:r=>chiffres(r)==='7'?'vp_kamii':'autre'}),
+   S("Quel nombre a 6 dizaines et 3 unités ?",63,{ecran:`<div class="stim m">6 dizaines et 3 unités</div>`,diag:r=>chiffres(r)==='36'?'gr_ordre':chiffres(r)==='603'?'gr_juxtapose':'autre'}),
+   S("Combien y a-t-il de dizaines dans 80 ?",8,{ecran:`<div class="stim xl">80</div>`,diag:r=>chiffres(r)==='0'?'vp_kamii':chiffres(r)==='80'?'vp_nbdiz':'autre'}),
+   S("Combien y a-t-il de dizaines en tout dans 100 ?",10,{ecran:`<div class="stim xl">100</div>`,diag:r=>['0','1'].includes(chiffres(r))?'vp_nbdiz':'autre'}),
+   S("Quel nombre vient juste après 39 ?",40,{ecran:`<div class="stim xl">39 → ?</div>`,diag:r=>['310','30','49'].includes(chiffres(r))?'vp_echange':'ct_dizaine'}),
+   S("Quel nombre est 10 de plus que 57 ?",67,{ecran:`<div class="stim l">57 + 10</div>`,diag:r=>chiffres(r)==='58'?'vp_kamii':chiffres(r)==='5710'||chiffres(r)==='517'?'vp_echange':'autre'}),
+   S("Quel nombre est 10 de plus que 94 ?",104,{ecran:`<div class="stim l">94 + 10</div>`,diag:r=>['914','14','95'].includes(chiffres(r))?'vp_echange':'autre'})],
+  CE1:()=>[S("Dans 243, que vaut le 4 ? (combien d'unités représente-t-il ?)",40,{ecran:`<div class="stim xl">2<u>4</u>3</div>`,diag:r=>chiffres(r)==='4'?'vp_kamii':'autre'}),
+   S("Combien y a-t-il de dizaines en tout dans 254 ?",25,{ecran:`<div class="stim xl">254</div>`,diag:r=>chiffres(r)==='5'?'vp_nbdiz':'autre'}),
+   S("Combien y a-t-il de dizaines en tout dans 300 ?",30,{ecran:`<div class="stim xl">300</div>`,diag:r=>['0','3'].includes(chiffres(r))?'vp_nbdiz':'autre'}),
+   S("Quel nombre a 3 centaines et 6 unités ?",306,{ecran:`<div class="stim m">3 centaines et 6 unités</div>`,diag:r=>chiffres(r)==='36'?'vp_zero':chiffres(r)==='360'?'gr_ordre':'autre'}),
+   S("Quel nombre vient juste après 399 ?",400,{ecran:`<div class="stim xl">399 → ?</div>`,diag:r=>['3910','3100','300','390'].includes(chiffres(r))?'vp_echange':'ct_dizaine'}),
+   S("Quel nombre est 10 de plus que 296 ?",306,{ecran:`<div class="stim l">296 + 10</div>`,diag:r=>['2106','396','206'].includes(chiffres(r))?'vp_echange':'autre'}),
+   S("Quel nombre est 100 de plus que 950 ?",1050,{ecran:`<div class="stim l">950 + 100</div>`,diag:r=>['1950','10050','960'].includes(chiffres(r))?'vp_echange':'autre'}),
+   S("Quel nombre est 1 de moins que 500 ?",499,{ecran:`<div class="stim l">500 − 1</div>`,diag:r=>['599','409','490','4910'].includes(chiffres(r))?'vp_echange':'autre'})],
+  CE2:()=>[S("Dans 4 375, que vaut le 3 ? (combien d'unités représente-t-il ?)",300,{ecran:`<div class="stim xl">4 <u>3</u>75</div>`,diag:r=>chiffres(r)==='3'?'vp_kamii':'autre'}),
+   S("Combien y a-t-il de centaines en tout dans 3 470 ?",34,{ecran:`<div class="stim xl">3 470</div>`,diag:r=>chiffres(r)==='4'?'vp_nbdiz':'autre'}),
+   S("Combien y a-t-il de dizaines en tout dans 1 250 ?",125,{ecran:`<div class="stim xl">1 250</div>`,diag:r=>['5','25'].includes(chiffres(r))?'vp_nbdiz':'autre'}),
+   S("Quel nombre a 5 milliers et 8 dizaines ?",5080,{ecran:`<div class="stim m">5 milliers et 8 dizaines</div>`,diag:r=>['58','580','508'].includes(chiffres(r))?'vp_zero':'autre'}),
+   S("Quel nombre est 100 de plus que 2 950 ?",3050,{ecran:`<div class="stim l">2 950 + 100</div>`,diag:r=>['21050','2050','2960'].includes(chiffres(r))?'vp_echange':'autre'}),
+   S("Quel nombre est 1 de moins que 4 000 ?",3999,{ecran:`<div class="stim l">4 000 − 1</div>`,diag:r=>['4999','3000','4099','3990','39910'].includes(chiffres(r))?'vp_echange':'autre'}),
+   S("Quel nombre est 10 de moins que 6 005 ?",5995,{ecran:`<div class="stim l">6 005 − 10</div>`,diag:r=>['6995','5005','6095','695'].includes(chiffres(r))?'vp_echange':'autre'})]},
+ groupements:{titre:'Groupements et échanges',fam:'position',consigne:"Lisez la question. Les quantités ne sont pas « rangées » (plus de 9, ordre inhabituel) : l'élève doit faire des échanges. Tapez sa réponse.",
+  CP:()=>gr([['5 unités et 2 dizaines',25],['1 dizaine et 13 unités',23],['4 dizaines et 10 unités',50],['3 paquets de 10 et 15 jetons seuls',45],['12 dizaines',120]]),
+  CE1:()=>gr([['7 unités et 4 centaines',407],['2 centaines et 15 dizaines',350],['3 centaines, 12 dizaines et 4 unités',424],['18 dizaines',180],['5 dizaines et 23 unités',73]]),
+  CE2:()=>gr([['6 centaines, 3 unités et 2 milliers',2603],['4 milliers et 15 centaines',5500],['3 milliers, 11 centaines et 6 dizaines',4160],['25 centaines',2500],['7 milliers et 34 dizaines',7340]])},
+ comparer:{titre:'Comparer des nombres',fam:'grandeur',consigne:"L'élève montre le nombre le plus grand ; cliquez sur celui qu'il montre.",
+  CP:()=>comparer([[8,12],[59,61],[38,83],[70,69],[98,102]]),
+  CE1:()=>comparer([[489,512],[709,690],[99,100],[356,365],[990,1002]]),
+  CE2:()=>comparer([[3999,4010],[2087,2870],[980,1002],[6503,6530],[9989,10000]])},
+ ligne:{titre:'Placer sur la droite graduée',fam:'grandeur',consigne:"L'élève touche (ou montre du doigt, puis vous cliquez) l'endroit où il placerait le nombre. Aucune graduation intermédiaire : on observe sa représentation de la grandeur des nombres. La précision est calculée automatiquement.",
+  CP:()=>[50,10,80,25,4,63,92].map(n=>LN(n,100)),
+  CE1:()=>[500,100,800,250,40,630,920].map(n=>LN(n,1000)),
+  CE2:()=>[5000,1000,8000,2500,400,6300,9200].map(n=>LN(n,10000))},
+ faits:{titre:'Faits numériques (+ et −)',fam:'faits',consigne:"Dites le calcul. Tapez la réponse de l'élève, puis cliquez sur la manière dont il a trouvé : de tête tout de suite, en décomposant, sur ses doigts, en recomptant tout. C'est le point le plus important : un élève peut avoir juste en comptant sur ses doigts.",
+  CP:()=>faits([[2,'+',3],[4,'+',4],[5,'+',3],[6,'+',4],[3,'+',7],[5,'+',5],[8,'−',2],[10,'−',3],[9,'+',4],[6,'+',6],[7,'+',5],[12,'−',2],[9,'−',4],[13,'−',5]]),
+  CE1:()=>faits([[6,'+',4],[7,'+',7],[8,'+',5],[6,'+',7],[9,'+',7],[8,'+',8],[10,'−',6],[13,'−',5],[15,'−',8],[12,'−',7],[11,'−',4],[17,'−',9],[16,'−',8]]),
+  CE2:()=>faits([[7,'+',8],[9,'+',6],[8,'+',6],[5,'+',9],[14,'−',7],[16,'−',9],[13,'−',6],[18,'−',9],[15,'−',7],[11,'−',8],[12,'−',5],[17,'−',8]])},
+ reflechi:{titre:'Calcul réfléchi',fam:'strategies',consigne:"Dites le calcul (il reste affiché). Tapez la réponse, puis la manière de calculer. Les erreurs typiques (oubli du passage de la dizaine, soustraction du petit au grand…) sont repérées automatiquement.",
+  CP:()=>reflechi([[24,'+',10],[35,'+',3],[40,'+',20],[56,'−',10],[48,'−',5],[27,'+',5],[38,'+',4],[46,'+',20],[31,'−',4],[52,'−',7]]),
+  CE1:()=>reflechi([[45,'+',30],[63,'−',20],[67,'+',8],[54,'−',7],[150,'+',50],[38,'+',25],[70,'−',8],[46,'+',47],[82,'−',35],[300,'+',400]]),
+  CE2:()=>reflechi([[245,'+',30],[368,'+',7],[503,'−',6],[470,'+',60],[1000,'−',300],[58,'+',37],[84,'−',29],[250,'+',250],[1200,'−',400],[636,'−',18]])},
+ mult:{titre:'Doubles, moitiés et tables',fam:'faits',consigne:"Dites le calcul. Tapez la réponse, puis la manière de trouver.",
+  CP:()=>[dbl(3,'double'),dbl(5,'double'),dbl(10,'double'),dbl(4,'moitié'),dbl(6,'double'),dbl(10,'moitié'),dbl(8,'double'),dbl(20,'double'),dbl(30,'moitié')],
+  CE1:()=>[calc(2,'×',4,{fait:true}),calc(5,'×',3,{fait:true}),calc(10,'×',6,{fait:true}),calc(2,'×',8,{fait:true}),calc(5,'×',6,{fait:true}),calc(3,'×',4,{fait:true}),calc(4,'×',4,{fait:true}),dbl(25,'double'),dbl(30,'moitié'),calc(3,'×',7,{fait:true}),calc(4,'×',5,{fait:true}),dbl(50,'moitié')],
+  CE2:()=>[calc(6,'×',7,{fait:true}),calc(7,'×',8,{fait:true}),calc(8,'×',9,{fait:true}),calc(6,'×',8,{fait:true}),calc(9,'×',4,{fait:true}),calc(7,'×',7,{fait:true}),calc(3,'×',30),calc(4,'×',25),calc(10,'×',45),calc(100,'×',6),dbl(45,'double'),dbl(150,'moitié')]},
+ poses:{titre:'Calcul posé',fam:'techniques',niveaux:['CE1','CE2'],consigne:"Donnez à l'élève une feuille (ou le support à imprimer) : il recopie et calcule l'opération affichée. Tapez exactement le résultat qu'il trouve : les erreurs de retenue et de soustraction sont analysées automatiquement. Regardez aussi l'alignement des colonnes.",
+  CE1:()=>poses([[34,'+',25],[47,'+',36],[258,'+',134],[86,'−',43],[72,'−',38],[476,'+',258],[634,'−',217]]),
+  CE2:()=>poses([[368,'+',457],[2508,'+',1795],[734,'−',258],[602,'−',347],[132,'×',3],[247,'×',6],[1045,'−',386]])},
+ sens:{titre:'Sens des opérations',fam:'sens',consigne:"Lisez le problème à voix haute (🔊), autant de fois que nécessaire. L'élève montre le calcul qui permet de répondre (il n'a pas besoin de calculer).",
+  CP:()=>[prob("Léo a 8 billes. Il en gagne 5. Combien de billes a-t-il maintenant ?",'8 + 5',['8 + 5','8 − 5'],{'8 − 5':'autre'}),
+   prob("Lina a 12 bonbons. Elle en mange 4. Combien lui en reste-t-il ?",'12 − 4',['12 + 4','12 − 4'],{'12 + 4':'cm_inverse'}),
+   prob("Tom a 9 images. Il a 3 images de plus que Zoé. Combien d'images a Zoé ?",'9 − 3',['9 + 3','9 − 3'],{'9 + 3':'so_motcle'}),
+   prob("Dans le bus, des enfants descendent : 4 enfants. Il en reste 6 dans le bus. Combien y avait-il d'enfants au début ?",'6 + 4',['6 + 4','6 − 4'],{'6 − 4':'so_motcle'}),
+   prob("Sami a 7 €. Combien lui manque-t-il pour avoir 10 € ?",'10 − 7',['10 + 7','10 − 7'],{'10 + 7':'so_complement'})],
+  CE1:()=>[prob("Tom a 25 images. Il a 8 images de plus que Zoé. Combien d'images a Zoé ?",'25 − 8',['25 + 8','25 − 8','25 × 8'],{'25 + 8':'so_motcle','25 × 8':'autre'}),
+   prob("Il y a 32 élèves dans la cour. 15 rentrent en classe. Combien d'élèves restent dans la cour ?",'32 − 15',['32 + 15','32 − 15'],{'32 + 15':'cm_inverse'}),
+   prob("Sami a 46 €. Il veut un jeu à 60 €. Combien lui manque-t-il ?",'60 − 46',['60 + 46','60 − 46'],{'60 + 46':'so_complement'}),
+   prob("Il y a 4 boîtes de 6 œufs. Combien y a-t-il d'œufs ?",'4 × 6',['4 + 6','4 × 6','6 − 4'],{'4 + 6':'so_mult','6 − 4':'so_mult'}),
+   prob("On partage 20 cartes entre 4 enfants : chacun en a autant. Combien de cartes a chaque enfant ?",'4 × … = 20',['20 − 4','20 + 4','4 × … = 20'],{'20 − 4':'so_partage','20 + 4':'so_partage'})],
+  CE2:()=>[prob("Lou a 134 cartes. Elle en a 28 de plus que Max. Combien de cartes a Max ?",'134 − 28',['134 + 28','134 − 28'],{'134 + 28':'so_motcle'}),
+   prob("Un livre coûte 12 €. Un jeu coûte 3 fois plus cher. Combien coûte le jeu ?",'12 × 3',['12 + 3','12 × 3','12 − 3'],{'12 + 3':'so_fois','12 − 3':'autre'}),
+   prob("On range 48 images dans 6 enveloppes, autant dans chaque. Combien d'images par enveloppe ?",'6 × … = 48',['48 − 6','6 × … = 48','48 + 6'],{'48 − 6':'so_partage','48 + 6':'so_partage'}),
+   prob("Une ficelle mesure 85 cm. On coupe 3 morceaux de 20 cm. Quelle longueur reste-t-il ?",'85 − (3 × 20)',['85 − 20','85 − (3 × 20)','85 − 3'],{'85 − 20':'so_etapes','85 − 3':'so_etapes'}),
+   prob("Au départ du car, il y a des passagers. 17 montent. Il y a maintenant 52 passagers. Combien y en avait-il au départ ?",'52 − 17',['52 + 17','52 − 17'],{'52 + 17':'so_motcle'})]}
+};
+function gr(l){return l.map(([t,n])=>S(`Quel nombre est-ce ? <b>${t}</b>`,n,{ecran:`<div class="stim m">${t}</div>`,diag:r=>{const c=chiffres(r);if(c==='')return 'ns';
+ const nums=(t.match(/\d+/g)||[]);if(c===nums.join(''))return 'gr_juxtapose';if(c===nums.slice().reverse().join(''))return 'gr_ordre';
+ if(nums.length===1&&c===nums[0])return 'gr_conversion';if(String(n).includes('0')&&sansZeros(String(n))===sansZeros(c))return 'vp_zero';
+ if(nums.some(x=>Number(x)>9)&&c.length>String(n).length)return 'gr_juxtapose';return 'autre'}}))}
+
+const FAMILLES={comptage:{titre:'Comptine et dénombrement',ic:'🔢'},transcodage:{titre:'Lire et écrire les nombres',ic:'✏️'},position:{titre:'Numération de position (unités, dizaines, centaines…)',ic:'🧱'},grandeur:{titre:'Grandeur des nombres (comparer, droite graduée)',ic:'📏'},faits:{titre:'Faits numériques mémorisés',ic:'⚡'},strategies:{titre:'Stratégies de calcul mental',ic:'🧩'},techniques:{titre:'Techniques opératoires',ic:'🧮'},sens:{titre:'Sens des opérations',ic:'💡'}};
+const GROUPES=[['Numération',['comptine','denombrer','lire','dictee','valeur','groupements','comparer','ligne']],['Calcul',['faits','mult','reflechi','poses','sens']]];
+const PROCS={mem:['⚡','De tête, tout de suite','retrouve le résultat en mémoire'],dec:['🧩','Décompose','s\'appuie sur un fait connu'],doigts:['✋','Sur les doigts','ou surcompte à voix basse'],tout:['🐢','Recompte tout','ou très long']};
+const PCOUL={mem:'#2f9e62',dec:'#2f6fb2',doigts:'#e8912d',tout:'#d64545'};
+
+/* ---------- Réglages et déroulé ---------- */
+const PERIODES={debut:"début d'année",milieu:"milieu d'année",fin:"fin d'année"};
+const periodeAuto=(d=new Date())=>{const m=d.getMonth()+1;return m>=9?'debut':m<=3?'milieu':'fin'};
+// En début d'année, l'élève passe la version du niveau précédent (sauf au CP : version CP, items progressifs)
+const versionDe=(c,p)=>p==='debut'?({CP:'CP',CE1:'CP',CE2:'CE1'})[c]:c;
+let reg={classe:'',periode:periodeAuto(),prenom:'',choisis:[]};
+let R=null,res={},onKey=null;
+const modulesDe=v=>GROUPES.flatMap(g=>g[1]).filter(k=>MODULES[k][v]&&(!MODULES[k].niveaux||MODULES[k].niveaux.includes(v)));
+function majEntete(){$('#hdrInfo').textContent=[reg.prenom,reg.classe,reg.classe?PERIODES[reg.periode]:''].filter(Boolean).join(' · ')}
+document.addEventListener('keydown',e=>{if(onKey&&!e.defaultPrevented)onKey(e)});
+
+function accueil(){
+ onKey=null;R=null;const v=reg.classe?versionDe(reg.classe,reg.periode):'';
+ if(v&&!reg.choisis.length)reg.choisis=modulesDe(v);
+ app.innerHTML=`<div class="carte">
+  <h2>Repérer les difficultés en numération et en calcul</h2>
+  <p style="margin-top:0">Ce bilan va plus loin qu'un score : pour chaque erreur, il cherche <b>le type d'erreur</b> (écrire 1007 pour « cent sept », confondre chiffre et nombre de dizaines, oublier la retenue, compter sur ses doigts…) et propose à la fin un <b>profil de l'élève</b> avec des pistes de travail. Il se fait en tête-à-tête : l'adulte lit les consignes, tape ou coche les réponses, l'élève répond à l'oral, sur une feuille ou en montrant l'écran.</p>
+  <p class="avert"><b>⚠️ ${AVERT}</b></p>
+  <div class="grille">
+   <label>Niveau <b style="color:var(--rouge)">*</b><br><select id="classe"><option value="">— choisir —</option>${['CP','CE1','CE2'].map(c=>`<option ${c===reg.classe?'selected':''}>${c}</option>`).join('')}</select></label>
+   <label>Moment du bilan<br><select id="periode">${Object.entries(PERIODES).map(([k,l])=>`<option value="${k}" ${k===reg.periode?'selected':''}>${l[0].toUpperCase()+l.slice(1)}</option>`).join('')}</select></label>
+   <label>Prénom (facultatif)<br><input type="text" id="prenom" value="${esc(reg.prenom)}" placeholder="pour le document, jamais enregistré" maxlength="30"></label>
+  </div>
+  ${v?`<p class="note">Version proposée : <b>${v}</b>${v!==reg.classe?' (en début d\'année, on reprend les attendus du niveau précédent)':''}. Dans chaque épreuve, les items vont du plus facile au plus difficile ; l'épreuve s'arrête après 3 erreurs de suite.</p>`:''}
+ </div>
+ <div class="carte" ${v?'':'style="display:none"'}>
+  <h2>Épreuves</h2>
+  <p class="note" style="margin-top:0">Tout le bilan prend environ 40 minutes : faites-le en deux fois si besoin (numération un jour, calcul un autre). Prévoyez une feuille et un crayon pour l'élève, et 16 jetons pour le CP.</p>
+  <div class="grille">${v?GROUPES.map(([g,ks])=>`<div class="groupe"><h3>${g}</h3>${ks.filter(k=>modulesDe(v).includes(k)).map(k=>`<label><input type="checkbox" class="mod" value="${k}" ${reg.choisis.includes(k)?'checked':''}> ${MODULES[k].titre}</label><span class="note">${FAMILLES[MODULES[k].fam].ic} ${FAMILLES[MODULES[k].fam].titre}</span>`).join('')}</div>`).join(''):''}</div>
+  <div class="actions"><button class="b prim" id="go">▶ Commencer le bilan</button><button class="b" id="docImpr">🖨 Document à imprimer (passation papier + support élève)</button></div>
+ </div>`;
+ const lire_=()=>{reg.classe=$('#classe').value;reg.periode=$('#periode').value;reg.prenom=$('#prenom').value.trim()};
+ ['classe','periode'].forEach(id=>$('#'+id).onchange=()=>{lire_();reg.choisis=[];accueil()});
+ $('#prenom').oninput=()=>{reg.prenom=$('#prenom').value.trim();majEntete()};
+ if(!v)return;
+ $('#docImpr').onclick=()=>{lire_();docPapier(v)};
+ $('#go').onclick=()=>{lire_();reg.choisis=$$('.mod:checked').map(c=>c.value);if(!reg.choisis.length){$('#go').textContent='Cochez au moins une épreuve';return}
+  majEntete();res={};R={v,liste:reg.choisis,i:0,t0:Date.now()};introModule()};
+}
+
+function introModule(){
+ onKey=null;if(R.i>=R.liste.length)return bilan();
+ const k=R.liste[R.i],m=MODULES[k];R.k=k;
+ app.innerHTML=`<div class="barre"><span>Épreuve <b>${R.i+1}</b> / ${R.liste.length}</span><button class="b petit" id="fin">🏁 Aller au bilan</button></div>
+ <div class="carte"><p class="note" style="margin:0">${FAMILLES[m.fam].ic} ${FAMILLES[m.fam].titre}</p><h2>${m.titre}</h2>
+ <div class="consigne"><b>Pour l'adulte :</b> ${m.consigne}</div>
+ <div class="actions"><button class="b prim" id="start">▶ Commencer <kbd>Entrée</kbd></button><button class="b" id="passer">Passer cette épreuve</button></div></div>`;
+ $('#fin').onclick=bilan;$('#passer').onclick=()=>{R.i++;introModule()};
+ const go=()=>{R.items=m[R.v]();R.n=0;R.serie=0;res[k]={items:[],arret:0};item()};
+ $('#start').onclick=go;onKey=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+}
+
+function enregistrer(r){
+ const it=R.items[R.n];res[R.k].items.push(Object.assign({q:it.q,att:it.att,ecran:it.ecran,type:it.type,ops:it.ops,max:it.max},r));
+ R.serie=r.ok?0:R.serie+1;R.n++;
+ if(R.serie>=3&&R.n<R.items.length){res[R.k].arret=R.items.length-R.n;R.n=R.items.length}
+ if(R.n>=R.items.length){R.i++;introModule()}else item();
+}
+function dire(t){try{const u=new SpeechSynthesisUtterance(String(t).replace(/−/g,'moins').replace(/×/g,'fois').replace(/…/g,'combien'));u.lang='fr-FR';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const aDire=it=>it.dire||(it.ops?(it.ops[1]==='double'?'le double de '+it.ops[0]:it.ops[1]==='moitié'?'la moitié de '+it.ops[0]:`${it.ops[0]} ${it.ops[1]} ${it.ops[2]}`):String(it.q).replace(/<[^>]+>/g,''));
+
+function item(){
+ const it=R.items[R.n],m=MODULES[R.k];
+ const haut=`<div class="barre"><span>${m.titre} — item <b>${R.n+1}</b> / ${R.items.length}</span><span><button class="b petit" id="stop">⏭ Arrêter l'épreuve</button> <button class="b petit" id="fin">🏁 Bilan</button></span></div><div class="prog"><i style="width:${100*R.n/R.items.length}%"></i></div>`;
+ let scene='',adulte='';
+ if(it.type==='obs'){
+  scene=it.ecran||'';
+  adulte=`<div><span class="lab">${it.q}</span></div><div class="cache"><button class="b petit" id="voir">👁 Maintenir pour voir la réponse attendue</button><span class="mot-cache" id="mot">${esc(nb(it.att))}</span></div>
+  <div class="rangee"><button class="b ok" id="ok">✔ Réussi <kbd>←</kbd></button></div>
+  <div class="rangee" id="tags">${it.tags.map(t=>`<button class="b ko" data-t="${t}" aria-pressed="false">✘ ${esc(TAGS[t].lib)}</button>`).join('')}<button class="b ko" data-t="autre" aria-pressed="false">✘ Autre erreur</button></div>
+  ${m.multi?`<div class="rangee"><button class="b" id="valKo" disabled>Erreur(s) cochée(s) : suivant ➜</button></div>`:''}`;
+ }else if(it.type==='saisie'){
+  scene=(it.ecran||'');
+  adulte=`<div><span class="lab">${it.q}</span>${it.dire?` <button class="b petit" id="ecoute">🔊 Faire écouter</button>`:(!it.pose?` <button class="b petit" id="ecoute">🔊</button>`:'')}</div>
+  <div class="cache"><button class="b petit" id="voir">👁 Réponse attendue</button><span class="mot-cache" id="mot">${esc(nb(it.att))}</span></div>
+  <div class="rangee saisie"><input type="text" id="rep" inputmode="numeric" autocomplete="off" placeholder="réponse" aria-label="Réponse de l'élève">
+  <div class="pave">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button class="eff" data-d="eff" aria-label="Effacer">⌫</button></div></div>
+  ${it.proc?'<div class="note" style="margin-top:6px">Puis cliquez sur la manière dont l\'élève a trouvé :</div>':''}<div class="rangee">${it.proc?Object.entries(PROCS).map(([k,[ic,t,s]],i)=>`<button class="b proc" data-p="${k}">${ic} ${t}${i===0?'<kbd>Entrée</kbd>':''}<small>${s}</small></button>`).join(''):`<button class="b ok" id="valider">✔ Valider <kbd>Entrée</kbd></button>`}<button class="b ns" id="ns">∅ Ne sait pas</button></div>`;
+ }else if(it.type==='choix'){
+  scene=`<p class="question">${esc(it.q)}</p><div class="choix ${it.lu?'phr':''}">${it.choix.map((c,i)=>`<button data-c="${esc(c)}"><span class="num">${i+1}</span>${esc(it.nbs?nb(c):c)}</button>`).join('')}</div>`;
+  adulte=`<div><span class="lab">${it.lu?'Lisez le problème à voix haute.':'L\'élève montre sa réponse.'}</span>${it.lu?' <button class="b petit" id="ecoute">🔊 Lire le problème</button>':''} <span class="note">Cliquez sur ce que l'élève montre (touches 1 à ${it.choix.length}).</span></div><div class="rangee"><button class="b ns" id="ns">∅ Ne sait pas</button></div>`;
+ }else if(it.type==='ligne'){
+  scene=`<p class="question">${it.q}</p>${droite(it.max)}`;
+  adulte=`<div><span class="lab">L'élève touche la droite.</span> <span class="note">S'il montre du doigt sur l'écran de l'adulte, cliquez à l'endroit montré.</span></div><div class="rangee"><button class="b ns" id="ns">∅ Ne sait pas</button></div>`;
+ }
+ app.innerHTML=`${haut}<div class="scene">${scene}</div><div class="adulte">${adulte}</div>`;
+ $('#stop').onclick=()=>{res[R.k].arret=R.items.length-R.n;R.i++;introModule()};
+ $('#fin').onclick=()=>{res[R.k].arret=R.items.length-R.n;bilan()};
+ if($('#voir')){const v=$('#voir'),mo=$('#mot');const on=e=>{e.preventDefault();mo.classList.add('vu')},off=()=>mo.classList.remove('vu');
+  v.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(x=>v.addEventListener(x,off))}
+ if($('#ecoute'))$('#ecoute').onclick=()=>dire(it.type==='choix'?it.q:aDire(it));
+ if($('#ns'))$('#ns').onclick=()=>enregistrer({ok:false,tag:'ns',rep:''});
+ onKey=null;
+ if(it.type==='obs'){
+  const choisis=new Set();
+  const finKo=()=>enregistrer({ok:false,tags:[...choisis],tag:[...choisis][0]||'autre'});
+  $('#ok').onclick=()=>enregistrer({ok:true});
+  $$('#tags [data-t]').forEach(b=>b.onclick=()=>{
+   if(!m.multi){choisis.add(b.dataset.t);return finKo()}
+   const t=b.dataset.t;if(choisis.has(t)){choisis.delete(t);b.setAttribute('aria-pressed','false');b.style.background=''}else{choisis.add(t);b.setAttribute('aria-pressed','true');b.style.background='#f6b5ae'}
+   $('#valKo').disabled=!choisis.size});
+  if($('#valKo'))$('#valKo').onclick=finKo;
+  onKey=e=>{if(e.key==='ArrowLeft'){e.preventDefault();enregistrer({ok:true})}};
+ }else if(it.type==='saisie'){
+  const inp=$('#rep');setTimeout(()=>inp.focus({preventScroll:true}),30);
+  $$('.pave [data-d]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.d==='eff'?inp.value.slice(0,-1):inp.value+b.dataset.d;inp.focus({preventScroll:true})});
+  const valider=p=>{const rep=inp.value.trim();if(chiffres(rep)===''){inp.style.borderColor='#d64545';inp.placeholder='tapez la réponse ou « Ne sait pas »';return}
+   const ok=String(it.att)===chiffres(rep);let tag=null;if(!ok){tag=(it.diag&&it.diag(rep,it))||'autre';if(tag==='ns')tag='autre'}
+   enregistrer({ok,tag,rep,proc:p||null})};
+  if(it.proc)$$('[data-p]').forEach(b=>b.onclick=()=>valider(b.dataset.p));else $('#valider').onclick=()=>valider();
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();valider(it.proc?'mem':null)}};
+ }else if(it.type==='choix'){
+  const pick=c=>{const ok=c===it.bonne;enregistrer({ok,rep:c,tag:ok?null:(it.diag?it.diag(c):'autre')})};
+  $$('.choix [data-c]').forEach(b=>b.onclick=()=>pick(b.dataset.c));
+  onKey=e=>{const n=Number(e.key);if(n>=1&&n<=it.choix.length){e.preventDefault();pick(it.choix[n-1])}};
+ }else if(it.type==='ligne'){
+  const s=$('.ligneN');s.addEventListener('click',e=>{const b=s.getBoundingClientRect(),W=860,x=(e.clientX-b.left)*W/b.width;const p=Math.max(0,Math.min(1,(x-30)/(W-60)));const val=Math.round(p*it.max);
+   $('#marque').innerHTML=`<line x1="${30+p*(W-60)}" y1="30" x2="${30+p*(W-60)}" y2="110" stroke="#d64545" stroke-width="5"/>`;
+   const ecart=(val-it.att)/it.max;setTimeout(()=>enregistrer({ok:Math.abs(ecart)<=.1,rep:val,ecart,tag:Math.abs(ecart)<=.1?null:'ln_imprecis'}),350)},{once:true});
+ }
+}
+
+/* ---------- Bilan ---------- */
+const statut=p=>p===null?['Non évalué','p-0','']:p>=80?['Acquis','p-a','f-a']:p>=50?['Fragile','p-e','f-e']:['Difficulté','p-n','f-n'];
+const lien=k=>L[k]?`<a href="${L[k][1]}" target="_top">${esc(L[k][0])}</a>`:'';
+function analyse(){
+ const fam={},tags={},procs={mem:0,dec:0,doigts:0,tout:0},procOk={mem:0,dec:0,doigts:0,tout:0};
+ for(const [k,r] of Object.entries(res)){const m=MODULES[k],f=fam[m.fam]=fam[m.fam]||{ok:0,n:0,mods:[]};f.mods.push(k);
+  r.items.forEach(x=>{f.n++;if(x.ok)f.ok++;(x.tags&&x.tags.length?x.tags:x.tag&&!x.ok?[x.tag]:[]).forEach(t=>{if(t==='ns')return;(tags[t]=tags[t]||{n:0,ex:[],fam:m.fam}).n++;if(tags[t].ex.length<3)tags[t].ex.push(x)});
+   if(x.proc){procs[x.proc]++;if(x.ok)procOk[x.proc]++}});
+  f.n+=r.arret;}
+ // Droite graduée : compression des petits nombres (représentation « logarithmique »)
+ const ln=res.ligne?res.ligne.items:[];let ecMoy=null;
+ if(ln.length){ecMoy=Math.round(100*ln.reduce((s,x)=>s+Math.abs(x.ecart||0),0)/ln.length);
+  const pet=ln.filter(x=>x.att/x.max<=.25&&typeof x.ecart==='number');
+  if(pet.length>=2&&pet.reduce((s,x)=>s+x.ecart,0)/pet.length>.08){tags.ln_compression={n:pet.length,ex:pet,fam:'grandeur'}}}
+ return {fam,tags,procs,procOk,ecMoy};
+}
+function bilan(){
+ onKey=null;const A=analyse(),v=R?R.v:reg.classe;
+ const nbProc=Object.values(A.procs).reduce((a,b)=>a+b,0);
+ const famL=Object.keys(FAMILLES).filter(f=>A.fam[f]);
+ const pct=f=>A.fam[f].n?Math.round(100*A.fam[f].ok/A.fam[f].n):null;
+ const appuis=famL.filter(f=>pct(f)>=80),fragiles=famL.filter(f=>pct(f)>=50&&pct(f)<80),diff=famL.filter(f=>pct(f)<50);
+ const tagsTri=Object.entries(A.tags).filter(([t])=>t!=='autre').sort((a,b)=>b[1].n-a[1].n);
+ const comptage=nbProc?Math.round(100*(A.procs.doigts+A.procs.tout)/nbProc):0;
+ const ficheErr=([t,o])=>{const T_=TAGS[t]||TAGS.autre;return `<div class="err ${o.n>=2?'grave':''}"><b>${esc(T_.lib)} — ${o.n} fois</b><div>${esc(T_.expl)}</div>${T_.piste?`<div class="pist">👉 ${esc(T_.piste)}${T_.liens.length?' Sur le site : '+T_.liens.map(lien).join(', ')+'.':''}</div>`:''}${o.ex.length?`<div class="note">Exemples : ${o.ex.map(x=>esc(libItem(x))+(x.rep!==undefined&&x.rep!==''?' → '+esc(x.type==='ligne'?nb(x.rep):x.rep):'')).join(' ; ')}</div>`:''}</div>`};
+ const procHtml=nbProc?`<div class="fam"><h3><span>✋ Comment l'élève calcule</span><span class="note">${nbProc} calculs observés</span></h3>
+  <div class="barreP">${Object.keys(PROCS).map(k=>A.procs[k]?`<i style="width:${100*A.procs[k]/nbProc}%;background:${PCOUL[k]}" title="${PROCS[k][1]}"></i>`:'').join('')}</div>
+  <div class="procs">${Object.entries(PROCS).map(([k,[ic,t]])=>`<span style="border-left:6px solid ${PCOUL[k]}">${ic} ${t} : <b>${A.procs[k]}</b>${A.procs[k]?` (${A.procOk[k]} justes)`:''}</span>`).join('')}</div>
+  <p>${comptage>=50?`<b>L'élève calcule surtout en comptant (${comptage} % des calculs).</b> Même quand le résultat est juste, les faits numériques ne sont pas encore mémorisés : le comptage occupe la mémoire de travail et rend les calculs plus longs très coûteux. C'est une priorité, plus que la technique.`:comptage>=25?`L'élève compte encore pour une partie des calculs (${comptage} %) : les faits numériques sont en cours de mémorisation.`:`L'élève retrouve la plupart des résultats de tête ou par décomposition : bon point d'appui.`} <span class="note">Les programmes du cycle 2 visent une mémorisation progressive des faits numériques (compléments à 10, doubles, tables d'addition, puis de multiplication).</span></p></div>`:'';
+ const lnHtml=A.ecMoy!==null?`<p class="note">Droite graduée : écart moyen de <b>${A.ecMoy} %</b> de la longueur de la droite (repère : moins de 10 % est précis).</p>`:'';
+ const html=`<h1 style="color:var(--titre);margin:0 0 4px">Bilan approfondi — numération et calcul</h1>
+ <p class="note" style="margin:0 0 8px">${esc([reg.prenom,reg.classe&&'Niveau : '+reg.classe,PERIODES[reg.periode],v&&'version '+v,new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · '))}</p>
+ <div class="enbref"><h3>En bref</h3>
+  ${appuis.length?`<p><b>✅ Points d'appui :</b> ${appuis.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
+  ${fragiles.length?`<p><b>🟠 Fragile :</b> ${fragiles.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
+  ${diff.length?`<p><b>🔴 Difficultés :</b> ${diff.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
+  ${tagsTri.length?`<p><b>Erreurs les plus fréquentes :</b></p><ul>${tagsTri.slice(0,4).map(([t,o])=>`<li>${esc(TAGS[t].lib)} (${o.n})</li>`).join('')}</ul>`:'<p>Aucune erreur typique repérée.</p>'}
+  ${nbProc&&comptage>=50?`<p><b>⚠️ Calcul surtout par comptage (${comptage} %)</b> : priorité à la mémorisation des faits numériques.</p>`:''}
+  ${hypotheses(A,tagsTri)}
+ </div>
+ ${procHtml}
+ ${famL.map(f=>{const p=pct(f),[lb,cl,fc]=statut(p),ts=tagsTri.filter(([t,o])=>o.fam===f);
+  return `<div class="fam ${fc}"><h3><span>${FAMILLES[f].ic} ${FAMILLES[f].titre}</span><span class="pastille ${cl}">${lb} · ${p} %</span></h3>
+  ${f==='grandeur'?lnHtml:''}
+  ${ts.length?ts.map(ficheErr).join(''):(p>=80?'<p class="note">Pas d\'erreur typique repérée.</p>':'<p class="note">Erreurs sans type précis : à observer de plus près.</p>')}
+  <details><summary>Détail des réponses</summary>${A.fam[f].mods.map(k=>tableModule(k)).join('')}</details></div>`}).join('')}
+ <p class="avert"><b>⚠️ ${AVERT}</b></p>
+ <p class="note">Références : programmes de mathématiques du cycle 2 (BO n°41 du 31 octobre 2024) ; erreurs de transcodage (X. Seron, G. Deloche) ; signification des chiffres (C. Kamii) ; ligne numérique mentale (R. Siegler, J. Opfer) ; faits numériques et mémoire de travail (M. Fayol) ; « bugs » de la soustraction posée (J. S. Brown, R. Burton, K. VanLehn).</p>`;
+ R=R||{};R.html=html;
+ app.innerHTML=`<div class="carte" id="rapport">${html}</div><div class="carte noprint"><div class="actions"><button class="b prim" id="word">📄 Télécharger le bilan (Word)</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="docImpr">🖨 Document de passation papier</button><button class="b" id="recom">↺ Nouveau bilan</button></div><p class="note" id="msg">Le prénom sert seulement au document : rien n'est enregistré ni envoyé.</p></div>`;
+ $('#impr').onclick=()=>{try{TCStats.doc('impr')}catch(e){}window.print()};
+ $('#recom').onclick=()=>{reg.choisis=[];accueil()};
+ $('#docImpr').onclick=()=>docPapier(v);
+ $('#word').onclick=telecharger;
+ try{TCStats.fin('bilan')}catch(e){}
+ window.scrollTo(0,0);
+}
+// Hypothèses de synthèse : relier les erreurs entre elles
+function hypotheses(A,tt){const has=t=>A.tags[t]&&A.tags[t].n>0,h=[];
+ if((has('vp_kamii')||has('vp_nbdiz')||has('gr_juxtapose'))&&(has('po_retenue_oubli')||has('po_retenue_ecrite')||has('cm_passage')||has('cm_concat')||has('po_petitgrand')))h.push("Les erreurs de calcul (retenues, passage de la dizaine) semblent venir d'une <b>numération de position fragile</b> : l'élève applique des techniques sans s'appuyer sur la valeur des chiffres. Travailler d'abord les échanges avec le matériel, plutôt que de répéter la technique.");
+ if(has('tr_syntaxe')||has('tr_zero'))h.push("Les erreurs d'écriture des nombres dictés montrent que l'élève <b>écrit ce qu'il entend</b> : relier systématiquement oral, écriture chiffrée et décomposition (cent sept = 100 + 7 = 107).");
+ if(has('ct_70_99')||has('tr_70_99')||has('lu_70_99'))h.push("Les <b>nombres irréguliers</b> (70 à 99, 11 à 16) posent problème à l'oral comme à l'écrit : c'est une difficulté propre au français, à travailler explicitement.");
+ if(has('ln_compression'))h.push("Sur la droite graduée, les petits nombres sont placés trop loin : la <b>représentation de la grandeur des nombres</b> n'est pas encore régulière. C'est un bon prédicteur de la réussite en calcul : à travailler avec des droites graduées et de l'estimation.");
+ if(has('so_motcle'))h.push("En problèmes, l'élève <b>choisit l'opération d'après les mots</b> : le travail doit porter sur la représentation de la situation (dessin, schéma), pas sur des mots-clés.");
+ if(has('den_cardinal')||has('den_correspondance'))h.push("Le <b>dénombrement</b> n'est pas encore sûr : avant tout travail sur les grands nombres, consolider le comptage d'objets (un objet = un mot, le dernier mot = la quantité).");
+ return h.length?`<p><b>Hypothèses à vérifier :</b></p><ul>${h.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+const libItem=x=>{if(x.type==='ligne')return 'placer '+nb(x.att);if(x.ops)return x.ops[1]==='double'?'double de '+x.ops[0]:x.ops[1]==='moitié'?'moitié de '+x.ops[0]:`${nb(x.ops[0])} ${x.ops[1]} ${nb(x.ops[2])}`;
+ const e=String(x.ecran||'').replace(/<svg[\s\S]*<\/svg>/,'').replace(/<p[\s\S]*<\/p>/,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+ const q=String(x.q).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+ if(/Dictez/.test(q))return 'dictée : '+q.replace(/^Dictez : /,'');
+ if(x.type==='obs'&&e&&!/→|dizaines|centaines|milliers/.test(e)&&/^\d[\d\s ]*$/.test(e))return 'lire '+e;
+ return q+(e&&e!=='🎧'&&!q.includes(e)?' ('+e+')':'')};
+function tableModule(k){const r=res[k];return `<h4 style="margin:8px 0 4px">${esc(MODULES[k].titre)}</h4><table class="res"><tr><th>Item</th><th>Attendu</th><th>Réponse</th><th>Analyse</th></tr>${r.items.map(x=>`<tr><td>${esc(libItem(x))}</td><td>${esc(nb(x.att))}</td><td>${x.rep!==undefined&&x.rep!==''?esc(x.type==='ligne'?nb(x.rep)+' (écart '+Math.round(100*x.ecart)+' %)':x.rep):x.tag==='ns'?'<span class="ns-t">ne sait pas</span>':''}${x.proc?' '+PROCS[x.proc][0]:''}</td><td>${x.ok?'<span class="ok-t">✔</span>':'<span class="ko-t">✘</span> '+esc((x.tags&&x.tags.length?x.tags:[x.tag]).filter(t=>t&&t!=='ns').map(t=>(TAGS[t]||TAGS.autre).lib).join(' ; '))}</td></tr>`).join('')}${r.arret?`<tr><td colspan="4" class="note">Épreuve arrêtée : ${r.arret} item(s) non proposé(s), comptés non réussis.</td></tr>`:''}</table>`}
+function telecharger(){
+ const pr=reg.prenom;const corps=R.html.replace(/<details>|<\/details>/g,'').replace(/<summary>[^<]*<\/summary>/g,'<h4>Détail des réponses</h4>').replace(/var\(--titre\)/g,'#24527a');
+ const css='body{font-family:Arial,sans-serif;font-size:11pt;color:#222}h1{font-size:16pt;color:#24527a}h3{font-size:12pt;color:#24527a}h4{font-size:11pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3px 5px;font-size:9.5pt;vertical-align:top}th{background:#eef3f9}.err{border-left:4pt solid #e8912d;padding:3pt 6pt;margin:4pt 0}.note,.avert{font-size:9pt;color:#666}.pastille{font-weight:bold}.enbref{border:1.5pt solid #24527a;padding:6pt}.fam{border:1pt solid #ccc;padding:6pt;margin:6pt 0}.barreP{display:none}';
+ const html=`<html><head><meta charset="utf-8"><title>Bilan approfondi</title><style>${css}</style></head><body>${corps}<p style="font-size:8pt;color:#777">Toujours cap ! — toujourscap.com — licence CC BY-NC-SA 4.0</p></body></html>`;
+ const nom=('Bilan approfondi maths '+(pr||reg.classe||'')+' '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]/g,'').trim()+'.doc';
+ try{const u=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));const a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#msg').textContent='Document téléchargé : '+nom;try{TCStats.doc('word')}catch(e){}}catch(e){$('#msg').textContent='Téléchargement impossible ici : utilisez « Imprimer ».'}
+}
+
+/* ---------- Document papier : fiche de passation (adulte) + support élève ---------- */
+function docPapier(v){
+ if(!v){return}
+ try{TCStats.doc('doc')}catch(e){}
+ const mods=modulesDe(v);const pages=[];
+ const ent=`<div class="dent"><span>Prénom :</span><span>Niveau : ${esc(reg.classe||v)}</span><span>Moment : ${esc(PERIODES[reg.periode])}</span><span>Date :</span></div>`;
+ let fiche=`<div class="dpage"><h1>Bilan approfondi — numération et calcul (version ${v})</h1>${ent}<p style="font-size:10pt;margin:0 0 2mm">Fiche de l'adulte : notez la réponse exacte de l'élève (même fausse), et pour les calculs la procédure : ⚡ de tête · 🧩 décompose · ✋ doigts · 🐢 recompte tout. Arrêtez une épreuve après 3 erreurs de suite.</p>`;
+ mods.forEach(k=>{const m=MODULES[k],its=m[v]();
+  fiche+=`<h2>${FAMILLES[m.fam].ic} ${esc(m.titre)}</h2><table><tr><th style="width:42%">Item</th><th style="width:20%">Attendu</th><th>Réponse / procédure</th><th style="width:28%">Erreurs à repérer</th></tr>${its.map(x=>`<tr><td>${esc(libItem(x))}${x.type==='choix'?'<br><span style="font-size:8.5pt">'+x.choix.map(esc).join(' / ')+'</span>':''}</td><td>${esc(x.type==='obs'&&typeof x.att==='string'&&x.att.length>40?x.att.slice(0,40)+'…':nb(x.att))}</td><td></td><td style="font-size:8pt">${x.type==='obs'?x.tags.map(t=>esc(TAGS[t].lib.split('(')[0])).join(' · '):x.type==='ligne'?'écart &gt; 10 % ; petits nombres trop loin':x.pose?'retenue oubliée / écrite ; petit − grand':x.proc?'±1 ; passage dizaine ; inversion':'juxtaposition ; zéro ; ordre'}</td></tr>`).join('')}</table>`});
+ fiche+=`<p class="dpied">⚠️ ${esc(AVERT)}</p></div>`;pages.push(fiche);
+ // Support élève : nombres à lire, opérations posées, comparaisons
+ let sup=`<div class="dpage"><h1>Support élève — nombres à lire</h1><div class="dgr">${MODULES.lire[v]().map((x,i)=>`<div><i>${i+1}</i>${esc(x.ecran.replace(/<[^>]+>/g,''))}</div>`).join('')}</div><h2>Comparer : entoure le plus grand</h2><div class="dgr">${MODULES.comparer[v]().map((x,i)=>`<div style="font-size:16pt"><i>${i+1}</i>${x.choix.map(c=>nb(c)).join(' &nbsp; ')}</div>`).join('')}</div>`;
+ sup+=`<h2>Nombres dictés : écris-les en chiffres</h2><div class="dgr">${MODULES.dictee[v]().map((x,i)=>`<div style="min-height:16mm"><i>${i+1}</i></div>`).join('')}</div></div>`;
+ pages.push(sup);
+ if(MODULES.poses[v])pages.push(`<div class="dpage"><h1>Support élève — calcul posé</h1><p style="font-size:10pt">Pose et calcule.</p><div class="dgr op">${MODULES.poses[v]().map((x,i)=>{const [a,op,b]=x.ops;return `<div><i>${i+1}</i>${nb(a)}<br>${op} ${nb(b)}<br><span style="display:block;border-top:2px solid #222;margin-top:1mm">&nbsp;</span></div>`}).join('')}</div></div>`);
+ const d=document.createElement('div');d.className='modal';
+ d.innerHTML=`<div class="carte"><div class="actions noprint" style="margin:0 0 10px"><button class="b prim" id="dimpr">🖨 Imprimer</button><button class="b" id="dfermer">Fermer</button></div><div id="docPages">${pages.join('')}</div></div>`;
+ document.body.appendChild(d);
+ const st=document.createElement('style');st.id='stDoc';st.textContent='@media print{body>*:not(.modal){display:none!important}.modal{position:static;background:none;padding:0;display:block}.modal .carte{max-width:none;padding:0}}';document.head.appendChild(st);
+ const fermer=()=>{d.remove();st.remove()};
+ d.onclick=e=>{if(e.target===d||e.target.id==='dfermer')fermer()};$('#dimpr').onclick=()=>{try{TCStats.doc('impr')}catch(e){}window.print()};
+}
+majEntete();accueil();
+</script>
+</body>
+</html>
