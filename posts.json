@@ -17976,6 +17976,7 @@
     ]
    }
   },
+ {"title": "Bilan de phonologie GS-CP : mieux repérer les difficultés", "slug": "bilan-de-phonologie", "cat": "lecture", "aussi": ["evaluations"], "excerpt": "Un bilan complet de conscience phonologique à faire passer en tête-à-tête, appuyé sur les programmes 2025 de GS et de CP : discrimination auditive, syllabes, rimes, phonèmes, son des lettres et encodage. Une évaluation par niveau, bilan écrit et document à imprimer.", "date": "2026-11-28T20:00:00.000Z", "categoryIds": [], "media": {"displayed": true, "custom": false}, "jeu": {"competence": ["sons-syllabes", "sons"], "niveaux": ["GS", "CP"], "joueurs": "1 élève et un adulte", "supports": ["ecran", "imprimable"]}, "richContent": {"nodes": [{"type": "RAW_HTML", "file": "bilan-de-phonologie.html"}, {"type": "HTML", "htmlData": {"url": "/outils/bilan-de-phonologie.html", "containerData": {"height": {"custom": "ecran"}, "large": true}}}, {"type": "RAW_HTML", "file": "bilan-de-phonologie-suite.html"}]}},
   {
    "title": "Bilan de lecture cycle 2",
    "slug": "bilan-de-lecture",

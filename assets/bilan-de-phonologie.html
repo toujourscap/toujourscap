@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilan de phonologie — GS et CP</title>
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+:root{--fond:#fdf8ef;--carte:#fff;--encre:#2c3440;--doux:#6b7280;--vert:#2f9e62;--orange:#e8912d;--rouge:#d64545;--bleu:#2f6fb2;--ligne:#e7dfcf;--jaune:#fff3c4}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Andika","Comic Sans MS",Arial,sans-serif;background:var(--fond);color:var(--encre);font-size:17px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#24527a;color:#fff;flex-wrap:wrap}
+header h1{margin:0;font-size:1.25rem}
+#hdrInfo{font-size:.95rem;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+h2{margin:.1em 0 .5em;font-size:1.3rem;color:#24527a}
+h3{margin:.8em 0 .3em;font-size:1.05rem}
+label{cursor:pointer}
+input[type=text],input[type=date],select,textarea{font:inherit;padding:6px 10px;border:1px solid #cfc6b4;border-radius:8px;background:#fff}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px}
+.groupe{border:1px dashed var(--ligne);border-radius:12px;padding:10px 12px}
+.groupe h3{margin-top:0}
+.groupe h3 label{display:flex;gap:6px;align-items:center}
+.groupe label{display:block;padding:3px 0}
+.b{font:inherit;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:#e9eef5;color:var(--encre);font-weight:700;transition:transform .08s}
+.b:active{transform:scale(.97)}
+.b.prim{background:var(--bleu);color:#fff;font-size:1.1rem;padding:12px 22px}
+.b.ok{background:var(--vert);color:#fff}
+.b.hes{background:var(--orange);color:#fff}
+.b.ko{background:var(--rouge);color:#fff}
+.b.petit{padding:6px 10px;font-size:.9rem;font-weight:400}
+kbd{font-family:inherit;font-size:.75em;background:rgba(255,255,255,.3);border-radius:4px;padding:0 5px;margin-left:4px}
+.barre{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.95rem;color:var(--doux);margin-bottom:6px}
+.barre b{color:var(--encre)}
+.prog{height:8px;background:#eee4d2;border-radius:6px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--bleu);border-radius:6px}
+.scene{background:#fff;border:2px solid var(--ligne);border-radius:20px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;margin-bottom:14px;position:relative}
+.stim{font-weight:400;line-height:1.1;text-align:center;user-select:none}
+.stim.xl{font-size:min(30vw,190px)}
+.stim.l{font-size:min(20vw,130px)}
+.stim.m{font-size:min(14vw,96px)}
+.modele{border:4px solid #24527a;border-radius:18px;padding:0 30px;margin-bottom:18px;font-size:min(20vw,120px);line-height:1.15;background:var(--jaune)}
+.choix{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.choix button{font-family:inherit;font-size:min(13vw,80px);min-width:min(22vw,140px);padding:4px 18px;border-radius:18px;border:3px solid #cfd8e3;background:#fff;color:var(--encre);cursor:pointer;line-height:1.2}
+.choix button:hover{border-color:var(--bleu)}
+.choix button.pris{background:#dfe9f6;border-color:var(--bleu)}
+.choix.mots button{font-size:min(9vw,48px)}
+.adulte{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#eef3f9;border-radius:14px;padding:10px 12px}
+.adulte .lab{font-weight:700;color:#24527a;margin-right:4px}
+.adulte input{flex:1;min-width:180px}
+.consigne{background:var(--jaune);border-radius:12px;padding:12px 14px;margin:10px 0 14px;line-height:1.45}
+.cache{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
+.mot-cache{font-size:2rem;min-width:9ch;text-align:center;padding:2px 14px;border-radius:10px;background:#eee;color:transparent;user-select:none}
+.mot-cache.vu{color:var(--encre);background:var(--jaune)}
+.texte{font-size:clamp(22px,3.4vw,34px);line-height:1.9;max-width:900px;text-align:left}
+.texte span{padding:0 3px;border-radius:6px;cursor:pointer}
+.texte span.err{background:#fbd5d5;color:var(--rouge);text-decoration:line-through}
+.texte span.apres{color:#c3c3c3}
+.texte span.dernier{outline:3px solid var(--bleu)}
+.texte.choisir span:hover{background:#dfe9f6}
+.chrono{font-size:2rem;font-variant-numeric:tabular-nums;font-weight:700;color:#24527a;min-width:4ch}
+.fixe{font-size:90px;color:var(--doux)}
+.masque{font-size:min(20vw,130px);color:#bbb;letter-spacing:.1em}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{border-bottom:1px solid var(--ligne);padding:7px 6px;text-align:left;vertical-align:top}
+th{background:#f4efe4}
+.pastille{display:inline-block;padding:1px 9px;border-radius:20px;color:#fff;font-size:.85rem;white-space:nowrap}
+.p-a{background:var(--vert)}.p-e{background:var(--orange)}.p-n{background:var(--rouge)}.p-x{background:#9aa3ad}
+.note{color:var(--doux);font-size:.88rem}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+pre{white-space:pre-wrap;font-family:inherit;background:#faf6ee;border-radius:10px;padding:12px;margin:0}
+.histo li{margin:4px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal .carte{max-width:760px;width:100%;max-height:85vh;overflow:auto}
+.annexe{width:100%;border-collapse:collapse;font-size:15px}.annexe th,.annexe td{border:1px solid #d8dee8;padding:6px 8px;vertical-align:top;text-align:left}.annexe ul{margin:0;padding-left:18px}.annexe p{margin:0 0 4px}
+.modal .carte:has(.annexe){max-width:980px}
+@media(max-width:640px){.annexe,.annexe tbody,.annexe tr,.annexe td{display:block;width:auto}.annexe tr:first-child{display:none}.annexe tr{border:1px solid #d8dee8;border-radius:8px;margin-bottom:8px}.annexe td{border:none;padding:4px 8px}}
+.question{font-size:1.4rem;text-align:center;margin:0 0 14px;color:#24527a;font-weight:700}
+.phrase{font-size:min(7vw,44px);text-align:center;margin-bottom:22px;line-height:1.3}
+.lecture{font-size:clamp(19px,2.5vw,27px);line-height:1.7;margin:0 0 14px;max-width:860px;background:#fffdf6;border-radius:12px;padding:8px 14px}
+.choix.phr button{font-size:min(6vw,28px);padding:8px 18px}
+.choix.emo button{font-size:min(14vw,78px);padding:2px 14px}
+.f-cur{font-family:"Playwrite FR Trad",cursive}
+.f-cap,.f-scr{font-family:"Andika","Comic Sans MS",Arial,sans-serif}
+.choix .f-cur{font-size:min(10vw,64px)}
+details summary{cursor:pointer}
+.choix .num{display:block;font-family:Arial,sans-serif;font-size:15px;line-height:1;color:#8a94a3;margin:2px 0 4px}
+.texte-adulte{align-self:stretch;background:#fff8e1;border-radius:10px;padding:6px 12px;margin:-8px 0 14px;font-size:1rem}
+.mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 12px}
+.mode label{border:2px solid var(--ligne);border-radius:14px;padding:10px 12px;cursor:pointer;display:block;line-height:1.35}
+.mode label.on{border-color:var(--bleu);background:#eef3f9}
+.avert{background:#fff3c4;border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.eleve-intro h2{font-size:1.8rem}
+.eleve-intro .dit{font-size:clamp(20px,3vw,28px);line-height:1.45;margin:.4em 0 .8em}
+.b.gros{font-size:1.4rem;padding:16px 28px}
+.saisie{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
+.saisie input{font-family:inherit;font-size:min(9vw,48px);width:min(80vw,440px);text-align:center;border-radius:14px;border:3px solid #cfd8e3;padding:6px 12px}
+.saisie .b{font-size:1.6rem;padding:12px 22px}
+.micro{text-align:center;margin-top:18px}
+.micro .ecoute{background:var(--rouge)!important;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.entendu{min-height:1.6em;margin-top:10px;font-size:1.2rem;color:var(--doux)}
+.scene.merci{opacity:.45;transition:opacity .3s}
+.eleve-bas{justify-content:center}
+label.indispo{opacity:.45}
+.support{display:flex;gap:8px;justify-content:center;margin:0 0 10px}
+.support button{font-family:inherit;font-size:16px;padding:6px 14px;border-radius:12px;border:2px solid #cfd8e3;background:#fff;color:var(--encre);cursor:pointer}
+.support button.on{background:#dfe9f6;border-color:var(--bleu,#2f6fb2);font-weight:700}
+.fin-err{background:#fff;border-radius:10px;padding:8px 10px;margin:4px 0}.types{margin-top:8px;line-height:2.1}.ty{display:inline-flex;gap:2px;margin:0 8px 4px 0}.ty .b{padding:4px 9px}
+.acquis-msg{background:#e3f4ea;color:#1d6b40;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-weight:600}
+
+.synth{border:2px solid #24527a;border-radius:12px;padding:10px 14px;margin:14px 0}
+.synth h3{margin:.2em 0 .5em}.synth table{width:100%;border-collapse:collapse}.synth td,.synth th{border-bottom:1px solid #dde3ea;padding:6px;text-align:left;vertical-align:top}
+.st-a{color:#1d6b40;font-weight:700}.st-e{color:#a35a00;font-weight:700}.st-n{color:#b3261e;font-weight:700}
+/* ---------- Rapport par domaine ---------- */
+.enbref{background:#eef4fb;border:2px solid #24527a;border-radius:12px;padding:10px 14px;margin:12px 0 16px}
+.legende{font-size:.9rem;color:#3a4a5c}.lg{display:inline-block;font-weight:700;padding:1px 9px;border-radius:20px;margin:0 4px 3px 0}.lg-a{background:#e3f4ea;color:#1d6b40}.lg-e{background:#fff3e0;color:#a35a00}.lg-n{background:#fdecea;color:#b3261e}
+.enbref h3{margin:.1em 0 .4em}.enbref p{margin:.35em 0}
+.rap-t{margin:18px 0 8px}
+table.dom{width:100%;border-collapse:separate;border-spacing:0;border:2px solid #cfd8e3;border-radius:12px;overflow:hidden;margin:0 0 14px;font-size:.95rem}
+table.dom th{background:#f2f5f9;padding:9px 12px;text-align:left;font-size:1.05rem;border:0}
+table.dom .dom-st{float:right;font-size:.95rem;font-weight:700}
+table.dom.dom-a{border-color:#9fd3b4}table.dom.dom-a th{background:#e3f4ea}table.dom.dom-a .dom-st{color:#1d6b40}
+table.dom.dom-e{border-color:#f0c48f}table.dom.dom-e th{background:#fff3e0}table.dom.dom-e .dom-st{color:#a35a00}
+table.dom.dom-n{border-color:#eab0ab}table.dom.dom-n th{background:#fdecea}table.dom.dom-n .dom-st{color:#b3261e}
+table.dom td{width:50%;padding:10px 12px;vertical-align:top;border:0;border-top:1px solid #dde3ea}
+table.dom td.dom-att{background:#fafbfd;border-right:1px solid #dde3ea;line-height:1.45}
+table.dom .lbl{font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#5b6b7d;margin-bottom:5px}
+table.dom .ep{padding:6px 8px;margin:0 0 6px}table.dom .ep:last-child{margin-bottom:0}
+table.dom .ep{border-left:6px solid #cfd8e3;border-radius:4px}table.dom .ep.ep-a{border-left-color:#2e9d5b;background:#f3fbf6}table.dom .ep.ep-e{border-left-color:#e8912d;background:#fff9f0}table.dom .ep.ep-n{border-left-color:#d0453a;background:#fdf3f2}
+table.dom .pt{font-size:1.15em;vertical-align:-1px}
+table.dom .ep-det{font-size:.86rem;color:#5b6b7d;margin-top:3px;line-height:1.4}
+table.dom .moy{font-size:.78rem;color:#8a96a3;margin-top:3px}
+@media(max-width:640px){table.dom,table.dom tbody,table.dom tr,table.dom td,table.dom th{display:block;width:auto}table.dom td.dom-att{border-right:0}table.dom .dom-st{float:none;display:block;margin-top:2px}}
+@media print{table.dom{break-inside:avoid}}
+/* ---------- Document à imprimer ---------- */
+#docPages{max-width:210mm;margin:0 auto}
+.dpage{background:#fff;color:#222;padding:12mm 13mm;margin:0 0 14px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-family:"Andika","Comic Sans MS",Arial,sans-serif}
+.dpage h1{font-size:17pt;margin:0 0 2mm;color:#24527a}
+.dpage h2{font-size:13pt;margin:6mm 0 2mm;color:#24527a;border-bottom:1.5px solid #24527a;padding-bottom:1mm;break-after:avoid}
+.dent{display:flex;gap:6mm;flex-wrap:wrap;font-size:11pt;margin:0 0 3mm}.dent span{border-bottom:1px dotted #777;padding:0 2mm 1mm 0;min-width:30mm}
+.dtag{display:inline-block;font-size:9pt;font-weight:700;padding:1px 8px;border-radius:10px;background:#24527a;color:#fff;vertical-align:middle;margin-left:6px}.dtag.e{background:#e8912d}
+.dcons{font-size:10pt;background:#fff8e1;border-left:3px solid #e8912d;padding:1.5mm 3mm;margin:1mm 0 2mm}
+.dgrille{display:grid;grid-template-columns:repeat(auto-fill,minmax(40mm,1fr));gap:3mm;margin:2mm 0 4mm}
+.dgrille div{border:1.5px solid #bbb;border-radius:3mm;text-align:center;padding:3mm 2mm;font-size:22pt;position:relative;break-inside:avoid}
+.dgrille.xl div{font-size:40pt}.dgrille.s{grid-template-columns:1fr}.dgrille.s div{font-size:14pt;text-align:left;padding:3mm 4mm 3mm 9mm}
+.dgrille div i,.ditem i{position:absolute;top:1mm;left:2mm;font-size:8pt;color:#999;font-style:normal}
+.ditem{border-bottom:1px solid #ddd;padding:2.5mm 0 2.5mm 7mm;position:relative;break-inside:avoid}
+.dq{font-size:15pt;margin-bottom:1.5mm}.dfig{margin:1mm 0}.dfig svg{max-height:45mm;max-width:100%}
+.dch{display:flex;flex-wrap:wrap;gap:4mm}.dch span{border:1.5px solid #bbb;border-radius:3mm;padding:1mm 4mm;font-size:16pt;min-width:12mm;text-align:center}
+.dtexte{font-size:17pt;line-height:1.9;margin:2mm 0 5mm}
+.dtexteA{font-size:12pt;line-height:2}.dtexteA sup{font-size:7pt;color:#999;margin-left:1px}
+.dpage table{width:100%;border-collapse:collapse;font-size:10.5pt;margin-bottom:2mm}
+.dpage th,.dpage td{border:1px solid #aaa;padding:1.2mm 2mm;text-align:left;vertical-align:top}
+.dpage th{background:#eef3f9}.dpage td.c{width:8mm;text-align:center;color:#bbb}
+.dtot{font-size:10.5pt;margin:1mm 0 3mm}.dtot b{display:inline-block;min-width:22mm;border-bottom:1px solid #555}
+.dcalc{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;font-size:10.5pt;margin:2mm 0 4mm}.dcalc div{border:1px solid #aaa;border-radius:2mm;padding:2mm;min-height:12mm}
+.dpied{font-size:8.5pt;color:#a35a00;border-top:1px solid #ddd;margin-top:6mm;padding-top:1.5mm}
+.dlignes div{border-bottom:1px solid #bbb;height:8mm}
+.dcartes{display:grid;grid-template-columns:repeat(3,1fr)}.dcartes div{border:1px dashed #999;height:30mm;display:flex;align-items:center;justify-content:center;font-size:40pt}
+@media print{@page{size:A4;margin:12mm}#docPages{max-width:none}.dpage{box-shadow:none;margin:0;padding:0;page-break-after:always;break-after:page}.dpage:last-child{page-break-after:auto;break-after:auto}}
+@media print{header,.actions,.noprint{display:none!important}body{background:#fff}.carte{box-shadow:none;border:0}}
+</style>
+<script src="voix.js"></script>
+</head>
+<body>
+<header><h1>👂 Bilan de phonologie — GS et CP</h1><span id="hdrInfo"></span></header>
+<main id="app"></main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const hasard=a=>a[Math.random()*a.length|0];
+
+/* ---------- Contenus (programmes 2025 : cycle 1 « Acquérir les habiletés phonologiques et le principe alphabétique » ; cycle 2, CP) ---------- */
+// Dans chaque épreuve, les items vont du plus facile au plus difficile (après 3 erreurs de suite, l'épreuve s'arrête).
+// Sons dits à voix haute par l'ordinateur quand aucune voix n'est enregistrée (les crochets ne se lisent pas).
+const SON_DIT={'[a]':'a','[i]':'i','[o]':'o','[u]':'u','[é]':'é','[ou]':'ou','[s]':'sss','[f]':'fff','[v]':'vvv','[z]':'zzz','[ch]':'chhh','[j]':'jjj','[l]':'lll','[r]':'rrr','[m]':'mmm','[n]':'nnn','[b]':'beu','[p]':'peu','[d]':'deu','[t]':'teu','[k]':'keu','[g]':'gueu'};
+const sd=s=>s.replace(/\[[^\]]+\]/g,x=>SON_DIT[x]||x.slice(1,-1));
+// Discrimination auditive
+const PAIRES=[['poule','boule'],['moule','moule'],['bain','pain'],['vent','vent'],['roule','coule'],['chou','joue'],['fou','vous'],['dent','dent'],['cage','case'],['poisson','poison'],['gâteau','gâteau'],['bouche','bouge']];
+const DSP=[['fée','[f]','[v]'],['vélo','[v]','[f]'],['sac','[s]','[ch]'],['chat','[ch]','[s]'],['zéro','[z]','[s]'],['jupe','[j]','[ch]'],['bol','[b]','[p]'],['dame','[d]','[t]']];
+// Syllabes
+const SY1=[['lit','1'],['ballon','2'],['tomate','3'],['chocolat','3'],['crocodile','4'],['hippopotame','5']];
+const SYF=[['mo – to','moto'],['la – pin','lapin'],['ba – na – ne','banane'],['to – ma – te','tomate'],['cho – co – lat','chocolat'],['lo – co – mo – tive','locomotive']];
+const SY2=[['moto','to'],['vélo','lo'],['radis','dis'],['camion','mion'],['chapeau','peau'],['domino','mino']];
+const SY3=[['lapin','la'],['sapin','sa'],['bateau','ba'],['tortue','tor'],['cartable','car'],['éléphant','élé']];
+const SYI=[['moto','tomo'],['vélo','lové'],['lapin','pinla'],['bateau','teauba'],['maison','sonmai'],['chapeau','peaucha']];
+const SYS=[['bateau','ba','ga','gâteau'],['lapin','la','sa','sapin'],['poisson','pois','bois','boisson'],['moulin','lin','ton','mouton'],['cadeau','deau','fé','café'],['marteau','mar','ra','râteau']];
+const SYC=[['chapeau','🐱',[['🐱','chat'],['🐶','chien'],['🍎','pomme']]],['bateau','🍌',[['🐻','ours'],['🍌','banane'],['🚗','voiture']]],['cadeau','🦆',[['🐟','poisson'],['🌙','lune'],['🦆','canard']]],
+ ['lune','👓',[['🐺','loup'],['👓','lunettes'],['🦁','lion']]],['souris','🍲',[['☀️','soleil'],['🦊','renard'],['🍲','soupe']]],['robot','🌹',[['🐀','rat'],['🌹','rose'],['🧸','nounours']]]];
+// Rimes
+const RI1=[['chat','rat',1],['tortue','tomate',0],['chapeau','gâteau',1],['vélo','fourchette',0],['lune','plume',1],['ballon','balai',0],['maison','camion',1],['soleil','abeille',1],['pantalon','mouton',1],['bougie','bouton',0]];
+const RI2=[['chat','🐀',[['🐶','chien'],['🐀','rat'],['🦉','hibou']]],['bateau','🎂',[['🐱','chat'],['🐟','poisson'],['🎂','gâteau']]],['ballon','🐑',[['🐑','mouton'],['🌙','lune'],['🐱','chat']]],
+ ['souris','🍚',[['🍎','pomme'],['🍚','riz'],['🚗','voiture']]],['lune','🪶',[['☀️','soleil'],['🐰','lapin'],['🪶','plume']]],['oreille','🐝',[['🐌','escargot'],['🍌','banane'],['🐝','abeille']]]];
+const RI3=[['pain','main, bain, lapin…'],['loup','chou, hibou, genou…'],['bol','sol, école, parasol…'],['lait','balai, poulet, jouet…'],['bonbon','mouton, ballon, camion…'],['tapis','souris, radis, lit…']];
+// Phonèmes
+const PH0=[['sac – sapin – sucre','[s]'],['lune – lit – lapin','[l]'],['fée – fil – four','[f]'],['vélo – vache – vipère','[v]'],['riz – lit – nid','[i]'],['moto – vélo – lavabo','[o]']];
+const PH1=[['âne','[a]'],['île','[i]'],['sapin','[s]'],['fusée','[f]'],['lune','[l]'],['moto','[m]'],['rat','[r]'],['vache','[v]'],['chapeau','[ch]'],['pomme','[p]']];
+const PH2=[['lavabo','[o]'],['nez','[é]'],['tapis','[i]'],['bol','[l]'],['four','[r]'],['tasse','[s]'],['vache','[ch]'],['robe','[b]']];
+const PHL=[['[r]','rat','Au début'],['[r]','four','À la fin'],['[r]','carotte','Au milieu'],['[l]','lune','Au début'],['[l]','bol','À la fin'],['[l]','balai','Au milieu'],['[s]','tasse','À la fin'],['[s]','poisson','Au milieu'],['[f]','café','Au milieu'],['[f]','girafe','À la fin']];
+const PHI=[['[s]','🌙',[['☀️','soleil'],['🐍','serpent'],['🌙','lune']]],['[l]','🐱',[['🦁','lion'],['🐱','chat'],['🐺','loup']]],['[m]','🐟',[['🏠','maison'],['🍯','miel'],['🐟','poisson']]],
+ ['[f]','🐸',[['🐸','grenouille'],['🌸','fleur'],['🔥','feu']]],['[ch]','🐍',[['🐱','chat'],['🐍','serpent'],['🐕','chien']]],['[v]','🍟',[['🚲','vélo'],['🍟','frite'],['🐄','vache']]]];
+const PHN=[['eau','1'],['lit','2'],['sol','3'],['lune','3'],['moto','4'],['tapis','4'],['salade','5']];
+const PHS=[['sac','[s]','ac'],['lune','[l]','une'],['four','[f]','our'],['mur','[m]','ur'],['vol','[v]','ol'],['ruche','[r]','uche'],['chat','[ch]','a']];
+const PHF=[['[s] – [a]','sa'],['[f] – [i]','fi'],['[l] – [u] – [n]','lune'],['[s] – [o] – [l]','sol'],['[r] – [a] – [m]','rame'],['[f] – [i] – [l]','fil'],['[b] – [a] – [t] – [o]','bateau']];
+const PHG=[['si','[s] – [i]'],['or','[o] – [r]'],['sol','[s] – [o] – [l]'],['lune','[l] – [u] – [n]'],['rame','[r] – [a] – [m]'],['moto','[m] – [o] – [t] – [o]'],['tapis','[t] – [a] – [p] – [i]']];
+const PHR=[['bol','[b]','[s]','sol'],['lit','[l]','[n]','nid'],['chat','[ch]','[r]','rat'],['pain','[p]','[m]','main'],['poule','[p]','[m]','moule'],['four','[f]','[t]','tour'],['pomme','[p]','[g]','gomme']];
+// Lien sons – lettres
+const SL1=['a','i','o','u','é','s','f','l','r','m','v','z','n','j'];
+const SL2=[['[a]','âne','a',['a','o','i','u']],['[i]','île','i',['e','i','u','a']],['[o]','orange','o',['o','a','u','e']],['[s]','serpent','s',['s','z','f','c']],['[f]','fusée','f',['v','f','t','l']],['[l]','lune','l',['i','l','t','r']],['[r]','rat','r',['r','n','m','l']],['[m]','maman','m',['n','m','u','w']],['[v]','vache','v',['f','u','v','w']],['[z]','zèbre','z',['s','z','x','r']]];
+const ENC={gs:['la','mi','fo','ru','sa','ami','vélo','moto','lavabo','domino'],cp:['pla','tri','bro','ol','ar','lomi','vuta','plodi','trimo','bralu']};
+// Mémoire phonologique (repère complémentaire) : mots inventés de plus en plus longs
+const REP=['bo','tafi','lomu','kitapo','soribu','malikoté','pafoluni','tomirakéla'];
+const niv2=()=>reglages.version==='cp'?'cp':'gs';
+const emo=(q,dire,bonne,ch,label)=>({label,q:q+' — '+ch.map(c=>c[1]).join(', '),dire,bonne,choix:ordre(ch.map(c=>c[0]))});
+const TOUTES=[
+ {id:'par',groupe:'Discrimination auditive',titre:'Pareil ou différent ?',type:'choix',sorte:'pareil',
+  items:()=>PAIRES.map(([a,b])=>({label:a+' – '+b,bonne:a===b?'Pareil':'Différent',choix:['Pareil','Différent'],dire:a+' … '+b})),
+  consigne:"Dites les deux mots à l'élève (maintenez 👁 pour les voir, ou 🔊), en cachant votre bouche. « Est-ce que j'ai dit deux fois le même mot, ou deux mots différents ? » Paires de mots très proches (poule / boule)."},
+ {id:'dsp',groupe:'Discrimination auditive',titre:'Sons proches',type:'choix',sorte:'son',
+  items:()=>DSP.map(([w,s,a])=>{const c=ordre([s,a]);return {label:`${w} : ${c.join(' ou ')}`,q:`Au début de « ${w} », entends-tu ${c[0]} ou ${c[1]} ?`,dire:sd(`Au début de ${w}, entends-tu ${c[0]} ou ${c[1]} ?`),vu:`${w} → ${s}`,bonne:s,choix:c}}),
+  consigne:"« Au début de “fée”, entends-tu [f] ou [v] ? » Prononcez les sons (fff, vvv), pas le nom des lettres. L'élève répond ou montre ; cliquez sur sa réponse. Sons proches : [f]/[v], [s]/[ch], [s]/[z], [ch]/[j], [b]/[p], [d]/[t]."},
+ {id:'sy1',groupe:'Syllabes',titre:'Compter les syllabes',type:'oral',icone:'👏',
+  items:()=>SY1.map(([w,att])=>({q:'Combien de syllabes dans',w,att})),
+  consigne:"À l'oral. Maintenez 👁 pour voir le mot et la réponse, dites le mot ou faites-le écouter 🔊. « Combien de syllabes dans… ? » L'élève peut frapper dans ses mains. Les mots vont de 1 à 5 syllabes."},
+ {id:'syf',groupe:'Syllabes',titre:'Fusionner des syllabes',type:'oral',icone:'👂',
+  items:()=>SYF.map(([s,w])=>({q:"Quel mot entends-tu ?",w:s,att:w,dire:s.replace(/ – /g,' … '),vu:`${s}  →  ${w}`})),
+  consigne:"À l'oral. Dites les syllabes séparées d'une petite pause : « mo … to : quel mot entends-tu ? » → moto. Exemple avant de commencer : « ca … deau » → cadeau."},
+ {id:'sy2',groupe:'Syllabes',titre:'Enlever la première syllabe',type:'oral',icone:'👂',
+  items:()=>SY2.map(([w,att])=>({q:'Dis le mot sans la première syllabe :',w,att})),
+  consigne:"À l'oral. « Dis le mot sans la première syllabe : lapin → pin. » Donnez cet exemple avant de commencer."},
+ {id:'sy3',groupe:'Syllabes',titre:'Enlever la dernière syllabe',type:'oral',icone:'👂',
+  items:()=>SY3.map(([w,att])=>({q:'Dis le mot sans la dernière syllabe :',w,att})),
+  consigne:"À l'oral. « Dis le mot sans la dernière syllabe : moto → mo. » Donnez cet exemple avant de commencer."},
+ {id:'syi',groupe:'Syllabes',titre:'Inverser les syllabes',type:'oral',icone:'🔄',
+  items:()=>SYI.map(([w,att])=>({q:'Dis les syllabes à l\'envers :',w,att})),
+  consigne:"À l'oral. « Dis le mot à l'envers, en commençant par la fin : radis → disra. » Le mot obtenu n'existe pas, c'est normal. Donnez l'exemple avant de commencer."},
+ {id:'sys',groupe:'Syllabes',titre:'Remplacer une syllabe',type:'oral',icone:'🔁',
+  items:()=>SYS.map(([w,a,b,att])=>({q:'Remplace une syllabe :',w,att,dire:`Dans ${w}, remplace ${a} par ${b}.`,vu:`« ${w} » : ${a} → ${b}  →  ${att}`})),
+  consigne:"À l'oral. « Dans “bateau”, remplace “ba” par “ga” : quel mot entends-tu ? » → gâteau. Chaque fois, on obtient un vrai mot."},
+ {id:'syc',groupe:'Syllabes',titre:'Même syllabe au début',type:'choix',sorte:'emoji',
+  items:()=>SYC.map(([w,b,ch])=>emo(`Quel mot commence comme « ${w} » ?`,`Quel mot commence comme ${w} ? ${ch.map(c=>c[1]).join(', ')} ?`,b,ch,`${w} : ${ch.map(c=>c[1]).join(', ')}`)),
+  consigne:"Dites le mot modèle puis le nom des trois images (🔊 ou à voix haute) : « Quel mot commence comme “chapeau” : chat, chien ou pomme ? » L'élève montre l'image ; cliquez dessus. Les noms des images sont dans la question à lire (maintenez 🔊)."},
+ {id:'ri1',groupe:'Rimes',titre:'Ça rime ?',type:'choix',sorte:'rime',
+  items:()=>RI1.map(([a,b,r])=>({label:a+' – '+b,bonne:r?'Ça rime':'Ça ne rime pas',choix:['Ça rime','Ça ne rime pas'],dire:a+' … '+b})),
+  consigne:"Dites les deux mots (maintenez 👁, ou 🔊). « Est-ce que ces deux mots finissent pareil, est-ce qu'ils riment ? » Exemple : « bateau – gâteau : ça rime ». Attention aux pièges : tortue – tomate commencent pareil mais ne riment pas."},
+ {id:'ri2',groupe:'Rimes',titre:'Trouver le mot qui rime',type:'choix',sorte:'emoji',
+  items:()=>RI2.map(([w,b,ch])=>emo(`Quel mot rime avec « ${w} » ?`,`Quel mot rime avec ${w} ? ${ch.map(c=>c[1]).join(', ')} ?`,b,ch,`${w} : ${ch.map(c=>c[1]).join(', ')}`)),
+  consigne:"Dites le mot puis le nom des trois images : « Quel mot rime avec “chat” : chien, rat ou hibou ? » L'élève montre l'image ; cliquez dessus."},
+ {id:'ri3',groupe:'Rimes',titre:'Produire une rime',type:'oral',icone:'🎵',
+  items:()=>RI3.map(([w,ex])=>({q:'Trouve un mot qui rime avec',w,att:ex,vu:`${w}  →  ex. : ${ex}`})),
+  consigne:"À l'oral. « Trouve un mot qui finit comme “pain”. » Comptez juste tout mot qui rime, même inventé (pain → « tain » : juste, mais notez-le). Exemple : « bateau → gâteau »."},
+ {id:'ph0',groupe:'Phonèmes',titre:'Le son commun',type:'oral',icone:'👂',
+  items:()=>PH0.map(([ws,att])=>({q:'Quel son entends-tu dans tous ces mots :',w:ws,att,dire:ws.replace(/ – /g,' … ')})),
+  consigne:"À l'oral. « Écoute : sac … sapin … sucre. Quel son entends-tu dans tous ces mots ? » → [s]. Le son est attendu (sss), pas le nom de la lettre (« èsse »). Les deux derniers items : son commun à la fin ou au milieu du mot."},
+ {id:'ph1',groupe:'Phonèmes',titre:'Premier son',type:'oral',icone:'👂',
+  items:()=>PH1.map(([w,att])=>({q:'Quel est le premier son de',w,att})),
+  consigne:"À l'oral. « Quel est le premier son que tu entends dans… ? » Le son est attendu, pas le nom de la lettre (moto → [m] « mmm », pas « èm »). D'abord des voyelles et des consonnes qu'on peut prolonger, puis [ch] et [p]."},
+ {id:'ph2',groupe:'Phonèmes',titre:'Dernier son',type:'oral',icone:'👂',
+  items:()=>PH2.map(([w,att])=>({q:'Quel est le dernier son de',w,att})),
+  consigne:"À l'oral. « Quel est le dernier son que tu entends dans… ? » (bol → [l]). Le e final ne s'entend pas : tasse → [s]."},
+ {id:'phl',groupe:'Phonèmes',titre:'Où est le son ?',type:'choix',sorte:'son',
+  items:()=>PHL.map(([s,w,b])=>({label:`${s} dans ${w}`,q:`Où entends-tu ${s} dans « ${w} » ?`,dire:sd(`Où entends-tu ${s} dans ${w} ?`),vu:`${s} dans ${w} → ${b.toLowerCase()}`,bonne:b,choix:['Au début','Au milieu','À la fin']})),
+  consigne:"« Où entends-tu [r] dans “carotte” : au début, au milieu ou à la fin ? » Prononcez le son (rrr). L'élève répond ou montre ; cliquez sur sa réponse."},
+ {id:'phi',groupe:'Phonèmes',titre:'L\'intrus',type:'choix',sorte:'emoji',
+  items:()=>PHI.map(([s,b,ch])=>emo('Lequel ne commence pas par le même son ?',`Écoute : ${ch.map(c=>c[1]).join(', ')}. Lequel ne commence pas par le même son ?`,b,ch,`${ch.map(c=>c[1]).join(', ')} (son ${s})`)),
+  consigne:"Dites le nom des trois images : « soleil, serpent, lune : lequel ne commence pas par le même son ? » L'élève montre l'intrus ; cliquez dessus. Les derniers items opposent des sons proches ([ch]/[s], [v]/[f])."},
+ {id:'phn',groupe:'Phonèmes',titre:'Compter les sons',type:'oral',icone:'🔢',
+  items:()=>PHN.map(([w,att])=>({q:'Combien de sons entends-tu dans',w,att})),
+  consigne:"À l'oral. « Combien de sons entends-tu dans “sol” ? » → 3 : [s] [o] [l]. Les sons, pas les lettres (eau → 1 son). L'élève peut lever un doigt par son. Exemple avant : « si » → 2."},
+ {id:'phs',groupe:'Phonèmes',titre:'Enlever le premier son',type:'oral',icone:'👂',
+  items:()=>PHS.map(([w,s,att])=>({q:'Enlève le premier son :',w,att,dire:sd(`Dis ${w} sans ${s}.`),vu:`${w} sans ${s}  →  ${att}`})),
+  consigne:"À l'oral. « Dis “sac” sans [s]. » → « ac ». Prononcez le son (sss). Exemple avant de commencer : « lit sans [l] → i »."},
+ {id:'phf',groupe:'Phonèmes',titre:'Fusionner des sons',type:'oral',icone:'🧩',
+  items:()=>PHF.map(([s,att])=>({q:'Quel mot entends-tu ?',w:s,att,dire:sd(s.replace(/ – /g,' … ')),vu:`${s}  →  ${att}`})),
+  consigne:"À l'oral. Dites les sons un par un, séparés d'une petite pause : « [s] … [o] … [l] : quel mot entends-tu ? » → sol. Exemple avant : « [m] … [a] » → ma."},
+ {id:'phg',groupe:'Phonèmes',titre:'Dire tous les sons d\'un mot',type:'oral',icone:'✂️',
+  items:()=>PHG.map(([w,att])=>({q:'Dis tous les sons de',w,att})),
+  consigne:"À l'oral. « Dis-moi tous les sons de “sol”, un par un. » → [s] [o] [l]. Comptez juste si tous les sons sont dits dans l'ordre ; une segmentation en syllabes (« mo-to ») est une erreur à noter."},
+ {id:'phr',groupe:'Phonèmes',titre:'Remplacer un son',type:'oral',icone:'🔁',
+  items:()=>PHR.map(([w,a,b,att])=>({q:'Remplace un son :',w,att,dire:sd(`Dans ${w}, remplace ${a} par ${b}.`),vu:`« ${w} » : ${a} → ${b}  →  ${att}`})),
+  consigne:"À l'oral. « Dans “bol”, remplace [b] par [s] : quel mot entends-tu ? » → sol. Chaque fois, on obtient un vrai mot."},
+ {id:'sl1',groupe:'Lien sons – lettres',titre:'Le son des lettres',type:'lire',taille:'xl',
+  items:()=>SL1.slice(),
+  consigne:"Montrez l'écran : « Quel son fait cette lettre ? » Le son est attendu (s → sss), pas le nom de la lettre ; si l'élève donne le nom, demandez « Et quel son fait-elle ? ». Voyelles et consonnes qu'on peut prolonger (le programme de maternelle exclut les occlusives p, b, t, d, k, g)."},
+ {id:'sl2',groupe:'Lien sons – lettres',titre:'Quelle lettre fait ce son ?',type:'choix',sorte:'lettre',
+  items:()=>SL2.map(([s,w,b,ch])=>({label:`${s} comme dans ${w}`,q:`Montre la lettre qui fait ${s}, comme dans « ${w} ».`,dire:sd(`Montre la lettre qui fait ${s}, comme dans ${w}.`),vu:`${s} (${w}) → ${b}`,bonne:b,choix:ordre(ch)})),
+  consigne:"« Montre-moi la lettre qui fait le son [s], comme dans “serpent”. » Prononcez le son (sss). L'élève montre la lettre ; cliquez dessus."},
+ {id:'enc',groupe:'Lien sons – lettres',titre:'Encoder des syllabes et des mots',type:'oral',icone:'✏️',question:"Écris ce que tu entends sur ta feuille.",
+  items:()=>ENC[niv2()].map(w=>({w,att:w})),
+  get consigne(){return niv2()==='cp'?"Dites la syllabe ou le mot inventé (maintenez 👁, ou 🔊) : « Écris ce que tu entends. » Syllabes à deux consonnes (pla, tri), syllabes inversées (ol, ar), puis mots inventés. Comptez juste une écriture qui se lit comme le mot dit (lomi, laumi) ; notez son écriture dans la case. « ⌨️ Sur l'écran » : l'ordinateur ne compte juste que l'écriture la plus simple."
+   :"Dites la syllabe ou le mot (maintenez 👁, ou 🔊) : « Écris ce que tu entends. » Syllabes simples puis mots transparents (sans double consonne ni lettre muette). Comptez juste une écriture qui se lit comme le mot dit ; notez son écriture dans la case. « ⌨️ Sur l'écran » : l'élève écrit au clavier, l'ordinateur corrige tout seul (les accents comptent : vélo)."}},
+ {id:'rep',groupe:'Mémoire phonologique',titre:'Répéter des mots inventés',type:'oral',icone:'🦜',
+  items:()=>REP.map(w=>({q:'Répète après moi :',w,att:w})),
+  consigne:"À l'oral. « Je vais dire des mots qui n'existent pas. Répète-les exactement. » Dites chaque mot une seule fois, de face, en articulant. Les mots vont de 1 à 5 syllabes."}
+];
+
+const AVERT="Ce bilan s'appuie sur les programmes officiels de l'école en France (Éducation nationale, programmes 2025), mais il n'a aucune valeur officielle ni mesurable : c'est un simple outil d'observation proposé par le site Toujours cap ! (toujourscap.com).";
+const PERIODES={debut:'début d\'année',milieu:'milieu d\'année',fin:'fin d\'année'};
+// Moment proposé d'après la date : sept.–déc. début, janv.–mars milieu, avril–août fin.
+const periodeAuto=(d=new Date())=>{const m=d.getMonth()+1;return m>=9?'debut':m<=3?'milieu':'fin'};
+// Une évaluation par niveau : en début d'année, on évalue les attendus du niveau précédent.
+const VERSIONS_L={
+ ms:{lab:'attendus de début de GS (objectifs « à partir de 4 ans »)',ids:['par','sy1','syf','sy2','syc','ri1','ri2','ph1','rep']},
+ gs:{lab:'attendus de fin de GS',ids:['par','dsp','sy1','syf','sy2','sy3','syi','sys','syc','ri1','ri2','ri3','ph0','ph1','ph2','phl','phi','sl1','sl2','enc','rep']},
+ cp:{lab:'attendus de fin de CP',ids:['dsp','syi','sys','ri3','ph2','phl','phn','phs','phf','phg','phr','enc','rep']}};
+const versionDeL=(c,p)=>({GS:p==='debut'?'ms':'gs',CP:p==='debut'?'gs':'cp',CE1:'cp',Autre:'gs'})[c]||'';
+let EPREUVES=TOUTES;
+function choisirVersion(){const v=versionDeL(reglages.classe,reglages.periode);reglages.version=v;EPREUVES=v?VERSIONS_L[v].ids.map(id=>TOUTES.find(e=>e.id===id)):TOUTES;reglages.choisies=EPREUVES.map(e=>e.id)}
+let reglages={mode:'adulte',prenom:'',classe:'',periode:periodeAuto(),date:new Date().toISOString().slice(0,10),aleatoire:false,duree:500,uneMinute:true,texteDabord:false,choisies:EPREUVES.map(e=>e.id)};
+// Pas de texte à lire dans ce bilan (fonctions communes avec le bilan de lecture).
+const texteDabordPossible=()=>false;
+const texteOrient=()=>'';
+const TEXTE_SUIVANT={};
+const TYPES_ERR=[];
+const REP_V={};
+const repFluence=()=>0,labRep=()=>'';
+let R=null, resultats={}, timers=[], onKey=null, bilanEnregistre=false, envoye=false, passation='';
+
+function ordre(a){return reglages.aleatoire?melange(a):a.slice()}
+
+/* ---------- Outils ---------- */
+function stopTimers(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
+/* ---------- Mode autonomie : l'élève passe le bilan seul (Google Chrome : voix de l'ordinateur + micro) ---------- */
+const RECO=window.SpeechRecognition||window.webkitSpeechRecognition;
+const auto=()=>reglages.mode==='auto';
+const sansAccent=s=>String(s).toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const normer=s=>sansAccent(s).replace(/[^a-z0-9]+/g,' ').trim();
+const colle=s=>normer(s).replace(/ /g,'');
+let reco=null;
+function arreterReco(){if(reco){const r=reco;reco=null;try{r.onend=null;r.onresult=null;r.abort()}catch(e){}}}
+// Réponse orale courte : renvoie toutes les transcriptions proposées par Chrome.
+function ecouter(fin,pendant){
+ arreterReco();let alts=[],fait=false;
+ const r=new RECO();reco=r;r.lang='fr-FR';r.maxAlternatives=5;r.interimResults=true;r.continuous=false;
+ r.onresult=e=>{const res=e.results[e.results.length-1];if(pendant)pendant(res[0].transcript);if(res.isFinal)alts=[...res].map(a=>a.transcript)};
+ r.onerror=()=>{};
+ r.onend=()=>{if(fait)return;fait=true;if(reco===r)reco=null;fin(alts)};
+ try{r.start()}catch(e){fait=true;reco=null;fin([])}
+ timers.push(setTimeout(()=>{try{r.stop()}catch(e){}},8000));
+}
+function barreEleve(){
+ const ep=R.ep,n=R.items?R.items.length:0;
+ return `<div class="barre"><span><b>${ep.titre}</b></span><span><button class="b petit" id="stopEpE" title="Arrêter cet exercice et passer au suivant">⏭ Exercice suivant</button> ${ep.temps?`<span class="chrono" id="chr">${duree(Math.max(0,Math.ceil((R.fin-Date.now())/1000)))}</span>`:`${Math.min(R.k+1,n)} / ${n}`}</span></div>
+ <div class="prog"><i style="width:${ep.temps?100-Math.max(0,R.fin-Date.now())/(ep.temps*10):n?R.k/n*100:0}%"></i></div>`;
+}
+// Écran de l'élève : sp = {html, parle, jouer, saisie:'pave'|'texte'|'voix'|'choix', choix, juste(réponse)}
+function ecranEleve(sp,noter){
+ const zone=sp.saisie==='pave'?`<div class="ecran-nb" id="nbE"></div><div class="pave" id="pave">${[1,2,3,4,5,6,7,8,9].map(c=>`<button data-c="${c}">${c}</button>`).join('')}<button class="eff" data-c="x">⌫</button><button data-c="0">0</button><button class="val" data-c="ok" disabled>✔</button></div>`
+  :sp.saisie==='texte'?`<div class="saisie"><input id="txtE" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Écris ici"><button class="b ok" id="okE">✔</button></div>`
+  :sp.saisie==='voix'?`<div class="micro"><button class="b prim gros" id="micE">🎤 Appuie et dis-le</button><div class="entendu" id="entE"></div></div>`
+  :`<div class="choix" id="choixE">${sp.choix.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+ app.innerHTML=barre()+`<div class="scene eleve">${sp.html}${zone}</div>
+ <div class="adulte eleve-bas">${sp.parle?'<button class="b" id="reec">🔊 Réécouter</button>':''}<button class="b" id="nsp">🤷 Je ne sais pas</button></div>`;
+ const parler=()=>{if(!sp.parle)return;sp.jouer?jouer(sp.parle):dire(sp.parle)};
+ if(sp.parle){timers.push(setTimeout(parler,350));$('#reec').onclick=parler}
+ let fini=false;
+ const fin=(v,rep)=>{if(fini)return;fini=true;arreterReco();$('.scene').classList.add('merci');timers.push(setTimeout(()=>noter(v,rep),450))};
+ $('#nsp').onclick=()=>fin('ko','(ne sait pas)');
+ onKey=null;
+ if(sp.saisie==='pave'){let s='';const aff=$('#nbE'),bv=$('#pave .val');const maj=()=>{aff.textContent=s;bv.disabled=!s};
+  const t=c=>{if(fini)return;if(c==='x')s=s.slice(0,-1);else if(c==='ok'){if(s)fin(sp.juste(s)?'ok':'ko',s);return}else if(s.length<5)s+=c;maj()};
+  $$('#pave button').forEach(b=>b.onclick=()=>t(b.dataset.c));
+  onKey=e=>{if(/^\d$/.test(e.key))t(e.key);else if(e.key==='Backspace'){e.preventDefault();t('x')}else if(e.key==='Enter'){e.preventDefault();t('ok')}}}
+ else if(sp.saisie==='texte'){const i=$('#txtE');const ok=()=>{const v=i.value.trim();if(v)fin(sp.juste(v)?'ok':'ko',v)};
+  $('#okE').onclick=ok;i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ok()}});timers.push(setTimeout(()=>i.focus(),60))}
+ else if(sp.saisie==='choix')$$('#choixE button').forEach(b=>b.onclick=()=>{b.classList.add('pris');fin(sp.juste(b.dataset.c)?'ok':'ko',b.dataset.c)});
+ else{let essai=0;const bm=$('#micE'),ent=$('#entE');
+  // Deux essais : réussi au 2ᵉ = « hésitant » (compté juste).
+  bm.onclick=()=>{if(fini||reco)return;try{speechSynthesis.cancel()}catch(e){}bm.classList.add('ecoute');bm.textContent='👂 J\'écoute…';ent.textContent='';
+   ecouter(alts=>{bm.classList.remove('ecoute');bm.textContent='🎤 Appuie et dis-le';if(fini)return;
+    if(alts.length&&sp.juste(alts))return fin(essai?'hes':'ok',alts[0]);
+    essai++;if(essai>=2)return fin('ko',alts[0]||'(rien entendu)');
+    ent.textContent=alts.length?'Recommence encore une fois, bien fort.':'Je n\'ai rien entendu. Appuie encore sur le micro.'},t=>{ent.textContent=t})}}
+}
+function introEleve(ep,texte,go){
+ app.innerHTML=`<div class="carte eleve-intro">${R.dejaAcquis?'<p class="acquis-msg">✅ Bravo !</p>':''}<p class="note" style="margin:0">Épreuve ${R.i+1} sur ${R.liste.length}</p><h2>${esc(ep.titre)}</h2><p class="dit">${esc(texte)}</p>
+ <div class="actions"><button class="b" id="reec">🔊 Réécouter</button><button class="b prim gros" id="start">▶ C'est parti !</button></div></div>`;
+ R.dejaAcquis='';
+ timers.push(setTimeout(()=>dire(texte),300));$('#reec').onclick=()=>dire(texte);
+ $('#start').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}go()};
+ onKey=e=>{if(e.key==='Enter'){e.preventDefault();$('#start').click()}};
+}
+function finEleve(){
+ R.finVu=true;stopTimers();onKey=null;arreterReco();
+ app.innerHTML=`<div class="carte eleve-intro" style="text-align:center"><div style="font-size:90px;line-height:1.1">🎉</div><h2>Bravo, tu as terminé !</h2><p class="dit">Appelle ton enseignant.</p>
+ <div class="actions" style="justify-content:center"><button class="b" id="voirB">Bilan (pour l'enseignant)</button></div></div>`;
+ dire('Bravo, tu as terminé ! Appelle ton enseignant.');$('#voirB').onclick=bilan;
+}
+// Choix du mode à l'accueil
+function blocMode(dispo){
+ return `<div class="mode noprint">
+  <label class="${auto()?'':'on'}"><input type="radio" name="mode" value="adulte" ${auto()?'':'checked'}> 👩‍🏫 <b>Avec l'enseignant</b><br><span class="note">L'élève répond à l'oral ou montre, l'enseignant valide chaque réponse.</span></label>
+  <label class="${auto()?'on':''}"><input type="radio" name="mode" value="auto" ${auto()?'checked':''}> 🧒 <b>Élève en autonomie</b> (Chrome, Edge ou Firefox)<br><span class="note">Consignes et questions lues par l'ordinateur ; l'élève touche l'écran, écrit au clavier ou parle au micro. Correction automatique.</span></label>
+ </div>${auto()?`<p class="note avert">${RECO?'':'⚠ Le micro ne fonctionne pas dans ce navigateur : ouvrez le bilan dans <b>Chrome, Edge ou Firefox</b> pour les épreuves à lire à voix haute. '}Autorisez le micro quand le navigateur le demande ; un casque avec micro aide beaucoup en classe. ${dispo?`Les épreuves grisées demandent un adulte (${esc(dispo)}). `:''}Les résultats en autonomie ne comptent pas dans les moyennes du site.</p>`:''}`;
+}
+
+
+/* Autonomie (phonologie) : les manipulations orales demandent une oreille d'adulte. */
+const SANS_AUTO=['syf','sy2','sy3','syi','sys','ri3','ph0','ph1','ph2','phs','phf','phg','phr','sl1','rep'],AU_MICRO=[];
+const dispoAuto=ep=>!SANS_AUTO.includes(ep.id)&&(!AU_MICRO.includes(ep.id)||!!RECO);
+const CONSIGNES_ELEVE={
+ par:"Écoute les deux mots. Est-ce deux fois le même mot, ou deux mots différents ?",
+ dsp:"Écoute bien le début du mot. Quel son entends-tu ? Touche ta réponse.",
+ sy1:"Écoute le mot. Combien de syllabes entends-tu ? Tu peux frapper dans tes mains. Touche le bon nombre.",
+ phn:"Écoute le mot. Combien de sons entends-tu ? Touche le bon nombre.",
+ syc:"Écoute le mot et le nom des trois images. Touche l'image qui commence pareil.",
+ ri1:"Écoute les deux mots. Est-ce qu'ils riment, est-ce qu'ils finissent pareil ?",
+ ri2:"Écoute le mot et le nom des trois images. Touche l'image qui rime avec le mot.",
+ phl:"Écoute le son et le mot. Entends-tu le son au début, au milieu ou à la fin du mot ?",
+ phi:"Écoute le nom des trois images. Touche celle qui ne commence pas par le même son.",
+ sl2:"Écoute le son. Touche la lettre qui fait ce son.",
+ enc:"Écoute, puis écris ce que tu entends avec le clavier. Appuie sur la coche verte pour valider."};
+const consigneEleve=ep=>CONSIGNES_ELEVE[ep.id]||"Écoute bien, puis touche la bonne réponse.";
+function motLu(alts,w){const y=colle(w);return alts.some(a=>{const x=colle(a);return x===y||normer(a).split(' ').some(t=>t===y)})}
+function specLecture(ep,it){
+ if(ep.id==='sy1')return {html:`<div class="question">Combien de syllabes dans ce mot ?</div><div class="stim l">👏</div>`,parle:`Combien de syllabes dans ${it.w} ?`,saisie:'choix',choix:['1','2','3','4','5'],juste:c=>c===it.att};
+ if(ep.id==='phn')return {html:`<div class="question">Combien de sons dans ce mot ?</div><div class="stim l">🔢</div>`,parle:`Combien de sons entends-tu dans ${it.w} ?`,saisie:'choix',choix:['1','2','3','4','5','6'],juste:c=>c===it.att};
+ if(ep.type==='lire')return {html:`<div class="question">Quel son fait cette lettre ?</div><div class="stim ${ep.taille}">${esc(it)}</div>`,saisie:'voix',juste:a=>motLu(a,it)};
+ return {html:`<div class="question">${esc(ep.question.replace('sur ta feuille','avec le clavier'))}</div><div class="stim l">✏️</div>`,parle:it.dire||it.w,jouer:true,saisie:'texte',juste:r=>normer(String(r).replace(/[’‘`]/g,"'"))===normer(it.att||it.w)};
+}
+function ecranHistoire(){
+ const ep=R.ep,ecoute=()=>jouer(ep.histoire,ep.cleHistoire);
+ app.innerHTML=`<div class="carte eleve-intro" style="text-align:center"><div style="font-size:80px;line-height:1.1">🎧</div><h2>Écoute bien l'histoire.</h2>
+ <div class="actions" style="justify-content:center"><button class="b" id="reec">🔊 Réécouter</button><button class="b prim gros" id="ok">J'ai bien écouté →</button></div></div>`;
+ timers.push(setTimeout(ecoute,300));$('#reec').onclick=ecoute;
+ $('#ok').onclick=()=>{try{speechSynthesis.cancel();if(sonEnCours)sonEnCours.pause()}catch(e){}suivant()};
+}
+// Lecture à voix haute écoutée par le micro : les mots dits sont alignés sur le texte (score estimé).
+function aligner(mots,dits){
+ const tok=[];mots.forEach((w,i)=>normer(w).split(' ').filter(Boolean).forEach(t=>tok.push([t,i])));
+ const D=normer(dits.join(' ')).split(' ').filter(Boolean);
+ let p=0;const okT=new Set();
+ D.forEach(d=>{for(let j=p;j<Math.min(tok.length,p+5);j++){const t=tok[j][0];
+  if(t===d||(d.length>=4&&t.length>=4&&d.slice(0,4)===t.slice(0,4))){okT.add(j);p=j+1;break}}});
+ const lus=p?tok[p-1][1]+1:0,err=[];
+ for(let i=0;i<lus;i++){const ks=tok.map((x,k)=>x[1]===i?k:-1).filter(k=>k>=0);if(ks.length&&!ks.every(k=>okT.has(k)))err.push(i)}
+ return {lus,err};
+}
+function ecranTexteAuto(){
+ const ep=R.ep,mots=decouper(ep.texte),limite=reglages.uneMinute?60:600;
+ app.innerHTML=`<div class="barre"><span><b>${ep.titre}</b></span><span class="chrono" id="chr"></span></div>
+ <div class="scene"><div class="texte" id="texte">${mots.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div></div>
+ <div class="adulte eleve-bas" id="ctrl"><button class="b prim gros" id="dem">🎤 Je commence à lire</button></div>`;
+ let dits=[],t0=0,actif=false;
+ const lancer=()=>{const r=new RECO();reco=r;r.lang='fr-FR';r.continuous=true;r.interimResults=false;
+  r.onresult=e=>{for(let i=e.resultIndex||0;i<e.results.length;i++)if(e.results[i].isFinal)dits.push(e.results[i][0].transcript)};
+  r.onerror=()=>{};r.onend=()=>{if(actif&&reco===r)lancer()};try{r.start()}catch(e){}};
+ const finir=()=>{if(!actif)return;actif=false;const sec=Math.min((Date.now()-t0)/1000,limite);stopTimers();
+  try{reco&&reco.stop()}catch(e){}
+  $('#ctrl').innerHTML='<span class="lab">⏳ Un instant…</span>';
+  setTimeout(()=>{arreterReco();const a=aligner(mots,dits),bons=a.lus-a.err.length,mclm=sec?Math.round(bons*60/sec):0;
+   resultats[ep.id]={titre:ep.titre,groupe:ep.groupe,type:'texte',total:mots.length,lus:a.lus,nbErr:a.err.length,sec,mclm,estime:true,motsErr:a.err.map(i=>nettoyer(mots[i]))};
+   $('#ctrl').innerHTML='<span class="lab">👍 Merci !</span>';setTimeout(()=>{R.i++;intro()},900)},1300)};
+ $('#dem').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}actif=true;t0=Date.now();lancer();
+  $('#ctrl').innerHTML='<span class="lab">👂 J\'écoute…</span><button class="b ok gros" id="fini">✅ J\'ai fini</button>';$('#fini').onclick=finir;
+  timers.push(setInterval(()=>{const s=(Date.now()-t0)/1000;if(s>=limite)finir()},250))};
+}
+function lireForm(){reglages.prenom=$('#prenom').value.trim();reglages.classe=$('#classe').value;reglages.periode=$('#periode').value;reglages.aleatoire=$('#alea').checked;reglages.uneMinute=$('#unemin').checked;reglages.duree=+$('#duree').value;if($('#tdab'))reglages.texteDabord=$('#tdab').checked;reglages.choisies=$$('.groupe input.ep:checked').map(c=>c.value)}
+const cle=t=>t.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Voix enregistrée si le fichier existe (/audio/bilan-lecture/<cle>.mp3), sinon voix de l'ordinateur.
+let sonEnCours=null;
+function jouer(t,k){let fait=false;const repli=()=>{if(!fait){fait=true;dire(t)}};try{speechSynthesis.cancel()}catch(e){}
+ try{if(sonEnCours)sonEnCours.pause();const a=new Audio('/audio/bilan-lecture/'+(k||cle(t))+'.mp3');sonEnCours=a;a.onerror=repli;a.play().catch(repli)}catch(e){repli()}}
+function cache(vu){return `<div class="cache noprint"><button class="b" id="voir">👁 Maintenir pour voir</button><span class="mot-cache" id="mot">${esc(vu)}</span><button class="b" id="dire">🔊 Faire écouter</button></div>`}
+function lierCache(t){if(!$('#voir'))return;const v=$('#voir'),m=$('#mot');
+ v.addEventListener('pointerdown',e=>{e.preventDefault();m.classList.add('vu')});['pointerup','pointerleave','pointercancel'].forEach(x=>v.addEventListener(x,()=>m.classList.remove('vu')));
+ $('#dire').onclick=()=>jouer(t)}
+function dire(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function majEntete(){$('#hdrInfo').textContent=[reglages.prenom,reglages.classe,reglages.classe?PERIODES[reglages.periode]:'',dateFr(reglages.date)].filter(Boolean).join(' · ')}
+const API='/api/bilan-phonologie';
+// Syllabes dictées : l'élève écrit sur la feuille (l'adulte valide) ou sur l'écran (correction automatique).
+let surEcranL=(()=>{try{return localStorage.getItem('bilanPhonoSupport')==='ecran'}catch(e){return false}})();
+function dateFr(d){if(!d)return'';const [y,m,j]=d.split('-');return j+'/'+m+'/'+y}
+function duree(s){s=Math.round(s);return s<60?s+' s':Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'}
+document.addEventListener('keydown',e=>{if(onKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))onKey(e)});
+const lireHisto=()=>{try{return JSON.parse(localStorage.getItem('bilanPhonologie')||'[]')}catch(e){return[]}};
+const ecrireHisto=h=>{try{localStorage.setItem('bilanPhonologie',JSON.stringify(h.slice(0,15)))}catch(e){}};
+
+/* ---------- Accueil ---------- */
+function accueil(){
+ stopTimers();onKey=null;R=null;
+ const groupes=[...new Set(EPREUVES.map(e=>e.groupe))];
+ const h=lireHisto();
+ app.innerHTML=`
+ <div class="carte">
+  <h2>1. L'élève</h2>
+  ${blocMode(EPREUVES.filter(e=>!dispoAuto(e)).map(e=>e.titre).join(', '))}
+  <p class="note" style="margin-top:0;color:#a35a00"><b>⚠️ ${AVERT}</b> <button class="b petit noprint" data-annexe>📜 Annexe : en quoi ce bilan correspond aux programmes officiels</button></p>
+  <p class="note" style="margin-top:0">Presque tout se passe à l'oral : l'adulte dit le mot (ou le fait écouter 🔊), l'élève répond ou montre, l'adulte valide. À la fin, seuls le niveau, le moment de l'année et les scores sont enregistrés (anonymement) pour calculer les moyennes du site. Le prénom n'est jamais enregistré. Les épreuves dépendent du niveau et du moment de l'année (programmes 2025 : cycle 1 pour la GS, cycle 2 pour le CP ; en début d'année, ceux du niveau précédent). Dans chaque épreuve, les items vont du plus facile au plus difficile ; après 3 erreurs de suite, l'épreuve s'arrête et on passe à la suivante. On peut aussi arrêter une épreuve à tout moment (⏭).</p>
+  <div class="grille">
+   <label>Niveau <b style="color:var(--rouge)">*</b><br><select id="classe"><option value="">— choisir —</option>${['GS','CP','CE1','Autre'].map(c=>`<option ${c===reglages.classe?'selected':''}>${c}</option>`).join('')}</select></label>
+   <label>Moment du bilan <b style="color:var(--rouge)">*</b><br><select id="periode">${Object.entries(PERIODES).map(([k,l])=>`<option value="${k}" ${k===reglages.periode?'selected':''}>${l[0].toUpperCase()+l.slice(1)}</option>`).join('')}</select></label>
+   <label>Prénom (facultatif)<br><input type="text" id="prenom" value="${esc(reglages.prenom)}" placeholder="affiché, jamais enregistré"></label>
+  </div>
+ </div>
+ <div class="carte">
+  <h2>2. Épreuves — ${reglages.version?VERSIONS_L[reglages.version].lab:'choisissez d\'abord le niveau'}</h2>
+  ${reglages.version?'':'<p class="note">Le bilan s\'adapte au niveau et au moment de l\'année : en début d\'année, il évalue les attendus du niveau précédent.</p>'}
+  <div class="grille">${groupes.map(g=>`<div class="groupe"><h3><label title="Tout cocher ou tout décocher dans ce groupe"><input type="checkbox" class="tg"> ${g}</label></h3>${EPREUVES.filter(e=>e.groupe===g).map(e=>{const non=auto()&&!dispoAuto(e);return `<label class="${non?'indispo':''}"><input type="checkbox" class="ep" value="${e.id}" ${reglages.choisies.includes(e.id)&&!non?'checked':''} ${non?'disabled':''}> ${e.titre}${non?' <span class="note">(adulte)</span>':''}</label>`}).join('')}</div>`).join('')}</div>
+  <div class="actions"><button class="b petit" id="tout">Tout cocher</button><button class="b petit" id="rien">Tout décocher</button></div>
+  <h3>Réglages</h3>
+  <div class="grille">
+   <label><input type="checkbox" id="alea" ${reglages.aleatoire?'checked':''}> Items dans le désordre (casse la progression)</label>
+   <input type="checkbox" id="unemin" checked hidden><select id="duree" hidden><option value="500" selected>500</option></select>
+   <p class="note" style="margin:0">CE1 ou élève plus âgé en difficulté : choisissez « CE1 » ou « Autre » (attendus de fin de CP ou de fin de GS).</p>
+  </div>
+  <div class="actions"><button class="b prim" id="go">▶ Commencer le bilan</button><button class="b" id="docImpr">🖨 Document à imprimer</button></div>
+ </div>
+ ${h.length?`<div class="carte noprint"><h2>Bilans enregistrés sur cet appareil</h2><ul class="histo">${h.map((x,i)=>`<li>${esc(x.titre)} <button class="b petit" data-voir="${i}">Voir</button></li>`).join('')}</ul><button class="b petit" id="effacer">Effacer la liste</button></div>`:''}
+ <p class="note">Conseil : faites passer le bilan dans un endroit calme, en face de l'élève, en articulant. Prononcez les sons (« sss »), jamais le nom des lettres (« èsse »). Pour les sons, cachez votre bouche si l'élève lit sur vos lèvres.</p>`;
+ $$('.mode input').forEach(r=>r.onchange=()=>{const c=reglages.choisies;lireForm();reglages.choisies=[...new Set(reglages.choisies.concat(c))];reglages.mode=r.value;accueil()});
+ // Case du titre d'un groupe : coche ou décoche tout le groupe en un clic
+ const majGroupes=()=>$$('.groupe').forEach(g=>{const e=[...g.querySelectorAll('input.ep')],n=e.filter(c=>c.checked).length,t=g.querySelector('input.tg');t.checked=n===e.length;t.indeterminate=n>0&&n<e.length});
+ $$('.groupe input.tg').forEach(t=>t.onchange=()=>{t.closest('.groupe').querySelectorAll('input.ep:not(:disabled)').forEach(c=>c.checked=t.checked);majGroupes()});
+ $$('.groupe input.ep').forEach(c=>c.onchange=majGroupes);majGroupes();
+ $('#tout').onclick=()=>{$$('.groupe input.ep:not(:disabled)').forEach(c=>c.checked=true);majGroupes()};
+ $('#rien').onclick=()=>{$$('.groupe input.ep').forEach(c=>c.checked=false);majGroupes()};
+ $$('[data-voir]').forEach(b=>b.onclick=()=>modal(h[b.dataset.voir].texte));
+ if($('#effacer'))$('#effacer').onclick=()=>{ecrireHisto([]);accueil()};
+ ['classe','periode'].forEach(id=>$('#'+id).onchange=()=>{lireForm();const v=versionDeL(reglages.classe,reglages.periode);if(v!==reglages.version)choisirVersion();accueil()});
+ $('#docImpr').onclick=documentImprimable;
+ $('#go').onclick=()=>{
+  reglages.prenom=$('#prenom').value.trim();reglages.classe=$('#classe').value;reglages.periode=$('#periode').value;
+  if(!reglages.classe){$('#go').textContent='⚠ Indiquez le niveau';window.scrollTo(0,0);return}
+  reglages.aleatoire=$('#alea').checked;reglages.uneMinute=$('#unemin').checked;reglages.duree=+$('#duree').value;
+  if($('#tdab'))reglages.texteDabord=$('#tdab').checked;
+  reglages.choisies=$$('.groupe input.ep:checked').map(c=>c.value);
+  if(!reglages.choisies.length){$('#go').textContent='Cochez au moins une épreuve';return}
+  majEntete();resultats={};bilanEnregistre=false;envoye=false;passation=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+  R={liste:EPREUVES.filter(e=>reglages.choisies.includes(e.id)&&(!auto()||dispoAuto(e))),i:0,t0:Date.now()};
+  if(reglages.texteDabord&&texteDabordPossible()){const t=TOUTES.find(e=>e.id===texteOrient());if(!auto()||dispoAuto(t)){R.orient=t.id;R.liste=[t].concat(R.liste.filter(e=>e.id!==t.id))}}
+  intro();
+ };
+}
+function modal(txt){
+ const d=document.createElement('div');d.className='modal';
+ d.innerHTML=`<div class="carte"><pre>${esc(txt)}</pre><div class="actions"><button class="b" id="mfermer">Fermer</button></div></div>`;
+ document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.id==='mfermer')d.remove()};
+}
+
+/* ---------- Annexe : correspondance avec les programmes officiels ---------- */
+// Fenêtre ouverte par les boutons [data-annexe] (accueil et bilan). Contenu tiré des programmes de français (BO n° 41 du 31/10/2024).
+const NIV_L={ms:'début GS',gs:'GS',cp:'CP'};
+const ANNEXE=[
+ ['Discrimination auditive',['par','dsp'],[['GS',"« Discriminer auditivement des mots proches (poule / boule / roule / moule) » ; distinguer des sons proches."],['CP',"Consolidation pour les élèves fragiles : les confusions de sons proches ([f]/[v], [s]/[ch]) gênent le décodage et l'encodage."]]],
+ ['Syllabes',['sy1','syf','sy2','sy3','syi','sys','syc'],[['Début GS',"« Scander et dénombrer les syllabes » d'un mot, sans support écrit ; premières manipulations (ajouter, supprimer, fusionner)."],['GS',"« Supprimer, ajouter, remplacer, inverser, substituer et fusionner les syllabes d'un mot »."],['CP',"Acquis attendu de la maternelle, consolidé au CP surtout pour les élèves fragiles ; « segmenter la chaine orale (les mots en syllabes et phonèmes) »."]]],
+ ['Rimes',['ri1','ri2','ri3'],[['GS',"« Repérer et produire des rimes et des assonances »."]]],
+ ['Phonèmes',['ph0','ph1','ph2','phl','phi','phn','phs','phf','phg','phr'],[['Début GS',"Repérer un son qu'on peut prolonger (voyelle, [f], [s]…) au début d'un mot."],['GS',"« Entendre, discriminer et manipuler des phonèmes » : localiser un phonème dans un mot, trouver le son commun à plusieurs mots (intrus : sac / Sacha / cartable), segmenter quelques syllabes en phonèmes."],['CP',"Consolidation de la conscience phonologique « acquise à l'école maternelle » ; en fin d'année, l'élève « segmente la chaine orale (la phrase en mots, les mots en syllabes et phonèmes) ». Les manipulations de phonèmes (supprimer, fusionner, remplacer) sont la base du décodage et de l'encodage."]]],
+ ['Lien sons – lettres',['sl1','sl2','enc'],[['GS',"« Connaître le son des lettres » (sauf les occlusives p, b, t, d, k, g) ; encoder des syllabes connues et des mots transparents (sans double consonne ni lettre muette), avec les correspondances les plus simples (voyelles, s, f, v, z, r, l)."],['CP',"« Encoder des syllabes simples puis des mots selon la progression des CGP » ; 25 à 30 correspondances au milieu de l'année."]]]];
+const ANNEXE_PLUS=[['Mémoire phonologique',['rep'],"Répéter des mots inventés de plus en plus longs : une difficulté peut expliquer des confusions de sons ou un décodage qui « s'essouffle » sur les mots longs. À rapprocher, si besoin, d'un avis orthophonique."]];
+function annexeProgrammes(){
+ const nivs=id=>Object.entries(VERSIONS_L).filter(([v,x])=>x.ids.includes(id)).map(([v])=>NIV_L[v]);
+ const eps=ids=>ids.map(id=>{const e=TOUTES.find(x=>x.id===id);if(!e)return '';const n=nivs(id);return `<li>${esc(e.titre)}${n.length?` <span class="note">(${n.join(', ')})</span>`:''}</li>`}).join('');
+ const actuel=reglages.version?`<p class="avert">Bilan choisi : <b>${esc(VERSIONS_L[reglages.version].lab)}</b>${reglages.classe?` (${esc(reglages.classe)}, ${esc(PERIODES[reglages.periode])})`:''}. En début d'année, ce sont les attendus du niveau précédent qui sont évalués.</p>`:'';
+ const html=`<h2>📜 Annexe — Correspondance avec les programmes officiels</h2>
+ <p><b>Textes de référence</b> : programme du cycle 1 (« Acquérir les habiletés phonologiques et le principe alphabétique », objectifs « à partir de 4 ans » et « à partir de 5 ans ») et programme de français du cycle 2 (CP), publiés au Bulletin officiel n° 41 du 31 octobre 2024, en vigueur depuis la rentrée 2025. Au CP, le programme ne fixe pas d'objectif séparé de conscience phonologique : il en demande la consolidation pour les élèves fragiles et la lie au décodage et à l'encodage. Les mots entre guillemets sont ceux des programmes.</p>
+ ${actuel}
+ <table class="annexe"><tr><th>Domaine</th><th>Épreuves du bilan <span class="note">(niveaux)</span></th><th>Ce que demande le programme</th></tr>
+ ${ANNEXE.map(([g,ids,att,note])=>`<tr><td><b>${esc(g)}</b></td><td><ul>${eps(ids)}</ul></td><td>${att.map(([n,t])=>`<p><b>${n}</b> : ${esc(t)}</p>`).join('')}${note?`<p class="note">${esc(note)}</p>`:''}</td></tr>`).join('')}
+ </table>
+ <h3>Repères complémentaires (hors programme)</h3>
+ <p class="note">Cette épreuve ne correspond pas à un attendu du programme. Elle aide à comprendre l'origine d'une difficulté (aide aux élèves en difficulté).</p>
+ <table class="annexe"><tr><th>Domaine</th><th>Épreuves</th><th>Pourquoi</th></tr>${ANNEXE_PLUS.map(([g,ids,t])=>`<tr><td><b>${esc(g)}</b></td><td><ul>${eps(ids)}</ul></td><td>${esc(t)}</td></tr>`).join('')}</table>
+ <h3>Ce que ce bilan n'évalue pas</h3>
+ <p>Le nom des lettres, la lecture de syllabes, de mots et de textes, la compréhension, le vocabulaire et le langage oral de l'élève (raconter, expliquer) : voyez le <a href="/post/bilan-de-lecture/" target="_blank" rel="noopener">bilan de lecture</a>. Ce bilan ne remplace pas un bilan orthophonique.</p>
+ <p class="note" style="color:#a35a00"><b>⚠️ ${AVERT}</b></p>`;
+ const d=document.createElement('div');d.className='modal';
+ d.innerHTML=`<div class="carte" role="dialog" aria-modal="true" aria-label="Correspondance avec les programmes officiels">${html}<div class="actions"><button class="b" id="mfermer">Fermer</button></div></div>`;
+ document.body.appendChild(d);const fermer=()=>{d.remove();document.removeEventListener('keydown',esc_,true)};
+ const esc_=e=>{if(e.key==='Escape'){e.stopPropagation();fermer()}};document.addEventListener('keydown',esc_,true);
+ d.onclick=e=>{if(e.target===d||e.target.id==='mfermer')fermer()};$('#mfermer').focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-annexe]'))annexeProgrammes()});
+
+/* ---------- Déroulé ---------- */
+function intro(){
+ stopTimers();R.direSuivant=false;
+ if(R.orient&&!R.orientFait&&R.i===1){R.orientFait=true;if(resultats[R.orient])return orientation()}
+ if(R.i>=R.liste.length)return auto()&&!R.finVu?finEleve():bilan();
+ const ep=R.liste[R.i];R.ep=ep;
+ if(auto())return introEleve(ep,consigneEleve(ep),()=>{R.items=ep.type==='texte'?null:ep.items();R.k=0;R.res=[];R.tEp=Date.now();ep.type==='texte'?ecranTexteAuto():ep.histoire?ecranHistoire():suivant()});
+ app.innerHTML=`<div class="barre"><span>Épreuve ${R.i+1} / ${R.liste.length}</span><button class="b petit" id="finBilan">🏁 Aller au bilan</button></div>
+ <div class="carte"><p class="note" style="margin:0">${ep.groupe}</p><h2>${ep.titre}</h2>
+ <div class="consigne"><b>Pour l'adulte :</b> ${ep.consigne}</div>
+ ${ep.histoire?`<div class="consigne">📖 <b>L'histoire</b> <button class="b petit" id="hist">🔊 Faire écouter</button><details><summary>Voir le texte (pour l'adulte)</summary><p>${esc(ep.histoire)}</p></details></div>`:''}
+ <div class="actions"><button class="b prim" id="start">▶ Commencer <kbd>Entrée</kbd></button><button class="b" id="passer">Passer cette épreuve</button></div></div>`;
+ $('#finBilan').onclick=bilan;
+ if($('#hist'))$('#hist').onclick=()=>jouer(ep.histoire,ep.cleHistoire);
+ $('#passer').onclick=()=>{R.i++;intro()};
+ const go=()=>{R.items=ep.type==='texte'?null:ep.items();R.k=0;R.res=[];R.tEp=Date.now();ep.type==='texte'?ecranTexte():suivant()};
+ $('#start').onclick=go;
+ onKey=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+}
+const seuil=n=>Math.min(5,Math.ceil(n*.6));
+function peutPasser(){return reglages.aleatoire&&R.k<R.items.length&&R.res.length>=seuil(R.items.length)&&R.res.every(x=>x.v==='ok')}
+function barre(){
+ if(auto())return barreEleve();
+ const ep=R.ep,n=R.items.length;
+ return `<div class="barre"><span>${ep.groupe} · <b>${ep.titre}</b> — ${Math.min(R.k+1,n)} / ${n}</span>
+ <span>${peutPasser()?`<button class="b ok" id="acquis">⏩ Acquis : niveau supérieur</button> `:''}<button class="b petit" id="stopEp">⏭ Arrêter l'épreuve</button> <button class="b petit" id="finBilan">🏁 Bilan</button></span></div>
+ <div class="prog"><i style="width:${R.k/n*100}%"></i></div>`;
+}
+function lierBarre(){
+ if(!$('#stopEp'))return;
+ $('#stopEp').onclick=()=>finEpreuve();
+ if($('#acquis'))$('#acquis').onclick=()=>{R.anticipe=true;finEpreuve()};
+ $('#finBilan').onclick=()=>{finEpreuve(true)};
+}
+function suivant(){
+ stopTimers();
+ if(R.k>=R.items.length)return finEpreuve();
+ // Ordre progressif : 3 erreurs de suite → on arrête (les items suivants sont plus difficiles)
+ if(!reglages.aleatoire&&R.res.length>=3&&R.res.slice(-3).every(x=>x.v==='ko')){R.arret=true;return finEpreuve()}
+ (R.ep.type==='lire'||R.ep.type==='oral')?ecranLire():ecranChoix();
+}
+function finEpreuve(versBilan){
+ stopTimers();
+ const ep=R.ep;
+ if(ep.type!=='texte'&&R.res.length){
+  const r={titre:ep.titre,groupe:ep.groupe,type:ep.type,prevus:R.items.length,faits:R.res.length,anticipe:!!R.anticipe,arret:!!R.arret,
+   ok:R.res.filter(x=>x.v==='ok').length,hes:R.res.filter(x=>x.v==='hes'),err:R.res.filter(x=>x.v==='ko'),sec:(Date.now()-R.tEp)/1000};
+  if(ep.id==='dmx'){const n=t=>R.res.filter(x=>x.v==='ko'&&x.t===t).length;r.typesD=[['se lit juste (orthographe pas mémorisée)',n('mem')],['ne se lit pas juste (encodage)',n('enc')]].filter(x=>x[1])}
+  resultats[ep.id]=r;
+ }
+ R.anticipe=false;R.arret=false;
+ R.i++;
+ versBilan===true?bilan():intro();
+}
+
+/* ---------- Lecture validée ---------- */
+function ecranLire(){
+ const ep=R.ep,it=R.items[R.k],oral=ep.type==='oral';
+ if(auto())return ecranEleve(specLecture(ep,it),(v,rep)=>{R.res.push({item:oral?it.w:it,v,rep:v==='ok'?'':rep});R.k++;suivant()});
+ const dictee=ep.id==='enc',ecran=dictee&&surEcranL,unite='ce';
+ const support=dictee?`<div class="support noprint"><button data-s="feuille" class="${ecran?'':'on'}">📝 Sur la feuille</button><button data-s="ecran" class="${ecran?'on':''}">⌨️ Sur l'écran</button></div>`:'';
+ const saisie=ecran?`<div class="question">Écris ce que tu entends.</div><div><input type="text" id="saisieS" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="écris ici…" style="font-size:min(9vw,44px);padding:8px 12px;border-radius:14px;border:3px solid #cfd8e3;width:min(60vw,260px);text-align:center"> <button class="b ok" id="valS">✔</button></div>`:'';
+ app.innerHTML=barre()+(oral?cache(it.vu||(it.w+(it.att&&it.att!==it.w?'  →  '+it.att:'')))+`<div class="scene">${support}${ecran?saisie:`<div class="question">${esc(it.q?(it.q.endsWith(':')?it.q+' « … »':it.q.endsWith('?')?it.q:it.q+' « … » ?'):ep.question||'')}</div><div class="stim l">${ep.icone}</div>`}</div>`:`<div class="scene"><div class="stim ${ep.taille}">${esc(it)}</div></div>`)+(ecran?`
+ <div class="adulte"><span class="lab">Correction automatique :</span> dites la syllabe ou le mot (ou 🔊), l'élève l'écrit puis ✔. <input type="hidden" id="rep">
+  <button class="b petit" id="retour">${R.k?'↶ Retour':'↶ Page précédente'}</button></div>`:`
+ <div class="adulte"><span class="lab">Adulte :</span>
+  <button class="b ok" data-v="ok">✔ Juste<kbd>←</kbd></button>
+  <button class="b hes" data-v="hes">≈ Hésitant / autocorrigé<kbd>↑</kbd></button>
+  ${ep.id==='dmx'?`<button class="b ko" data-v="ko" data-t="mem">✘ Se lit juste (pas mémorisé)<kbd>→</kbd></button><button class="b ko" data-v="ko" data-t="enc">✘ Ne se lit pas juste (encodage)<kbd>↓</kbd></button>`:`<button class="b ko" data-v="ko">✘ Erreur<kbd>→</kbd></button>`}
+  <input type="text" id="rep" placeholder="${ep.icone==='✏️'?"Ce que l'élève a écrit":"Ce que l'élève a dit"} (facultatif)">
+  <button class="b petit" id="retour">${R.k?'↶ Retour':'↶ Page précédente'}</button></div>`);
+ lierBarre();if(oral)lierCache(it.dire||it.w);
+ // Après la validation de l'adulte, le mot (ou la syllabe) suivant est dit tout de suite (🔊 pour répéter).
+ if(oral&&R.direSuivant)timers.push(setTimeout(()=>jouer(it.dire||it.w),400));R.direSuivant=false;
+ const noter=(v,t)=>{R.res.push({item:oral?it.w:it,v,rep:$('#rep').value.trim(),t:t||''});R.k++;R.direSuivant=oral;suivant()};
+ $$('.adulte [data-v]').forEach(b=>b.onclick=()=>noter(b.dataset.v,b.dataset.t));
+ $('#rep').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();noter('ko')}});
+ $('#retour').onclick=()=>{if(R.k){R.k--;R.res.pop();suivant()}else intro()};
+ onKey=e=>{const m={ArrowLeft:'ok',ArrowUp:'hes',ArrowRight:'ko',ArrowDown:ep.id==='dmx'?'ko':''}[e.key];if(m){e.preventDefault();noter(m,ep.id==='dmx'?(e.key==='ArrowDown'?'enc':'mem'):'')}else if(e.key==='Backspace'){e.preventDefault();$('#retour').click()}};
+ $$('.support [data-s]').forEach(b=>b.onclick=()=>{surEcranL=b.dataset.s==='ecran';try{localStorage.setItem('bilanPhonoSupport',surEcranL?'ecran':'feuille')}catch(e){}ecranLire()});
+ if(ecran){
+  // Correction automatique : majuscules et espaces ne comptent pas, les accents oui (fé ≠ fe).
+  let fini=false;const champ=$('#saisieS');setTimeout(()=>champ.focus(),50);
+  const net=x=>String(x).trim().toLowerCase().normalize('NFC').replace(/[’‘`]/g,"'").replace(/\s+/g,'');
+  const valider=()=>{const v=champ.value.trim();if(fini||!v)return;fini=true;champ.disabled=true;const juste=net(v)===net(it.att);
+   R.res.push({item:it.w,v:juste?'ok':'ko',rep:juste?'':v});R.k++;timers.push(setTimeout(()=>{R.direSuivant=true;suivant()},350))};
+  $('#valS').onclick=valider;champ.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();valider()}});onKey=null;
+ }
+}
+
+/* ---------- Choix (visuel, auditif, empan) ---------- */
+function ecranChoix(){
+ const ep=R.ep,it=R.items[R.k];
+ let haut='';
+ const so=ep.sorte;
+ if(so==='visuel')haut=`<div class="modele">${esc(it.label)}</div>`;
+ if(so==='ecritures')haut=`<div class="modele f-${it.mf}">${esc(it.label)}</div>`;
+ if(so==='auditif'||so==='pareil'||so==='rime')haut=cache(so==='auditif'?it.dire:it.label);
+ if(so==='son'||so==='lettre')haut=cache(it.vu||it.dire)+`<div class="question">${esc(it.q)}</div>`;
+ if(so==='emoji')haut=it.q?`<div class="cache noprint"><button class="b" id="dire">🔊 Faire écouter</button>${ep.histoire?`<button class="b" id="hist2">📖 Réécouter l'histoire</button>`:''}</div>${ep.histoire?`<details class="noprint texte-adulte" ${R.txt?'open':''} ontoggle="R.txt=this.open"><summary>Voir le texte de l'histoire (adulte)</summary><p>${esc(ep.histoire)}</p></details>`:''}<div class="question">${esc(it.q)}</div>`:cache(it.dire);
+ if(so==='vf')haut=`<div class="phrase">${esc(it.label)}</div>`;
+ if(so==='comp')haut=`<div class="lecture">${esc(ep.texte)}</div><div class="question">${esc(it.label)}</div>`;
+ const cl={pareil:'mots',rime:'mots',son:'mots',vf:'mots',comp:'phr',emoji:'emo'}[so]||'';
+ const lib=c=>so==='rime'?(c==='Ça rime'?'✔ Ça rime':'✘ Ça ne rime pas'):so==='pareil'?(c==='Pareil'?'= Pareil':'≠ Différent'):so==='vf'?(c==='Vrai'?'✔ Vrai':'✘ Faux'):esc(c);
+ const bout=`<div class="choix ${cl}" id="choix">${it.choix.map((c,i)=>`<button data-c="${esc(c)}" class="${so==='ecritures'?'f-'+it.cf:''}">${lib(c)}<small class="num">${i+1}</small></button>`).join('')}</div>`;
+ app.innerHTML=barre()+`<div class="scene" id="scene">${haut}${ep.sorte==='empan'?'':bout}</div>
+ <div class="adulte"><span class="lab">Adulte :</span><span>${ep.sorte==='empan'?"Cliquez sur « Montrer » quand l'élève regarde l'écran, puis sur la réponse qu'il montre.":"Cliquez sur la réponse que l'élève montre."} <span class="note">(touches 1 à ${it.choix.length})</span></span>
+ <button class="b petit" id="retour">${R.k?'↶ Retour':'↶ Page précédente'}</button></div>`;
+ lierBarre();
+ $('#retour').onclick=()=>{if(R.k){R.k--;R.res.pop();suivant()}else intro()};
+ if(auto()){['#voir','#mot','.texte-adulte'].forEach(x=>{const e=$(x);if(e)e.remove()});if($('#dire'))$('#dire').textContent='🔊 Réécouter';
+  $('.adulte').className='adulte eleve-bas';$('.adulte').innerHTML='<button class="b" id="nsp">🤷 Je ne sais pas</button>'}
+ if($('#voir'))lierCache(it.dire);else if($('#dire'))$('#dire').onclick=()=>jouer(it.dire);
+ const motDit=(so==='auditif'||so==='pareil'||so==='rime'||so==='son'||so==='lettre'||(so==='emoji'&&!it.q))&&!auto();
+ if(motDit&&R.direSuivant)timers.push(setTimeout(()=>jouer(it.dire),400));R.direSuivant=false;
+ if($('#hist2'))$('#hist2').onclick=()=>jouer(ep.histoire,ep.cleHistoire);
+ let fini=false;
+ if(auto()){$('#nsp').onclick=()=>{if(fini)return;fini=true;R.res.push({item:it.label,v:'ko',rep:'(ne sait pas)'});R.k++;suivant()};
+  if(it.dire)timers.push(setTimeout(()=>jouer(it.dire),350));else if(so==='comp')timers.push(setTimeout(()=>dire(it.label),350))}
+ const activer=()=>{
+  $$('#choix button').forEach(b=>b.onclick=()=>repondre(b));
+  onKey=e=>{const n=parseInt(e.key,10);const bs=$$('#choix button');if(n>=1&&n<=bs.length)repondre(bs[n-1]);else if(e.key==='Backspace'){e.preventDefault();$('#retour').click()}};
+ };
+ const repondre=b=>{
+  if(fini)return;fini=true;b.classList.add('pris');
+  const c=b.dataset.c;R.res.push({item:so==='ecritures'?it.label+' → '+it.bonne:it.label,v:c===it.bonne?'ok':'ko',rep:c});
+  timers.push(setTimeout(()=>{R.k++;R.direSuivant=motDit;suivant()},300));
+ };
+ if(ep.sorte!=='empan')return activer();
+ // Empan : montrer, cacher, choisir
+ const sc=$('#scene');
+ sc.innerHTML=`<button class="b prim" id="montrer">${auto()?'👀 Je suis prêt':'👀 Montrer <kbd>Espace</kbd>'}</button>`;
+ const montrer=()=>{
+  onKey=null;
+  sc.innerHTML='';
+  timers.push(setTimeout(()=>{sc.innerHTML=`<div class="stim l">${esc(it.label)}</div>`;
+   timers.push(setTimeout(()=>{sc.innerHTML='';
+    timers.push(setTimeout(()=>{sc.innerHTML=bout;activer()},300));
+   },reglages.duree));
+  },500));
+ };
+ $('#montrer').onclick=montrer;
+ onKey=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();montrer()}else if(e.key==='Backspace'){e.preventDefault();$('#retour').click()}};
+}
+
+/* ---------- Textes (fluence) ---------- */
+function decouper(t){const out=[];t.split(/\s+/).forEach(w=>{if(/[\p{L}\d]/u.test(w))out.push(w);else if(out.length)out[out.length-1]+=' '+w});return out}
+const nettoyer=w=>w.replace(/[^\p{L}'’-]/gu,'');
+function ecranTexte(){
+ const ep=R.ep,mots=decouper(ep.texte);
+ const T={phase:'pret',t0:0,sec:0,err:new Set(),dernier:mots.length-1,types:{},nbManuel:null};
+ app.innerHTML=`<div class="barre"><span>${ep.groupe} · <b>${ep.titre}</b> — ${mots.length} mots</span><span><button class="b petit" id="stopEp">⏭ Passer</button> <button class="b petit" id="finBilan">🏁 Bilan</button></span></div>
+ <div class="scene"><div class="texte" id="texte">${mots.map((w,i)=>`<span data-i="${i}">${esc(w)}</span>`).join(' ')}</div></div>
+ <div class="adulte" id="ctrl"></div>`;
+ $('#stopEp').onclick=()=>{stopTimers();R.i++;intro()};
+ $('#finBilan').onclick=()=>{stopTimers();R.i++;bilan()};
+ const tx=$('#texte');
+ const peindre=()=>{$$('#texte span').forEach(s=>{const i=+s.dataset.i;s.classList.toggle('err',T.err.has(i)&&i<=T.dernier);s.classList.toggle('apres',T.phase==='fin'&&i>T.dernier);s.classList.toggle('dernier',T.phase==='fin'&&i===T.dernier&&T.dernier<mots.length-1)});tx.classList.toggle('choisir',T.phase==='dernier')};
+ tx.onclick=e=>{const s=e.target.closest('span');if(!s)return;const i=+s.dataset.i;
+  if(T.phase==='dernier'){T.dernier=i;T.phase='fin';ctrl()}
+  else if(T.phase==='lecture'||T.phase==='fin'){T.err.has(i)?T.err.delete(i):T.err.add(i);if(T.phase==='fin'){T.nbManuel=null;ctrl()}}
+  peindre()};
+ const arreter=(fin)=>{stopTimers();T.sec=Math.min((Date.now()-T.t0)/1000,reglages.uneMinute?60:1e9);T.phase=fin?'fin':'dernier';if(fin)T.dernier=mots.length-1;ctrl();peindre()};
+ function ctrl(){
+  const c=$('#ctrl');
+  if(T.phase==='pret'){c.innerHTML=`<span class="lab">Adulte :</span><button class="b prim" id="dem">▶ Démarrer le chrono <kbd>Espace</kbd></button><span class="note">${reglages.uneMinute?'Arrêt automatique à 1 minute.':'Sans limite de temps.'}</span>`;
+   $('#dem').onclick=demarrer;onKey=e=>{if(e.key===' '){e.preventDefault();demarrer()}}}
+  else if(T.phase==='lecture'){c.innerHTML=`<span class="chrono" id="chr">0</span><span class="note">Touchez les mots mal lus.</span><button class="b ok" id="fin">✅ Texte terminé <kbd>Espace</kbd></button><button class="b" id="ici">⏹ Arrêter ici</button>`;
+   $('#fin').onclick=()=>arreter(true);$('#ici').onclick=()=>arreter(false);onKey=e=>{if(e.key===' '){e.preventDefault();arreter(true)}}}
+  else if(T.phase==='dernier'){c.innerHTML=`<span class="lab">${T.sec>=60&&reglages.uneMinute?'⏰ 1 minute !':'Arrêt.'}</span><span>Touchez le <b>dernier mot lu</b> par l'élève dans le texte.</span><button class="b petit" id="tout">Il a tout lu</button>`;
+   $('#tout').onclick=()=>{T.dernier=mots.length-1;T.phase='fin';ctrl();peindre()};onKey=null}
+  else{
+   // Fin de lecture : l'enseignant indique le nombre d'erreurs (prérempli avec les mots touchés) et, s'il le peut, leur type.
+   const lus=T.dernier+1,touches=[...T.err].filter(i=>i<=T.dernier).length;
+   const nbE=()=>{const st=Object.values(T.types).reduce((a,b)=>a+b,0);return Math.min(lus,T.nbManuel!=null?T.nbManuel:Math.max(touches,st))};
+   const resume=()=>{const e=nbE(),m=T.sec?Math.round((lus-e)*60/T.sec):0;return `<b>${lus}</b> mots lus · <b>${e}</b> erreur${e>1?'s':''} · ${duree(T.sec)} → <b>${m}</b> mots correctement lus / min`};
+   c.innerHTML=`<div style="flex-basis:100%"><span id="resume">${resume()}</span></div>
+   <div class="fin-err" style="flex-basis:100%">
+    <label><b>Nombre d'erreurs</b> <input type="number" id="nbErr" min="0" max="${lus}" value="${nbE()}" style="width:5em;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #cfc6b4"></label>
+    <span class="note">Prérempli avec les mots touchés dans le texte (touchez encore des mots pour corriger, ou changez le nombre).</span>
+    <div class="types"><b>Types d'erreurs</b> <span class="note">(facultatif : + à chaque erreur de ce type)</span><br>${TYPES_ERR.map(([k,l])=>`<span class="ty"><button class="b petit" data-t="${k}">${esc(l)} <b>${T.types[k]||0}</b></button><button class="b petit" data-m="${k}" title="Enlever une erreur de ce type">−</button></span>`).join('')}</div>
+   </div>
+   <button class="b ok" id="val">Valider et continuer <kbd>Entrée</kbd></button><button class="b petit" id="rec">↺ Recommencer</button>`;
+   const nbIn=$('#nbErr');
+   nbIn.oninput=()=>{const v=parseInt(nbIn.value,10);T.nbManuel=isNaN(v)?null:Math.max(0,v);$('#resume').innerHTML=resume()};
+   nbIn.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();valider()}});
+   $$('.types [data-t]').forEach(b=>b.onclick=()=>{T.types[b.dataset.t]=(T.types[b.dataset.t]||0)+1;ctrl()});
+   $$('.types [data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(T.types[k])T.types[k]--;if(!T.types[k])delete T.types[k];ctrl()});
+   const valider=()=>{const e=nbE(),mclm=T.sec?Math.round((lus-e)*60/T.sec):0;
+    resultats[ep.id]={titre:ep.titre,groupe:ep.groupe,type:'texte',total:mots.length,lus,nbErr:e,sec:T.sec,mclm,
+     types:TYPES_ERR.filter(([k])=>T.types[k]).map(([k,l])=>[l,T.types[k]]),
+     motsErr:[...T.err].filter(i=>i<=T.dernier).sort((a,b)=>a-b).map(i=>nettoyer(mots[i]))};R.i++;intro()};
+   $('#val').onclick=valider;$('#rec').onclick=ecranTexte;onKey=ev=>{if(ev.key==='Enter'){ev.preventDefault();valider()}}}
+ }
+ function demarrer(){T.phase='lecture';T.t0=Date.now();ctrl();
+  timers.push(setInterval(()=>{const s=(Date.now()-T.t0)/1000;const ch=$('#chr');if(ch)ch.textContent=Math.floor(s)+' s';if(reglages.uneMinute&&s>=60)arreter(false)},200))}
+ ctrl();peindre();
+}
+
+/* ---------- Texte d'abord : orientation après la lecture ---------- */
+// Ordre du bilan : celui de la version, les textes ajoutés se placent après leur groupe.
+function idsBilan(){const ids=EPREUVES.map(e=>e.id);
+ Object.keys(resultats).filter(id=>!ids.includes(id)).forEach(id=>{const g=TOUTES.find(e=>e.id===id).groupe;let k=-1;ids.forEach((x,i)=>{if(TOUTES.find(e=>e.id===x).groupe===g)k=i});ids.splice(k<0?ids.length:k+1,0,id)});
+ return ids}
+function proposer(r,tid){
+ const prec=r.lus?Math.round((r.lus-r.nbErr)/r.lus*100):0,complexe=tid!=='ts',rep=repFluence()||30;
+ const assez=r.lus>=Math.min(r.total,30);
+ const niv=prec>=95&&assez?'aise':prec>=85&&assez?'moyen':'diff';
+ const lent=r.mclm<rep*.7;
+ let sauter=[],ajout=[],msg;
+ if(niv==='aise'){
+  sauter=['cmo','sy1','sy2','ph1','ph2','aud','par','vis','ecr','let','vs','ms','dsy','e1','e2'];
+  if(complexe){sauter.push('vc','ts');if(!lent)sauter.push('mc')}
+  if(TEXTE_SUIVANT[tid]&&!(tid==='tc'&&reglages.classe==='CP'))ajout.push(TEXTE_SUIVANT[tid]);
+  if(tid==='ts'&&!complexe)ajout.push('mc');
+  msg=`texte lu avec aisance (${prec} % de mots justes)`+(complexe?' : les sons complexes sont lus, inutile de repasser par la phonologie, les sons et les mots simples':' : les sons simples sont lus ; on vérifie les sons complexes')+(lent?' ; lecture encore lente, la fluence est à travailler':'');
+ }else if(niv==='moyen'){
+  sauter=['cmo','sy1','sy2','ph1','let','vs','e1'];if(complexe)sauter.push('ms');
+  msg=`texte lu avec quelques erreurs (${prec} % de mots justes) : on vérifie les sons et les mots, sans repasser par toute la phonologie`;
+ }else msg=`lecture du texte encore difficile (${prec} % de mots justes${assez?'':`, ${r.lus} mots lus`}) : tout le bilan est proposé, en commençant par les bases`;
+ return {niv,prec,msg,sauter,ajout}}
+function orientation(){
+ const tid=R.orient,r=resultats[tid],P=proposer(r,tid);
+ let pool=R.liste.slice(1);
+ P.ajout.forEach(id=>{const e=TOUTES.find(x=>x.id===id);if(e&&!pool.some(x=>x.id===id)&&!resultats[id]&&(!auto()||dispoAuto(e)))pool.push(e)});
+ // Ordre : celui de la version (les ajouts après leur groupe)
+ const ordreRef=EPREUVES.map(e=>e.id);
+ const pos=e=>{const i=ordreRef.indexOf(e.id);if(i>=0)return i;let k=-1;ordreRef.forEach((x,j)=>{if(TOUTES.find(t=>t.id===x).groupe===e.groupe)k=j});return k+.5};
+ pool.sort((a,b)=>pos(a)-pos(b));
+ R.orientMsg=P.msg;
+ const appliquer=ids=>{R.liste=[R.liste[0]].concat(pool.filter(e=>ids.includes(e.id)));R.nonProposees=pool.filter(e=>!ids.includes(e.id)).map(e=>e.id);R.i=1;intro()};
+ const garder=pool.filter(e=>!P.sauter.includes(e.id)).map(e=>e.id);
+ if(auto())return appliquer(garder);
+ const [nv,cl]=P.niv==='aise'?['Lecture aisée','p-a']:P.niv==='moyen'?['Lecture en cours','p-e']:['Lecture difficile','p-n'];
+ const groupes=[...new Set(pool.map(e=>e.groupe))];
+ app.innerHTML=`<div class="carte"><p class="note" style="margin:0">Texte d'abord</p><h2>📖 Après la lecture du texte</h2>
+ <p><b>${esc(r.titre)}</b> : ${r.lus} mots lus sur ${r.total}, ${r.nbErr} erreur${r.nbErr>1?'s':''} → <b>${r.mclm} mots correctement lus / min</b> ${labRep()?`(${esc(labRep())})`:''} · précision ${P.prec} % <span class="pastille ${cl}">${nv}</span></p>
+ <div class="consigne"><b>Proposition :</b> ${esc(P.msg[0].toUpperCase()+P.msg.slice(1))}.<br>Les épreuves cochées sont proposées pour la suite ; vous pouvez en cocher ou en décocher.</div>
+ ${pool.length?`<div class="grille">${groupes.map(g=>`<div class="groupe"><h3>${esc(g)}</h3>${pool.filter(e=>e.groupe===g).map(e=>`<label><input type="checkbox" class="or" value="${e.id}" ${garder.includes(e.id)?'checked':''}> ${esc(e.titre)}${garder.includes(e.id)?(P.ajout.includes(e.id)?' <span class="note">(ajoutée)</span>':''):' <span class="note">(pas nécessaire)</span>'}</label>`).join('')}</div>`).join('')}</div>
+ <div class="actions"><button class="b petit" id="orTout">Tout cocher</button><button class="b petit" id="orProp">↺ Revenir à la proposition</button></div>`:'<p class="note">Aucune autre épreuve n\'était cochée.</p>'}
+ <div class="actions"><button class="b prim" id="orGo">▶ Continuer <kbd>Entrée</kbd></button><button class="b" id="orBilan">🏁 Aller au bilan</button></div></div>`;
+ const lire=()=>$$('input.or:checked').map(c=>c.value);
+ if($('#orTout'))$('#orTout').onclick=()=>$$('input.or').forEach(c=>c.checked=true);
+ if($('#orProp'))$('#orProp').onclick=()=>$$('input.or').forEach(c=>c.checked=garder.includes(c.value));
+ $('#orGo').onclick=()=>appliquer(lire());
+ $('#orBilan').onclick=()=>{R.nonProposees=[];R.liste=[R.liste[0]];R.i=1;bilan()};
+ onKey=e=>{if(e.key==='Enter'){e.preventDefault();appliquer(lire())}};
+}
+
+/* ---------- Bilan ---------- */
+function niveau(p){return p>=80?['Acquis','p-a']:p>=50?['En cours','p-e']:['Non acquis','p-n']}
+function bilan(){
+ stopTimers();onKey=null;
+ const ids=idsBilan().filter(id=>resultats[id]);
+ const rep=repFluence();
+ const items=[],texteL=[];
+ const age=PERIODES[reglages.periode];
+ const titreAnon=`Bilan de phonologie — ${reglages.classe} — ${age} — ${dateFr(reglages.date)}`;
+ const titre=reglages.prenom?`Bilan de phonologie — ${reglages.prenom} (${reglages.classe}, ${age}) — ${dateFr(reglages.date)}`:titreAnon;
+ texteL.push('TITRE',auto()?'Passation en autonomie (correction automatique, à vérifier).':'');
+ ids.forEach(id=>{
+  const r=resultats[id];
+  if(r.type==='texte'){
+   const prec=r.lus?Math.round((r.lus-r.nbErr)/r.lus*100):0;
+   const [nv,cl]=rep?(r.mclm>=rep?['Atteint','p-a']:r.mclm>=rep*.7?['Proche','p-e']:['En dessous','p-n']):niveau(prec);
+   const det=`${r.lus} mots lus sur ${r.total}, ${r.nbErr} erreur${r.nbErr>1?'s':''}, ${duree(r.sec)}${r.estime?' (estimé au micro)':''}${rep?` · repère : ${esc(labRep())}`:''} · précision ${prec} %`+(r.types&&r.types.length?`<br>Types d'erreurs : ${esc(r.types.map(([l,n])=>l+' × '+n).join(' ; '))}`:'')+(r.motsErr.length?`<br>Mots mal lus : ${esc(r.motsErr.join(', '))}`:'');
+   items.push({id,groupe:r.groupe,titre:r.titre,score:`<b>${r.mclm} mots correctement lus par minute</b>`,nv,cl,det,detTxt:`${r.lus}/${r.total} mots lus, ${r.nbErr} erreur(s), ${duree(r.sec)}${r.estime?' (estimé au micro)':''}${rep?`, repère : ${labRep()}`:''}, précision ${prec} %.`+(r.types&&r.types.length?` Types d'erreurs : ${r.types.map(([l,n])=>l+' × '+n).join(' ; ')}.`:'')+(r.motsErr.length?` Mots mal lus : ${r.motsErr.join(', ')}.`:'')});
+  }else{
+   const juste=r.ok+r.hes.length,sur=r.arret?r.prevus:r.faits,p=Math.round(juste/sur*100),[nv,cl]=niveau(p);
+   const errTxt=r.err.map(x=>x.rep&&x.rep!==x.item?`${x.item} (→ ${x.rep})`:x.item).join(', ');
+   const hesTxt=r.hes.map(x=>x.item).join(', ');
+   const det=[r.arret?`⛔ Arrêtée après 3 erreurs de suite (item ${r.faits} sur ${r.prevus}) : les items suivants, plus difficiles, sont comptés non réussis.`:r.anticipe?`⏩ Acquis rapidement : ${r.faits} premiers items réussis sur ${r.prevus}, épreuve écourtée.`:r.faits<r.prevus?`Arrêtée après ${r.faits} items sur ${r.prevus}.`:'',errTxt?`Erreurs : ${esc(errTxt)}`:'Aucune erreur.',hesTxt?`Hésitations : ${esc(hesTxt)}`:'',r.typesD&&r.typesD.length?`Types d'erreurs : ${esc(r.typesD.map(([l,n])=>l+' × '+n).join(' ; '))}`:'',r.type==='lire'?`<span class="note">Durée : ${duree(r.sec)}</span>`:''].filter(Boolean).join('<br>');
+   items.push({id,groupe:r.groupe,titre:r.titre,score:`${juste} réussi${juste>1?'s':''} sur ${sur} (${p} %)`,nv,cl,det,detTxt:(r.arret?`Arrêtée après 3 erreurs de suite (items suivants comptés non réussis).`:r.anticipe?`Acquis rapidement (${r.faits} premiers items réussis, épreuve écourtée).`:r.faits<r.prevus?`Arrêtée après ${r.faits}/${r.prevus}.`:'')+(errTxt?` Erreurs : ${errTxt}.`:' Aucune erreur.')+(hesTxt?` Hésitations : ${hesTxt}.`:'')+(r.typesD&&r.typesD.length?` Types d'erreurs : ${r.typesD.map(([l,n])=>l+' × '+n).join(' ; ')}.`:'')});
+  }
+ });
+ const nonP=R&&R.nonProposees&&R.nonProposees.length?R.nonProposees.map(id=>TOUTES.find(e=>e.id===id).titre):[];
+ const SYp=[];if(nonP.length)SYp.push('',`Épreuves non proposées après la lecture du texte (${R.orientMsg}) : ${nonP.join(', ')}.`);
+ const tot=(Date.now()-(R?R.t0:Date.now()))/1000;
+ const SY=rapport(items,pctLecture,attL(),LIENS_L,reglages.version?VERSIONS_L[reglages.version].lab.replace(/^attendus de /,''):reglages.classe);texteL.push('',...SY.lignes,...SYp);
+ const JX=propositionJeux(ids);texteL.push('',...JX.lignes);
+ app.innerHTML=`<div class="carte"><h2>${esc(titre)}</h2>
+ ${SY.html}
+ ${nonP.length?`<p class="avert">📖 <b>Texte d'abord</b> — ${esc(R.orientMsg)}. Épreuves non proposées : ${esc(nonP.join(', '))}.</p>`:''}
+ ${auto()?`<p class="avert">🧒 <b>Passation en autonomie</b> : correction automatique (écran, clavier, micro), à vérifier. Les réponses « ne sait pas » et ce qui a été tapé ou entendu figurent dans les détails.</p>`:''}
+ <p class="note">Durée totale de la passation : ${duree(tot)}. Niveaux : acquis ≥ 80 %, en cours 50–79 %, non acquis &lt; 50 % (les réponses hésitantes ou autocorrigées comptent comme justes). En phonologie, une épreuve non réussie se travaille d'abord à l'oral, avec des comptines et des jeux de sons, avant le lien avec les lettres.</p>
+ <p class="note" style="color:#a35a00"><b>⚠️ ${AVERT}</b> <button class="b petit noprint" data-annexe>📜 Annexe : correspondance avec les programmes officiels</button></p>
+ <p class="note">⚠️ Moyenne du site (sous chaque épreuve) : simple curiosité, sans aucune valeur statistique (peu de passations, conditions de passation non contrôlées). Elle ne permet pas de situer un élève.</p>
+ ${JX.html}
+ <h3>Prénom de l'élève (pour le document)</h3>
+ <input type="text" id="prenomFin" value="${esc(reglages.prenom)}" placeholder="facultatif, jamais enregistré sur le site" style="width:100%;max-width:320px">
+ <h3>Observations de l'adulte</h3>
+ <textarea id="obs" rows="4" style="width:100%" placeholder="Stratégies, attitude, fatigue, confusions observées…"></textarea>
+ <div class="actions"><button class="b prim" id="telech">📄 Télécharger le bilan (Word)</button><button class="b" id="copier">📋 Copier le bilan</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="nouveau">↺ Nouvelle passation</button></div>
+ <p class="note" id="msg"></p></div>`;
+ const texteFinal=(t=titre)=>texteL.join('\n').replace('TITRE',t)+($('#obs').value.trim()?'\n\nObservations : '+$('#obs').value.trim():'')+'\n\n'+AVERT;
+ const enregistrer=()=>{if(!ids.length)return;const h=lireHisto();if(bilanEnregistre)h.shift();h.unshift({titre:titreAnon,texte:texteFinal(titreAnon)});ecrireHisto(h);bilanEnregistre=true};
+ enregistrer();envoyer(ids);
+ $('#obs').addEventListener('change',enregistrer);
+ $('#copier').onclick=async()=>{enregistrer();const t=texteFinal();try{await navigator.clipboard.writeText(t);$('#msg').textContent='Bilan copié : collez-le dans votre document.'}catch(e){modal(t);$('#msg').textContent='Sélectionnez le texte affiché pour le copier.'}};
+ $('#impr').onclick=()=>{enregistrer();try{window.print()}catch(e){$('#msg').textContent="Impression impossible ici : utilisez « Copier le bilan »."}};
+ $('#nouveau').onclick=()=>{enregistrer();accueil()};
+ $('#prenomFin').oninput=()=>{reglages.prenom=$('#prenomFin').value.trim();majEntete()};
+ // Document Word (fichier .doc lisible par Word et LibreOffice), avec le prénom ; rien n'est envoyé au site.
+ $('#telech').onclick=()=>{enregistrer();
+  const pr=$('#prenomFin').value.trim(),t=pr?`Bilan de phonologie — ${pr} (${reglages.classe}, ${age}) — ${dateFr(reglages.date)}`:titreAnon;
+  const obs=$('#obs').value.trim();
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(t)}</title>
+<style>body{font-family:Arial,sans-serif;font-size:11pt}h1{font-size:16pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px;vertical-align:top;font-size:10pt}th{background:#eee}.enbref{border:1.5pt solid #24527a;padding:6pt;margin:6pt 0 10pt;background:#eef4fb}table.dom{margin:0 0 8pt}table.dom th{text-align:left;font-size:11pt;background:#f2f5f9}table.dom.dom-a th{background:#e3f4ea}table.dom.dom-e th{background:#fff3e0}table.dom.dom-n th{background:#fdecea}.dom-st{font-weight:bold}td.dom-att{width:45%;background:#fafbfd}.lbl{font-size:8pt;font-weight:bold;color:#5b6b7d;text-transform:uppercase}.ep{margin:0 0 4pt}.ep-det{font-size:9pt;color:#555}.pastille{font-size:8pt;font-weight:bold;padding:0 4pt}.p-a{background:#2e9d5b;color:#fff}.p-e{background:#e8912d;color:#fff}.p-n{background:#d0453a;color:#fff}.ep-a{border-left:4pt solid #2e9d5b;background:#f3fbf6;padding-left:4pt}.ep-e{border-left:4pt solid #e8912d;background:#fff9f0;padding-left:4pt}.ep-n{border-left:4pt solid #d0453a;background:#fdf3f2;padding-left:4pt}.lg-a{background:#e3f4ea;color:#1d6b40;font-weight:bold}.lg-e{background:#fff3e0;color:#a35a00;font-weight:bold}.lg-n{background:#fdecea;color:#b3261e;font-weight:bold}</style></head><body>
+<h1>${esc(t)}</h1>${pr?`<p><b>Élève :</b> ${esc(pr)} · <b>Niveau :</b> ${esc(reglages.classe)} · <b>Moment :</b> ${esc(age)} · <b>Date :</b> ${dateFr(reglages.date)}</p>`:''}
+${auto()?'<p>Passation en autonomie (correction automatique, à vérifier).</p>':''}
+${rapportWord()}
+${nonP.length?`<p>Texte d'abord — ${esc(R.orientMsg)}. Épreuves non proposées : ${esc(nonP.join(', '))}.</p>`:''}
+${$('#jeux')?$('#jeux').outerHTML.replace(/ href="\//g,' href="https://toujourscap.com/'):''}
+<h2 style="font-size:13pt">Observations</h2><p>${obs?esc(obs).replace(/\n/g,'<br>'):'&nbsp;'}</p>
+<p style="font-size:9pt;color:#666">Niveaux : acquis ≥ 80 %, en cours 50–79 %, non acquis &lt; 50 %.</p><p style="font-size:9pt;color:#a35a00"><b>${AVERT}</b></p></body></html>`;
+  const nom=('Bilan de phonologie '+(pr||reglages.classe)+' '+(reglages.date||'')).replace(/[\\/:*?"<>|]/g,'').trim()+'.doc';
+  try{const u=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));const a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#msg').textContent='Document téléchargé : '+nom}
+  catch(e){$('#msg').textContent='Téléchargement impossible ici : utilisez « Copier le bilan ».'}};
+}
+
+// Envoi anonyme (niveau, moment de l'année, scores) puis affichage des moyennes du site.
+async function envoyer(ids){
+ const per=reglages.periode,r={};
+ ids.forEach(id=>{const x=resultats[id];
+  if(x.type==='texte')r[id]={pct:x.lus?Math.round((x.lus-x.nbErr)/x.lus*100):0,mclm:x.mclm};
+  else if(x.faits===x.prevus||x.anticipe||x.arret)r[id]={pct:Math.round((x.ok+x.hes.length)/(x.arret?x.prevus:x.faits)*100)}});
+ try{
+  if(!envoye&&!auto()&&Object.keys(r).length){envoye=true;await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:passation,classe:reglages.classe,periode:per,r})})}
+  const m=await (await fetch(`${API}?classe=${encodeURIComponent(reglages.classe)}&periode=${per}`)).json();
+  const C={},A={};(m.classe||[]).forEach(x=>C[x.epreuve]=x);(m.periode||[]).forEach(x=>A[x.epreuve]=x);
+  const f=(x,id)=>!x?'—':(id==='ts'||id==='tc'||id==='tl'?`${x.mclm} MCLM`:`${x.pct} %`)+` <span class="note">(${x.n})</span>`;
+  $$('.moy[data-e]').forEach(el=>{const id=el.dataset.e;el.innerHTML=MOY_TXT(per,f(A[id],id),f(C[id],id))});
+ }catch(e){$$('.moy[data-e]').forEach(el=>el.textContent='Moyenne du site : indisponible dans cet aperçu')}
+}
+// Autonomie : arrêter l'exercice en cours et passer au suivant
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#stopEpE')&&R&&R.ep){try{arreterReco()}catch(x){}try{speechSynthesis.cancel()}catch(x){}finEpreuve()}});
+
+/* ---------- Document à imprimer (adapté au niveau choisi) ---------- */
+const texteBrut=h=>String(h).replace(/<[^>]+>/g,'');
+const docEnt=()=>`<div class="dent"><span>Prénom :</span><span>Niveau : ${esc(reglages.classe||'')}</span><span>Moment : ${reglages.classe?esc(PERIODES[reglages.periode]):''}</span><span>Date :</span></div>`;
+const ligneCases=n=>`<td class="c">□</td><td class="c">□</td><td class="c">□</td><td></td>`;
+function documentImprimable(){
+ lireForm();
+ if(!reglages.classe){const g=$('#go');if(g)g.textContent='⚠ Indiquez le niveau';window.scrollTo(0,0);return}
+ const choisies=$$('.groupe input.ep:checked').map(c=>c.value);
+ const D=EPREUVES.filter(e=>choisies.includes(e.id)).map(ep=>({ep,items:ep.items?ep.items():[]}));
+ if(!D.length){$('#docImpr').textContent='Cochez au moins une épreuve';return}
+ stopTimers&&stopTimers();onKey=null;
+ const pl=D.map(docPlanche).filter(Boolean),pa=D.map(docPassation),cartes=docCartes(D);
+ const titreDoc=DOC_TITRE();
+ const pages={
+  eleve:pl.length?`<div class="dpage"><h1>${titreDoc} <span class="dtag e">Élève</span></h1><p class="dcons">L'élève lit, montre ou entoure ses réponses sur ces planches. Les numéros correspondent à la feuille de passation.</p>${pl.join('')}</div>`:'',
+  adulte:`<div class="dpage"><h1>${titreDoc} <span class="dtag">Feuille de passation</span></h1>${docEnt()}<p class="dcons">✔ juste · ≈ hésitant ou autocorrigé (compté juste) · ✘ erreur. Acquis ≥ 80 % · en cours 50–79 % · non acquis &lt; 50 %. Après 3 erreurs de suite, on peut arrêter l'épreuve.</p>${pa.join('')}</div>`,
+  cartes:cartes?`<div class="dpage"><h1>Cartes à découper <span class="dtag">Adulte</span></h1><p class="dcons">Collez-les sur du carton. Montrez chaque carte environ ½ seconde, puis cachez-la.</p>${cartes}</div>`:'',
+  bilan:`<div class="dpage"><h1>Fiche bilan — ${titreDoc}</h1>${docEnt()}<table><tr><th>Épreuve</th><th>Score</th><th>Acquis</th><th>En cours</th><th>Non acquis</th><th>Remarques</th></tr>${D.map(({ep,items})=>`<tr><td>${esc(ep.titre)}</td><td style="width:22mm">… / ${ep.type==='texte'?'MCLM':items.length}</td><td class="c">□</td><td class="c">□</td><td class="c">□</td><td style="width:45mm"></td></tr>`).join('')}</table>
+   <h2>Points d'appui</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Difficultés observées</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Pistes de travail</h2><div class="dlignes"><div></div><div></div><div></div></div></div>`};
+ for(const k in pages)if(pages[k])pages[k]=pages[k].replace(/<\/div>$/,`<p class="dpied">${AVERT}</p></div>`);
+ const parts=Object.keys(pages).filter(k=>pages[k]);
+ const noms={eleve:'Planches élève',adulte:'Feuille de passation',cartes:'Cartes à découper',bilan:'Fiche bilan'};
+ app.innerHTML=`<div class="carte noprint"><h2>🖨 Document à imprimer — ${esc(DOC_NIVEAU())}</h2>
+  <p class="note" style="margin-top:0;color:#a35a00"><b>⚠️ ${AVERT}</b></p>
+  <p class="note" style="margin-top:0">Les épreuves cochées, dans le même ordre que sur l'écran. Le prénom n'est écrit que sur le papier.</p>
+  <div class="grille">${parts.map(k=>`<label><input type="checkbox" data-part="${k}" checked> ${noms[k]}</label>`).join('')}</div>
+  <div class="actions"><button class="b prim" id="docGo">🖨 Imprimer</button><button class="b" id="docRetour">↶ Retour</button></div><p class="note" id="docMsg"></p></div>
+  <div id="docPages">${parts.map(k=>`<div data-bloc="${k}">${pages[k]}</div>`).join('')}</div>`;
+ $$('[data-part]').forEach(c=>c.onchange=()=>{$(`[data-bloc="${c.dataset.part}"]`).style.display=c.checked?'':'none'});
+ $('#docGo').onclick=()=>{try{window.print()}catch(e){$('#docMsg').textContent="Impression impossible ici : ouvrez le bilan sur le site pour imprimer."}};
+ $('#docRetour').onclick=()=>accueil();
+ window.scrollTo(0,0);
+}
+
+const DOC_TITRE=()=>'Bilan de phonologie'+(reglages.version?' — '+esc(VERSIONS_L[reglages.version].lab):'');
+const DOC_NIVEAU=()=>`${reglages.classe}, ${PERIODES[reglages.periode]}${reglages.version?' : '+VERSIONS_L[reglages.version].lab:''}`;
+const numTexte=t=>decouper(t).map((w,i)=>`${esc(w)}<sup>${i+1}</sup>`).join(' ');
+function docPlanche(d){
+ const {ep,items}=d,so=ep.sorte,tete=`<h2>${esc(ep.titre)}</h2>`;
+ if(ep.type==='oral')return '';
+ if(ep.type==='lire')return tete+`<div class="dgrille ${ep.taille==='xl'?'xl':''}">${items.map((it,i)=>`<div><i>${i+1}</i>${esc(it)}</div>`).join('')}</div>`;
+ if(ep.type==='texte')return tete+`<div class="dtexte">${esc(ep.texte)}</div>`;
+ if(so==='comp')return tete+`<div class="dtexte" style="font-size:15pt">${esc(ep.texte)}</div>`+items.map((it,i)=>`<div class="ditem"><i>${i+1}</i><div class="dq">${esc(it.label)}</div><div class="dch">${it.choix.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div>`).join('');
+ if(so==='vf')return tete+items.map((it,i)=>`<div class="ditem"><i>${i+1}</i><div class="dq">${esc(it.label)}</div><div class="dch"><span>Vrai</span><span>Faux</span></div></div>`).join('');
+ if(so==='auditif')return tete+`<div class="dch" style="justify-content:space-around">${items[0].choix.map(c=>`<span style="font-size:60pt;border:0">${esc(c)}</span>`).join('')}</div>`;
+ if(so==='pareil')return tete+`<div class="dch" style="justify-content:space-around"><span style="font-size:40pt">=</span><span style="font-size:40pt">≠</span></div>`;
+ if(so==='rime')return tete+`<div class="dch" style="justify-content:space-around"><span style="font-size:40pt">😊</span><span style="font-size:40pt">🙁</span></div><p class="dcons">😊 ça rime · 🙁 ça ne rime pas</p>`;
+ if(so==='visuel'||so==='ecritures')return tete+items.map((it,i)=>`<div class="ditem"><i>${i+1}</i><div class="dch"><span class="${so==='ecritures'?'f-'+it.mf:''}" style="background:#fff3c4;border-color:#24527a">${esc(it.label)}</span>${it.choix.map(c=>`<span class="${so==='ecritures'?'f-'+it.cf:''}">${esc(c)}</span>`).join('')}</div></div>`).join('');
+ // mots entendus, histoire, empan : l'élève ne voit que les réponses possibles
+ return tete+items.map((it,i)=>`<div class="ditem"><i>${i+1}</i><div class="dch">${it.choix.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div>`).join('');
+}
+function docPassation(d){
+ const {ep,items}=d,so=ep.sorte;
+ const tete=`<h2>${esc(ep.groupe)} — ${esc(ep.titre)}</h2><div class="dcons">${esc(texteBrut(ep.consigne||''))}</div>`;
+ if(ep.type==='texte')return tete+`<div class="dtexteA">${numTexte(ep.texte)}</div><div class="dcalc"><div>Mots lus :</div><div>Erreurs :</div><div>Temps (s) :</div><div>MCLM = (lus − erreurs) × 60 ÷ temps</div></div><table><tr><th>Type d'erreur</th><th style="width:40mm">Nombre (bâtons)</th></tr>${TYPES_ERR.map(([k,l])=>`<tr><td>${esc(l)}</td><td></td></tr>`).join('')}</table>`;
+ const pre=ep.histoire?`<p class="dcons"><b>Histoire à lire :</b> ${esc(ep.histoire)}</p>`:'';
+ const lib=it=>ep.type==='lire'?esc(it):ep.type==='oral'?esc((it.q?it.q+' ':'')+(it.vu||it.w)):esc(it.q||it.label||'');
+ const att=it=>ep.type==='lire'?'':ep.type==='oral'?esc(it.att||it.w):esc(it.bonne);
+ return tete+pre+`<table><tr><th>N°</th><th>${ep.type==='oral'||so==='auditif'||so==='pareil'||so==='rime'||so==='son'||so==='lettre'||so==='emoji'?'À dire':'Item'}</th><th>Attendu</th><th>✔</th><th>≈</th><th>✘</th><th>Ce que l'élève a dit</th></tr>${items.map((it,i)=>`<tr><td>${i+1}</td><td>${lib(it)}</td><td>${att(it)}</td>${ligneCases()}</tr>`).join('')}</table><div class="dtot">Score : <b></b> / ${items.length}</div>`;
+}
+const docCartes=D=>{const e=D.filter(d=>d.ep.sorte==='empan');return e.length?`<div class="dcartes">${e.map(d=>d.items.map(it=>`<div>${esc(it.bonne)}</div>`).join('')).join('')}</div>`:''};
+
+/* ---------- Jeux du site proposés d'après le bilan ---------- */
+const JEUX={
+ 'le-cercle-conteur':['Le cercle conteur (comptines, formules à dire)',null],
+ 'le-saut-des-virelangues':['Le saut des virelangues',['GS','CP','CE1','CE2']],
+ 'les-fusees-des-syllabes':['Les fusées des syllabes',['GS','CP','CE1']],
+ 'le-sous-marin-des-syllabes':['Le sous-marin des syllabes',['GS','CP','CE1']],
+ 'le-kiosque-des-mots':['Le kiosque des mots',['GS','CP','CE1']],
+ 'la-minute-des-syllabes':['La minute des syllabes',['CP','CE1']],
+ 'le-chemin-des-sons':['Le chemin des sons',['CP']],
+ 'les-formules-du-sorcier':['Les Formules du Sorcier (mots inventés)',['CP','CE1']],
+ 'puissance-4-syllabiques':['Puissance 4 syllabique',['CP','CE1']]};
+// Pour chaque épreuve : les jeux qui la travaillent (du plus simple au plus avancé).
+const JEUX_EP={par:['le-sous-marin-des-syllabes','le-saut-des-virelangues'],dsp:['le-sous-marin-des-syllabes','le-saut-des-virelangues'],
+ sy1:['les-fusees-des-syllabes'],syf:['les-fusees-des-syllabes'],sy2:['les-fusees-des-syllabes'],sy3:['les-fusees-des-syllabes'],syi:['les-fusees-des-syllabes','puissance-4-syllabiques'],sys:['les-fusees-des-syllabes'],syc:['les-fusees-des-syllabes','le-cercle-conteur'],
+ ri1:['le-cercle-conteur','le-saut-des-virelangues'],ri2:['le-cercle-conteur'],ri3:['le-cercle-conteur','le-saut-des-virelangues'],
+ ph0:['le-saut-des-virelangues','le-kiosque-des-mots'],ph1:['le-kiosque-des-mots'],ph2:['le-kiosque-des-mots'],phl:['le-kiosque-des-mots','le-sous-marin-des-syllabes'],phi:['le-kiosque-des-mots','le-saut-des-virelangues'],
+ phn:['le-kiosque-des-mots','le-sous-marin-des-syllabes'],phs:['le-sous-marin-des-syllabes'],phf:['le-sous-marin-des-syllabes','la-minute-des-syllabes'],phg:['le-kiosque-des-mots','le-sous-marin-des-syllabes'],phr:['le-sous-marin-des-syllabes','le-chemin-des-sons'],
+ sl1:['la-minute-des-syllabes','le-chemin-des-sons'],sl2:['le-kiosque-des-mots','le-sous-marin-des-syllabes'],enc:['le-kiosque-des-mots','les-fusees-des-syllabes'],
+ rep:['le-saut-des-virelangues','les-formules-du-sorcier']};
+const JEUX_TYPE={};
+function propositionJeux(ids){
+ const cl=reglages.classe,pour=s=>{const n=JEUX[s][1];return !n||!['GS','CP','CE1','CE2'].includes(cl)||n.includes(cl)};
+ const choix=new Map();// slug → raisons
+ const ajouter=(slugs,raison,prio)=>slugs.filter(pour).forEach(s=>{const x=choix.get(s)||{r:[],p:999};if(!x.r.includes(raison))x.r.push(raison);x.p=Math.min(x.p,prio);choix.set(s,x)});
+ ids.forEach(id=>{const r=resultats[id];if(!r)return;
+  if(r.type==='texte'){
+   const prec=r.lus?(r.lus-r.nbErr)/r.lus*100:0,rep=repFluence()||30;
+   if(prec<90)ajouter(['le-chemin-des-sons','les-cristaux-de-la-planete-sonora','les-formules-du-sorcier'],'déchiffrage ('+r.titre.toLowerCase()+')',prec);
+   if(r.mclm<rep)ajouter(['teleprompteur-a-l-ecoute','lecture-rapide-de-mots-tachistoscope','la-fiole-de-la-grenouille'],'fluence',Math.round(r.mclm/rep*100));
+   (r.types||[]).forEach(([l])=>{const t=TYPES_ERR.find(x=>x[1]===l);if(t&&JEUX_TYPE[t[0]])ajouter(JEUX_TYPE[t[0]],'erreurs : '+l.replace(/ \(.*\)$/,'').toLowerCase(),60)});
+  }else{const p=pctLecture(r);if(p!=null&&p<80&&JEUX_EP[id])ajouter(JEUX_EP[id],r.titre.toLowerCase(),p)}});
+ let liste=[...choix.entries()].sort((a,b)=>a[1].p-b[1].p).slice(0,6),plus=false;
+ if(!liste.length&&ids.length){plus=true;liste=['le-saut-des-virelangues','le-sous-marin-des-syllabes','les-formules-du-sorcier','la-minute-des-syllabes'].filter(pour).slice(0,3).map(s=>[s,{r:['pour aller plus loin']}])}
+ if(!liste.length)return {html:'',lignes:[]};
+ const html=`<div class="synth" id="jeux"><h3>🎮 Jeux du site à proposer${plus?' pour aller plus loin':''}</h3><ul>${liste.map(([s,x])=>`<li><a href="/post/${s}/" target="_blank" rel="noopener"><b>${esc(JEUX[s][0])}</b></a> — ${esc(x.r.join(' ; '))}</li>`).join('')}</ul>
+ <p class="note">Proposition automatique d'après les épreuves les moins réussies (et le niveau de l'élève) : à ajuster selon vos observations.</p></div>`;
+ return {html,lignes:['JEUX DU SITE À PROPOSER'+(plus?' POUR ALLER PLUS LOIN':'')].concat(liste.map(([s,x])=>`- ${JEUX[s][0]} (${x.r.join(' ; ')}) : https://toujourscap.com/post/${s}/`))};
+}
+
+/* ---------- Rapport par domaine : attendu officiel ↔ ce qu'a réalisé l'élève ---------- */
+function rapport(items,pctDe,att,liens,lab){
+ const G=[],idx={};
+ items.forEach(it=>{if(!(it.groupe in idx)){idx[it.groupe]=G.length;G.push({g:it.groupe,its:[],ps:[]})}const d=G[idx[it.groupe]];d.its.push(it);const p=pctDe(resultats[it.id]);if(p!=null)d.ps.push(p)});
+ if(!G.length)return {html:'<p>Aucune épreuve passée.</p>',lignes:[]};
+ G.forEach(d=>{d.m=d.ps.length?Math.round(d.ps.reduce((a,b)=>a+b,0)/d.ps.length):null;
+  d.st=d.m==null?['Non évalué','x']:d.m>=80?['🟢 Attendu atteint','a']:d.m>=50?['🟠 En cours d’acquisition','e']:['🔴 Pas encore atteint','n'];d.a=att[d.g]||'';d.l=liens[d.g]||''});
+ const ev=G.filter(d=>d.m!=null),ok=ev.filter(d=>d.m>=80),prio=ev.filter(d=>d.m<80).sort((a,b)=>a.m-b.m);
+ const PT={'p-a':'🟢','p-e':'🟠','p-n':'🔴'},CL={'p-a':'ep-a','p-e':'ep-e','p-n':'ep-n'};
+ const lien=d=>d.l?` <a class="noprint" href="${d.l}" target="_blank" rel="noopener">(jeux du site)</a>`:'';
+ const bref=`<div class="enbref"><h3>🔎 En bref</h3>
+  <p class="legende"><span class="lg lg-a">🟢 Acquis</span> 80 % et plus <span class="lg lg-e">🟠 En cours</span> de 50 à 79 % <span class="lg lg-n">🔴 Non acquis</span> moins de 50 %</p>
+  <p><b>${ok.length} domaine${ok.length>1?'s':''} sur ${ev.length}</b> au niveau des attendus de ${esc(lab)}.</p>
+  <p>👍 <b>Points d’appui :</b> ${ok.length?ok.map(d=>esc(d.g)).join(', '):'aucun domaine atteint pour l’instant.'}</p>
+  <p>🎯 <b>À travailler en priorité :</b> ${prio.length?prio.map(d=>esc(d.g)+lien(d)).join(' ; '):'rien de prioritaire : tous les domaines évalués sont atteints, on peut proposer le bilan du niveau suivant.'}</p></div>`;
+ const doms=G.map(d=>`<table class="dom dom-${d.st[1]}"><tr><th colspan="2"><span class="dom-nom">${esc(d.g)}</span><span class="dom-st">${d.st[0]}${d.m!=null?' · '+d.m+' %':''}</span></th></tr>
+  <tr><td class="dom-att"><div class="lbl">📘 Ce qui est attendu (programme 2025)</div>${d.a?esc(d.a):'—'}</td>
+  <td class="dom-fait"><div class="lbl">✏️ Ce qu’a réalisé l’élève</div>${d.its.map(it=>`<div class="ep ${CL[it.cl]||''}"><div><span class="pastille ${it.cl}">${it.nv}</span> <b>${it.titre}</b> : <span class="pt" title="${it.nv}">${PT[it.cl]||''}</span> ${it.score}</div>${it.det?`<div class="ep-det">${it.det}</div>`:''}<div class="moy noprint" data-e="${it.id}"></div></div>`).join('')}</td></tr></table>`).join('');
+ const html=`<div class="rapport" id="rapport">${bref}<h3 class="rap-t">Domaine par domaine</h3>${doms}</div>`;
+ const lignes=['EN BREF','Code couleur : 🟢 acquis (80 % et plus) · 🟠 en cours (50 à 79 %) · 🔴 non acquis (moins de 50 %).',`${ok.length} domaine(s) sur ${ev.length} au niveau des attendus de ${lab}.`,'Points d’appui : '+(ok.length?ok.map(d=>d.g).join(', '):'aucun pour l’instant')+'.','À travailler en priorité : '+(prio.length?prio.map(d=>d.g).join(', '):'rien de prioritaire')+'.'];
+ G.forEach(d=>{lignes.push('',d.g.toUpperCase()+' — '+d.st[0].replace(/^\S+ /,'')+(d.m!=null?` (${d.m} %)`:''),'Attendu (programme 2025) : '+(d.a||'—'),'Ce qu’a réalisé l’élève :');d.its.forEach(it=>lignes.push(`${PT[it.cl]||'-'} ${texteBrut(it.titre)} : ${texteBrut(it.score)} (${it.nv}).${it.detTxt?' '+it.detTxt:''}`))});
+ return {html,lignes};
+}
+// Version du rapport pour le document Word : sans liens internes ni moyennes du site.
+function rapportWord(){const r=$('#rapport');if(!r)return '<p>Aucune épreuve passée.</p>';const c=r.cloneNode(true);c.querySelectorAll('.noprint').forEach(x=>x.remove());return c.outerHTML}
+const MOY_TXT=(per,a,c)=>`Moyenne du site (sans valeur statistique) — ${esc(reglages.classe)}, ${esc(PERIODES[per])} : ${a} · toute l’année : ${c}`;
+
+const ATT_L={
+ "Discrimination auditive":"Distinguer à l'oreille des mots et des sons proches (poule / boule ; [f] / [v], [s] / [ch]).",
+ "Syllabes":{ms:"Scander et dénombrer les syllabes d'un mot ; commencer à les supprimer, ajouter, fusionner.",gs:"Supprimer, ajouter, remplacer, inverser et fusionner les syllabes d'un mot.",cp:"Manipuler les syllabes sans difficulté (acquis de maternelle) ; segmenter les mots en syllabes."},
+ "Rimes":"Repérer et produire des rimes et des assonances.",
+ "Phonèmes":{ms:"Repérer un son qu'on peut prolonger (voyelle, [f], [s]…) au début d'un mot.",gs:"Localiser un phonème dans un mot, trouver le son commun à plusieurs mots, segmenter quelques syllabes en phonèmes.",cp:"Segmenter les mots en phonèmes ; supprimer, fusionner et remplacer des phonèmes (base du décodage et de l'encodage)."},
+ "Lien sons – lettres":{gs:"Connaître le son des lettres (sauf occlusives) ; encoder des syllabes et des mots transparents.",cp:"Encoder des syllabes et des mots selon les correspondances graphèmes-phonèmes apprises.",def:"Connaître le son des lettres ; encoder des syllabes et des mots transparents."},
+ "Mémoire phonologique":"Répéter des mots inventés de plus en plus longs (repère complémentaire, hors programme)."};
+const attL=()=>{const v=reglages.version||'gs',o={};for(const [g,a] of Object.entries(ATT_L))o[g]=typeof a==='string'?a:(a[v]||a.gs||a.def);return o};
+const LIENS_L={"Discrimination auditive":"/francais/lecture/","Syllabes":"/francais/lecture/","Rimes":"/francais/cercle-conteur/","Phonèmes":"/francais/lecture/","Lien sons – lettres":"/francais/lecture/","Mémoire phonologique":"/francais/cercle-conteur/"};
+const pctLecture=r=>{if(!r)return null;if(r.type==='texte'){const rep=repFluence();return rep?Math.min(100,Math.round(r.mclm/rep*100)):(r.lus?Math.round((r.lus-r.nbErr)/r.lus*100):0)}
+ if(!r.faits)return null;const j=r.ok+r.hes.length;return Math.round(j/(r.arret?r.prevus:r.faits)*100)};
+majEntete();accueil();
+</script>
+</body>
+</html>
