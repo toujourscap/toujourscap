@@ -80,7 +80,8 @@ export async function onRequestPost({ request, env }) {
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
         model: env.IA_MODELE || MODELE,
-        max_tokens: 2000,
+        max_tokens: 8000,
+        thinking: { type: "disabled" },
         system: consigne(d.outil, d.pour),
         messages: [{ role: "user", content: `<resultats>\n${donnees}\n</resultats>` }],
       }),
@@ -88,7 +89,10 @@ export async function onRequestPost({ request, env }) {
     if (!r.ok) { console.log("Anthropic", r.status, (await r.text()).slice(0, 300)); throw new Error("API"); }
     const data = await r.json();
     const texte = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("").trim();
-    if (texte.length < 50) throw new Error("réponse vide");
+    if (texte.length < 50) {
+      console.log("Réponse vide", data.stop_reason, JSON.stringify(data.usage), (data.content || []).map((c) => c.type).join(","));
+      throw new Error("réponse vide");
+    }
     if (moi.admin) { await ajouter(db, "cradmin:" + aujourdhui()); return json({ texte, restant: null }); }
     await ajouter(db, "cr:" + moi.id);
     if (q.cleIp) { await ajouter(db, q.cleIp); await ajouter(db, "crjour:" + aujourdhui()); }
