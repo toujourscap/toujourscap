@@ -2,7 +2,7 @@
 // GET  /api/compte-rendu → { actif, turnstile, max, outils, pseudo?, admin?, restant? }
 // POST /api/compte-rendu { outil, pour: "equipe"|"parents", donnees } → { texte, restant }
 //
-// Inscription obligatoire (voir functions/api/compte.js) : CR_MAX_COMPTE comptes rendus par jour et par compte (3),
+// Inscription obligatoire (voir functions/api/compte.js) : CR_MAX_COMPTE comptes rendus par jour et par compte (12),
 // CR_MAX_JOUR au total sur le site (300). L'administrateur (pseudo « admin ») n'a aucune limite.
 // Un passage n'est décompté que si la rédaction réussit. Les résultats envoyés sont anonymes (aucun prénom).
 // Réglages : ANTHROPIC_API_KEY (sans elle, la zone reste masquée), facultatifs : CR_MAX_COMPTE, CR_MAX_JOUR, IA_MODELE, IA_URL (tests).
@@ -11,7 +11,7 @@ import { OUTILS, POUR, MAX_DONNEES, consigne } from "../../lib/compte-rendu.js";
 
 const MODELE = "claude-haiku-5-5";
 const actif = (env) => !!(env.ANTHROPIC_API_KEY && env.DB);
-const maxCompte = (env) => Number(env.CR_MAX_COMPTE || 3);
+const maxCompte = (env) => Number(env.CR_MAX_COMPTE || 12);
 
 export async function onRequestGet({ request, env }) {
   const r = { actif: actif(env), turnstile: (env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY) || null, max: maxCompte(env), outils: Object.keys(OUTILS) };
