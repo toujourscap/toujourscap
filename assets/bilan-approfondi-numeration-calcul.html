@@ -122,7 +122,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const nb=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 const chiffres=s=>String(s).replace(/[^\d]/g,'');
 const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const AVERT="Cette évaluation est un outil d'observation proposé par le site Toujours cap ! (toujourscap.com). Elle s'appuie sur les programmes de mathématiques du cycle 2 (2025) et sur les erreurs les plus souvent décrites par la recherche, mais elle n'a aucune valeur officielle ni normée : il aide à formuler des hypothèses, à confirmer par l'observation en classe.";
+const AVERT="Cette évaluation est un outil d'observation proposé par le site Toujours cap ! (toujourscap.com). Elle s'appuie sur les programmes de mathématiques du cycle 2 (2025) et sur les erreurs les plus souvent décrites par la recherche, mais elle n'a aucune valeur officielle ni normée.";
 
 /* ---------- Nombres en lettres (orthographe traditionnelle) ---------- */
 const U=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'];
@@ -410,7 +410,7 @@ function accueil(){
  if(v&&!reg.choisis.length)reg.choisis=modulesDe(v);
  app.innerHTML=`<div class="carte">
   <h2>Évaluation approfondie en numération et en calcul</h2>
-  <p style="margin-top:0">Cette évaluation va plus loin qu'un score : pour chaque erreur, il cherche <b>le type d'erreur</b> (écrire 1007 pour « cent sept », confondre chiffre et nombre de dizaines, oublier la retenue, compter sur ses doigts…) et propose à la fin un <b>profil de l'élève</b> avec des pistes de travail. Il se fait en tête-à-tête : l'adulte lit les consignes, tape ou coche les réponses, l'élève répond à l'oral, sur une feuille ou en montrant l'écran.</p>
+  <p style="margin-top:0">Cette évaluation va plus loin qu'un score : pour chaque erreur, il cherche <b>le type d'erreur</b> (écrire 1007 pour « cent sept », confondre chiffre et nombre de dizaines, oublier la retenue, compter sur ses doigts…) et donne à la fin les <b>résultats par domaine</b> et les erreurs relevées. Elle se fait en tête-à-tête : l'adulte lit les consignes, tape ou coche les réponses, l'élève répond à l'oral, sur une feuille ou en montrant l'écran.</p>
   <p class="avert"><b>⚠️ ${AVERT}</b></p>
   <div class="grille">
    <label>Niveau <b style="color:var(--rouge)">*</b><br><select id="classe"><option value="">— choisir —</option>${['CP','CE1','CE2'].map(c=>`<option ${c===reg.classe?'selected':''}>${c}</option>`).join('')}</select></label>
@@ -540,27 +540,26 @@ function bilan(){
  const appuis=famL.filter(f=>pct(f)>=80),fragiles=famL.filter(f=>pct(f)>=50&&pct(f)<80),diff=famL.filter(f=>pct(f)<50);
  const tagsTri=Object.entries(A.tags).filter(([t])=>t!=='autre').sort((a,b)=>b[1].n-a[1].n);
  const comptage=nbProc?Math.round(100*(A.procs.doigts+A.procs.tout)/nbProc):0;
- const ficheErr=([t,o])=>{const T_=TAGS[t]||TAGS.autre;return `<div class="err ${o.n>=2?'grave':''}"><b>${esc(T_.lib)} — ${o.n} fois</b><div>${esc(T_.expl)}</div>${T_.piste?`<div class="pist">👉 ${esc(T_.piste)}${T_.liens.length?' Sur le site : '+T_.liens.map(lien).join(', ')+'.':''}</div>`:''}${o.ex.length?`<div class="note">Exemples : ${o.ex.map(x=>esc(libItem(x))+(x.rep!==undefined&&x.rep!==''?' → '+esc(x.type==='ligne'?nb(x.rep):x.rep):'')).join(' ; ')}</div>`:''}</div>`};
+ const ficheErr=([t,o])=>{const T_=TAGS[t]||TAGS.autre;return `<div class="err ${o.n>=2?'grave':''}"><b>${esc(T_.lib)} — ${o.n} fois</b>${o.ex.length?`<div class="note">Exemples : ${o.ex.map(x=>esc(libItem(x))+(x.rep!==undefined&&x.rep!==''?' → '+esc(x.type==='ligne'?nb(x.rep):x.rep):'')).join(' ; ')}</div>`:''}</div>`};
  const procHtml=nbProc?`<div class="fam"><h3><span>✋ Comment l'élève calcule</span><span class="note">${nbProc} calculs observés</span></h3>
   <div class="barreP">${Object.keys(PROCS).map(k=>A.procs[k]?`<i style="width:${100*A.procs[k]/nbProc}%;background:${PCOUL[k]}" title="${PROCS[k][1]}"></i>`:'').join('')}</div>
   <div class="procs">${Object.entries(PROCS).map(([k,[ic,t]])=>`<span style="border-left:6px solid ${PCOUL[k]}">${ic} ${t} : <b>${A.procs[k]}</b>${A.procs[k]?` (${A.procOk[k]} justes)`:''}</span>`).join('')}</div>
-  <p>${comptage>=50?`<b>L'élève calcule surtout en comptant (${comptage} % des calculs).</b> Même quand le résultat est juste, les faits numériques ne sont pas encore mémorisés : le comptage occupe la mémoire de travail et rend les calculs plus longs très coûteux. C'est une priorité, plus que la technique.`:comptage>=25?`L'élève compte encore pour une partie des calculs (${comptage} %) : les faits numériques sont en cours de mémorisation.`:`L'élève retrouve la plupart des résultats de tête ou par décomposition : bon point d'appui.`} <span class="note">Les programmes du cycle 2 visent une mémorisation progressive des faits numériques (compléments à 10, doubles, tables d'addition, puis de multiplication).</span></p></div>`:'';
+  <p>Calculs faits en comptant (sur les doigts ou en recomptant tout) : <b>${comptage} %</b>.</p></div>`:'';
  const lnHtml=A.ecMoy!==null?`<p class="note">Droite graduée : écart moyen de <b>${A.ecMoy} %</b> de la longueur de la droite (repère : moins de 10 % est précis).</p>`:'';
  const html=`<h1 style="color:var(--titre);margin:0 0 4px">Évaluation approfondie en numération et en calcul</h1>
  <p class="note" style="margin:0 0 8px">${esc([reg.prenom,reg.classe&&'Niveau : '+reg.classe,PERIODES[reg.periode],v&&'version '+v,new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · '))}</p>
  <div class="enbref"><h3>En bref</h3>
-  ${appuis.length?`<p><b>✅ Points d'appui :</b> ${appuis.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
+  ${appuis.length?`<p><b>🟢 Acquis :</b> ${appuis.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
   ${fragiles.length?`<p><b>🟠 En cours :</b> ${fragiles.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
   ${diff.length?`<p><b>🔴 Non acquis :</b> ${diff.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
-  ${tagsTri.length?`<p><b>Erreurs les plus fréquentes :</b></p><ul>${tagsTri.slice(0,4).map(([t,o])=>`<li>${esc(TAGS[t].lib)} (${o.n})</li>`).join('')}</ul>`:'<p>Aucune erreur typique repérée.</p>'}
-  ${nbProc&&comptage>=50?`<p><b>⚠️ Calcul surtout par comptage (${comptage} %)</b> : priorité à la mémorisation des faits numériques.</p>`:''}
-  ${hypotheses(A,tagsTri)}
+  ${tagsTri.length?`<p><b>Erreurs les plus fréquentes :</b></p><ul>${tagsTri.slice(0,4).map(([t,o])=>`<li>${esc(TAGS[t].lib)} (${o.n})</li>`).join('')}</ul>`:'<p>Aucune erreur typique relevée.</p>'}
+  ${nbProc?`<p><b>✋ Calculs faits en comptant :</b> ${comptage} %.</p>`:''}
  </div>
  ${procHtml}
  ${famL.map(f=>{const p=pct(f),[lb,cl,fc]=statut(p),ts=tagsTri.filter(([t,o])=>o.fam===f);
   return `<div class="fam ${fc}"><h3><span>${FAMILLES[f].ic} ${FAMILLES[f].titre}</span><span class="pastille ${cl}">${lb} · ${p} %</span></h3>
   ${f==='grandeur'?lnHtml:''}
-  ${ts.length?ts.map(ficheErr).join(''):(p>=80?'<p class="note">Pas d\'erreur typique repérée.</p>':'<p class="note">Erreurs sans type précis : à observer de plus près.</p>')}
+  ${ts.length?ts.map(ficheErr).join(''):(p>=80?'<p class="note">Pas d\'erreur typique relevée.</p>':'<p class="note">Erreurs sans type précis.</p>')}
   <details><summary>Détail des réponses</summary>${A.fam[f].mods.map(k=>tableModule(k)).join('')}</details></div>`}).join('')}
  <p class="avert"><b>⚠️ ${AVERT}</b></p>
  <p class="note">Références : programmes de mathématiques du cycle 2 (BO n°41 du 31 octobre 2024) ; erreurs de transcodage (X. Seron, G. Deloche) ; signification des chiffres (C. Kamii) ; ligne numérique mentale (R. Siegler, J. Opfer) ; faits numériques et mémoire de travail (M. Fayol) ; « bugs » de la soustraction posée (J. S. Brown, R. Burton, K. VanLehn).</p>`;
