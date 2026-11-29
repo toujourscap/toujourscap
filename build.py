@@ -1288,6 +1288,13 @@ def main():
     </figure>
   </div>
 </section>
+<section class="wrap" style="padding-top:28px;padding-bottom:0">
+  <a class="bal-encart" href="/boite-aux-lettres/">
+    <span class="bal-encart-ico" aria-hidden="true">📮</span>
+    <span><strong>La boîte aux lettres</strong><br>Avez-vous aimé le site&nbsp;? Qu'est-ce qui vous a plu&nbsp;? De quoi auriez-vous besoin&nbsp;? <span class="muted">Une minute, anonyme.</span></span>
+    <span class="btn">Donner mon avis</span>
+  </a>
+</section>
 <section class="wrap" style="padding-top:32px">
   <h2 style="margin-top:0">Dernières ressources</h2>
   {grid(posts[:6])}

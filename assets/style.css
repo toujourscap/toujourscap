@@ -332,3 +332,8 @@ article:has(.embed-large) .prose > :not(.embed):not(script):not(style) { max-wid
 .bal-piege { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .bal-err { color: #b3261e; font-weight: 700; min-height: 1.2em; margin: 0; }
 @media (max-width: 520px) { .bal-notes { grid-template-columns: repeat(5, 1fr); } .bal-tete { flex-direction: column; text-align: center; } .bal-boite { width: 90px; } }
+.bal-encart { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: #fdf1ea; border: 2px solid #e8835a; border-radius: var(--radius); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
+.bal-encart:hover { background: #fbe6da; }
+.bal-encart-ico { font-size: 2.6rem; line-height: 1; }
+.bal-encart .btn { margin-left: auto; white-space: nowrap; }
+@media (max-width: 620px) { .bal-encart { flex-direction: column; text-align: center; } .bal-encart .btn { margin: 0; } }
