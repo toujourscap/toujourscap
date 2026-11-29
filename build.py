@@ -60,7 +60,7 @@ CATS = {
     "metacognition": {"name": "Métacognition", "desc": "Jeux pour aider les élèves à réfléchir à leur façon d'apprendre : nommer les attitudes qui aident, vérifier, demander de l'aide, apprendre de ses erreurs.", "domain": "divers"},
     "memorisation": {"name": "Mémorisation", "desc": "Ressources pour aider les élèves à comprendre comment fonctionne leur mémoire et à apprendre leurs leçons efficacement.", "domain": "divers"},
     "methode": {"name": "Méthode", "desc": "Des modes d'emploi à donner aux élèves et aux familles pour apprendre efficacement : dictée, leçons, mots à retenir.", "domain": "divers"},
-    "evaluations": {"name": "Évaluations", "desc": "Des bilans à faire passer à un élève du cycle 2, avec l'enseignant ou en autonomie, avec un bilan écrit à la fin.", "domain": "divers"},
+    "evaluations": {"name": "Évaluations", "desc": "Des évaluations à faire passer à un élève du cycle 2, avec l'enseignant ou en autonomie, avec un compte rendu écrit à la fin.", "domain": "divers"},
     "calcul": {"name": "Calcul", "desc": "Jeux pour automatiser le calcul mental au cycle 2 : tables d'addition et de multiplication, additions et soustractions jusqu'à 1000.", "domain": "maths"},
 }
 # Jeux de lecture : compétence travaillée (filtres de la page Lecture) et repères affichés sur les vignettes.
@@ -630,10 +630,10 @@ SEO_TITRES = {
     "/post/le-sous-marin-des-syllabes/": "Le sous-marin des syllabes : pla, pra, bla, GS-CE1",
     "/post/la-tour-de-controle/": "La tour de contrôle : suivre les résultats de chaque élève",
     "/post/les-fleches-de-robin/": "Les flèches de Robin : discrimination et empan visuel",
-    "/post/bilan-de-lecture/": "Bilan de lecture cycle 2 : test de lecture GS-CP-CE1-CE2",
-    "/post/bilan-de-maths/": "Bilan de maths du cycle 2 : une évaluation par niveau",
+    "/post/bilan-de-lecture/": "Évaluation de lecture cycle 2 : test de lecture GS-CP-CE1-CE2",
+    "/post/bilan-de-maths/": "Évaluation de maths du cycle 2 : une épreuve par niveau",
     "/post/bilan-approfondi-numeration-calcul/": "Repérer les difficultés en numération et calcul CP-CE2",
-    "/post/bilan-de-phonologie/": "Bilan de phonologie GS-CP : mieux repérer les difficultés",
+    "/post/bilan-de-phonologie/": "Évaluation de phonologie GS-CP : mieux repérer les difficultés",
     "/post/le-chemin-des-sons/": "Le chemin des sons : lire des mots avec ou, an, in, eu au CP",
     "/francais/": "Français cycle 2 : contes et outils de lecture GS, CP, CE1",
     "/francais/cercle-conteur/": "Langage oral : contes pour le cercle conteur en GS et CP",
@@ -670,11 +670,11 @@ SEO_TITRES = {
     "/outils-pedagogiques/": "Outils pédagogiques gratuits pour le cycle 2 et l'ASH",
     "/qui-suis-je/": "Qui suis-je ? Enseignant spécialisé, ESADP",
     "/divers/": "Divers : maître E, évaluations, métacognition, mémorisation",
-    "/evaluations/": "Évaluations cycle 2 : bilans de lecture et de maths GS-CE2",
+    "/evaluations/": "Évaluations cycle 2 : lecture, phonologie et maths GS-CE2",
     "/parents/": "Devoirs à la maison : jeux de lecture et de maths, CP au CM2",
-    "/divers/evaluations/": "Évaluations cycle 2 : bilans de lecture et de maths",
-    "/francais/evaluations/": "Bilan de lecture cycle 2 : évaluations GS, CP, CE1, CE2",
-    "/maths/evaluations/": "Bilan de maths cycle 2 : évaluations CP, CE1, CE2",
+    "/divers/evaluations/": "Évaluations cycle 2 : lecture, phonologie et maths",
+    "/francais/evaluations/": "Évaluations de lecture et de phonologie cycle 2 : GS, CP, CE1, CE2",
+    "/maths/evaluations/": "Évaluations de maths cycle 2 : GS, CP, CE1, CE2",
     "/divers/maitre-e/": "Maître E : enseignant spécialisé à dominante pédagogique",
     "/divers/methode/": "Méthodes pour apprendre : modes d'emploi pour les élèves",
     "/francais/discrimination-visuelle/": "Discrimination visuelle : jeux b, d, p, q, GS-CP-CE1",
@@ -748,11 +748,11 @@ TEXTES_PAGES = {
         ["Résoudre un problème demande plusieurs étapes que les jeunes élèves mélangent souvent : lire l'énoncé, comprendre la situation, choisir l'opération, calculer, puis répondre à la question. Les jeux de cette rubrique décomposent ces étapes une par une, avec des images pour se représenter la situation.",
          "On y travaille aussi la monnaie à partir d'une situation de la vie quotidienne : lire les prix, payer, rendre la monnaie. Les jeux se font seul à l'écran ou avec toute la classe au tableau."]),
     "/francais/evaluations/": ("Faire le point sur la lecture d'un élève",
-        ["Le bilan de lecture se fait en tête-à-tête, entre un adulte et un élève, de la GS au CE2. Il regarde les sons, les syllabes, les mots, la lecture d'un texte à voix haute (fluence), la discrimination de b, d, p, q et l'empan visuel. L'épreuve s'adapte au niveau de l'élève : s'il lit déjà bien, on passe directement à la suite.",
-         "À la fin, un bilan écrit se télécharge. Aucun prénom n'est enregistré sur le site. Ce bilan aide à repérer où en est l'élève ; il n'a pas de valeur officielle."]),
+        ["L'évaluation de lecture se fait en tête-à-tête, entre un adulte et un élève, de la GS au CE2. Elle regarde les sons, les syllabes, les mots, la lecture d'un texte à voix haute (fluence), la discrimination de b, d, p, q et l'empan visuel. L'épreuve s'adapte au niveau de l'élève : s'il lit déjà bien, on passe directement à la suite.",
+         "À la fin, un compte rendu écrit se télécharge. Aucun prénom n'est enregistré sur le site. Cette évaluation aide à repérer où en est l'élève ; elle n'a pas de valeur officielle."]),
     "/maths/evaluations/": ("Faire le point sur les maths d'un élève",
-        ["Le bilan de maths se fait en tête-à-tête avec un élève, avec une épreuve différente pour chaque niveau, de la fin de GS à la fin du CE2, d'après les attendus de fin d'année. Il porte sur les nombres, le calcul, les problèmes, les mesures et la géométrie, avec des exercices de plus en plus difficiles.",
-         "L'élève peut le faire en autonomie ou avec l'enseignant qui valide chaque réponse. Un bilan écrit se télécharge à la fin. Aucun prénom n'est enregistré sur le site ; ce bilan n'a pas de valeur officielle."]),
+        ["L'évaluation de maths se fait en tête-à-tête avec un élève, avec une épreuve différente pour chaque niveau, de la fin de GS à la fin du CE2, d'après les attendus de fin d'année. Elle porte sur les nombres, le calcul, les problèmes, les mesures et la géométrie, avec des exercices de plus en plus difficiles.",
+         "L'élève peut le faire en autonomie ou avec l'enseignant qui valide chaque réponse. Un compte rendu écrit se télécharge à la fin. Aucun prénom n'est enregistré sur le site ; cette évaluation n'a pas de valeur officielle."]),
     "/qui-suis-je/": ("Ce que vous trouverez sur ce site",
         ["Toujours cap ! rassemble des jeux et des outils pédagogiques pour les cycles 2 et 3 : lecture, contes, orthographe, numération, calcul, résolution de problèmes, mémorisation et métacognition. Ils sont pensés d'abord pour la classe et l'aide spécialisée, et peuvent aussi servir aux parents pour les devoirs à la maison.",
          "Tout est gratuit, sans publicité et sans inscription. Les ressources sont partagées sous licence Creative Commons BY-NC-SA : vous pouvez les utiliser et les adapter pour un usage non commercial."]),
@@ -946,8 +946,8 @@ def main():
             # Raccourci vers les jeux de discrimination visuelle (ils restent aussi dans Lecture-compréhension)
             ("discrimination-visuelle", "Discrimination visuelle", "Jeux pour bien regarder les lettres et ne plus les confondre (b, d, p, q, m, n, u…) et pour garder plusieurs lettres en tête d'un seul coup d'œil.",
              sorted([q for q in lec if "discrimination-visuelle" in comps(q)], key=lambda q: q["date"], reverse=True)),
-            # Rubrique « Évaluations » de Français : les bilans de français (aussi rangés dans Divers › Évaluations)
-            ("evaluations", "Évaluations", "Des bilans de lecture et de phonologie à faire passer à un élève de la GS au CE2, avec l'enseignant ou en autonomie, avec un bilan écrit et des documents papier.",
+            # Rubrique « Évaluations » de Français : les évaluations de français (aussi rangées dans Divers › Évaluations)
+            ("evaluations", "Évaluations", "Des évaluations de lecture et de phonologie à faire passer à un élève de la GS au CE2, avec l'enseignant ou en autonomie, avec un compte rendu écrit et des documents papier.",
              epingles_d_abord([q for q in fr if "evaluations" in q["aussi"]]))]
     # Lecture-compréhension : vignette prise sur un jeu qui n'est pas de discrimination visuelle (ceux-ci ont leur propre vignette)
     vimg_fr = lambda k, lst: cover_of([q for q in lst if "discrimination-visuelle" not in comps(q)]) if k == "lecture" else cover_of(lst)
@@ -981,8 +981,8 @@ def main():
   {grid(lst)}
 </section>""", "/francais/", d))
     msubs = [(k, CATS[k]["name"], CATS[k]["desc"], epingles_d_abord([p for p in posts if p["cat"] == k])) for k in ("numeration", "calcul", "problemes")]
-    # Rubrique « Évaluations » de Maths : les bilans de maths (aussi rangés dans Divers › Évaluations)
-    msubs.append(("evaluations", "Évaluations", "Des bilans de maths à faire passer à un élève du cycle 2, avec l'enseignant ou en autonomie, avec un bilan écrit à télécharger à la fin.",
+    # Rubrique « Évaluations » de Maths : les évaluations de maths (aussi rangées dans Divers › Évaluations)
+    msubs.append(("evaluations", "Évaluations", "Des évaluations de maths à faire passer à un élève du cycle 2, avec l'enseignant ou en autonomie, avec un compte rendu écrit à télécharger à la fin.",
                   epingles_d_abord([p for p in posts if "evaluations" in p["aussi"] and CATS.get(p["cat"], {}).get("domain") == "maths"])))
     # Image choisie pour une vignette de sous-rubrique (sinon : couverture du premier article)
     VIGNETTES = {"calcul": "/images/domaines/calcul.jpg", "problemes": "/images/domaines/problemes.jpg", "evaluations": "/images/jeux/bilan-de-maths.jpg"}
@@ -1036,7 +1036,7 @@ def main():
     evals = epingles_d_abord([p for p in posts if p["cat"] == "evaluations" or "evaluations" in p["aussi"]])
     write("/evaluations/", page("Évaluations", f"""<section class="wrap">
   <h1>Évaluations</h1>
-  <p class="lead">Des bilans de lecture, de phonologie et de maths, de la GS au CE2, à faire passer à un élève avec l'enseignant ou en autonomie. Une évaluation différente par niveau, appuyée sur les attendus officiels, avec un bilan écrit et un document à imprimer à la fin.</p>
+  <p class="lead">Des évaluations de lecture, de phonologie et de maths, de la GS au CE2, à faire passer à un élève avec l'enseignant ou en autonomie. Une évaluation différente par niveau, appuyée sur les attendus officiels, avec un compte rendu écrit et un document à imprimer à la fin.</p>
   {grid(evals) if evals else '<div class="empty">Les premières évaluations arrivent bientôt.</div>'}
   <div class="prose">
     <h2>Comment ça marche&nbsp;?</h2>
@@ -1046,9 +1046,9 @@ def main():
       <li><strong>Aucun prénom enregistré</strong>&nbsp;: le prénom sert seulement au document téléchargé à la fin.</li>
       <li><strong>Un document à imprimer</strong> pour garder une trace écrite.</li>
     </ul>
-    <p class="muted">Ces bilans sont de simples outils d'observation&nbsp;: ils n'ont aucune valeur officielle et ne remplacent ni les évaluations nationales ni le regard de l'enseignant.</p>
+    <p class="muted">Ces évaluations sont de simples outils d'observation&nbsp;: elles n'ont aucune valeur officielle et ne remplacent ni les évaluations nationales ni le regard de l'enseignant.</p>
   </div>
-</section>""", "/evaluations/", "Bilans de lecture et de maths gratuits pour le cycle 2 (GS, CP, CE1, CE2) : une évaluation par niveau, avec l'enseignant ou en autonomie, et un document à imprimer."))
+</section>""", "/evaluations/", "Évaluations de lecture et de maths gratuites pour le cycle 2 (GS, CP, CE1, CE2) : une évaluation par niveau, avec l'enseignant ou en autonomie, et un document à imprimer."))
 
     # Page Parents : les jeux classés par besoin, pour faire travailler son enfant à la maison
     parslug = {p["slug"]: p for p in posts}
@@ -1152,10 +1152,10 @@ def main():
   <ul>
     <li><strong>Mesure d'audience maison</strong>&nbsp;: page vue, temps passé, provenance (site d'origine), pays et région, utilisation des jeux. Un visiteur n'est reconnu que le temps d'une journée, par une empreinte chiffrée qui ne contient pas son adresse IP. Un simple repère «&nbsp;déjà venu&nbsp;» (sans identifiant) est gardé dans votre navigateur.</li>
     <li><strong>Commentaires</strong>&nbsp;: le nom ou pseudo que vous choisissez et votre message, lus avant publication. Une alerte de nouveau commentaire est transmise par le service d'e-mail Resend. Mettez un pseudo si vous ne voulez pas apparaître sous votre nom.</li>
-    <li><strong>Bilans de lecture et de maths</strong>&nbsp;: seulement le niveau, le moment de l'année et les résultats, pour calculer les moyennes du site. Le prénom éventuel ne sert qu'au document téléchargé et reste sur votre appareil.</li>
+    <li><strong>Évaluations de lecture et de maths</strong>&nbsp;: seulement le niveau, le moment de l'année et les résultats, pour calculer les moyennes du site. Le prénom éventuel ne sert qu'au document téléchargé et reste sur votre appareil.</li>
     <li><strong>Suivi des élèves par l'enseignant</strong>&nbsp;: des pseudos d'animaux et les résultats des jeux, effacés au plus tard au bout de 400 jours. Les vrais prénoms restent sur l'appareil de l'enseignant.</li>
     <li><strong>Jeux à plusieurs écrans</strong>&nbsp;: le nom d'équipe ou de joueur saisi et les scores, effacés après 24&nbsp;heures.</li>
-    <li><strong>Comptes</strong>&nbsp;: pour le compte rendu rédigé par IA des bilans, un pseudo et un mot de passe (chiffré, jamais lisible), sans e-mail, et le nombre de comptes rendus du jour. Pour limiter les abus, le nombre de comptes créés et de comptes rendus du jour est aussi compté par connexion internet, au moyen d'une empreinte chiffrée valable une journée qui ne contient pas l'adresse IP. Si vous faites une demande écrite pour en avoir davantage, son texte est gardé avec votre pseudo ; l'e-mail, facultatif, n'est vu que par l'administrateur et il est effacé dès que la demande a reçu une réponse. Vous pouvez supprimer votre compte (et vos demandes) à tout moment, depuis la fin d'un bilan.</li>
+    <li><strong>Comptes</strong>&nbsp;: pour le compte rendu rédigé par IA des évaluations, un pseudo et un mot de passe (chiffré, jamais lisible), sans e-mail, et le nombre de comptes rendus du jour. Pour limiter les abus, le nombre de comptes créés et de comptes rendus du jour est aussi compté par connexion internet, au moyen d'une empreinte chiffrée valable une journée qui ne contient pas l'adresse IP. Si vous faites une demande écrite pour en avoir davantage, son texte est gardé avec votre pseudo ; l'e-mail, facultatif, n'est vu que par l'administrateur et il est effacé dès que la demande a reçu une réponse. Vous pouvez supprimer votre compte (et vos demandes) à tout moment, depuis la fin d'une évaluation.</li>
     <li><strong>Préférences</strong>&nbsp;: certains jeux gardent vos réglages et vos résultats dans votre navigateur (stockage local). Ils ne quittent pas votre appareil&nbsp;; vous pouvez les effacer en supprimant les données du site dans votre navigateur.</li>
   </ul>
 
@@ -1163,7 +1163,7 @@ def main():
   <ul>
     <li><strong>Micro et dictée vocale</strong>&nbsp;: quand un jeu propose de parler, la transcription est faite par votre navigateur (dans Chrome, par les serveurs de Google). Aucun enregistrement de voix d'élève n'est conservé par le site.</li>
     <li><strong>Correction par IA</strong>&nbsp;: dans les jeux qui la proposent, la phrase de l'élève (texte seulement, sans nom) est envoyée à Anthropic (Claude) pour être corrigée. Ne faites pas écrire de prénom ou d'information personnelle dans ces phrases.</li>
-    <li><strong>Compte rendu rédigé par IA</strong>&nbsp;: les résultats du bilan et vos observations, sans prénom (il est remplacé par «&nbsp;l'élève&nbsp;» avant l'envoi), sont envoyés à Anthropic (Claude) pour rédiger le texte. Le site ne garde pas le compte rendu. N'écrivez pas d'autre information personnelle dans les observations.</li>
+    <li><strong>Compte rendu rédigé par IA</strong>&nbsp;: les résultats de l'évaluation et vos observations, sans prénom (il est remplacé par «&nbsp;l'élève&nbsp;» avant l'envoi), sont envoyés à Anthropic (Claude) pour rédiger le texte. Le site ne garde pas le compte rendu. N'écrivez pas d'autre information personnelle dans les observations.</li>
     <li><strong>Anti-robot</strong>&nbsp;: Cloudflare Turnstile peut vérifier que vous n'êtes pas un robot.</li>
     <li><strong>Dons</strong>&nbsp;: le bouton «&nbsp;Offrir un café&nbsp;» de la page Qui suis-je&nbsp;? est fourni par Ko-fi, qui traite seul les paiements.</li>
   </ul>
@@ -1195,7 +1195,7 @@ def main():
     <div>
       <p class="eyebrow">Cycles 2 et 3</p>
       <h1>Apprendre en jouant&nbsp;!</h1>
-      <p class="lead">Un espace dédié aux enseignants et aux parents d'enfants du primaire. Des ressources structurées et des outils concrets pour accompagner les élèves du cycle 2 et l'enseignement spécialisé, quelques exercices pour le cycle 3, ainsi que des bilans en français et en mathématiques.</p>
+      <p class="lead">Un espace dédié aux enseignants et aux parents d'enfants du primaire. Des ressources structurées et des outils concrets pour accompagner les élèves du cycle 2 et l'enseignement spécialisé, quelques exercices pour le cycle 3, ainsi que des évaluations en français et en mathématiques.</p>
       <p class="note-accueil">Jouez en solo, projetez en classe, jouez à plusieurs en direct sur plusieurs écrans, imprimez les documents, répondez à l'ordinateur au micro, ou dialoguez avec l'IA dans certaines activités.<br>Apprendre, c'est s'élancer, sauter, oser, changer, bousculer son point de vue&nbsp;!</p>
       <p><a class="btn" href="/outils-pedagogiques/">Explorer nos ressources</a></p>
     </div>

@@ -1,7 +1,12 @@
-/* Toujours cap ! — Compte rendu rédigé par IA, commun à tous les bilans.
-   Utilisation, à la fin d'un bilan :
-     CompteRenduIA.monter(element, { outil:"lecture", titre:"Bilan de lecture",
-       donnees:()=>texte anonyme des résultats, prenom:()=>prénom saisi (jamais envoyé) });
+/* Toujours cap ! — Compte rendu des évaluations, commun à toutes les évaluations.
+   Deux versions : SANS IA (construite sur l'appareil à partir des résultats, sans compte ni limite, rien n'est envoyé)
+   et AVEC IA (facultative, rédigée par Claude, Anthropic).
+   Utilisation, à la fin d'une évaluation :
+     CompteRenduIA.monter(element, { outil:"lecture", titre:"Évaluation de lecture",
+       donnees:()=>texte anonyme des résultats, prenom:()=>prénom saisi (jamais envoyé),
+       contexte:()=>[lignes de contexte], items:()=>[{groupe,titre,score,cl:'p-a'|'p-e'|'p-n',detTxt}],
+       obs:()=>observations de l'adulte });
+   Version IA :
    Inscription obligatoire (pseudo + mot de passe, sans e-mail), 3 comptes rendus par jour et par compte
    et 3 par connexion internet ; au-delà, demande écrite (lue sur /admin/comptes).
    L'administrateur (pseudo « admin ») n'a pas de limite. Le prénom n'est jamais envoyé :
@@ -28,8 +33,9 @@
   .cria .cria-texte p{margin:.3em 0}.cria .cria-texte ul{margin:.3em 0;padding-left:0;list-style:none}
   .cria .cria-note{font-size:.82rem;color:#6b7280}
   .cria .cria-dem{background:#f7f5ee;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:.92rem}
+  .cria .cria-ia{border-top:1px solid #e4dcf3;margin-top:14px;padding-top:10px}
   .cria .cria-dem textarea{font:inherit;width:100%;box-sizing:border-box;min-height:80px;padding:8px 10px;border:1px solid #cfc6b4;border-radius:8px;margin:6px 0}
-  @media print{.cria .cria-cout,.cria .cria-barre,.cria .cria-form,.cria .cria-etat,.cria .cria-msg,.cria .cria-note,.cria .cria-dem{display:none!important}.cria{border:0;padding:0}}`;
+  @media print{.cria .cria-cout,.cria .cria-barre,.cria .cria-form,.cria .cria-etat,.cria .cria-msg,.cria .cria-note,.cria .cria-dem,.cria .cria-ia,.cria>h3{display:none!important}.cria{border:0;padding:0}}`;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const jeton=()=>{try{return localStorage.getItem(CLE)||''}catch(e){return ''}};
   const garder=t=>{try{t?localStorage.setItem(CLE,t):localStorage.removeItem(CLE)}catch(e){}};
@@ -41,7 +47,7 @@
   function versHtml(t){const out=[];let liste=false;
     String(t).split(/\r?\n/).forEach(l=>{l=l.trim();const ferme=()=>{if(liste){out.push('</ul>');liste=false}};
       if(!l){ferme();return}
-      const m=l.match(/^#{1,4}\s*(.+)$/);if(m){ferme();const t=m[1].replace(/\*\*/g,''),c=/appui|réussit/i.test(t)?'#1d6b40':/difficult|effort/i.test(t)?'#b3261e':/hypoth|objectif/i.test(t)?'#a35a00':'#24527a';
+      const m=l.match(/^#{1,4}\s*(.+)$/);if(m){ferme();const t=m[1].replace(/\*\*/g,''),c=/appui|réussit/i.test(t)?'#1d6b40':/difficult|effort/i.test(t)?'#b3261e':/priorit|hypoth|objectif/i.test(t)?'#a35a00':'#24527a';
         out.push(`<h4 style="color:${c}">${esc(t)}</h4>`);return}
       const li=l.match(/^[-•*]\s+(.+)$/)||l.match(/^((?:🟢|🟠|🔴).+)$/u);if(li){if(!liste){out.push('<ul style="list-style:none;padding-left:0;margin:4px 0">');liste=true}
         const t=li[1].replace(/\*\*/g,''),k=t.startsWith('🟢')?['#2f9e62','#eaf6ef']:t.startsWith('🟠')?['#e8912d','#fff5e8']:t.startsWith('🔴')?['#d64545','#fdeeee']:['#8fb0d6','#f2f6fb'];
@@ -51,26 +57,60 @@
   function texteDe(el){const c=el.cloneNode(true);c.querySelectorAll('h4').forEach(h=>h.textContent=h.textContent.toUpperCase());
     c.querySelectorAll('li').forEach(li=>{if(!/^(🟢|🟠|🔴)/u.test(li.textContent))li.textContent='- '+li.textContent});
     c.querySelectorAll('h4,p,li,ul,div').forEach(x=>x.append('\n'));return c.textContent.replace(/\n{3,}/g,'\n\n').trim()}
+  // Compte rendu SANS IA : uniquement les résultats, mis en forme (aucune interprétation).
+  const sansBalise=t=>String(t==null?'':t).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+  function sansIA(o,pour){
+    const its=(o.items&&o.items()||[]).filter(Boolean),par=pour==='parents',L=[];
+    const nom=it=>sansBalise((it.groupe&&it.groupe!==it.titre?it.groupe+' — ':'')+it.titre);
+    const ok=its.filter(i=>i.cl==='p-a'),enc=its.filter(i=>i.cl==='p-e'),non=its.filter(i=>i.cl==='p-n');
+    const ctx=(o.contexte&&o.contexte()||[]).map(sansBalise).filter(Boolean);
+    if(!par){L.push("## Contexte de l'évaluation");ctx.forEach(c=>L.push(c));L.push(`${its.length} épreuve${its.length>1?'s':''} passée${its.length>1?'s':''}.`,'')}
+    else if(ctx.length){L.push(ctx[0],'')}
+    L.push(par?'## Ce que votre enfant réussit':'## Réussites');
+    ok.length?ok.forEach(i=>L.push(`🟢 ${nom(i)} : ${sansBalise(i.score)}.`)):L.push(par?'- Aucune épreuve réussie à 80 % ou plus pour le moment.':'- Aucune épreuve réussie à 80 % ou plus.');
+    L.push('',par?'## Ce qui lui demande encore des efforts':'## Difficultés observées');
+    const diff=[...non,...enc];
+    diff.length?diff.forEach(i=>L.push(`${i.cl==='p-n'?'🔴':'🟠'} ${nom(i)} : ${sansBalise(i.score)}.${!par&&i.detTxt?' '+sansBalise(i.detTxt):''}`)):L.push('- Aucune difficulté relevée dans les épreuves passées.');
+    const ob=sansBalise(o.obs&&o.obs());
+    if(!par&&ob)L.push('',"## Observations de l'adulte",ob);
+    const pc=i=>{const m=sansBalise(i.score).match(/(\d+)\s*%/);return m?+m[1]:(i.cl==='p-n'?40:65)};
+    const prio=[...non.sort((x,y)=>pc(x)-pc(y)),...enc.sort((x,y)=>pc(x)-pc(y))].slice(0,3);
+    if(prio.length){L.push('',par?'## Les points à travailler en priorité':'## Points à travailler en priorité');prio.forEach(i=>L.push('- '+nom(i)))}
+    L.push('',par?"Une épreuve est réussie à partir de 80 % de bonnes réponses ; de 50 à 79 %, elle est en cours d'acquisition.":"Niveaux : attendu atteint à partir de 80 %, en cours d'acquisition de 50 à 79 %, pas encore atteint en dessous de 50 %.");
+    return L.join('\n');
+  }
   let css=false,ts=null;
   function chargerTurnstile(cb){if(window.turnstile)return cb();if(ts){ts.push(cb);return}ts=[cb];
     window.criaTs=()=>{const l=ts;ts=null;l.forEach(f=>f())};
     const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=criaTs';s.async=true;document.head.appendChild(s)}
 
   async function monter(el,o){
-    if(!el)return;el.innerHTML='';el.style.display='none';
-    let info;
-    try{info=await (await fetch(API,{headers:entetes(),cache:'no-store'})).json()}catch(e){return}
-    if(!info||!info.actif||(info.outils&&!info.outils.includes(o.outil)))return;
+    if(!el)return;el.innerHTML='';
     if(!css){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);css=true}
-    if(jeton()&&!info.pseudo)garder('');
-    el.style.display='';
-    const z=document.createElement('div');z.className='cria';el.appendChild(z);
     const etat={pour:'equipe',token:null,widget:null,supp:false};
+    const Z=document.createElement('div');Z.className='cria';el.appendChild(Z);
+    Z.innerHTML=`<h3>📝 Compte rendu de l'évaluation</h3>
+      <div class="cria-barre"><span>Pour :</span> <label><input type="radio" name="criaPour" value="equipe" checked> l'équipe pédagogique</label><label><input type="radio" name="criaPour" value="parents"> les parents</label>
+      ${o.items?`<br><button class="cria-prim" id="criaSans">📝 Rédiger le compte rendu sans IA</button>`:''}</div>
+      ${o.items?`<p class="cria-note">Sans IA : le texte reprend seulement les résultats et vos observations, sans interprétation. Il est construit sur cet appareil : rien n'est envoyé, sans compte ni limite.</p>`:''}
+      <p class="cria-msg" id="criaMsgS"></p><div class="cria-ia" style="display:none"></div><div id="criaRes"></div>`;
+    Z.querySelectorAll('[name=criaPour]').forEach(r=>r.onchange=()=>etat.pour=r.value);
+    const sb0=Z.querySelector('#criaSans');
+    if(sb0)sb0.onclick=()=>{const its=o.items()||[];const m=Z.querySelector('#criaMsgS');
+      if(!its.length){m.textContent="L'évaluation est vide : faites passer au moins une épreuve.";return}
+      m.textContent='';resultat(sansIA(o,etat.pour),false);try{TCStats.doc('cr')}catch(e){}};
+    const z=Z.querySelector('.cria-ia');
     const msg=t=>{const m=z.querySelector('.cria-msg');if(m)m.textContent=t||''};
-    const cout=`<div class="cria-cout">💡 L'IA rédige un premier jet de compte rendu à partir des résultats ci-dessus (envoyés sans prénom à Anthropic, Claude). <b>Ce service a un coût</b> pour le site : chacun participe librement, selon ses moyens, en <a href="${KOFI}" target="_blank" rel="noopener">offrant un café sur Ko-fi ☕</a>. Pour éviter les abus, il faut un compte (un pseudo et un mot de passe, sans e-mail) ; ${info.max} comptes rendus par jour au maximum (davantage sur demande écrite).</div>`;
+    let info;
+    try{info=await (await fetch(API,{headers:entetes(),cache:'no-store'})).json()}catch(e){info=null}
+    if(!o.items&&(!info||!info.actif)){el.innerHTML='';return}
+    if(!info||!info.actif||(info.outils&&!info.outils.includes(o.outil)))return;
+    if(jeton()&&!info.pseudo)garder('');
+    z.style.display='';
+    const cout=`<div class="cria-cout">💡 L'IA rédige un premier jet de compte rendu, factuel, à partir des résultats ci-dessus (envoyés sans prénom à Anthropic, Claude). <b>Ce service a un coût</b> pour le site : chacun participe librement, selon ses moyens, en <a href="${KOFI}" target="_blank" rel="noopener">offrant un café sur Ko-fi ☕</a>. Pour éviter les abus, il faut un compte (un pseudo et un mot de passe, sans e-mail) ; ${info.max} comptes rendus par jour au maximum (davantage sur demande écrite).</div>`;
 
     function formulaire(){
-      z.innerHTML=`<h3>✨ Compte rendu rédigé par IA</h3>${cout}
+      z.innerHTML=`<h3>✨ Avec l'IA (facultatif)</h3>${cout}
       <div class="cria-form"><label>Pseudo<br><input type="text" id="criaP" maxlength="24" autocomplete="username"></label>
       <label>Mot de passe<br><input type="password" id="criaM" maxlength="128" autocomplete="current-password" placeholder="8 caractères au moins"></label>
       <div id="criaTs"></div>
@@ -94,13 +134,11 @@
 
     function connecte(){
       const lim=info.admin?'Administrateur : sans limite':`${info.restant} compte${info.restant>1?'s':''} rendu${info.restant>1?'s':''} restant${info.restant>1?'s':''} sur ${info.max} aujourd'hui`;
-      z.innerHTML=`<h3>✨ Compte rendu rédigé par IA</h3>${info.admin?'':cout}
+      z.innerHTML=`<h3>✨ Avec l'IA (facultatif)</h3>${info.admin?'':cout}
       <p class="cria-etat">Connecté : <b>${esc(info.pseudo)}</b> · <span id="criaRest">${lim}</span> · <button class="cria-lien" id="criaOut">Se déconnecter</button>${info.admin?'':' <button class="cria-lien" id="criaSupp">Supprimer mon compte</button>'}</p>
-      <div class="cria-barre"><span>Pour :</span> <label><input type="radio" name="criaPour" value="equipe" ${etat.pour==='equipe'?'checked':''}> l'équipe pédagogique</label><label><input type="radio" name="criaPour" value="parents" ${etat.pour==='parents'?'checked':''}> les parents</label>
-      <br><button class="cria-prim" id="criaGo" ${!info.admin&&info.restant<=0?'disabled':''}>✨ Rédiger le compte rendu</button></div>
-      <p class="cria-msg"></p>${info.admin?'':'<div id="criaDem"></div>'}<div id="criaRes"></div>`;
+      <div class="cria-barre"><button class="cria-prim" id="criaGo" ${!info.admin&&info.restant<=0?'disabled':''}>✨ Rédiger le compte rendu avec l'IA</button></div>
+      <p class="cria-msg"></p>${info.admin?'':'<div id="criaDem"></div>'}`;
       if(!info.admin)demande(false);
-      z.querySelectorAll('[name=criaPour]').forEach(r=>r.onchange=()=>etat.pour=r.value);
       z.querySelector('#criaOut').onclick=async()=>{try{await fetch(API_C,{method:'POST',headers:entetes(),body:JSON.stringify({action:'deconnexion'})})}catch(e){}garder('');info.pseudo=null;formulaire()};
       const sb=z.querySelector('#criaSupp');
       if(sb)sb.onclick=async()=>{if(!etat.supp){etat.supp=true;sb.textContent='Confirmer la suppression du compte';sb.style.color='#b3261e';return}
@@ -115,7 +153,7 @@
       const avant=info.demande==='accordee'?`<p style="margin:0 0 6px">✅ Demande accordée : ${info.max} comptes rendus par jour.</p>`:info.demande==='refusee'?'<p style="margin:0 0 6px">Votre dernière demande n\'a pas été acceptée.</p>':'';
       if(!ouvrir){b.innerHTML=(avant?`<div class="cria-dem">${avant}</div>`:'')+`<button class="cria-lien" id="criaDemO">Besoin de plus de ${info.max} comptes rendus par jour ? Faire une demande écrite</button>`;
         z.querySelector('#criaDemO').onclick=()=>demande(true);return}
-      b.innerHTML=`<div class="cria-dem">${avant}<b>Demande écrite</b> — expliquez en quelques mots votre besoin (par exemple : enseignant spécialisé, bilans de plusieurs élèves cette semaine). N'écrivez pas de prénom d'élève. La réponse s'affichera ici, à votre prochaine connexion.
+      b.innerHTML=`<div class="cria-dem">${avant}<b>Demande écrite</b> — expliquez en quelques mots votre besoin (par exemple : enseignant spécialisé, évaluations de plusieurs élèves cette semaine). N'écrivez pas de prénom d'élève. La réponse s'affichera ici, à votre prochaine connexion.
         <textarea id="criaDemT" maxlength="800"></textarea>
         <label style="display:block;margin:0 0 6px">E-mail (facultatif, pour recevoir aussi la réponse par e-mail)<br><input type="email" id="criaDemM" maxlength="120" autocomplete="email" style="font:inherit;padding:7px 10px;border:1px solid #cfc6b4;border-radius:8px;width:min(100%,300px)"></label>
         <span class="cria-note" style="display:block;margin-bottom:6px">Votre adresse n'est vue que par l'administrateur du site et elle est effacée dès que votre demande a reçu une réponse.</span><button class="cria-prim" id="criaDemE">Envoyer la demande</button><button class="cria-lien" id="criaDemA">Annuler</button></div>`;
@@ -132,30 +170,30 @@
     async function rediger(){
       const go=z.querySelector('#criaGo');
       const donnees=anonymiser(String(o.donnees()||''),o.prenom&&o.prenom());
-      if(donnees.trim().length<40)return msg("Le bilan est vide : faites passer au moins une épreuve.");
+      if(donnees.trim().length<40)return msg("L'évaluation est vide : faites passer au moins une épreuve.");
       go.disabled=true;msg('✍️ Rédaction en cours… (environ 20 secondes)');
       try{const r=await fetch(API,{method:'POST',headers:entetes(),body:JSON.stringify({outil:o.outil,pour:etat.pour,donnees})});const j=await r.json();
         if(r.status===401){garder('');info.pseudo=null;formulaire();return msg(j.erreur)}
         if(typeof j.restant==='number'){info.restant=j.restant;const s=z.querySelector('#criaRest');if(s)s.textContent=`${j.restant} compte${j.restant>1?'s':''} rendu${j.restant>1?'s':''} restant${j.restant>1?'s':''} sur ${info.max} aujourd'hui`}
         if(!r.ok){if(j.demander)demande(true);throw new Error(j.erreur||'Erreur')}
-        msg('');resultat(j.texte);try{TCStats.doc('ia')}catch(e){}
+        msg('');resultat(j.texte,true);try{TCStats.doc('ia')}catch(e){}
       }catch(e){msg(e.message)}
       go.disabled=!info.admin&&info.restant<=0;
     }
 
-    function resultat(t){
-      const res=z.querySelector('#criaRes'),dest=etat.pour==='parents'?'les parents':"l'équipe pédagogique";
-      res.innerHTML=`<p class="cria-note">Compte rendu pour ${dest} — premier jet à relire et corriger : cliquez dans le texte pour le modifier.</p>
+    function resultat(t,ia){
+      const res=Z.querySelector('#criaRes'),dest=etat.pour==='parents'?'les parents':"l'équipe pédagogique";
+      res.innerHTML=`<p class="cria-note">Compte rendu pour ${dest} ${ia?"rédigé avec l'IA":'sans IA'} — à relire et compléter : cliquez dans le texte pour le modifier.</p>
       <div class="cria-texte" contenteditable="true" spellcheck="true">${versHtml(t)}</div>
-      <div class="cria-barre"><button class="cria-prim" id="criaWord">📄 Télécharger (Word)</button><button id="criaCop">📋 Copier</button></div>`;
-      const txt=res.querySelector('.cria-texte');
+      <div class="cria-barre"><button class="cria-prim" id="criaWord">📄 Télécharger (Word)</button><button id="criaCop">📋 Copier</button></div><p class="cria-msg" id="criaMsgR"></p>`;
+      const txt=res.querySelector('.cria-texte'),msg=t=>{res.querySelector('#criaMsgR').textContent=t||''};
       res.querySelector('#criaCop').onclick=async()=>{try{await navigator.clipboard.writeText(texteDe(txt));msg('Compte rendu copié.')}catch(e){msg('Copie impossible : sélectionnez le texte à la main.')}};
       res.querySelector('#criaWord').onclick=()=>{
         const pr=String(o.prenom&&o.prenom()||'').trim(),titre=`Compte rendu — ${o.titre}`+(pr?` — ${pr}`:'');
         const html=`<html><head><meta charset="utf-8"><title>${esc(titre)}</title><style>body{font-family:Arial,sans-serif;font-size:11pt;color:#222}h1{font-size:16pt;color:#5b3fa0}h4{font-size:12pt;color:#5b3fa0;margin:12pt 0 4pt}p,li{line-height:1.4}</style></head><body>
 <h1>${esc(titre)}</h1><p style="font-size:10pt;color:#555">${pr?'Élève : '+esc(pr)+' · ':''}Destinataire : ${dest} · ${new Date().toLocaleDateString('fr-FR')}</p>
 ${txt.innerHTML}
-<p style="font-size:8.5pt;color:#777;margin-top:16pt">Premier jet rédigé avec l'aide d'une IA (Claude, Anthropic) à partir des résultats du bilan, puis relu par l'adulte. Ce bilan est un outil d'observation sans valeur officielle ni normée. Toujours cap ! — toujourscap.com</p></body></html>`;
+<p style="font-size:8.5pt;color:#777;margin-top:16pt">${ia?"Premier jet rédigé avec l'aide d'une IA (Claude, Anthropic) à partir des résultats de l'évaluation, puis relu par l'adulte.":"Compte rendu établi à partir des résultats de l'évaluation, puis relu par l'adulte."} Cette évaluation est un outil d'observation sans valeur officielle ni normée. Toujours cap ! — toujourscap.com</p></body></html>`;
         const nom=('Compte rendu '+o.titre+' '+(pr||'')+' '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim()+'.doc';
         try{const u=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));const a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('Document téléchargé : '+nom)}
         catch(e){msg('Téléchargement impossible ici : utilisez « Copier ».')}};
@@ -163,5 +201,5 @@ ${txt.innerHTML}
 
     info.pseudo?connecte():formulaire();
   }
-  window.CompteRenduIA={monter,anonymiser,_versHtml:versHtml};
+  window.CompteRenduIA={monter,anonymiser,_versHtml:versHtml,_sansIA:sansIA};
 })();

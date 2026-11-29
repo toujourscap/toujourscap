@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bilan de lecture — documents papier</title>
+<title>Évaluation de lecture — documents papier</title>
 <link rel="stylesheet" href="/fonts/polices.css">
 <style>
 @page{size:A4;margin:12mm}
@@ -64,12 +64,12 @@ td.cc{width:9mm;text-align:center;color:#bbb}
 </head>
 <body>
 <div class="outils">
- <b>📄 Documents papier du bilan de lecture</b>
+ <b>📄 Documents papier de l'évaluation de lecture</b>
  <button id="impr">🖨 Imprimer</button>
  <label><input type="checkbox" data-p="eleve" checked> Planches élève</label>
  <label><input type="checkbox" data-p="adulte" checked> Feuille de passation</label>
  <label><input type="checkbox" data-p="cartes" checked> Cartes empan</label>
- <label><input type="checkbox" data-p="bilan" checked> Fiche bilan</label>
+ <label><input type="checkbox" data-p="bilan" checked> Fiche de résultats</label>
  <span id="msg"></span>
 </div>
 <div id="doc"></div>
@@ -149,13 +149,13 @@ cartes:[
   <div class="cartes">${[1,2,3].map(n=>EMP[n].map(([m],i)=>`<div><small>${n}.${i+1}</small>${m}</div>`).join('')).join('')}</div>
   ${pied('Cartes empan','10')}</div>`],
 bilan:[
- `<div class="page"><h1>Fiche bilan de lecture</h1>${ent}
+ `<div class="page"><h1>Fiche de résultats de lecture</h1>${ent}
   <table><tr><th>Épreuve</th><th>Score</th><th>Acquis</th><th>En cours</th><th>Non acquis</th><th>Erreurs / remarques</th></tr>
   ${['Voyelles simples /9','Voyelles complexes /16','Mots simples /16','Mots complexes /16','Texte simple (MCLM)','Texte complexe (MCLM)','b d p q visuel /14','b d p c auditif /12','Pareil / différent /8','Empan 1 lettre /5','Empan 2 lettres /5','Empan 3 lettres /5'].map(x=>`<tr><td>${x}</td><td style="width:18mm"></td><td class="cc">□</td><td class="cc">□</td><td class="cc">□</td><td style="height:8mm"></td></tr>`).join('')}</table>
   <h2>Points d'appui</h2><div class="lignes"><div></div><div></div><div></div></div>
   <h2>Difficultés observées</h2><div class="lignes"><div></div><div></div><div></div></div>
   <h2>Pistes de travail</h2><div class="lignes"><div></div><div></div><div></div></div>
-  ${pied('Fiche bilan','11')}</div>`]
+  ${pied('Fiche de résultats','11')}</div>`]
 };
 const doc=document.getElementById('doc');
 function rendre(){doc.innerHTML=[...document.querySelectorAll('[data-p]')].filter(c=>c.checked).map(c=>PAGES[c.dataset.p].join('')).join('')}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="/outils/mesure.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Repérer les difficultés en numération et en calcul — cycle 2</title><link rel="canonical" href="https://toujourscap.com/post/bilan-approfondi-numeration-calcul/"><meta name="description" content="Un bilan pour repérer le type d&#x27;erreur d&#x27;un élève du CP au CE2 en numération et en calcul : écriture des nombres, valeur des chiffres, droite graduée, faits…">
+<title>Repérer les difficultés en numération et en calcul — cycle 2</title><link rel="canonical" href="https://toujourscap.com/post/bilan-approfondi-numeration-calcul/"><meta name="description" content="Une évaluation pour repérer le type d&#x27;erreur d&#x27;un élève du CP au CE2 en numération et en calcul : écriture des nombres, valeur des chiffres, droite graduée…">
 <link rel="stylesheet" href="/fonts/polices.css">
 <style>
 :root{--fond:#fdf8ef;--carte:#fff;--encre:#2c3440;--doux:#6b7280;--vert:#2f9e62;--orange:#e8912d;--rouge:#d64545;--bleu:#2f6fb2;--ligne:#e7dfcf;--jaune:#fff3c4;--titre:#24527a}
@@ -123,7 +123,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const nb=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 const chiffres=s=>String(s).replace(/[^\d]/g,'');
 const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const AVERT="Ce bilan est un outil d'observation proposé par le site Toujours cap ! (toujourscap.com). Il s'appuie sur les programmes de mathématiques du cycle 2 (2025) et sur les erreurs les plus souvent décrites par la recherche, mais il n'a aucune valeur officielle ni normée : il aide à formuler des hypothèses, à confirmer par l'observation en classe.";
+const AVERT="Cette évaluation est un outil d'observation proposé par le site Toujours cap ! (toujourscap.com). Elle s'appuie sur les programmes de mathématiques du cycle 2 (2025) et sur les erreurs les plus souvent décrites par la recherche, mais elle n'a aucune valeur officielle ni normée : il aide à formuler des hypothèses, à confirmer par l'observation en classe.";
 
 /* ---------- Nombres en lettres (orthographe traditionnelle) ---------- */
 const U=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'];
@@ -411,20 +411,20 @@ function accueil(){
  if(v&&!reg.choisis.length)reg.choisis=modulesDe(v);
  app.innerHTML=`<div class="carte">
   <h2>Repérer les difficultés en numération et en calcul</h2>
-  <p style="margin-top:0">Ce bilan va plus loin qu'un score : pour chaque erreur, il cherche <b>le type d'erreur</b> (écrire 1007 pour « cent sept », confondre chiffre et nombre de dizaines, oublier la retenue, compter sur ses doigts…) et propose à la fin un <b>profil de l'élève</b> avec des pistes de travail. Il se fait en tête-à-tête : l'adulte lit les consignes, tape ou coche les réponses, l'élève répond à l'oral, sur une feuille ou en montrant l'écran.</p>
+  <p style="margin-top:0">Cette évaluation va plus loin qu'un score : pour chaque erreur, il cherche <b>le type d'erreur</b> (écrire 1007 pour « cent sept », confondre chiffre et nombre de dizaines, oublier la retenue, compter sur ses doigts…) et propose à la fin un <b>profil de l'élève</b> avec des pistes de travail. Il se fait en tête-à-tête : l'adulte lit les consignes, tape ou coche les réponses, l'élève répond à l'oral, sur une feuille ou en montrant l'écran.</p>
   <p class="avert"><b>⚠️ ${AVERT}</b></p>
   <div class="grille">
    <label>Niveau <b style="color:var(--rouge)">*</b><br><select id="classe"><option value="">— choisir —</option>${['CP','CE1','CE2'].map(c=>`<option ${c===reg.classe?'selected':''}>${c}</option>`).join('')}</select></label>
-   <label>Moment du bilan<br><select id="periode">${Object.entries(PERIODES).map(([k,l])=>`<option value="${k}" ${k===reg.periode?'selected':''}>${l[0].toUpperCase()+l.slice(1)}</option>`).join('')}</select></label>
+   <label>Moment de l'évaluation<br><select id="periode">${Object.entries(PERIODES).map(([k,l])=>`<option value="${k}" ${k===reg.periode?'selected':''}>${l[0].toUpperCase()+l.slice(1)}</option>`).join('')}</select></label>
    <label>Prénom (facultatif)<br><input type="text" id="prenom" value="${esc(reg.prenom)}" placeholder="pour le document, jamais enregistré" maxlength="30"></label>
   </div>
   ${v?`<p class="note">Version proposée : <b>${v}</b>${v!==reg.classe?' (en début d\'année, on reprend les attendus du niveau précédent)':''}. Dans chaque épreuve, les items vont du plus facile au plus difficile ; l'épreuve s'arrête après 3 erreurs de suite.</p>`:''}
  </div>
  <div class="carte" ${v?'':'style="display:none"'}>
   <h2>Épreuves</h2>
-  <p class="note" style="margin-top:0">Tout le bilan prend environ 40 minutes : faites-le en deux fois si besoin (numération un jour, calcul un autre). Prévoyez une feuille et un crayon pour l'élève, et 16 jetons pour le CP.</p>
+  <p class="note" style="margin-top:0">Toute l'évaluation prend environ 40 minutes : faites-le en deux fois si besoin (numération un jour, calcul un autre). Prévoyez une feuille et un crayon pour l'élève, et 16 jetons pour le CP.</p>
   <div class="grille">${v?GROUPES.map(([g,ks])=>`<div class="groupe"><h3>${g}</h3>${ks.filter(k=>modulesDe(v).includes(k)).map(k=>`<label><input type="checkbox" class="mod" value="${k}" ${reg.choisis.includes(k)?'checked':''}> ${MODULES[k].titre}</label><span class="note">${FAMILLES[MODULES[k].fam].ic} ${FAMILLES[MODULES[k].fam].titre}</span>`).join('')}</div>`).join(''):''}</div>
-  <div class="actions"><button class="b prim" id="go">▶ Commencer le bilan</button><button class="b" id="docImpr">🖨 Document à imprimer (passation papier + support élève)</button></div>
+  <div class="actions"><button class="b prim" id="go">▶ Commencer l'évaluation</button><button class="b" id="docImpr">🖨 Document à imprimer (passation papier + support élève)</button></div>
  </div>`;
  const lire_=()=>{reg.classe=$('#classe').value;reg.periode=$('#periode').value;reg.prenom=$('#prenom').value.trim()};
  ['classe','periode'].forEach(id=>$('#'+id).onchange=()=>{lire_();reg.choisis=[];accueil()});
@@ -438,7 +438,7 @@ function accueil(){
 function introModule(){
  onKey=null;if(R.i>=R.liste.length)return bilan();
  const k=R.liste[R.i],m=MODULES[k];R.k=k;
- app.innerHTML=`<div class="barre"><span>Épreuve <b>${R.i+1}</b> / ${R.liste.length}</span><button class="b petit" id="fin">🏁 Aller au bilan</button></div>
+ app.innerHTML=`<div class="barre"><span>Épreuve <b>${R.i+1}</b> / ${R.liste.length}</span><button class="b petit" id="fin">🏁 Aller aux résultats</button></div>
  <div class="carte"><p class="note" style="margin:0">${FAMILLES[m.fam].ic} ${FAMILLES[m.fam].titre}</p><h2>${m.titre}</h2>
  <div class="consigne"><b>Pour l'adulte :</b> ${m.consigne}</div>
  <div class="actions"><button class="b prim" id="start">▶ Commencer <kbd>Entrée</kbd></button><button class="b" id="passer">Passer cette épreuve</button></div></div>`;
@@ -458,7 +458,7 @@ const aDire=it=>it.dire||(it.ops?(it.ops[1]==='double'?'le double de '+it.ops[0]
 
 function item(){
  const it=R.items[R.n],m=MODULES[R.k];
- const haut=`<div class="barre"><span>${m.titre} — item <b>${R.n+1}</b> / ${R.items.length}</span><span><button class="b petit" id="stop">⏭ Arrêter l'épreuve</button> <button class="b petit" id="fin">🏁 Bilan</button></span></div><div class="prog"><i style="width:${100*R.n/R.items.length}%"></i></div>`;
+ const haut=`<div class="barre"><span>${m.titre} — item <b>${R.n+1}</b> / ${R.items.length}</span><span><button class="b petit" id="stop">⏭ Arrêter l'épreuve</button> <button class="b petit" id="fin">🏁 Résultats</button></span></div><div class="prog"><i style="width:${100*R.n/R.items.length}%"></i></div>`;
  let scene='',adulte='';
  if(it.type==='obs'){
   scene=it.ecran||'';
@@ -566,9 +566,9 @@ function bilan(){
  <p class="avert"><b>⚠️ ${AVERT}</b></p>
  <p class="note">Références : programmes de mathématiques du cycle 2 (BO n°41 du 31 octobre 2024) ; erreurs de transcodage (X. Seron, G. Deloche) ; signification des chiffres (C. Kamii) ; ligne numérique mentale (R. Siegler, J. Opfer) ; faits numériques et mémoire de travail (M. Fayol) ; « bugs » de la soustraction posée (J. S. Brown, R. Burton, K. VanLehn).</p>`;
  R=R||{};R.html=html;
- app.innerHTML=`<div class="carte" id="rapport">${html}</div><div class="carte noprint"><div class="actions"><button class="b prim" id="word">📄 Télécharger le bilan (Word)</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="docImpr">🖨 Document de passation papier</button><button class="b" id="recom">↺ Nouveau bilan</button></div><p class="note" id="msg">Le prénom sert seulement au document : rien n'est enregistré ni envoyé.</p></div><div id="cria" class="noprint"></div>`;
+ app.innerHTML=`<div class="carte" id="rapport">${html}</div><div class="carte noprint"><div class="actions"><button class="b prim" id="word">📄 Télécharger les résultats (Word)</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="docImpr">🖨 Document de passation papier</button><button class="b" id="recom">↺ Nouvelle évaluation</button></div><p class="note" id="msg">Le prénom sert seulement au document : rien n'est enregistré ni envoyé.</p></div><div id="cria" class="noprint"></div>`;
  // Compte rendu rédigé par IA (assets/compte-rendu-ia.js) : texte anonyme, le prénom reste sur l'appareil.
- try{CompteRenduIA.monter($('#cria'),{outil:'numeration-calcul',titre:'Repérer les difficultés en numération et en calcul',donnees:()=>Object.keys(res).length?texteRapport(html):'',prenom:()=>reg.prenom})}catch(e){}
+ try{CompteRenduIA.monter($('#cria'),{outil:'numeration-calcul',titre:'Repérer les difficultés en numération et en calcul',donnees:()=>Object.keys(res).length?texteRapport(html):'',prenom:()=>reg.prenom,items:()=>famL.filter(f=>pct(f)!==null).map(f=>{const p=pct(f),ts=tagsTri.filter(([t,o])=>o.fam===f);return {titre:FAMILLES[f].titre,score:`${A.fam[f].ok} réussi${A.fam[f].ok>1?'s':''} sur ${A.fam[f].n} (${p} %)`,cl:statut(p)[1],detTxt:ts.length?'Erreurs relevées : '+ts.map(([t,o])=>(TAGS[t]||TAGS.autre).lib+' × '+o.n).join(' ; ')+'.':''}}),contexte:()=>['Repérer les difficultés en numération et en calcul — '+[reg.classe&&'niveau '+reg.classe,PERIODES[reg.periode],v&&'version '+v,new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' — '),nbProc?'Procédures sur '+nbProc+' calculs observés : '+Object.entries(PROCS).filter(([k])=>A.procs[k]).map(([k,[ic,t]])=>t+' '+A.procs[k]).join(', ')+'.':'']})}catch(e){}
  $('#impr').onclick=()=>{try{TCStats.doc('impr')}catch(e){}window.print()};
  $('#recom').onclick=()=>{reg.choisis=[];accueil()};
  $('#docImpr').onclick=()=>docPapier(v);
@@ -592,7 +592,7 @@ const libItem=x=>{if(x.type==='ligne')return 'placer '+nb(x.att);if(x.ops)return
  if(x.type==='obs'&&e&&!/→|dizaines|centaines|milliers/.test(e)&&/^\d[\d\s ]*$/.test(e))return 'lire '+e;
  return q+(e&&e!=='🎧'&&!q.includes(e)?' ('+e+')':'')};
 function tableModule(k){const r=res[k];return `<h4 style="margin:8px 0 4px">${esc(MODULES[k].titre)}</h4><table class="res"><tr><th>Item</th><th>Attendu</th><th>Réponse</th><th>Analyse</th></tr>${r.items.map(x=>`<tr><td>${esc(libItem(x))}</td><td>${esc(nb(x.att))}</td><td>${x.rep!==undefined&&x.rep!==''?esc(x.type==='ligne'?nb(x.rep)+' (écart '+Math.round(100*x.ecart)+' %)':x.rep):x.tag==='ns'?'<span class="ns-t">ne sait pas</span>':''}${x.proc?' '+PROCS[x.proc][0]:''}</td><td>${x.ok?'<span class="ok-t">✔</span>':'<span class="ko-t">✘</span> '+esc((x.tags&&x.tags.length?x.tags:[x.tag]).filter(t=>t&&t!=='ns').map(t=>(TAGS[t]||TAGS.autre).lib).join(' ; '))}</td></tr>`).join('')}${r.arret?`<tr><td colspan="4" class="note">Épreuve arrêtée : ${r.arret} item(s) non proposé(s), comptés non réussis.</td></tr>`:''}</table>`}
-// Texte brut du bilan (détail des réponses compris), pour la rédaction par IA.
+// Texte brut de l'évaluation (détail des réponses compris), pour la rédaction par IA.
 function texteRapport(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('svg,style,script,button').forEach(x=>x.remove());
  d.querySelectorAll('h1,h2,h3,h4,p,li,tr,div,summary').forEach(x=>x.append('\n'));d.querySelectorAll('td,th').forEach(x=>x.append(' | '));d.querySelectorAll('li').forEach(x=>x.prepend('- '));
  return d.textContent.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,15500)}

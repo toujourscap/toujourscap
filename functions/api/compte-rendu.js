@@ -1,4 +1,4 @@
-// Compte rendu rédigé par IA à partir des résultats d'un bilan (lecture, maths, phonologie, numération et calcul).
+// Compte rendu rédigé par IA à partir des résultats d'une évaluation (lecture, maths, phonologie, numération et calcul).
 // GET  /api/compte-rendu → { actif, turnstile, max, outils, pseudo?, admin?, restant?, demande? }
 // POST /api/compte-rendu { outil, pour: "equipe"|"parents", donnees } → { texte, restant }
 //
@@ -51,11 +51,11 @@ export async function onRequestPost({ request, env }) {
   if (!memeOrigine(request)) return json({ erreur: "Origine refusée" }, 403);
   let d;
   try { d = await request.json(); } catch { return json({ erreur: "Requête invalide" }, 400); }
-  if (!Object.hasOwn(OUTILS, d.outil)) return json({ erreur: "Bilan inconnu" }, 400);
+  if (!Object.hasOwn(OUTILS, d.outil)) return json({ erreur: "Évaluation inconnue" }, 400);
   if (!Object.hasOwn(POUR, d.pour)) return json({ erreur: "Destinataire inconnu" }, 400);
   const donnees = String(d.donnees || "").replace(/[<>]/g, " ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
-  if (donnees.length < 40) return json({ erreur: "Le bilan est vide : faites passer au moins une épreuve." }, 400);
-  if (donnees.length > MAX_DONNEES) return json({ erreur: "Le bilan est trop long pour être rédigé en une fois." }, 400);
+  if (donnees.length < 40) return json({ erreur: "L'évaluation est vide : faites passer au moins une épreuve." }, 400);
+  if (donnees.length > MAX_DONNEES) return json({ erreur: "L'évaluation est trop longue pour être rédigée en une fois." }, 400);
 
   let db, moi, q = null;
   try {

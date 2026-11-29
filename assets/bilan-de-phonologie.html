@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bilan de phonologie — GS et CP</title>
+<title>Évaluation de phonologie — GS et CP</title>
 <link rel="stylesheet" href="/fonts/polices.css">
 <style>
 :root{--fond:#fdf8ef;--carte:#fff;--encre:#2c3440;--doux:#6b7280;--vert:#2f9e62;--orange:#e8912d;--rouge:#d64545;--bleu:#2f6fb2;--ligne:#e7dfcf;--jaune:#fff3c4}
@@ -165,7 +165,7 @@ table.dom .moy{font-size:.78rem;color:#8a96a3;margin-top:3px}
 <script src="voix.js"></script>
 </head>
 <body>
-<header><h1>👂 Bilan de phonologie — GS et CP</h1><span id="hdrInfo"></span></header>
+<header><h1>👂 Évaluation de phonologie — GS et CP</h1><span id="hdrInfo"></span></header>
 <main id="app"></main>
 <script src="compte-rendu-ia.js"></script>
 <script>
@@ -300,7 +300,7 @@ const TOUTES=[
   consigne:"À l'oral. « Je vais dire des mots qui n'existent pas. Répète-les exactement. » Dites chaque mot une seule fois, de face, en articulant. Les mots vont de 1 à 5 syllabes."}
 ];
 
-const AVERT="Ce bilan s'appuie sur les programmes officiels de l'école en France (Éducation nationale, programmes 2025), mais il n'a aucune valeur officielle ni mesurable : c'est un simple outil d'observation proposé par le site Toujours cap ! (toujourscap.com).";
+const AVERT="Cette évaluation s'appuie sur les programmes officiels de l'école en France (Éducation nationale, programmes 2025), mais elle n'a aucune valeur officielle ni mesurable : c'est un simple outil d'observation proposé par le site Toujours cap ! (toujourscap.com).";
 const PERIODES={debut:'début d\'année',milieu:'milieu d\'année',fin:'fin d\'année'};
 // Moment proposé d'après la date : sept.–déc. début, janv.–mars milieu, avril–août fin.
 const periodeAuto=(d=new Date())=>{const m=d.getMonth()+1;return m>=9?'debut':m<=3?'milieu':'fin'};
@@ -313,7 +313,7 @@ const versionDeL=(c,p)=>({GS:p==='debut'?'ms':'gs',CP:p==='debut'?'gs':'cp',CE1:
 let EPREUVES=TOUTES;
 function choisirVersion(){const v=versionDeL(reglages.classe,reglages.periode);reglages.version=v;EPREUVES=v?VERSIONS_L[v].ids.map(id=>TOUTES.find(e=>e.id===id)):TOUTES;reglages.choisies=EPREUVES.map(e=>e.id)}
 let reglages={mode:'adulte',prenom:'',classe:'',periode:periodeAuto(),date:new Date().toISOString().slice(0,10),aleatoire:false,duree:500,uneMinute:true,texteDabord:false,choisies:EPREUVES.map(e=>e.id)};
-// Pas de texte à lire dans ce bilan (fonctions communes avec le bilan de lecture).
+// Pas de texte à lire dans cette évaluation (fonctions communes avec l'évaluation de lecture).
 const texteDabordPossible=()=>false;
 const texteOrient=()=>'';
 const TEXTE_SUIVANT={};
@@ -326,7 +326,7 @@ function ordre(a){return reglages.aleatoire?melange(a):a.slice()}
 
 /* ---------- Outils ---------- */
 function stopTimers(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
-/* ---------- Mode autonomie : l'élève passe le bilan seul (Google Chrome : voix de l'ordinateur + micro) ---------- */
+/* ---------- Mode autonomie : l'élève passe l'évaluation seul (Google Chrome : voix de l'ordinateur + micro) ---------- */
 const RECO=window.SpeechRecognition||window.webkitSpeechRecognition;
 const auto=()=>reglages.mode==='auto';
 const sansAccent=s=>String(s).toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -389,7 +389,7 @@ function introEleve(ep,texte,go){
 function finEleve(){
  R.finVu=true;stopTimers();onKey=null;arreterReco();
  app.innerHTML=`<div class="carte eleve-intro" style="text-align:center"><div style="font-size:90px;line-height:1.1">🎉</div><h2>Bravo, tu as terminé !</h2><p class="dit">Appelle ton enseignant.</p>
- <div class="actions" style="justify-content:center"><button class="b" id="voirB">Bilan (pour l'enseignant)</button></div></div>`;
+ <div class="actions" style="justify-content:center"><button class="b" id="voirB">Résultats (pour l'enseignant)</button></div></div>`;
  dire('Bravo, tu as terminé ! Appelle ton enseignant.');$('#voirB').onclick=bilan;
 }
 // Choix du mode à l'accueil
@@ -397,7 +397,7 @@ function blocMode(dispo){
  return `<div class="mode noprint">
   <label class="${auto()?'':'on'}"><input type="radio" name="mode" value="adulte" ${auto()?'':'checked'}> 👩‍🏫 <b>Avec l'enseignant</b><br><span class="note">L'élève répond à l'oral ou montre, l'enseignant valide chaque réponse.</span></label>
   <label class="${auto()?'on':''}"><input type="radio" name="mode" value="auto" ${auto()?'checked':''}> 🧒 <b>Élève en autonomie</b> (Chrome, Edge ou Firefox)<br><span class="note">Consignes et questions lues par l'ordinateur ; l'élève touche l'écran, écrit au clavier ou parle au micro. Correction automatique.</span></label>
- </div>${auto()?`<p class="note avert">${RECO?'':'⚠ Le micro ne fonctionne pas dans ce navigateur : ouvrez le bilan dans <b>Chrome, Edge ou Firefox</b> pour les épreuves à lire à voix haute. '}Autorisez le micro quand le navigateur le demande ; un casque avec micro aide beaucoup en classe. ${dispo?`Les épreuves grisées demandent un adulte (${esc(dispo)}). `:''}Les résultats en autonomie ne comptent pas dans les moyennes du site.</p>`:''}`;
+ </div>${auto()?`<p class="note avert">${RECO?'':'⚠ Le micro ne fonctionne pas dans ce navigateur : ouvrez l\'évaluation dans <b>Chrome, Edge ou Firefox</b> pour les épreuves à lire à voix haute. '}Autorisez le micro quand le navigateur le demande ; un casque avec micro aide beaucoup en classe. ${dispo?`Les épreuves grisées demandent un adulte (${esc(dispo)}). `:''}Les résultats en autonomie ne comptent pas dans les moyennes du site.</p>`:''}`;
 }
 
 
@@ -491,17 +491,17 @@ function accueil(){
  <div class="carte">
   <h2>1. L'élève</h2>
   ${blocMode(EPREUVES.filter(e=>!dispoAuto(e)).map(e=>e.titre).join(', '))}
-  <p class="note" style="margin-top:0;color:#a35a00"><b>⚠️ ${AVERT}</b> <button class="b petit noprint" data-annexe>📜 Annexe : en quoi ce bilan correspond aux programmes officiels</button></p>
+  <p class="note" style="margin-top:0;color:#a35a00"><b>⚠️ ${AVERT}</b> <button class="b petit noprint" data-annexe>📜 Annexe : en quoi cette évaluation correspond aux programmes officiels</button></p>
   <p class="note" style="margin-top:0">Presque tout se passe à l'oral : l'adulte dit le mot (ou le fait écouter 🔊), l'élève répond ou montre, l'adulte valide. À la fin, seuls le niveau, le moment de l'année et les scores sont enregistrés (anonymement) pour calculer les moyennes du site. Le prénom n'est jamais enregistré. Les épreuves dépendent du niveau et du moment de l'année (programmes 2025 : cycle 1 pour la GS, cycle 2 pour le CP ; en début d'année, ceux du niveau précédent). Dans chaque épreuve, les items vont du plus facile au plus difficile ; après 3 erreurs de suite, l'épreuve s'arrête et on passe à la suivante. On peut aussi arrêter une épreuve à tout moment (⏭).</p>
   <div class="grille">
    <label>Niveau <b style="color:var(--rouge)">*</b><br><select id="classe"><option value="">— choisir —</option>${['GS','CP','CE1','Autre'].map(c=>`<option ${c===reglages.classe?'selected':''}>${c}</option>`).join('')}</select></label>
-   <label>Moment du bilan <b style="color:var(--rouge)">*</b><br><select id="periode">${Object.entries(PERIODES).map(([k,l])=>`<option value="${k}" ${k===reglages.periode?'selected':''}>${l[0].toUpperCase()+l.slice(1)}</option>`).join('')}</select></label>
+   <label>Moment de l'évaluation <b style="color:var(--rouge)">*</b><br><select id="periode">${Object.entries(PERIODES).map(([k,l])=>`<option value="${k}" ${k===reglages.periode?'selected':''}>${l[0].toUpperCase()+l.slice(1)}</option>`).join('')}</select></label>
    <label>Prénom (facultatif)<br><input type="text" id="prenom" value="${esc(reglages.prenom)}" placeholder="affiché, jamais enregistré"></label>
   </div>
  </div>
  <div class="carte">
   <h2>2. Épreuves — ${reglages.version?VERSIONS_L[reglages.version].lab:'choisissez d\'abord le niveau'}</h2>
-  ${reglages.version?'':'<p class="note">Le bilan s\'adapte au niveau et au moment de l\'année : en début d\'année, il évalue les attendus du niveau précédent.</p>'}
+  ${reglages.version?'':'<p class="note">L\'évaluation s\'adapte au niveau et au moment de l\'année : en début d\'année, elle évalue les attendus du niveau précédent.</p>'}
   <div class="grille">${groupes.map(g=>`<div class="groupe"><h3><label title="Tout cocher ou tout décocher dans ce groupe"><input type="checkbox" class="tg"> ${g}</label></h3>${EPREUVES.filter(e=>e.groupe===g).map(e=>{const non=auto()&&!dispoAuto(e);return `<label class="${non?'indispo':''}"><input type="checkbox" class="ep" value="${e.id}" ${reglages.choisies.includes(e.id)&&!non?'checked':''} ${non?'disabled':''}> ${e.titre}${non?' <span class="note">(adulte)</span>':''}</label>`}).join('')}</div>`).join('')}</div>
   <div class="actions"><button class="b petit" id="tout">Tout cocher</button><button class="b petit" id="rien">Tout décocher</button></div>
   <h3>Réglages</h3>
@@ -510,10 +510,10 @@ function accueil(){
    <input type="checkbox" id="unemin" checked hidden><select id="duree" hidden><option value="500" selected>500</option></select>
    <p class="note" style="margin:0">CE1 ou élève plus âgé en difficulté : choisissez « CE1 » ou « Autre » (attendus de fin de CP ou de fin de GS).</p>
   </div>
-  <div class="actions"><button class="b prim" id="go">▶ Commencer le bilan</button><button class="b" id="docImpr">🖨 Document à imprimer</button></div>
+  <div class="actions"><button class="b prim" id="go">▶ Commencer l'évaluation</button><button class="b" id="docImpr">🖨 Document à imprimer</button></div>
  </div>
- ${h.length?`<div class="carte noprint"><h2>Bilans enregistrés sur cet appareil</h2><ul class="histo">${h.map((x,i)=>`<li>${esc(x.titre)} <button class="b petit" data-voir="${i}">Voir</button></li>`).join('')}</ul><button class="b petit" id="effacer">Effacer la liste</button></div>`:''}
- <p class="note">Conseil : faites passer le bilan dans un endroit calme, en face de l'élève, en articulant. Prononcez les sons (« sss »), jamais le nom des lettres (« èsse »). Pour les sons, cachez votre bouche si l'élève lit sur vos lèvres.</p>`;
+ ${h.length?`<div class="carte noprint"><h2>Évaluations enregistrées sur cet appareil</h2><ul class="histo">${h.map((x,i)=>`<li>${esc(x.titre)} <button class="b petit" data-voir="${i}">Voir</button></li>`).join('')}</ul><button class="b petit" id="effacer">Effacer la liste</button></div>`:''}
+ <p class="note">Conseil : faites passer l'évaluation dans un endroit calme, en face de l'élève, en articulant. Prononcez les sons (« sss »), jamais le nom des lettres (« èsse »). Pour les sons, cachez votre bouche si l'élève lit sur vos lèvres.</p>`;
  $$('.mode input').forEach(r=>r.onchange=()=>{const c=reglages.choisies;lireForm();reglages.choisies=[...new Set(reglages.choisies.concat(c))];reglages.mode=r.value;accueil()});
  // Case du titre d'un groupe : coche ou décoche tout le groupe en un clic
  const majGroupes=()=>$$('.groupe').forEach(g=>{const e=[...g.querySelectorAll('input.ep')],n=e.filter(c=>c.checked).length,t=g.querySelector('input.tg');t.checked=n===e.length;t.indeterminate=n>0&&n<e.length});
@@ -553,22 +553,22 @@ const ANNEXE=[
  ['Rimes',['ri1','ri2','ri3'],[['GS',"« Repérer et produire des rimes et des assonances »."]]],
  ['Phonèmes',['ph0','ph1','ph2','phl','phi','phn','phs','phf','phg','phr'],[['Début GS',"Repérer un son qu'on peut prolonger (voyelle, [f], [s]…) au début d'un mot."],['GS',"« Entendre, discriminer et manipuler des phonèmes » : localiser un phonème dans un mot, trouver le son commun à plusieurs mots (intrus : sac / Sacha / cartable), segmenter quelques syllabes en phonèmes."],['CP',"Consolidation de la conscience phonologique « acquise à l'école maternelle » ; en fin d'année, l'élève « segmente la chaine orale (la phrase en mots, les mots en syllabes et phonèmes) ». Les manipulations de phonèmes (supprimer, fusionner, remplacer) sont la base du décodage et de l'encodage."]]],
  ['Lien sons – lettres',['sl1','sl2','enc'],[['GS',"« Connaître le son des lettres » (sauf les occlusives p, b, t, d, k, g) ; encoder des syllabes connues et des mots transparents (sans double consonne ni lettre muette), avec les correspondances les plus simples (voyelles, s, f, v, z, r, l)."],['CP',"« Encoder des syllabes simples puis des mots selon la progression des CGP » ; 25 à 30 correspondances au milieu de l'année."]]]];
-const ANNEXE_PLUS=[['Mémoire phonologique',['rep'],"Répéter des mots inventés de plus en plus longs : une difficulté peut expliquer des confusions de sons ou un décodage qui « s'essouffle » sur les mots longs. À rapprocher, si besoin, d'un avis orthophonique."]];
+const ANNEXE_PLUS=[['Mémoire phonologique',['rep'],"Répéter des mots inventés de plus en plus longs : une difficulté peut expliquer des confusions de sons ou un décodage qui « s'essouffle » sur les mots longs."]];
 function annexeProgrammes(){
  const nivs=id=>Object.entries(VERSIONS_L).filter(([v,x])=>x.ids.includes(id)).map(([v])=>NIV_L[v]);
  const eps=ids=>ids.map(id=>{const e=TOUTES.find(x=>x.id===id);if(!e)return '';const n=nivs(id);return `<li>${esc(e.titre)}${n.length?` <span class="note">(${n.join(', ')})</span>`:''}</li>`}).join('');
- const actuel=reglages.version?`<p class="avert">Bilan choisi : <b>${esc(VERSIONS_L[reglages.version].lab)}</b>${reglages.classe?` (${esc(reglages.classe)}, ${esc(PERIODES[reglages.periode])})`:''}. En début d'année, ce sont les attendus du niveau précédent qui sont évalués.</p>`:'';
+ const actuel=reglages.version?`<p class="avert">Évaluation choisie : <b>${esc(VERSIONS_L[reglages.version].lab)}</b>${reglages.classe?` (${esc(reglages.classe)}, ${esc(PERIODES[reglages.periode])})`:''}. En début d'année, ce sont les attendus du niveau précédent qui sont évalués.</p>`:'';
  const html=`<h2>📜 Annexe — Correspondance avec les programmes officiels</h2>
  <p><b>Textes de référence</b> : programme du cycle 1 (« Acquérir les habiletés phonologiques et le principe alphabétique », objectifs « à partir de 4 ans » et « à partir de 5 ans ») et programme de français du cycle 2 (CP), publiés au Bulletin officiel n° 41 du 31 octobre 2024, en vigueur depuis la rentrée 2025. Au CP, le programme ne fixe pas d'objectif séparé de conscience phonologique : il en demande la consolidation pour les élèves fragiles et la lie au décodage et à l'encodage. Les mots entre guillemets sont ceux des programmes.</p>
  ${actuel}
- <table class="annexe"><tr><th>Domaine</th><th>Épreuves du bilan <span class="note">(niveaux)</span></th><th>Ce que demande le programme</th></tr>
+ <table class="annexe"><tr><th>Domaine</th><th>Épreuves de l'évaluation <span class="note">(niveaux)</span></th><th>Ce que demande le programme</th></tr>
  ${ANNEXE.map(([g,ids,att,note])=>`<tr><td><b>${esc(g)}</b></td><td><ul>${eps(ids)}</ul></td><td>${att.map(([n,t])=>`<p><b>${n}</b> : ${esc(t)}</p>`).join('')}${note?`<p class="note">${esc(note)}</p>`:''}</td></tr>`).join('')}
  </table>
  <h3>Repères complémentaires (hors programme)</h3>
  <p class="note">Cette épreuve ne correspond pas à un attendu du programme. Elle aide à comprendre l'origine d'une difficulté (aide aux élèves en difficulté).</p>
  <table class="annexe"><tr><th>Domaine</th><th>Épreuves</th><th>Pourquoi</th></tr>${ANNEXE_PLUS.map(([g,ids,t])=>`<tr><td><b>${esc(g)}</b></td><td><ul>${eps(ids)}</ul></td><td>${esc(t)}</td></tr>`).join('')}</table>
- <h3>Ce que ce bilan n'évalue pas</h3>
- <p>Le nom des lettres, la lecture de syllabes, de mots et de textes, la compréhension, le vocabulaire et le langage oral de l'élève (raconter, expliquer) : voyez le <a href="/post/bilan-de-lecture/" target="_blank" rel="noopener">bilan de lecture</a>. Ce bilan ne remplace pas un bilan orthophonique.</p>
+ <h3>Ce que cette évaluation ne mesure pas</h3>
+ <p>Le nom des lettres, la lecture de syllabes, de mots et de textes, la compréhension, le vocabulaire et le langage oral de l'élève (raconter, expliquer) : voyez le <a href="/post/bilan-de-lecture/" target="_blank" rel="noopener">évaluation de lecture</a>.</p>
  <p class="note" style="color:#a35a00"><b>⚠️ ${AVERT}</b></p>`;
  const d=document.createElement('div');d.className='modal';
  d.innerHTML=`<div class="carte" role="dialog" aria-modal="true" aria-label="Correspondance avec les programmes officiels">${html}<div class="actions"><button class="b" id="mfermer">Fermer</button></div></div>`;
@@ -585,7 +585,7 @@ function intro(){
  if(R.i>=R.liste.length)return auto()&&!R.finVu?finEleve():bilan();
  const ep=R.liste[R.i];R.ep=ep;
  if(auto())return introEleve(ep,consigneEleve(ep),()=>{R.items=ep.type==='texte'?null:ep.items();R.k=0;R.res=[];R.tEp=Date.now();ep.type==='texte'?ecranTexteAuto():ep.histoire?ecranHistoire():suivant()});
- app.innerHTML=`<div class="barre"><span>Épreuve ${R.i+1} / ${R.liste.length}</span><button class="b petit" id="finBilan">🏁 Aller au bilan</button></div>
+ app.innerHTML=`<div class="barre"><span>Épreuve ${R.i+1} / ${R.liste.length}</span><button class="b petit" id="finBilan">🏁 Aller aux résultats</button></div>
  <div class="carte"><p class="note" style="margin:0">${ep.groupe}</p><h2>${ep.titre}</h2>
  <div class="consigne"><b>Pour l'adulte :</b> ${ep.consigne}</div>
  ${ep.histoire?`<div class="consigne">📖 <b>L'histoire</b> <button class="b petit" id="hist">🔊 Faire écouter</button><details><summary>Voir le texte (pour l'adulte)</summary><p>${esc(ep.histoire)}</p></details></div>`:''}
@@ -603,7 +603,7 @@ function barre(){
  if(auto())return barreEleve();
  const ep=R.ep,n=R.items.length;
  return `<div class="barre"><span>${ep.groupe} · <b>${ep.titre}</b> — ${Math.min(R.k+1,n)} / ${n}</span>
- <span>${peutPasser()?`<button class="b ok" id="acquis">⏩ Acquis : niveau supérieur</button> `:''}<button class="b petit" id="stopEp">⏭ Arrêter l'épreuve</button> <button class="b petit" id="finBilan">🏁 Bilan</button></span></div>
+ <span>${peutPasser()?`<button class="b ok" id="acquis">⏩ Acquis : niveau supérieur</button> `:''}<button class="b petit" id="stopEp">⏭ Arrêter l'épreuve</button> <button class="b petit" id="finBilan">🏁 Résultats</button></span></div>
  <div class="prog"><i style="width:${R.k/n*100}%"></i></div>`;
 }
 function lierBarre(){
@@ -729,7 +729,7 @@ const nettoyer=w=>w.replace(/[^\p{L}'’-]/gu,'');
 function ecranTexte(){
  const ep=R.ep,mots=decouper(ep.texte);
  const T={phase:'pret',t0:0,sec:0,err:new Set(),dernier:mots.length-1,types:{},nbManuel:null};
- app.innerHTML=`<div class="barre"><span>${ep.groupe} · <b>${ep.titre}</b> — ${mots.length} mots</span><span><button class="b petit" id="stopEp">⏭ Passer</button> <button class="b petit" id="finBilan">🏁 Bilan</button></span></div>
+ app.innerHTML=`<div class="barre"><span>${ep.groupe} · <b>${ep.titre}</b> — ${mots.length} mots</span><span><button class="b petit" id="stopEp">⏭ Passer</button> <button class="b petit" id="finBilan">🏁 Résultats</button></span></div>
  <div class="scene"><div class="texte" id="texte">${mots.map((w,i)=>`<span data-i="${i}">${esc(w)}</span>`).join(' ')}</div></div>
  <div class="adulte" id="ctrl"></div>`;
  $('#stopEp').onclick=()=>{stopTimers();R.i++;intro()};
@@ -778,7 +778,7 @@ function ecranTexte(){
 }
 
 /* ---------- Texte d'abord : orientation après la lecture ---------- */
-// Ordre du bilan : celui de la version, les textes ajoutés se placent après leur groupe.
+// Ordre de l'évaluation : celui de la version, les textes ajoutés se placent après leur groupe.
 function idsBilan(){const ids=EPREUVES.map(e=>e.id);
  Object.keys(resultats).filter(id=>!ids.includes(id)).forEach(id=>{const g=TOUTES.find(e=>e.id===id).groupe;let k=-1;ids.forEach((x,i)=>{if(TOUTES.find(e=>e.id===x).groupe===g)k=i});ids.splice(k<0?ids.length:k+1,0,id)});
  return ids}
@@ -797,7 +797,7 @@ function proposer(r,tid){
  }else if(niv==='moyen'){
   sauter=['cmo','sy1','sy2','ph1','let','vs','e1'];if(complexe)sauter.push('ms');
   msg=`texte lu avec quelques erreurs (${prec} % de mots justes) : on vérifie les sons et les mots, sans repasser par toute la phonologie`;
- }else msg=`lecture du texte encore difficile (${prec} % de mots justes${assez?'':`, ${r.lus} mots lus`}) : tout le bilan est proposé, en commençant par les bases`;
+ }else msg=`lecture du texte encore difficile (${prec} % de mots justes${assez?'':`, ${r.lus} mots lus`}) : toute l'évaluation est proposée, en commençant par les bases`;
  return {niv,prec,msg,sauter,ajout}}
 function orientation(){
  const tid=R.orient,r=resultats[tid],P=proposer(r,tid);
@@ -818,7 +818,7 @@ function orientation(){
  <div class="consigne"><b>Proposition :</b> ${esc(P.msg[0].toUpperCase()+P.msg.slice(1))}.<br>Les épreuves cochées sont proposées pour la suite ; vous pouvez en cocher ou en décocher.</div>
  ${pool.length?`<div class="grille">${groupes.map(g=>`<div class="groupe"><h3>${esc(g)}</h3>${pool.filter(e=>e.groupe===g).map(e=>`<label><input type="checkbox" class="or" value="${e.id}" ${garder.includes(e.id)?'checked':''}> ${esc(e.titre)}${garder.includes(e.id)?(P.ajout.includes(e.id)?' <span class="note">(ajoutée)</span>':''):' <span class="note">(pas nécessaire)</span>'}</label>`).join('')}</div>`).join('')}</div>
  <div class="actions"><button class="b petit" id="orTout">Tout cocher</button><button class="b petit" id="orProp">↺ Revenir à la proposition</button></div>`:'<p class="note">Aucune autre épreuve n\'était cochée.</p>'}
- <div class="actions"><button class="b prim" id="orGo">▶ Continuer <kbd>Entrée</kbd></button><button class="b" id="orBilan">🏁 Aller au bilan</button></div></div>`;
+ <div class="actions"><button class="b prim" id="orGo">▶ Continuer <kbd>Entrée</kbd></button><button class="b" id="orBilan">🏁 Aller aux résultats</button></div></div>`;
  const lire=()=>$$('input.or:checked').map(c=>c.value);
  if($('#orTout'))$('#orTout').onclick=()=>$$('input.or').forEach(c=>c.checked=true);
  if($('#orProp'))$('#orProp').onclick=()=>$$('input.or').forEach(c=>c.checked=garder.includes(c.value));
@@ -835,8 +835,8 @@ function bilan(){
  const rep=repFluence();
  const items=[],texteL=[];
  const age=PERIODES[reglages.periode];
- const titreAnon=`Bilan de phonologie — ${reglages.classe} — ${age} — ${dateFr(reglages.date)}`;
- const titre=reglages.prenom?`Bilan de phonologie — ${reglages.prenom} (${reglages.classe}, ${age}) — ${dateFr(reglages.date)}`:titreAnon;
+ const titreAnon=`Évaluation de phonologie — ${reglages.classe} — ${age} — ${dateFr(reglages.date)}`;
+ const titre=reglages.prenom?`Évaluation de phonologie — ${reglages.prenom} (${reglages.classe}, ${age}) — ${dateFr(reglages.date)}`:titreAnon;
  texteL.push('TITRE',auto()?'Passation en autonomie (correction automatique, à vérifier).':'');
  ids.forEach(id=>{
   const r=resultats[id];
@@ -870,22 +870,22 @@ function bilan(){
  <input type="text" id="prenomFin" value="${esc(reglages.prenom)}" placeholder="facultatif, jamais enregistré sur le site" style="width:100%;max-width:320px">
  <h3>Observations de l'adulte</h3>
  <textarea id="obs" rows="4" style="width:100%" placeholder="Stratégies, attitude, fatigue, confusions observées…"></textarea>
- <div class="actions"><button class="b prim" id="telech">📄 Télécharger le bilan (Word)</button><button class="b" id="copier">📋 Copier le bilan</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="nouveau">↺ Nouvelle passation</button></div>
+ <div class="actions"><button class="b prim" id="telech">📄 Télécharger les résultats (Word)</button><button class="b" id="copier">📋 Copier les résultats</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="nouveau">↺ Nouvelle passation</button></div>
  <p class="note" id="msg"></p></div>
  <div id="cria" class="noprint"></div>`;
  const texteFinal=(t=titre)=>texteL.join('\n').replace('TITRE',t)+($('#obs').value.trim()?'\n\nObservations : '+$('#obs').value.trim():'')+'\n\n'+AVERT;
  // Compte rendu rédigé par IA (assets/compte-rendu-ia.js) : texte anonyme, le prénom reste sur l'appareil.
- try{CompteRenduIA.monter($('#cria'),{outil:'phonologie',titre:'Bilan de phonologie',donnees:()=>ids.length?texteFinal(titreAnon):'',prenom:()=>$('#prenomFin').value})}catch(e){}
+ try{CompteRenduIA.monter($('#cria'),{outil:'phonologie',titre:'Évaluation de phonologie',donnees:()=>ids.length?texteFinal(titreAnon):'',prenom:()=>$('#prenomFin').value,items:()=>items,contexte:()=>[titreAnon,auto()?'Passation en autonomie (correction automatique, à vérifier).':''],obs:()=>$('#obs').value})}catch(e){}
  const enregistrer=()=>{if(!ids.length)return;const h=lireHisto();if(bilanEnregistre)h.shift();h.unshift({titre:titreAnon,texte:texteFinal(titreAnon)});ecrireHisto(h);bilanEnregistre=true};
  enregistrer();envoyer(ids);
  $('#obs').addEventListener('change',enregistrer);
- $('#copier').onclick=async()=>{enregistrer();const t=texteFinal();try{await navigator.clipboard.writeText(t);$('#msg').textContent='Bilan copié : collez-le dans votre document.'}catch(e){modal(t);$('#msg').textContent='Sélectionnez le texte affiché pour le copier.'}};
- $('#impr').onclick=()=>{enregistrer();try{window.print()}catch(e){$('#msg').textContent="Impression impossible ici : utilisez « Copier le bilan »."}};
+ $('#copier').onclick=async()=>{enregistrer();const t=texteFinal();try{await navigator.clipboard.writeText(t);$('#msg').textContent='Résultats copiés : collez-le dans votre document.'}catch(e){modal(t);$('#msg').textContent='Sélectionnez le texte affiché pour le copier.'}};
+ $('#impr').onclick=()=>{enregistrer();try{window.print()}catch(e){$('#msg').textContent="Impression impossible ici : utilisez « Copier les résultats »."}};
  $('#nouveau').onclick=()=>{enregistrer();accueil()};
  $('#prenomFin').oninput=()=>{reglages.prenom=$('#prenomFin').value.trim();majEntete()};
  // Document Word (fichier .doc lisible par Word et LibreOffice), avec le prénom ; rien n'est envoyé au site.
  $('#telech').onclick=()=>{enregistrer();
-  const pr=$('#prenomFin').value.trim(),t=pr?`Bilan de phonologie — ${pr} (${reglages.classe}, ${age}) — ${dateFr(reglages.date)}`:titreAnon;
+  const pr=$('#prenomFin').value.trim(),t=pr?`Évaluation de phonologie — ${pr} (${reglages.classe}, ${age}) — ${dateFr(reglages.date)}`:titreAnon;
   const obs=$('#obs').value.trim();
   const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(t)}</title>
 <style>body{font-family:Arial,sans-serif;font-size:11pt}h1{font-size:16pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px;vertical-align:top;font-size:10pt}th{background:#eee}.enbref{border:1.5pt solid #24527a;padding:6pt;margin:6pt 0 10pt;background:#eef4fb}table.dom{margin:0 0 8pt}table.dom th{text-align:left;font-size:11pt;background:#f2f5f9}table.dom.dom-a th{background:#e3f4ea}table.dom.dom-e th{background:#fff3e0}table.dom.dom-n th{background:#fdecea}.dom-st{font-weight:bold}td.dom-att{width:45%;background:#fafbfd}.lbl{font-size:8pt;font-weight:bold;color:#5b6b7d;text-transform:uppercase}.ep{margin:0 0 4pt}.ep-det{font-size:9pt;color:#555}.pastille{font-size:8pt;font-weight:bold;padding:0 4pt}.p-a{background:#2e9d5b;color:#fff}.p-e{background:#e8912d;color:#fff}.p-n{background:#d0453a;color:#fff}.ep-a{border-left:4pt solid #2e9d5b;background:#f3fbf6;padding-left:4pt}.ep-e{border-left:4pt solid #e8912d;background:#fff9f0;padding-left:4pt}.ep-n{border-left:4pt solid #d0453a;background:#fdf3f2;padding-left:4pt}.lg-a{background:#e3f4ea;color:#1d6b40;font-weight:bold}.lg-e{background:#fff3e0;color:#a35a00;font-weight:bold}.lg-n{background:#fdecea;color:#b3261e;font-weight:bold}</style></head><body>
@@ -896,9 +896,9 @@ ${nonP.length?`<p>Texte d'abord — ${esc(R.orientMsg)}. Épreuves non proposée
 ${$('#jeux')?$('#jeux').outerHTML.replace(/ href="\//g,' href="https://toujourscap.com/'):''}
 <h2 style="font-size:13pt">Observations</h2><p>${obs?esc(obs).replace(/\n/g,'<br>'):'&nbsp;'}</p>
 <p style="font-size:9pt;color:#666">Niveaux : acquis ≥ 80 %, en cours 50–79 %, non acquis &lt; 50 %.</p><p style="font-size:9pt;color:#a35a00"><b>${AVERT}</b></p></body></html>`;
-  const nom=('Bilan de phonologie '+(pr||reglages.classe)+' '+(reglages.date||'')).replace(/[\\/:*?"<>|]/g,'').trim()+'.doc';
+  const nom=('Évaluation de phonologie '+(pr||reglages.classe)+' '+(reglages.date||'')).replace(/[\\/:*?"<>|]/g,'').trim()+'.doc';
   try{const u=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));const a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#msg').textContent='Document téléchargé : '+nom}
-  catch(e){$('#msg').textContent='Téléchargement impossible ici : utilisez « Copier le bilan ».'}};
+  catch(e){$('#msg').textContent='Téléchargement impossible ici : utilisez « Copier les résultats ».'}};
 }
 
 // Envoi anonyme (niveau, moment de l'année, scores) puis affichage des moyennes du site.
@@ -935,7 +935,7 @@ function documentImprimable(){
   eleve:pl.length?`<div class="dpage"><h1>${titreDoc} <span class="dtag e">Élève</span></h1><p class="dcons">L'élève lit, montre ou entoure ses réponses sur ces planches. Les numéros correspondent à la feuille de passation.</p>${pl.join('')}</div>`:'',
   adulte:`<div class="dpage"><h1>${titreDoc} <span class="dtag">Feuille de passation</span></h1>${docEnt()}<p class="dcons">✔ juste · ≈ hésitant ou autocorrigé (compté juste) · ✘ erreur. Acquis ≥ 80 % · en cours 50–79 % · non acquis &lt; 50 %. Après 3 erreurs de suite, on peut arrêter l'épreuve.</p>${pa.join('')}</div>`,
   cartes:cartes?`<div class="dpage"><h1>Cartes à découper <span class="dtag">Adulte</span></h1><p class="dcons">Collez-les sur du carton. Montrez chaque carte environ ½ seconde, puis cachez-la.</p>${cartes}</div>`:'',
-  bilan:`<div class="dpage"><h1>Fiche bilan — ${titreDoc}</h1>${docEnt()}<table><tr><th>Épreuve</th><th>Score</th><th>Acquis</th><th>En cours</th><th>Non acquis</th><th>Remarques</th></tr>${D.map(({ep,items})=>`<tr><td>${esc(ep.titre)}</td><td style="width:22mm">… / ${ep.type==='texte'?'MCLM':items.length}</td><td class="c">□</td><td class="c">□</td><td class="c">□</td><td style="width:45mm"></td></tr>`).join('')}</table>
+  bilan:`<div class="dpage"><h1>Fiche de résultats — ${titreDoc}</h1>${docEnt()}<table><tr><th>Épreuve</th><th>Score</th><th>Acquis</th><th>En cours</th><th>Non acquis</th><th>Remarques</th></tr>${D.map(({ep,items})=>`<tr><td>${esc(ep.titre)}</td><td style="width:22mm">… / ${ep.type==='texte'?'MCLM':items.length}</td><td class="c">□</td><td class="c">□</td><td class="c">□</td><td style="width:45mm"></td></tr>`).join('')}</table>
    <h2>Points d'appui</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Difficultés observées</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Pistes de travail</h2><div class="dlignes"><div></div><div></div><div></div></div></div>`};
  for(const k in pages)if(pages[k])pages[k]=pages[k].replace(/<\/div>$/,`<p class="dpied">${AVERT}</p></div>`);
  const parts=Object.keys(pages).filter(k=>pages[k]);
@@ -947,12 +947,12 @@ function documentImprimable(){
   <div class="actions"><button class="b prim" id="docGo">🖨 Imprimer</button><button class="b" id="docRetour">↶ Retour</button></div><p class="note" id="docMsg"></p></div>
   <div id="docPages">${parts.map(k=>`<div data-bloc="${k}">${pages[k]}</div>`).join('')}</div>`;
  $$('[data-part]').forEach(c=>c.onchange=()=>{$(`[data-bloc="${c.dataset.part}"]`).style.display=c.checked?'':'none'});
- $('#docGo').onclick=()=>{try{window.print()}catch(e){$('#docMsg').textContent="Impression impossible ici : ouvrez le bilan sur le site pour imprimer."}};
+ $('#docGo').onclick=()=>{try{window.print()}catch(e){$('#docMsg').textContent="Impression impossible ici : ouvrez l'évaluation sur le site pour imprimer."}};
  $('#docRetour').onclick=()=>accueil();
  window.scrollTo(0,0);
 }
 
-const DOC_TITRE=()=>'Bilan de phonologie'+(reglages.version?' — '+esc(VERSIONS_L[reglages.version].lab):'');
+const DOC_TITRE=()=>'Évaluation de phonologie'+(reglages.version?' — '+esc(VERSIONS_L[reglages.version].lab):'');
 const DOC_NIVEAU=()=>`${reglages.classe}, ${PERIODES[reglages.periode]}${reglages.version?' : '+VERSIONS_L[reglages.version].lab:''}`;
 const numTexte=t=>decouper(t).map((w,i)=>`${esc(w)}<sup>${i+1}</sup>`).join(' ');
 function docPlanche(d){
@@ -980,7 +980,7 @@ function docPassation(d){
 }
 const docCartes=D=>{const e=D.filter(d=>d.ep.sorte==='empan');return e.length?`<div class="dcartes">${e.map(d=>d.items.map(it=>`<div>${esc(it.bonne)}</div>`).join('')).join('')}</div>`:''};
 
-/* ---------- Jeux du site proposés d'après le bilan ---------- */
+/* ---------- Jeux du site proposés d'après l'évaluation ---------- */
 const JEUX={
  'le-cercle-conteur':['Le cercle conteur (comptines, formules à dire)',null],
  'le-saut-des-virelangues':['Le saut des virelangues',['GS','CP','CE1','CE2']],
@@ -1033,7 +1033,7 @@ function rapport(items,pctDe,att,liens,lab){
   <p class="legende"><span class="lg lg-a">🟢 Acquis</span> 80 % et plus <span class="lg lg-e">🟠 En cours</span> de 50 à 79 % <span class="lg lg-n">🔴 Non acquis</span> moins de 50 %</p>
   <p><b>${ok.length} domaine${ok.length>1?'s':''} sur ${ev.length}</b> au niveau des attendus de ${esc(lab)}.</p>
   <p>👍 <b>Points d’appui :</b> ${ok.length?ok.map(d=>esc(d.g)).join(', '):'aucun domaine atteint pour l’instant.'}</p>
-  <p>🎯 <b>À travailler en priorité :</b> ${prio.length?prio.map(d=>esc(d.g)+lien(d)).join(' ; '):'rien de prioritaire : tous les domaines évalués sont atteints, on peut proposer le bilan du niveau suivant.'}</p></div>`;
+  <p>🎯 <b>À travailler en priorité :</b> ${prio.length?prio.map(d=>esc(d.g)+lien(d)).join(' ; '):'rien de prioritaire : tous les domaines évalués sont atteints, on peut proposer l\'évaluation du niveau suivant.'}</p></div>`;
  const doms=G.map(d=>`<table class="dom dom-${d.st[1]}"><tr><th colspan="2"><span class="dom-nom">${esc(d.g)}</span><span class="dom-st">${d.st[0]}${d.m!=null?' · '+d.m+' %':''}</span></th></tr>
   <tr><td class="dom-att"><div class="lbl">📘 Ce qui est attendu (programme 2025)</div>${d.a?esc(d.a):'—'}</td>
   <td class="dom-fait"><div class="lbl">✏️ Ce qu’a réalisé l’élève</div>${d.its.map(it=>`<div class="ep ${CL[it.cl]||''}"><div><span class="pastille ${it.cl}">${it.nv}</span> <b>${it.titre}</b> : <span class="pt" title="${it.nv}">${PT[it.cl]||''}</span> ${it.score}</div>${it.det?`<div class="ep-det">${it.det}</div>`:''}<div class="moy noprint" data-e="${it.id}"></div></div>`).join('')}</td></tr></table>`).join('');
