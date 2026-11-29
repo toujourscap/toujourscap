@@ -1,10 +1,10 @@
 // /admin/stats : statistiques de visite (identifiant « admin », mot de passe = variable ADMIN_PASSWORD).
-// Paramètres : p = 7 | 30 | 90 | 365 (jours), ou du / au (AAAA-MM-JJ) ; f = une page (/post/…/) ; csv = pages | jeux | sources | jours.
+// Paramètres : p = 1 (24 h, par défaut) | 7 | 30 | 90 | 365 (jours), ou du / au (AAAA-MM-JJ) ; f = une page (/post/…/) ; csv = pages | jeux | sources | jours.
 import { db } from "../../lib/commentaires.js";
-import { prepareStats, jourParis, categorie } from "../../lib/stats.js";
+import { prepareStats, jourParis, heureParis, categorie } from "../../lib/stats.js";
 import { esc, autorise, refus, page } from "../../lib/admin.js";
 
-const PERIODES = { 7: "7 jours", 30: "30 jours", 90: "3 mois", 365: "12 mois" };
+const PERIODES = { 1: "24 h", 7: "7 jours", 30: "30 jours", 90: "3 mois", 365: "12 mois" };
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const SEMAINE = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const nb = (n) => Math.round(Number(n || 0)).toLocaleString("fr-FR");
@@ -155,19 +155,23 @@ export async function onRequestGet({ request, env }) {
   nTab = 0;
   const url = new URL(request.url);
   const sp = url.searchParams;
-  const aujourdhui = jourParis();
+  const aujourdhui = jourParis(), hN = heureParis();
 
   // Période choisie et période précédente de même durée.
-  let debut, fin, libelle, perso = false;
+  let debut, fin, libelle, perso = false, h24 = false;
   if (DATE.test(sp.get("du") || "") && DATE.test(sp.get("au") || "") && sp.get("du") <= sp.get("au")) {
     debut = sp.get("du"); fin = sp.get("au") > aujourdhui ? aujourdhui : sp.get("au"); perso = true;
     libelle = `du ${jourLong(debut)} au ${jourLong(fin)}`;
   } else {
-    const p = PERIODES[sp.get("p")] ? Number(sp.get("p")) : 30;
-    fin = aujourdhui; debut = decale(aujourdhui, -(p - 1)); libelle = `sur ${PERIODES[p]}`;
+    const p = PERIODES[sp.get("p")] ? Number(sp.get("p")) : 1;
+    h24 = p === 1;
+    fin = aujourdhui; debut = h24 ? decale(aujourdhui, -1) : decale(aujourdhui, -(p - 1)); libelle = `sur ${PERIODES[p]}`;
   }
   const duree = ecart(debut, fin) + 1;
-  const pfin = decale(debut, -1), pdebut = decale(pfin, -(duree - 1));
+  // 24 h : hier après l'heure actuelle + aujourd'hui ; période précédente = les 24 h d'avant.
+  const pfin = h24 ? debut : decale(debut, -1), pdebut = h24 ? decale(debut, -1) : decale(pfin, -(duree - 1));
+  const HA = h24 ? [" AND (jour = ? OR heure > ?)", [fin, hN]] : ["", []];
+  const HB = h24 ? [" AND ((jour = ? AND heure <= ?) OR (jour = ? AND heure > ?))", [pfin, hN, pdebut, hN]] : ["", []];
   const f = (sp.get("f") || "").startsWith("/") ? sp.get("f").slice(0, 200) : "";
   const lien = (x) => { const u = new URLSearchParams(sp); u.delete("csv"); for (const [k, v] of Object.entries(x)) v == null ? u.delete(k) : u.set(k, v); const s = u.toString(); return s ? `?${s}` : "?"; };
 
@@ -189,12 +193,12 @@ export async function onRequestGet({ request, env }) {
 
   // Une seule lecture de la table vues par période ; tous les calculs se font ensuite en JavaScript (analyse).
   const COLS = "id, jour, visiteur, page, source, appareil, pays, region, nouveau, heure, duree";
-  const lire = (d1, d2) => q(`SELECT ${COLS} FROM vues WHERE jour BETWEEN ? AND ? ORDER BY jour, visiteur, id`, [d1, d2]);
+  const lire = (d1, d2, [h, hp]) => q(`SELECT ${COLS} FROM vues WHERE jour BETWEEN ? AND ?${h} ORDER BY jour, visiteur, id`, [d1, d2, ...hp]);
   const [lignes, plignes, jeuxL, [pjeux]] = await Promise.all([
-    lire(debut, fin),
-    lire(pdebut, pfin),
-    q(`${SQL_JEUX} GROUP BY jeu ORDER BY c DESC, o DESC`, [debut, fin, ...jf]),
-    q(SQL_JEUX, [pdebut, pfin, ...jf]),
+    lire(debut, fin, HA),
+    lire(pdebut, pfin, HB),
+    q(`${SQL_JEUX}${HA[0]} GROUP BY jeu ORDER BY c DESC, o DESC`, [debut, fin, ...jf, ...HA[1]]),
+    q(SQL_JEUX + HB[0], [pdebut, pfin, ...jf, ...HB[1]]),
   ]);
   const A = analyse(lignes, f), B = analyse(plignes, f);
   const tot = A.tot, ptot = B.tot, vis = A.vis, pvis = B.vis, parJour = A.parJour;
@@ -233,7 +237,13 @@ export async function onRequestGet({ request, env }) {
   for (const j of parJour) { const k = mensuel ? j.jour.slice(0, 7) : j.jour; parCle[k] = (parCle[k] || 0) + j.visites; }
   if (mensuel) { for (let m = debut.slice(0, 7); m <= fin.slice(0, 7); m = decale(m + "-01", 32).slice(0, 7)) cles.push(m); }
   else for (let j = debut; j <= fin; j = decale(j, 1)) cles.push(j);
-  const fmt = mensuel ? moisFr : jourFr;
+  let fmt = mensuel ? moisFr : jourFr;
+  if (h24) { // courbe par heure, de l'heure suivante d'hier à l'heure actuelle
+    cles.length = 0; for (const k in parCle) delete parCle[k];
+    for (let i = 1; i <= 24; i++) cles.push((hN + i) % 24);
+    for (const h of A.heuresL) parCle[h.heure] = h.n;
+    fmt = (h) => `${h} h`;
+  }
 
   const heures = {}; for (const h of heuresL) heures[h.heure] = h.n;
   const semaine = {}; for (const s of semaineL) semaine[(s.w + 6) % 7] = s.n;
@@ -260,7 +270,7 @@ export async function onRequestGet({ request, env }) {
 .ok-cp{background:#d8ebe5!important}
 </style>
 <h1>Statistiques</h1>
-<p class="m">Visites de toujourscap.com ${esc(libelle)}, comparées aux ${duree} jours précédents (du ${jourLong(pdebut)} au ${jourLong(pfin)}). Tes propres visites, depuis les appareils où tu as ouvert l'admin, ne sont pas comptées.</p>
+<p class="m">Visites de toujourscap.com ${esc(libelle)}, ${h24 ? "comparées aux 24 h précédentes" : `comparées aux ${duree} jours précédents (du ${jourLong(pdebut)} au ${jourLong(pfin)})`}. Tes propres visites, depuis les appareils où tu as ouvert l'admin, ne sont pas comptées.</p>
 <nav class="adm" style="margin-top:16px">${choix}</nav>
 <form class="periode" method="get">${f ? `<input type="hidden" name="f" value="${esc(f)}">` : ""}
   Du <input type="date" name="du" value="${debut}" max="${aujourdhui}"> au <input type="date" name="au" value="${fin}" max="${aujourdhui}"> <button>Afficher</button></form>
@@ -277,7 +287,7 @@ ${filtre}
   ${tuile(temps(tj.d), "temps de jeu au total", evol(tj.d, pjeux?.d))}
 </div>
 
-<h2>Visites ${mensuel ? "par mois" : "par jour"} ${exp("jours")}</h2>
+<h2>Visites ${h24 ? "par heure" : mensuel ? "par mois" : "par jour"} ${exp("jours")}</h2>
 ${barres(cles, parCle, fmt)}
 <div class="axe"><span>${fmt(cles[0])}</span><span>${fmt(cles[cles.length - 1])}</span></div>
 <p class="m">Période précédente : ${nb(ptot.visites)} visites, ${nb(ptot.vues)} pages vues.</p>
