@@ -39,6 +39,8 @@
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const jeton=()=>{try{return localStorage.getItem(CLE)||''}catch(e){return ''}};
   const garder=t=>{try{t?localStorage.setItem(CLE,t):localStorage.removeItem(CLE)}catch(e){}};
+  // Réponse du serveur lue sans planter : une page d'erreur (Cloudflare…) donne un message clair au lieu de « JSON.parse ».
+  const lireJson=async(r)=>{const t=await r.text();try{return JSON.parse(t)}catch(e){return {erreur:`Le serveur n'a pas pu répondre (erreur ${r.status}). Réessayez dans un moment.`}}};
   const entetes=()=>{const h={'content-type':'application/json'},t=jeton();if(t)h.authorization='Bearer '+t;return h};
   const echapRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   // Le prénom ne quitte jamais l'appareil.
@@ -102,7 +104,7 @@
     const z=Z.querySelector('.cria-ia');
     const msg=t=>{const m=z.querySelector('.cria-msg');if(m)m.textContent=t||''};
     let info;
-    try{info=await (await fetch(API,{headers:entetes(),cache:'no-store'})).json()}catch(e){info=null}
+    try{info=await lireJson(await fetch(API,{headers:entetes(),cache:'no-store'}))}catch(e){info=null}
     if(!o.items&&(!info||!info.actif)){el.innerHTML='';return}
     if(!info||!info.actif||(info.outils&&!info.outils.includes(o.outil)))return;
     if(jeton()&&!info.pseudo)garder('');
@@ -125,10 +127,10 @@
         if(mdp.length<8)return msg('Le mot de passe doit faire 8 caractères au moins.');
         if(info.turnstile&&!etat.token)return msg('Patientez : vérification anti-robot en cours.');
         z.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);msg('…');
-        try{const r=await fetch(API_C,{method:'POST',headers:entetes(),body:JSON.stringify({action:b.dataset.a,pseudo,mdp,token:etat.token})});const j=await r.json();
+        try{const r=await fetch(API_C,{method:'POST',headers:entetes(),body:JSON.stringify({action:b.dataset.a,pseudo,mdp,token:etat.token})});const j=await lireJson(r);
           if(!r.ok)throw new Error(j.erreur||'Erreur');
           garder(j.jeton);info.pseudo=j.pseudo;info.admin=j.admin;
-          const g=await (await fetch(API,{headers:entetes(),cache:'no-store'})).json();info.restant=g.restant;connecte()}
+          const g=await lireJson(await fetch(API,{headers:entetes(),cache:'no-store'}));info.restant=g.restant;connecte()}
         catch(e){msg(e.message);z.querySelectorAll('[data-a]').forEach(x=>x.disabled=false);if(etat.widget!==null&&window.turnstile){etat.token=null;turnstile.reset(etat.widget)}}});
     }
 
@@ -161,7 +163,7 @@
       z.querySelector('#criaDemE').onclick=async()=>{const t=z.querySelector('#criaDemT').value.trim();
         if(t.length<20)return msg('Expliquez votre demande en quelques mots (20 caractères au moins).');
         const e=z.querySelector('#criaDemE');e.disabled=true;
-        try{const r=await fetch(API_C,{method:'POST',headers:entetes(),body:JSON.stringify({action:'demande',message:t,email:z.querySelector('#criaDemM').value.trim()})});const j=await r.json();
+        try{const r=await fetch(API_C,{method:'POST',headers:entetes(),body:JSON.stringify({action:'demande',message:t,email:z.querySelector('#criaDemM').value.trim()})});const j=await lireJson(r);
           if(!r.ok)throw new Error(j.erreur||'Erreur');info.demande='attente';msg('');demande(false)}
         catch(er){msg(er.message);e.disabled=false}};
       z.querySelector('#criaDemT').focus();
@@ -172,7 +174,7 @@
       const donnees=anonymiser(String(o.donnees()||''),o.prenom&&o.prenom());
       if(donnees.trim().length<40)return msg("L'évaluation est vide : faites passer au moins une épreuve.");
       go.disabled=true;msg('✍️ Rédaction en cours… (environ 20 secondes)');
-      try{const r=await fetch(API,{method:'POST',headers:entetes(),body:JSON.stringify({outil:o.outil,pour:etat.pour,donnees})});const j=await r.json();
+      try{const r=await fetch(API,{method:'POST',headers:entetes(),body:JSON.stringify({outil:o.outil,pour:etat.pour,donnees})});const j=await lireJson(r);
         if(r.status===401){garder('');info.pseudo=null;formulaire();return msg(j.erreur)}
         if(typeof j.restant==='number'){info.restant=j.restant;const s=z.querySelector('#criaRest');if(s)s.textContent=`${j.restant} compte${j.restant>1?'s':''} rendu${j.restant>1?'s':''} restant${j.restant>1?'s':''} sur ${info.max} aujourd'hui`}
         if(!r.ok){if(j.demander)demande(true);throw new Error(j.erreur||'Erreur')}

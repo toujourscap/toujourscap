@@ -36,7 +36,7 @@ export async function onRequestPost({ request, env }) {
       const cleIns = "ins:" + (await empreinteIp(request, env));
       const maxIns = limiteInscriptions(env);
       if ((await lire(db, cleIns)) >= maxIns) return json({ erreur: `${maxIns} comptes ont déjà été créés aujourd'hui depuis cette connexion internet : connectez-vous avec un compte existant, ou réessayez demain.` }, 429);
-      const sel = aleatoire(16);
+      const sel = "k1:" + aleatoire(16);
       const r = await db.prepare("INSERT INTO comptes (pseudo, sel, hash) VALUES (?, ?, ?) RETURNING id").bind(pseudo, sel, await hacher(mdp, sel)).first();
       await ajouter(db, cleIns);
       return json({ jeton: await ouvrirSession(db, r.id), pseudo, admin: false });
