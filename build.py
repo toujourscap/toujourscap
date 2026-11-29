@@ -360,6 +360,12 @@ document.querySelector(".bal").classList.add("postee");setTimeout(function(){f.h
 </script>"""
 
 
+BAL_ENCART = """<a class="bal-encart" href="/boite-aux-lettres/">
+    <span class="bal-encart-ico" aria-hidden="true">📮</span>
+    <span><strong>La boîte aux lettres</strong><br>Avez-vous aimé le site&nbsp;? Qu'est-ce qui vous a plu&nbsp;? De quoi auriez-vous besoin&nbsp;? <span class="muted">Une minute, anonyme.</span></span>
+    <span class="btn">Donner mon avis</span>
+  </a>"""
+
 # ---------- Gabarit ----------
 NAV = [("/", "Accueil"), ("/outils-pedagogiques/", "Outils pédagogiques"), ("/francais/", "Français"),
        ("/maths/", "Maths"), ("/divers/", "Divers"), ("/evaluations/", "Évaluations"), ("/parents/", "Parents"), ("/qui-suis-je/", "Qui suis-je ?")]
@@ -418,9 +424,9 @@ def page(title, body, active="", desc="", og_image="", og_type="website", jsonld
 </main>
 <footer class="site-footer">
   <div class="wrap">
+{"" if active in ("/", "/boite-aux-lettres/") or noindex else '<div class="bal-bas">' + BAL_ENCART + '</div>'}
     <p><strong>Toujours cap&nbsp;!</strong> — ressources pédagogiques pour les cycles 2 et 3.</p>
     <p class="muted">© {datetime.now().year} Toujours cap&nbsp;! — Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> : libres pour la classe, avec mention de la source, sans usage commercial.</p>
-    <p class="bal-pied"><a href="/boite-aux-lettres/">📮 La boîte aux lettres : donnez votre avis sur le site</a></p>
     <p class="muted"><a href="/confidentialite/">Confidentialité et mentions légales</a></p>
   </div>
 </footer>
@@ -1289,11 +1295,7 @@ def main():
   </div>
 </section>
 <section class="wrap" style="padding-top:28px;padding-bottom:0">
-  <a class="bal-encart" href="/boite-aux-lettres/">
-    <span class="bal-encart-ico" aria-hidden="true">📮</span>
-    <span><strong>La boîte aux lettres</strong><br>Avez-vous aimé le site&nbsp;? Qu'est-ce qui vous a plu&nbsp;? De quoi auriez-vous besoin&nbsp;? <span class="muted">Une minute, anonyme.</span></span>
-    <span class="btn">Donner mon avis</span>
-  </a>
+  {BAL_ENCART}
 </section>
 <section class="wrap" style="padding-top:32px">
   <h2 style="margin-top:0">Dernières ressources</h2>

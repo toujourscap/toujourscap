@@ -310,7 +310,8 @@ article:has(.embed-large) .prose > :not(.embed):not(script):not(style) { max-wid
 .conseils-parents { margin-top: 36px; }
 
 /* Boîte aux lettres */
-.bal-pied a { color: inherit; font-weight: 700; }
+.bal-bas { margin-bottom: 24px; text-shadow: none; }
+body.fond .site-footer .bal-bas .muted, .bal-bas .muted { color: var(--muted); }
 .bal-tete { display: flex; gap: 18px; align-items: center; }
 .bal-boite { width: 120px; flex: none; overflow: visible; }
 .bal-lettre { transition: transform .8s ease-in, opacity .8s; }
