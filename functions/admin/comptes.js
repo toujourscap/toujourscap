@@ -29,8 +29,8 @@ export async function onRequestGet({ request, env }) {
   const nComptes = (await db.prepare("SELECT COUNT(*) AS n FROM comptes WHERE admin = 0").first()).n;
   const nJour = await lire(db, "crjour:" + aujourdhui());
   return page(`<h1>Comptes et demandes</h1>
-<p class="m">Compte rendu rédigé par IA : ${max} par jour et par compte, ${Number(env.CR_MAX_IP || LIMITE)} par jour et par connexion internet, ${Number(env.CR_MAX_INSCRIPTIONS || LIMITE)} comptes créés par jour et par connexion. Une limite accordée ici remplace la limite du compte et lève celle de la connexion.</p>
-<div class="tuiles"><div class="tuile"><b>${nComptes}</b><span>comptes</span></div><div class="tuile"><b>${nJour}</b><span>comptes rendus aujourd'hui (hors admin)</span></div><div class="tuile"><b>${attente.length}</b><span>demandes en attente</span></div></div>
+<p class="m">Compte rendu rédigé par IA : ${max} par jour et par compte, ${Number(env.CR_MAX_IP || LIMITE)} par jour et par connexion internet, ${Number(env.CR_MAX_INSCRIPTIONS || LIMITE)} comptes créés par jour et par connexion. ${Number(env.CR_MAX_JOUR || 12)} par jour au total pour tous les comptes ordinaires. Une limite accordée ici remplace la limite du compte et lève celle de la connexion et celle du total du site.</p>
+<div class="tuiles"><div class="tuile"><b>${nComptes}</b><span>comptes</span></div><div class="tuile"><b>${nJour}</b><span>comptes rendus aujourd'hui sur ${Number(env.CR_MAX_JOUR || 12)} (comptes ordinaires)</span></div><div class="tuile"><b>${attente.length}</b><span>demandes en attente</span></div></div>
 <h2>Demandes en attente (${attente.length})</h2>
 ${attente.map((d) => demande(d, max)).join("") || '<p class="vide">Aucune demande en attente.</p>'}
 <h2>Limites personnelles (${perso.length})</h2>

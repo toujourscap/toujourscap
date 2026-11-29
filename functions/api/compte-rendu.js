@@ -3,7 +3,8 @@
 // POST /api/compte-rendu { outil, pour: "equipe"|"parents", donnees } → { texte, restant }
 //
 // Inscription obligatoire (voir functions/api/compte.js) : 3 comptes rendus par jour et par compte (CR_MAX_COMPTE),
-// 3 par jour et par connexion internet, tous pseudos confondus (CR_MAX_IP), CR_MAX_JOUR au total sur le site (300).
+// 3 par jour et par connexion internet, tous pseudos confondus (CR_MAX_IP), CR_MAX_JOUR au total sur le site
+// pour les comptes ordinaires (12 ; les comptes à qui une limite personnelle a été accordée n'y sont pas soumis).
 // Au-delà : demande écrite ; l'administrateur accorde une limite personnelle sur /admin/comptes (le compte n'est alors
 // plus limité par connexion). L'administrateur (pseudo « admin ») n'a aucune limite.
 // Un passage n'est décompté que si la rédaction réussit. Les résultats envoyés sont anonymes (aucun prénom).
@@ -66,7 +67,7 @@ export async function onRequestPost({ request, env }) {
       if (q.restant <= 0) return json({ erreur: q.parIp
         ? `${limiteIp(env)} comptes rendus ont déjà été rédigés aujourd'hui depuis cette connexion internet. Pour en avoir davantage, faites une demande écrite ci-dessous.`
         : `Vous avez utilisé vos ${q.max} comptes rendus d'aujourd'hui. Revenez demain, ou faites une demande écrite ci-dessous.`, restant: 0, demander: true }, 429);
-      if ((await lire(db, "crjour:" + aujourdhui())) >= Number(env.CR_MAX_JOUR || 300)) return json({ erreur: "Beaucoup de comptes rendus ont été rédigés aujourd'hui sur le site : revenez demain !" }, 429);
+      if (!moi.max_jour && (await lire(db, "crjour:" + aujourdhui())) >= Number(env.CR_MAX_JOUR || 12)) return json({ erreur: "Beaucoup de comptes rendus ont été rédigés aujourd'hui sur le site : revenez demain !" }, 429);
     }
   } catch (e) {
     console.log("Compte rendu quota", e.message);
@@ -90,8 +91,7 @@ export async function onRequestPost({ request, env }) {
     if (texte.length < 50) throw new Error("réponse vide");
     if (moi.admin) { await ajouter(db, "cradmin:" + aujourdhui()); return json({ texte, restant: null }); }
     await ajouter(db, "cr:" + moi.id);
-    if (q.cleIp) await ajouter(db, q.cleIp);
-    await ajouter(db, "crjour:" + aujourdhui());
+    if (q.cleIp) { await ajouter(db, q.cleIp); await ajouter(db, "crjour:" + aujourdhui()); }
     return json({ texte, restant: Math.max(0, q.restant - 1) });
   } catch (e) {
     console.log("Erreur IA compte rendu", e.message);
