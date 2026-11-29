@@ -281,6 +281,85 @@ def render(n, ctx):
     return children(n, ctx)
 
 
+
+# ---------- Boîte aux lettres (avis anonymes ; mêmes clés que lib/avis.js) ----------
+BAL_BESOINS = {"lecture": "Plus de jeux de lecture", "langue": "Orthographe, grammaire, dictée", "oral": "Langage oral, contes",
+    "numeration": "Numération", "calcul": "Calcul", "problemes": "Résolution de problèmes", "evaluations": "Plus d'évaluations",
+    "imprimer": "Plus de fiches à imprimer", "cycle3": "Plus pour le cycle 3", "maternelle": "Plus pour la maternelle",
+    "ecrans": "Jeux à plusieurs écrans", "aide": "Des explications pour s'en servir"}
+BAL_PROFILS = {"enseignant": "Enseignant(e)", "parent": "Parent", "aesh": "AESH, rééducateur, orthophoniste…", "eleve": "Élève", "autre": "Autre"}
+BAL_HTML = """<section class="wrap narrow prose bal">
+  <div class="bal-tete">
+    <svg class="bal-boite" viewBox="0 0 160 170" aria-hidden="true">
+      <rect x="74" y="92" width="12" height="74" rx="3" fill="#7a5a3a"/>
+      <path d="M20 60 a40 40 0 0 1 80 0 v44 h-80z" fill="#1f6f5c"/>
+      <path d="M100 60 a40 40 0 0 0 -40 -40 h60 a40 40 0 0 1 40 40 v44 h-60z" fill="#2b8a73"/>
+      <rect x="28" y="70" width="64" height="10" rx="5" fill="#174f42"/>
+      <g class="bal-lettre"><rect x="34" y="40" width="52" height="34" rx="3" fill="#fff" stroke="#e8835a" stroke-width="2"/><path d="M34 42 l26 18 l26 -18" fill="none" stroke="#e8835a" stroke-width="2"/></g>
+      <g class="bal-drapeau"><rect x="140" y="40" width="5" height="50" fill="#555"/><rect x="140" y="40" width="22" height="14" fill="#e8835a"/></g>
+    </svg>
+    <div>
+      <h1>La boîte aux lettres</h1>
+      <p class="lead">Trois questions, une minute. Votre lettre reste anonyme&nbsp;: ni nom, ni e-mail.</p>
+    </div>
+  </div>
+  <form id="bal" class="bal-form" novalidate>
+    <fieldset>
+      <legend>1. Avez-vous aimé le site&nbsp;? <span class="muted">(de 1 à 10)</span></legend>
+      <div class="bal-notes" role="radiogroup" aria-label="Note de 1 à 10"></div>
+      <p class="bal-smiley" aria-live="polite"></p>
+    </fieldset>
+    <fieldset>
+      <legend>2. Qu'est-ce qui vous a plu&nbsp;? <span class="muted">(facultatif)</span></legend>
+      <textarea id="bal-plu" maxlength="2000" rows="3" aria-label="Ce qui vous a plu" placeholder="Un jeu, une évaluation, le micro, les fiches à imprimer…"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>3. De quoi auriez-vous besoin&nbsp;?</legend>
+      <div class="bal-besoins"></div>
+      <label for="bal-msg" class="bal-lab">Dites-le avec vos mots <span class="muted">(facultatif)</span></label>
+      <textarea id="bal-msg" maxlength="2000" rows="4" placeholder="Un jeu, une évaluation, une fiche, un niveau… ou ce qui ne marche pas."></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>Vous êtes… <span class="muted">(facultatif)</span></legend>
+      <div class="bal-profils"></div>
+    </fieldset>
+    <input type="text" name="site" class="bal-piege" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="bal-err" role="alert"></p>
+    <p><button class="btn" type="submit">📮 Poster ma lettre</button></p>
+    <p class="muted small">N'écrivez ni nom ni information personnelle. Voir <a href="/confidentialite/">Confidentialité</a>.</p>
+  </form>
+  <div class="bal-merci" hidden>
+    <h2>Merci, votre lettre est postée&nbsp;!</h2>
+    <p>Elle sera lue avec attention. Les prochains jeux tiendront compte de vos besoins.</p>
+    <p><a class="btn" href="/outils-pedagogiques/">Retour aux outils</a></p>
+  </div>
+</section>
+<script>
+(function(){
+var B=__BESOINS__,P=__PROFILS__,f=document.getElementById("bal"),t0=Date.now(),note=0;
+var notes=f.querySelector(".bal-notes"),sm=f.querySelector(".bal-smiley"),err=f.querySelector(".bal-err");
+var S=["","😞 Pas du tout","😟","🙁","😐 Bof","🙂 Moyen","🙂","😊 Bien","😃","😍","🤩 J'adore !"];
+for(var i=1;i<=10;i++){var b=document.createElement("button");b.type="button";b.textContent=i;b.setAttribute("role","radio");b.setAttribute("aria-checked","false");
+b.style.setProperty("--h",Math.round((i-1)*12));b.onclick=(function(n){return function(){note=n;
+[].forEach.call(notes.children,function(x,k){x.setAttribute("aria-checked",k+1===n?"true":"false")});sm.textContent=S[n];err.textContent=""}})(i);notes.appendChild(b)}
+function cases(box,obj,type,nom){for(var k in obj){var l=document.createElement("label");l.className="bal-case";
+l.innerHTML='<input type="'+type+'" name="'+nom+'" value="'+k+'"> <span>'+obj[k]+'</span>';box.appendChild(l)}}
+cases(f.querySelector(".bal-besoins"),B,"checkbox","besoins");cases(f.querySelector(".bal-profils"),P,"radio","profil");
+var ref="";try{ref=new URL(document.referrer).hostname===location.hostname?new URL(document.referrer).pathname:""}catch(e){}
+f.onsubmit=function(e){e.preventDefault();if(!note){err.textContent="Choisissez d'abord une note de 1 à 10.";return}
+var bt=f.querySelector("button[type=submit]");bt.disabled=true;
+var d={note:note,message:f.querySelector("#bal-msg").value,plu:f.querySelector("#bal-plu").value,site:f.site.value,t:t0,page:ref,
+besoins:[].map.call(f.querySelectorAll("[name=besoins]:checked"),function(x){return x.value}),
+profil:(f.querySelector("[name=profil]:checked")||{}).value||""};
+fetch("/api/avis",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)})
+.then(function(r){return r.json().catch(function(){return{erreur:"Le serveur n'a pas pu répondre (erreur "+r.status+")."}})})
+.then(function(j){if(j.erreur){err.textContent=j.erreur;bt.disabled=false;return}
+document.querySelector(".bal").classList.add("postee");setTimeout(function(){f.hidden=true;document.querySelector(".bal-merci").hidden=false},900)})
+.catch(function(){err.textContent="Pas de connexion. Réessayez dans un instant.";bt.disabled=false})};
+})();
+</script>"""
+
+
 # ---------- Gabarit ----------
 NAV = [("/", "Accueil"), ("/outils-pedagogiques/", "Outils pédagogiques"), ("/francais/", "Français"),
        ("/maths/", "Maths"), ("/divers/", "Divers"), ("/evaluations/", "Évaluations"), ("/parents/", "Parents"), ("/qui-suis-je/", "Qui suis-je ?")]
@@ -341,6 +420,7 @@ def page(title, body, active="", desc="", og_image="", og_type="website", jsonld
   <div class="wrap">
     <p><strong>Toujours cap&nbsp;!</strong> — ressources pédagogiques pour les cycles 2 et 3.</p>
     <p class="muted">© {datetime.now().year} Toujours cap&nbsp;! — Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> : libres pour la classe, avec mention de la source, sans usage commercial.</p>
+    <p class="bal-pied"><a href="/boite-aux-lettres/">📮 La boîte aux lettres : donnez votre avis sur le site</a></p>
     <p class="muted"><a href="/confidentialite/">Confidentialité et mentions légales</a></p>
   </div>
 </footer>
@@ -671,6 +751,7 @@ SEO_TITRES = {
     "/qui-suis-je/": "Qui suis-je ? Enseignant spécialisé, ESADP",
     "/divers/": "Divers : maître E, évaluations, métacognition, mémorisation",
     "/evaluations/": "Évaluations cycle 2 : lecture, phonologie et maths GS-CE2",
+    "/boite-aux-lettres/": "La boîte aux lettres : donnez votre avis sur le site",
     "/parents/": "Devoirs à la maison : jeux de lecture et de maths, CP au CM2",
     "/divers/evaluations/": "Évaluations cycle 2 : lecture, phonologie et maths",
     "/francais/evaluations/": "Évaluations de lecture et de phonologie cycle 2 : GS, CP, CE1, CE2",
@@ -1120,7 +1201,7 @@ def main():
   <p>Je vous propose sur ce site minimaliste les outils que j'utilise au quotidien.</p>
   <p>Si j'ai choisi «&nbsp;Toujours cap&nbsp;!&nbsp;», c'est que je suis profondément convaincu que la première attitude à avoir en tant qu'enseignant, c'est de <strong>croire en nos élèves</strong>&nbsp;!</p>
   <p>Ce site a été construit à l'aide de l'IA. N'ayant pas de compétences pour coder en HTML&nbsp;🙂, j'ai enfin pu mettre en images et en textes ce que je souhaitais partager depuis longtemps.</p>
-  <p>N'hésitez pas à m'envoyer vos commentaires.</p>
+  <p>N'hésitez pas à m'envoyer vos commentaires, ou à glisser un mot dans la <a href="/boite-aux-lettres/">boîte aux lettres</a>&nbsp;📮.</p>
 """ + (KOFI_HTML if KOFI_ACTIF else "") + """  <p><a class="btn" href="/outils-pedagogiques/">Découvrir les outils</a></p>
 """ + (f"""  <aside class="don">
     <span class="don-tasse" aria-hidden="true">☕</span>
@@ -1131,6 +1212,8 @@ def main():
     </div>
   </aside>
 """ if DON_URL else "") + """</section>""", "/qui-suis-je/", "Présentation de l'auteur du site : enseignant spécialisé, ESADP, qui partage ses outils pédagogiques du quotidien."))
+    write("/boite-aux-lettres/", page("La boîte aux lettres", BAL_HTML.replace("__BESOINS__", json.dumps(BAL_BESOINS, ensure_ascii=False)).replace("__PROFILS__", json.dumps(BAL_PROFILS, ensure_ascii=False)),
+        "/boite-aux-lettres/", "Donnez votre avis sur Toujours cap ! : une note de 1 à 10 et vos besoins (jeux, évaluations, fiches). Anonyme, sans nom ni e-mail."))
     write("/confidentialite/", page("Confidentialité et mentions légales", """<section class="wrap narrow prose">
   <h1>Confidentialité et mentions légales</h1>
   <p class="lead">Ce site ne vend rien, n'affiche aucune publicité et ne vous suit pas d'un site à l'autre.</p>
@@ -1152,6 +1235,7 @@ def main():
   <ul>
     <li><strong>Mesure d'audience maison</strong>&nbsp;: page vue, temps passé, provenance (site d'origine), pays et région, utilisation des jeux. Un visiteur n'est reconnu que le temps d'une journée, par une empreinte chiffrée qui ne contient pas son adresse IP. Un simple repère «&nbsp;déjà venu&nbsp;» (sans identifiant) est gardé dans votre navigateur.</li>
     <li><strong>Commentaires</strong>&nbsp;: le nom ou pseudo que vous choisissez et votre message, lus avant publication. Une alerte de nouveau commentaire est transmise par le service d'e-mail Resend. Mettez un pseudo si vous ne voulez pas apparaître sous votre nom.</li>
+    <li><strong>Boîte aux lettres</strong>&nbsp;: la note, ce qui vous a plu, les besoins cochés, votre message et, si vous le choisissez, votre profil (enseignant, parent…), sans nom ni e-mail. Pour limiter les abus, le nombre de lettres du jour est compté par connexion internet, au moyen d'une empreinte chiffrée valable une journée qui ne contient pas l'adresse IP.</li>
     <li><strong>Évaluations de lecture et de maths</strong>&nbsp;: seulement le niveau, le moment de l'année et les résultats, pour calculer les moyennes du site. Le prénom éventuel ne sert qu'au document téléchargé et reste sur votre appareil.</li>
     <li><strong>Suivi des élèves par l'enseignant</strong>&nbsp;: des pseudos d'animaux et les résultats des jeux, effacés au plus tard au bout de 400 jours. Les vrais prénoms restent sur l'appareil de l'enseignant.</li>
     <li><strong>Jeux à plusieurs écrans</strong>&nbsp;: le nom d'équipe ou de joueur saisi et les scores, effacés après 24&nbsp;heures.</li>

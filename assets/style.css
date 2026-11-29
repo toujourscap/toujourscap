@@ -308,3 +308,27 @@ article:has(.embed-large) .prose > :not(.embed):not(script):not(style) { max-wid
 @media (max-width: 600px) { .besoin h2 { font-size: 1.35rem; padding: 10px 14px; gap: 10px; } }
 .filtres-niv button { font: inherit; cursor: pointer; }
 .conseils-parents { margin-top: 36px; }
+
+/* Boîte aux lettres */
+.bal-pied a { color: inherit; font-weight: 700; }
+.bal-tete { display: flex; gap: 18px; align-items: center; }
+.bal-boite { width: 120px; flex: none; overflow: visible; }
+.bal-lettre { transition: transform .8s ease-in, opacity .8s; }
+.bal-drapeau { transform-origin: 142px 90px; transform: rotate(90deg); transition: transform .5s .7s; }
+.bal.postee .bal-lettre { transform: translateY(32px); opacity: 0; }
+.bal.postee .bal-drapeau { transform: rotate(0); }
+.bal-form fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 16px; margin: 0 0 16px; background: var(--surface); }
+.bal-form legend { font-weight: 800; padding: 0 6px; }
+.bal-notes { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 6px; }
+.bal-notes button { font: 800 1.1rem "Nunito", sans-serif; padding: 10px 0; border-radius: 10px; cursor: pointer;
+  border: 2px solid hsl(calc(var(--h) * 1deg) 60% 45%); background: hsl(calc(var(--h) * 1deg) 70% 94%); color: #23302c; }
+.bal-notes button[aria-checked="true"] { background: hsl(calc(var(--h) * 1deg) 60% 45%); color: #fff; transform: scale(1.08); }
+.bal-smiley { min-height: 1.6em; margin: 8px 0 0; font-weight: 700; }
+.bal-besoins, .bal-profils { display: flex; flex-wrap: wrap; gap: 8px; }
+.bal-case { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 99px; cursor: pointer; background: #fff; }
+.bal-case:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
+.bal-lab { display: block; margin: 14px 0 4px; font-weight: 700; }
+.bal-form textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.bal-piege { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.bal-err { color: #b3261e; font-weight: 700; min-height: 1.2em; margin: 0; }
+@media (max-width: 520px) { .bal-notes { grid-template-columns: repeat(5, 1fr); } .bal-tete { flex-direction: column; text-align: center; } .bal-boite { width: 90px; } }
