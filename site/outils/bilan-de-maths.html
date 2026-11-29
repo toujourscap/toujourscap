@@ -168,6 +168,7 @@ table.dom .moy{font-size:.78rem;color:#8a96a3;margin-top:3px}
 <body>
 <header><h1>🔢 Bilan de maths — GS au CE2</h1><span id="hdrInfo"></span></header>
 <main id="app"></main>
+<script src="compte-rendu-ia.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1080,8 +1081,11 @@ function bilan(){
  <h3>Observations de l'adulte</h3>
  <textarea id="obs" rows="4" style="width:100%" placeholder="Procédures utilisées (doigts, comptage, décomposition…), schémas, attitude, fatigue…"></textarea>
  <div class="actions"><button class="b prim" id="telech">📄 Télécharger le bilan (Word)</button><button class="b" id="copier">📋 Copier le bilan</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="nouveau">↺ Nouvelle passation</button></div>
- <p class="note" id="msg"></p></div>`;
+ <p class="note" id="msg"></p></div>
+ <div id="cria" class="noprint"></div>`;
  const texteFinal=(t=titre)=>texteL.join('\n').replace('TITRE',t)+($('#obs').value.trim()?'\n\nObservations : '+$('#obs').value.trim():'')+'\n\n'+AVERT;
+ // Compte rendu rédigé par IA (assets/compte-rendu-ia.js) : texte anonyme, le prénom reste sur l'appareil.
+ try{CompteRenduIA.monter($('#cria'),{outil:'maths',titre:'Bilan de maths',donnees:()=>ids.length?texteFinal(titreAnon):'',prenom:()=>$('#prenomFin').value})}catch(e){}
  const enregistrer=()=>{if(!ids.length)return;const h=lireHisto();if(bilanEnregistre)h.shift();h.unshift({titre:titreAnon,texte:texteFinal(titreAnon)});ecrireHisto(h);bilanEnregistre=true};
  enregistrer();envoyer(ids);
  $('#obs').addEventListener('change',enregistrer);

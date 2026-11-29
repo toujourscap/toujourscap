@@ -113,6 +113,7 @@ details summary{cursor:pointer;color:var(--titre);font-weight:700;margin:6px 0}
 <body>
 <header><h1>🔎 Repérer les difficultés en numération et en calcul (CP–CE2)</h1><span id="hdrInfo"></span></header>
 <main id="app"></main>
+<script src="compte-rendu-ia.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -564,7 +565,9 @@ function bilan(){
  <p class="avert"><b>⚠️ ${AVERT}</b></p>
  <p class="note">Références : programmes de mathématiques du cycle 2 (BO n°41 du 31 octobre 2024) ; erreurs de transcodage (X. Seron, G. Deloche) ; signification des chiffres (C. Kamii) ; ligne numérique mentale (R. Siegler, J. Opfer) ; faits numériques et mémoire de travail (M. Fayol) ; « bugs » de la soustraction posée (J. S. Brown, R. Burton, K. VanLehn).</p>`;
  R=R||{};R.html=html;
- app.innerHTML=`<div class="carte" id="rapport">${html}</div><div class="carte noprint"><div class="actions"><button class="b prim" id="word">📄 Télécharger le bilan (Word)</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="docImpr">🖨 Document de passation papier</button><button class="b" id="recom">↺ Nouveau bilan</button></div><p class="note" id="msg">Le prénom sert seulement au document : rien n'est enregistré ni envoyé.</p></div>`;
+ app.innerHTML=`<div class="carte" id="rapport">${html}</div><div class="carte noprint"><div class="actions"><button class="b prim" id="word">📄 Télécharger le bilan (Word)</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="docImpr">🖨 Document de passation papier</button><button class="b" id="recom">↺ Nouveau bilan</button></div><p class="note" id="msg">Le prénom sert seulement au document : rien n'est enregistré ni envoyé.</p></div><div id="cria" class="noprint"></div>`;
+ // Compte rendu rédigé par IA (assets/compte-rendu-ia.js) : texte anonyme, le prénom reste sur l'appareil.
+ try{CompteRenduIA.monter($('#cria'),{outil:'numeration-calcul',titre:'Repérer les difficultés en numération et en calcul',donnees:()=>Object.keys(res).length?texteRapport(html):'',prenom:()=>reg.prenom})}catch(e){}
  $('#impr').onclick=()=>{try{TCStats.doc('impr')}catch(e){}window.print()};
  $('#recom').onclick=()=>{reg.choisis=[];accueil()};
  $('#docImpr').onclick=()=>docPapier(v);
@@ -588,6 +591,10 @@ const libItem=x=>{if(x.type==='ligne')return 'placer '+nb(x.att);if(x.ops)return
  if(x.type==='obs'&&e&&!/→|dizaines|centaines|milliers/.test(e)&&/^\d[\d\s ]*$/.test(e))return 'lire '+e;
  return q+(e&&e!=='🎧'&&!q.includes(e)?' ('+e+')':'')};
 function tableModule(k){const r=res[k];return `<h4 style="margin:8px 0 4px">${esc(MODULES[k].titre)}</h4><table class="res"><tr><th>Item</th><th>Attendu</th><th>Réponse</th><th>Analyse</th></tr>${r.items.map(x=>`<tr><td>${esc(libItem(x))}</td><td>${esc(nb(x.att))}</td><td>${x.rep!==undefined&&x.rep!==''?esc(x.type==='ligne'?nb(x.rep)+' (écart '+Math.round(100*x.ecart)+' %)':x.rep):x.tag==='ns'?'<span class="ns-t">ne sait pas</span>':''}${x.proc?' '+PROCS[x.proc][0]:''}</td><td>${x.ok?'<span class="ok-t">✔</span>':'<span class="ko-t">✘</span> '+esc((x.tags&&x.tags.length?x.tags:[x.tag]).filter(t=>t&&t!=='ns').map(t=>(TAGS[t]||TAGS.autre).lib).join(' ; '))}</td></tr>`).join('')}${r.arret?`<tr><td colspan="4" class="note">Épreuve arrêtée : ${r.arret} item(s) non proposé(s), comptés non réussis.</td></tr>`:''}</table>`}
+// Texte brut du bilan (détail des réponses compris), pour la rédaction par IA.
+function texteRapport(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('svg,style,script,button').forEach(x=>x.remove());
+ d.querySelectorAll('h1,h2,h3,h4,p,li,tr,div,summary').forEach(x=>x.append('\n'));d.querySelectorAll('td,th').forEach(x=>x.append(' | '));d.querySelectorAll('li').forEach(x=>x.prepend('- '));
+ return d.textContent.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,15500)}
 function telecharger(){
  const pr=reg.prenom;const corps=R.html.replace(/<details>|<\/details>/g,'').replace(/<summary>[^<]*<\/summary>/g,'<h4>Détail des réponses</h4>').replace(/var\(--titre\)/g,'#24527a');
  const css='body{font-family:Arial,sans-serif;font-size:11pt;color:#222}h1{font-size:16pt;color:#24527a}h3{font-size:12pt;color:#24527a}h4{font-size:11pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3px 5px;font-size:9.5pt;vertical-align:top}th{background:#eef3f9}.err{border-left:4pt solid #e8912d;padding:3pt 6pt;margin:4pt 0}.note,.avert{font-size:9pt;color:#666}.pastille{font-weight:bold}.enbref{border:1.5pt solid #24527a;padding:6pt}.fam{border:1pt solid #ccc;padding:6pt;margin:6pt 0}.barreP{display:none}';
