@@ -2,8 +2,9 @@
    Utilisation, à la fin d'un bilan :
      CompteRenduIA.monter(element, { outil:"lecture", titre:"Bilan de lecture",
        donnees:()=>texte anonyme des résultats, prenom:()=>prénom saisi (jamais envoyé) });
-   Inscription obligatoire (pseudo + mot de passe, sans e-mail), 5 comptes rendus par jour ;
-   l'administrateur (pseudo « admin ») n'a pas de limite. Le prénom n'est jamais envoyé :
+   Inscription obligatoire (pseudo + mot de passe, sans e-mail), 3 comptes rendus par jour et par compte
+   et 3 par connexion internet ; au-delà, demande écrite (lue sur /admin/comptes).
+   L'administrateur (pseudo « admin ») n'a pas de limite. Le prénom n'est jamais envoyé :
    il est remplacé par « l'élève » avant l'envoi et ajouté seulement dans le document Word. */
 (function(){
   const API='/api/compte-rendu',API_C='/api/compte',KOFI='https://ko-fi.com/Z5K629G818',CLE='tc_jeton';
@@ -26,7 +27,9 @@
   .cria .cria-texte h4:first-child{margin-top:0}
   .cria .cria-texte p{margin:.3em 0}.cria .cria-texte ul{margin:.3em 0;padding-left:0;list-style:none}
   .cria .cria-note{font-size:.82rem;color:#6b7280}
-  @media print{.cria .cria-cout,.cria .cria-barre,.cria .cria-form,.cria .cria-etat,.cria .cria-msg,.cria .cria-note{display:none!important}.cria{border:0;padding:0}}`;
+  .cria .cria-dem{background:#f7f5ee;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:.92rem}
+  .cria .cria-dem textarea{font:inherit;width:100%;box-sizing:border-box;min-height:80px;padding:8px 10px;border:1px solid #cfc6b4;border-radius:8px;margin:6px 0}
+  @media print{.cria .cria-cout,.cria .cria-barre,.cria .cria-form,.cria .cria-etat,.cria .cria-msg,.cria .cria-note,.cria .cria-dem{display:none!important}.cria{border:0;padding:0}}`;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const jeton=()=>{try{return localStorage.getItem(CLE)||''}catch(e){return ''}};
   const garder=t=>{try{t?localStorage.setItem(CLE,t):localStorage.removeItem(CLE)}catch(e){}};
@@ -64,7 +67,7 @@
     const z=document.createElement('div');z.className='cria';el.appendChild(z);
     const etat={pour:'equipe',token:null,widget:null,supp:false};
     const msg=t=>{const m=z.querySelector('.cria-msg');if(m)m.textContent=t||''};
-    const cout=`<div class="cria-cout">💡 L'IA rédige un premier jet de compte rendu à partir des résultats ci-dessus (envoyés sans prénom à Anthropic, Claude). <b>Ce service a un coût</b> pour le site : chacun participe librement, selon ses moyens, en <a href="${KOFI}" target="_blank" rel="noopener">offrant un café sur Ko-fi ☕</a>. Pour éviter les abus, il faut un compte (un pseudo et un mot de passe, sans e-mail) ; ${info.max} comptes rendus par jour au maximum.</div>`;
+    const cout=`<div class="cria-cout">💡 L'IA rédige un premier jet de compte rendu à partir des résultats ci-dessus (envoyés sans prénom à Anthropic, Claude). <b>Ce service a un coût</b> pour le site : chacun participe librement, selon ses moyens, en <a href="${KOFI}" target="_blank" rel="noopener">offrant un café sur Ko-fi ☕</a>. Pour éviter les abus, il faut un compte (un pseudo et un mot de passe, sans e-mail) ; ${info.max} comptes rendus par jour au maximum (davantage sur demande écrite).</div>`;
 
     function formulaire(){
       z.innerHTML=`<h3>✨ Compte rendu rédigé par IA</h3>${cout}
@@ -95,13 +98,35 @@
       <p class="cria-etat">Connecté : <b>${esc(info.pseudo)}</b> · <span id="criaRest">${lim}</span> · <button class="cria-lien" id="criaOut">Se déconnecter</button>${info.admin?'':' <button class="cria-lien" id="criaSupp">Supprimer mon compte</button>'}</p>
       <div class="cria-barre"><span>Pour :</span> <label><input type="radio" name="criaPour" value="equipe" ${etat.pour==='equipe'?'checked':''}> l'équipe pédagogique</label><label><input type="radio" name="criaPour" value="parents" ${etat.pour==='parents'?'checked':''}> les parents</label>
       <br><button class="cria-prim" id="criaGo" ${!info.admin&&info.restant<=0?'disabled':''}>✨ Rédiger le compte rendu</button></div>
-      <p class="cria-msg"></p><div id="criaRes"></div>`;
+      <p class="cria-msg"></p>${info.admin?'':'<div id="criaDem"></div>'}<div id="criaRes"></div>`;
+      if(!info.admin)demande(false);
       z.querySelectorAll('[name=criaPour]').forEach(r=>r.onchange=()=>etat.pour=r.value);
       z.querySelector('#criaOut').onclick=async()=>{try{await fetch(API_C,{method:'POST',headers:entetes(),body:JSON.stringify({action:'deconnexion'})})}catch(e){}garder('');info.pseudo=null;formulaire()};
       const sb=z.querySelector('#criaSupp');
       if(sb)sb.onclick=async()=>{if(!etat.supp){etat.supp=true;sb.textContent='Confirmer la suppression du compte';sb.style.color='#b3261e';return}
         try{const r=await fetch(API_C,{method:'POST',headers:entetes(),body:JSON.stringify({action:'supprimer'})});if(!r.ok)throw 0;garder('');info.pseudo=null;formulaire();msg('Compte supprimé.')}catch(e){msg('Suppression impossible, réessayez.')}};
       z.querySelector('#criaGo').onclick=rediger;
+    }
+
+    // Demande écrite pour dépasser la limite du jour (sans e-mail : la réponse s'affiche ici).
+    function demande(ouvrir){
+      const b=z.querySelector('#criaDem');if(!b)return;
+      if(info.demande==='attente'){b.innerHTML='<div class="cria-dem">📨 Votre demande écrite a bien été envoyée : la réponse s\'affichera ici.</div>';return}
+      const avant=info.demande==='accordee'?`<p style="margin:0 0 6px">✅ Demande accordée : ${info.max} comptes rendus par jour.</p>`:info.demande==='refusee'?'<p style="margin:0 0 6px">Votre dernière demande n\'a pas été acceptée.</p>':'';
+      if(!ouvrir){b.innerHTML=(avant?`<div class="cria-dem">${avant}</div>`:'')+`<button class="cria-lien" id="criaDemO">Besoin de plus de ${info.max} comptes rendus par jour ? Faire une demande écrite</button>`;
+        z.querySelector('#criaDemO').onclick=()=>demande(true);return}
+      b.innerHTML=`<div class="cria-dem">${avant}<b>Demande écrite</b> — expliquez en quelques mots votre besoin (par exemple : enseignant spécialisé, bilans de plusieurs élèves cette semaine). N'écrivez pas de prénom d'élève. La réponse s'affichera ici, à votre prochaine connexion.
+        <textarea id="criaDemT" maxlength="800"></textarea>
+        <label style="display:block;margin:0 0 6px">E-mail (facultatif, pour recevoir aussi la réponse par e-mail)<br><input type="email" id="criaDemM" maxlength="120" autocomplete="email" style="font:inherit;padding:7px 10px;border:1px solid #cfc6b4;border-radius:8px;width:min(100%,300px)"></label>
+        <span class="cria-note" style="display:block;margin-bottom:6px">Votre adresse n'est vue que par l'administrateur du site et elle est effacée dès que votre demande a reçu une réponse.</span><button class="cria-prim" id="criaDemE">Envoyer la demande</button><button class="cria-lien" id="criaDemA">Annuler</button></div>`;
+      z.querySelector('#criaDemA').onclick=()=>demande(false);
+      z.querySelector('#criaDemE').onclick=async()=>{const t=z.querySelector('#criaDemT').value.trim();
+        if(t.length<20)return msg('Expliquez votre demande en quelques mots (20 caractères au moins).');
+        const e=z.querySelector('#criaDemE');e.disabled=true;
+        try{const r=await fetch(API_C,{method:'POST',headers:entetes(),body:JSON.stringify({action:'demande',message:t,email:z.querySelector('#criaDemM').value.trim()})});const j=await r.json();
+          if(!r.ok)throw new Error(j.erreur||'Erreur');info.demande='attente';msg('');demande(false)}
+        catch(er){msg(er.message);e.disabled=false}};
+      z.querySelector('#criaDemT').focus();
     }
 
     async function rediger(){
@@ -112,7 +137,7 @@
       try{const r=await fetch(API,{method:'POST',headers:entetes(),body:JSON.stringify({outil:o.outil,pour:etat.pour,donnees})});const j=await r.json();
         if(r.status===401){garder('');info.pseudo=null;formulaire();return msg(j.erreur)}
         if(typeof j.restant==='number'){info.restant=j.restant;const s=z.querySelector('#criaRest');if(s)s.textContent=`${j.restant} compte${j.restant>1?'s':''} rendu${j.restant>1?'s':''} restant${j.restant>1?'s':''} sur ${info.max} aujourd'hui`}
-        if(!r.ok)throw new Error(j.erreur||'Erreur');
+        if(!r.ok){if(j.demander)demande(true);throw new Error(j.erreur||'Erreur')}
         msg('');resultat(j.texte);try{TCStats.doc('ia')}catch(e){}
       }catch(e){msg(e.message)}
       go.disabled=!info.admin&&info.restant<=0;

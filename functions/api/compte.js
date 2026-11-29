@@ -1,8 +1,11 @@
 // Comptes du site (voir lib/comptes.js). Aucune adresse e-mail demandée.
 // POST /api/compte { action: "inscription" | "connexion", pseudo, mdp, token? } → { jeton, pseudo, admin }
 // POST /api/compte { action: "moi" | "deconnexion" | "supprimer" }  (en-tête Authorization: Bearer <jeton>)
+// POST /api/compte { action: "demande", message, email? }  → demande écrite pour dépasser la limite du jour (une à la fois ;
+// e-mail facultatif pour recevoir la réponse, effacé dès que la demande est traitée)
+// 3 comptes créés par jour et par connexion internet au maximum (empreinte du jour, sans adresse IP).
 // Administrateur : pseudo « admin » + mot de passe ADMIN_PASSWORD.
-import { json, base, PSEUDO_RE, RESERVES, hacher, aleatoire, egal, memeOrigine, ouvrirSession, compteDe, lire, ajouter, turnstileOk } from "../../lib/comptes.js";
+import { json, base, PSEUDO_RE, RESERVES, hacher, aleatoire, egal, memeOrigine, ouvrirSession, compteDe, lire, ajouter, turnstileOk, empreinteIp, limiteInscriptions } from "../../lib/comptes.js";
 
 const MAX_ESSAIS_HEURE = 10;
 
@@ -30,8 +33,12 @@ export async function onRequestPost({ request, env }) {
     if (action === "inscription") {
       if (RESERVES.has(p)) return json({ erreur: "Ce pseudo est réservé : choisissez-en un autre." }, 400);
       if (await db.prepare("SELECT 1 FROM comptes WHERE pseudo = ?").bind(pseudo).first()) return json({ erreur: "Ce pseudo est déjà pris : choisissez-en un autre." }, 409);
+      const cleIns = "ins:" + (await empreinteIp(request, env));
+      const maxIns = limiteInscriptions(env);
+      if ((await lire(db, cleIns)) >= maxIns) return json({ erreur: `${maxIns} comptes ont déjà été créés aujourd'hui depuis cette connexion internet : connectez-vous avec un compte existant, ou réessayez demain.` }, 429);
       const sel = aleatoire(16);
       const r = await db.prepare("INSERT INTO comptes (pseudo, sel, hash) VALUES (?, ?, ?) RETURNING id").bind(pseudo, sel, await hacher(mdp, sel)).first();
+      await ajouter(db, cleIns);
       return json({ jeton: await ouvrirSession(db, r.id), pseudo, admin: false });
     }
 
@@ -54,11 +61,25 @@ export async function onRequestPost({ request, env }) {
     await db.prepare("DELETE FROM sessions WHERE empreinte = ?").bind(moi.empreinte).run();
     return json({ ok: true });
   }
+  if (action === "demande") {
+    if (moi.admin) return json({ erreur: "L'administrateur n'a pas de limite." }, 400);
+    const message = String(d.message || "").replace(/[<>]/g, " ").replace(/\s+/g, " ").trim();
+    if (message.length < 20) return json({ erreur: "Expliquez votre demande en quelques mots (20 caractères au moins)." }, 400);
+    if (message.length > 800) return json({ erreur: "Demande trop longue (800 caractères au maximum)." }, 400);
+    const email = String(d.email || "").trim();
+    if (email && (email.length > 120 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))) return json({ erreur: "Adresse e-mail invalide (ou laissez la case vide)." }, 400);
+    if (await db.prepare("SELECT 1 FROM ia_demandes WHERE compte = ? AND statut = 'attente'").bind(moi.id).first()) return json({ erreur: "Vous avez déjà une demande en attente : elle sera lue bientôt." }, 409);
+    if ((await lire(db, "dem:" + moi.id)) >= 1) return json({ erreur: "Une demande par jour au maximum : réessayez demain." }, 429);
+    await db.prepare("INSERT INTO ia_demandes (compte, message, email) VALUES (?, ?, ?)").bind(moi.id, message, email || null).run();
+    await ajouter(db, "dem:" + moi.id);
+    return json({ ok: true, demande: "attente" });
+  }
   if (action === "supprimer") {
     if (moi.admin) return json({ erreur: "Le compte administrateur ne se supprime pas." }, 400);
     await db.batch([
       db.prepare("DELETE FROM sessions WHERE compte = ?").bind(moi.id),
-      db.prepare("DELETE FROM ia_quota WHERE cle = ?").bind("cr:" + moi.id),
+      db.prepare("DELETE FROM ia_quota WHERE cle = ? OR cle = ?").bind("cr:" + moi.id, "dem:" + moi.id),
+      db.prepare("DELETE FROM ia_demandes WHERE compte = ?").bind(moi.id),
       db.prepare("DELETE FROM comptes WHERE id = ?").bind(moi.id),
     ]);
     return json({ ok: true });

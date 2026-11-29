@@ -53,3 +53,11 @@ Jeux branchés : La course des additions et La course des multiplications (mode 
 Chaque élève a un pseudo d'animal ; les vrais prénoms sont écrits sur la page et gardés seulement dans le navigateur de l'enseignant (localStorage `suivi-prenoms`), jamais envoyés.
 Les élèves saisissent le code de classe (5 lettres) dans La tour de contrôle, puis choisissent leur animal : `tour-de-controle.js` envoie alors chaque résultat à `/api/suivi` (file d'attente `tdc-attente` sans réseau).
 Tables D1 `suivi_reglages`, `suivi_eleves`, `suivi_vols` (créées automatiquement ; résultats effacés après 400 jours). Aucun réglage Cloudflare supplémentaire.
+
+## Compte rendu rédigé par IA (bilans)
+
+`functions/api/compte-rendu.js` + `functions/api/compte.js` + `lib/comptes.js` + `assets/compte-rendu-ia.js` : comptes pseudo + mot de passe (sans e-mail).
+Limites : 3 comptes rendus par jour et par compte, 3 par jour et par connexion internet (tous pseudos confondus), 3 comptes créés par jour et par connexion
+(empreinte chiffrée du jour, sans adresse IP), 300 par jour sur le site. Réglages facultatifs : `CR_MAX_COMPTE`, `CR_MAX_IP`, `CR_MAX_INSCRIPTIONS`, `CR_MAX_JOUR`.
+Au-delà : demande écrite depuis la fin d'un bilan (table `ia_demandes`, e-mail facultatif effacé une fois la demande traitée), lue sur
+https://toujourscap.com/admin/comptes : « Accorder » fixe une limite personnelle au compte (colonne `comptes.max_jour`), qui n'est alors plus limité par connexion.
