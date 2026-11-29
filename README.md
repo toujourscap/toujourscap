@@ -61,3 +61,4 @@ Limites : 3 comptes rendus par jour et par compte, 3 par jour et par connexion i
 (empreinte chiffrée du jour, sans adresse IP), 12 par jour sur le site pour l'ensemble des comptes ordinaires (hors admin et comptes à limite personnelle). Réglages facultatifs : `CR_MAX_COMPTE`, `CR_MAX_IP`, `CR_MAX_INSCRIPTIONS`, `CR_MAX_JOUR`.
 Au-delà : demande écrite depuis la fin d'un bilan (table `ia_demandes`, e-mail facultatif effacé une fois la demande traitée), lue sur
 https://toujourscap.com/admin/comptes : « Accorder » fixe une limite personnelle au compte (colonne `comptes.max_jour`), qui n'est alors plus limité par connexion.
+Connexion automatique de l'admin : chaque page /admin/* vérifie le jeton `tc_jeton` (localStorage) et, s'il n'est pas admin, en demande un à `/admin/jeton` (functions/admin/jeton.js, même authentification Basic) : les bilans ouverts ensuite sur cet appareil sont connectés en « admin », sans limite.

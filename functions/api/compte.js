@@ -5,7 +5,7 @@
 // e-mail facultatif pour recevoir la réponse, effacé dès que la demande est traitée)
 // 3 comptes créés par jour et par connexion internet au maximum (empreinte du jour, sans adresse IP).
 // Administrateur : pseudo « admin » + mot de passe ADMIN_PASSWORD.
-import { json, base, PSEUDO_RE, RESERVES, hacher, aleatoire, egal, memeOrigine, ouvrirSession, compteDe, lire, ajouter, turnstileOk, empreinteIp, limiteInscriptions } from "../../lib/comptes.js";
+import { json, base, PSEUDO_RE, RESERVES, hacher, aleatoire, egal, memeOrigine, ouvrirSession, sessionAdmin, compteDe, lire, ajouter, turnstileOk, empreinteIp, limiteInscriptions } from "../../lib/comptes.js";
 
 const MAX_ESSAIS_HEURE = 10;
 
@@ -45,9 +45,7 @@ export async function onRequestPost({ request, env }) {
     // Connexion
     if (p === "admin") {
       if (!env.ADMIN_PASSWORD || !egal(mdp, env.ADMIN_PASSWORD)) { await ajouter(db, cleEssai); return json({ erreur: "Pseudo ou mot de passe incorrect." }, 401); }
-      let row = await db.prepare("SELECT id FROM comptes WHERE pseudo = 'admin'").first();
-      if (!row) row = await db.prepare("INSERT INTO comptes (pseudo, sel, hash, admin) VALUES ('admin', '', '', 1) RETURNING id").first();
-      return json({ jeton: await ouvrirSession(db, row.id), pseudo: "admin", admin: true });
+      return json({ jeton: await sessionAdmin(db), pseudo: "admin", admin: true });
     }
     const row = await db.prepare("SELECT id, pseudo, sel, hash FROM comptes WHERE pseudo = ? AND admin = 0").bind(pseudo).first();
     if (!row || !egal(await hacher(mdp, row.sel), row.hash)) { await ajouter(db, cleEssai); return json({ erreur: "Pseudo ou mot de passe incorrect." }, 401); }
