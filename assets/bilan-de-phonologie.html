@@ -508,7 +508,7 @@ function accueil(){
   <div class="grille">
    <label><input type="checkbox" id="alea" ${reglages.aleatoire?'checked':''}> Items dans le désordre (casse la progression)</label>
    <input type="checkbox" id="unemin" checked hidden><select id="duree" hidden><option value="500" selected>500</option></select>
-   <p class="note" style="margin:0">CE1 ou élève plus âgé en difficulté : choisissez « CE1 » ou « Autre » (attendus de fin de CP ou de fin de GS).</p>
+   <p class="note" style="margin:0">CE1 ou élève plus âgé dont les acquis sont à vérifier : choisissez « CE1 » ou « Autre » (attendus de fin de CP ou de fin de GS).</p>
   </div>
   <div class="actions"><button class="b prim" id="go">▶ Commencer l'évaluation</button><button class="b" id="docImpr">🖨 Document à imprimer</button></div>
  </div>
@@ -553,7 +553,7 @@ const ANNEXE=[
  ['Rimes',['ri1','ri2','ri3'],[['GS',"« Repérer et produire des rimes et des assonances »."]]],
  ['Phonèmes',['ph0','ph1','ph2','phl','phi','phn','phs','phf','phg','phr'],[['Début GS',"Repérer un son qu'on peut prolonger (voyelle, [f], [s]…) au début d'un mot."],['GS',"« Entendre, discriminer et manipuler des phonèmes » : localiser un phonème dans un mot, trouver le son commun à plusieurs mots (intrus : sac / Sacha / cartable), segmenter quelques syllabes en phonèmes."],['CP',"Consolidation de la conscience phonologique « acquise à l'école maternelle » ; en fin d'année, l'élève « segmente la chaine orale (la phrase en mots, les mots en syllabes et phonèmes) ». Les manipulations de phonèmes (supprimer, fusionner, remplacer) sont la base du décodage et de l'encodage."]]],
  ['Lien sons – lettres',['sl1','sl2','enc'],[['GS',"« Connaître le son des lettres » (sauf les occlusives p, b, t, d, k, g) ; encoder des syllabes connues et des mots transparents (sans double consonne ni lettre muette), avec les correspondances les plus simples (voyelles, s, f, v, z, r, l)."],['CP',"« Encoder des syllabes simples puis des mots selon la progression des CGP » ; 25 à 30 correspondances au milieu de l'année."]]]];
-const ANNEXE_PLUS=[['Mémoire phonologique',['rep'],"Répéter des mots inventés de plus en plus longs : une difficulté peut expliquer des confusions de sons ou un décodage qui « s'essouffle » sur les mots longs."]];
+const ANNEXE_PLUS=[['Mémoire phonologique',['rep'],"Répéter des mots inventés de plus en plus longs."]];
 function annexeProgrammes(){
  const nivs=id=>Object.entries(VERSIONS_L).filter(([v,x])=>x.ids.includes(id)).map(([v])=>NIV_L[v]);
  const eps=ids=>ids.map(id=>{const e=TOUTES.find(x=>x.id===id);if(!e)return '';const n=nivs(id);return `<li>${esc(e.titre)}${n.length?` <span class="note">(${n.join(', ')})</span>`:''}</li>`}).join('');
@@ -565,7 +565,7 @@ function annexeProgrammes(){
  ${ANNEXE.map(([g,ids,att,note])=>`<tr><td><b>${esc(g)}</b></td><td><ul>${eps(ids)}</ul></td><td>${att.map(([n,t])=>`<p><b>${n}</b> : ${esc(t)}</p>`).join('')}${note?`<p class="note">${esc(note)}</p>`:''}</td></tr>`).join('')}
  </table>
  <h3>Repères complémentaires (hors programme)</h3>
- <p class="note">Cette épreuve ne correspond pas à un attendu du programme. Elle aide à comprendre l'origine d'une difficulté (aide aux élèves en difficulté).</p>
+ <p class="note">Cette épreuve ne correspond pas à un attendu du programme. Elle est proposée en complément.</p>
  <table class="annexe"><tr><th>Domaine</th><th>Épreuves</th><th>Pourquoi</th></tr>${ANNEXE_PLUS.map(([g,ids,t])=>`<tr><td><b>${esc(g)}</b></td><td><ul>${eps(ids)}</ul></td><td>${esc(t)}</td></tr>`).join('')}</table>
  <h3>Ce que cette évaluation ne mesure pas</h3>
  <p>Le nom des lettres, la lecture de syllabes, de mots et de textes, la compréhension, le vocabulaire et le langage oral de l'élève (raconter, expliquer) : voyez le <a href="/post/bilan-de-lecture/" target="_blank" rel="noopener">évaluation de lecture</a>.</p>
@@ -936,7 +936,7 @@ function documentImprimable(){
   adulte:`<div class="dpage"><h1>${titreDoc} <span class="dtag">Feuille de passation</span></h1>${docEnt()}<p class="dcons">✔ juste · ≈ hésitant ou autocorrigé (compté juste) · ✘ erreur. Acquis ≥ 80 % · en cours 50–79 % · non acquis &lt; 50 %. Après 3 erreurs de suite, on peut arrêter l'épreuve.</p>${pa.join('')}</div>`,
   cartes:cartes?`<div class="dpage"><h1>Cartes à découper <span class="dtag">Adulte</span></h1><p class="dcons">Collez-les sur du carton. Montrez chaque carte environ ½ seconde, puis cachez-la.</p>${cartes}</div>`:'',
   bilan:`<div class="dpage"><h1>Fiche de résultats — ${titreDoc}</h1>${docEnt()}<table><tr><th>Épreuve</th><th>Score</th><th>Acquis</th><th>En cours</th><th>Non acquis</th><th>Remarques</th></tr>${D.map(({ep,items})=>`<tr><td>${esc(ep.titre)}</td><td style="width:22mm">… / ${ep.type==='texte'?'MCLM':items.length}</td><td class="c">□</td><td class="c">□</td><td class="c">□</td><td style="width:45mm"></td></tr>`).join('')}</table>
-   <h2>Points d'appui</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Difficultés observées</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Pistes de travail</h2><div class="dlignes"><div></div><div></div><div></div></div></div>`};
+   <h2>Résultats acquis</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Résultats non encore acquis</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Observations</h2><div class="dlignes"><div></div><div></div><div></div></div></div>`};
  for(const k in pages)if(pages[k])pages[k]=pages[k].replace(/<\/div>$/,`<p class="dpied">${AVERT}</p></div>`);
  const parts=Object.keys(pages).filter(k=>pages[k]);
  const noms={eleve:'Planches élève',adulte:'Feuille de passation',cartes:'Cartes à découper',bilan:'Fiche bilan'};
@@ -1048,7 +1048,7 @@ const MOY_TXT=(per,a,c)=>`Moyenne du site (sans valeur statistique) — ${esc(re
 
 const ATT_L={
  "Discrimination auditive":"Distinguer à l'oreille des mots et des sons proches (poule / boule ; [f] / [v], [s] / [ch]).",
- "Syllabes":{ms:"Scander et dénombrer les syllabes d'un mot ; commencer à les supprimer, ajouter, fusionner.",gs:"Supprimer, ajouter, remplacer, inverser et fusionner les syllabes d'un mot.",cp:"Manipuler les syllabes sans difficulté (acquis de maternelle) ; segmenter les mots en syllabes."},
+ "Syllabes":{ms:"Scander et dénombrer les syllabes d'un mot ; commencer à les supprimer, ajouter, fusionner.",gs:"Supprimer, ajouter, remplacer, inverser et fusionner les syllabes d'un mot.",cp:"Manipuler les syllabes (acquis de maternelle) ; segmenter les mots en syllabes."},
  "Rimes":"Repérer et produire des rimes et des assonances.",
  "Phonèmes":{ms:"Repérer un son qu'on peut prolonger (voyelle, [f], [s]…) au début d'un mot.",gs:"Localiser un phonème dans un mot, trouver le son commun à plusieurs mots, segmenter quelques syllabes en phonèmes.",cp:"Segmenter les mots en phonèmes ; supprimer, fusionner et remplacer des phonèmes (base du décodage et de l'encodage)."},
  "Lien sons – lettres":{gs:"Connaître le son des lettres (sauf occlusives) ; encoder des syllabes et des mots transparents.",cp:"Encoder des syllabes et des mots selon les correspondances graphèmes-phonèmes apprises.",def:"Connaître le son des lettres ; encoder des syllabes et des mots transparents."},

@@ -153,9 +153,9 @@ bilan:[
  `<div class="page"><h1>Fiche de résultats de lecture</h1>${ent}
   <table><tr><th>Épreuve</th><th>Score</th><th>Acquis</th><th>En cours</th><th>Non acquis</th><th>Erreurs / remarques</th></tr>
   ${['Voyelles simples /9','Voyelles complexes /16','Mots simples /16','Mots complexes /16','Texte simple (MCLM)','Texte complexe (MCLM)','b d p q visuel /14','b d p c auditif /12','Pareil / différent /8','Empan 1 lettre /5','Empan 2 lettres /5','Empan 3 lettres /5'].map(x=>`<tr><td>${x}</td><td style="width:18mm"></td><td class="cc">□</td><td class="cc">□</td><td class="cc">□</td><td style="height:8mm"></td></tr>`).join('')}</table>
-  <h2>Points d'appui</h2><div class="lignes"><div></div><div></div><div></div></div>
-  <h2>Difficultés observées</h2><div class="lignes"><div></div><div></div><div></div></div>
-  <h2>Pistes de travail</h2><div class="lignes"><div></div><div></div><div></div></div>
+  <h2>Résultats acquis</h2><div class="lignes"><div></div><div></div><div></div></div>
+  <h2>Résultats non encore acquis</h2><div class="lignes"><div></div><div></div><div></div></div>
+  <h2>Observations</h2><div class="lignes"><div></div><div></div><div></div></div>
   ${pied('Fiche de résultats','11')}</div>`]
 };
 const doc=document.getElementById('doc');

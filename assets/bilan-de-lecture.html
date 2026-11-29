@@ -592,8 +592,8 @@ const ANNEXE=[
  ['Compréhension de l\'écrit',['cph','ctx','cl'],[['CP',"Comprendre seul un texte d'une dizaine de lignes et faire une inférence simple."],['CE1',"Comprendre seul un texte d'une quinzaine de lignes, y compris l'implicite dans des cas simples."],['CE2',"Comprendre seul un texte d'une vingtaine de lignes ; inférences à partir d'indices du texte et de ses connaissances."]],"Les textes de l'évaluation sont plus courts que ceux du programme : ils donnent une indication, pas une mesure complète."],
  ['Écriture sous la dictée',['dsy','dmo','dmx','dph'],[['GS',"Encoder des syllabes et des mots transparents (sans double consonne ni lettre muette)."],['CP',"Écrire sous la dictée des mots et des phrases ; mémoriser l'orthographe des mots réguliers fréquents."],['CE1',"Écrire sous la dictée des syllabes et des pseudo-mots ; orthographier correctement les mots fréquents, réguliers puis irréguliers ; mémoriser des mots invariables."],['CE2',"Orthographier les mots fréquents, réguliers et irréguliers, et des phrases selon les accords étudiés."]]]];
 const ANNEXE_PLUS=[['Discrimination auditive',['aud','par'],"Distinguer des sons proches à l'oreille ([b]/[p], [d]…) : prépare la conscience phonologique."],
- ['Discrimination visuelle',['vis'],"Distinguer les lettres proches b, d, p, q : fréquent chez les élèves en difficulté."],
- ['Empan visuel',['e1','e2','e3'],"Prendre plusieurs lettres d'un coup d'œil : aide à repérer une difficulté de prise d'information visuelle."]];
+ ['Discrimination visuelle',['vis'],"Distinguer les lettres proches b, d, p, q."],
+ ['Empan visuel',['e1','e2','e3'],"Prendre plusieurs lettres d'un coup d'œil."]];
 function annexeProgrammes(){
  const nivs=id=>Object.entries(VERSIONS_L).filter(([v,x])=>x.ids.includes(id)).map(([v])=>NIV_L[v]);
  const eps=ids=>ids.map(id=>{const e=TOUTES.find(x=>x.id===id);if(!e)return '';const n=nivs(id);return `<li>${esc(e.titre)}${n.length?` <span class="note">(${n.join(', ')})</span>`:''}</li>`}).join('');
@@ -605,7 +605,7 @@ function annexeProgrammes(){
  ${ANNEXE.map(([g,ids,att,note])=>`<tr><td><b>${esc(g)}</b></td><td><ul>${eps(ids)}</ul></td><td>${att.map(([n,t])=>`<p><b>${n}</b> : ${esc(t)}</p>`).join('')}${note?`<p class="note">${esc(note)}</p>`:''}</td></tr>`).join('')}
  </table>
  <h3>Repères complémentaires (hors programme)</h3>
- <p class="note">Ces épreuves ne correspondent pas à un attendu du programme. Elles sont utiles pour comprendre l'origine d'une difficulté (aide aux élèves en difficulté).</p>
+ <p class="note">Ces épreuves ne correspondent pas à un attendu du programme. Elles sont proposées en complément.</p>
  <table class="annexe"><tr><th>Domaine</th><th>Épreuves</th><th>Pourquoi</th></tr>${ANNEXE_PLUS.map(([g,ids,t])=>`<tr><td><b>${esc(g)}</b></td><td><ul>${eps(ids)}</ul></td><td>${esc(t)}</td></tr>`).join('')}</table>
  <h3>Ce que cette évaluation ne mesure pas</h3>
  <p>Copie, production d'écrit, grammaire et conjugaison, vocabulaire, langage oral de l'élève (raconter, expliquer). Pour ces domaines, appuyez-vous sur vos observations en classe.</p>
@@ -975,7 +975,7 @@ function documentImprimable(){
   adulte:`<div class="dpage"><h1>${titreDoc} <span class="dtag">Feuille de passation</span></h1>${docEnt()}<p class="dcons">✔ juste · ≈ hésitant ou autocorrigé (compté juste) · ✘ erreur. Acquis ≥ 80 % · en cours 50–79 % · non acquis &lt; 50 %. Après 3 erreurs de suite, on peut arrêter l'épreuve.</p>${pa.join('')}</div>`,
   cartes:cartes?`<div class="dpage"><h1>Cartes à découper <span class="dtag">Adulte</span></h1><p class="dcons">Collez-les sur du carton. Montrez chaque carte environ ½ seconde, puis cachez-la.</p>${cartes}</div>`:'',
   bilan:`<div class="dpage"><h1>Fiche de résultats — ${titreDoc}</h1>${docEnt()}<table><tr><th>Épreuve</th><th>Score</th><th>Acquis</th><th>En cours</th><th>Non acquis</th><th>Remarques</th></tr>${D.map(({ep,items})=>`<tr><td>${esc(ep.titre)}</td><td style="width:22mm">… / ${ep.type==='texte'?'MCLM':items.length}</td><td class="c">□</td><td class="c">□</td><td class="c">□</td><td style="width:45mm"></td></tr>`).join('')}</table>
-   <h2>Points d'appui</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Difficultés observées</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Pistes de travail</h2><div class="dlignes"><div></div><div></div><div></div></div></div>`};
+   <h2>Résultats acquis</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Résultats non encore acquis</h2><div class="dlignes"><div></div><div></div><div></div></div><h2>Observations</h2><div class="dlignes"><div></div><div></div><div></div></div></div>`};
  for(const k in pages)if(pages[k])pages[k]=pages[k].replace(/<\/div>$/,`<p class="dpied">${AVERT}</p></div>`);
  const parts=Object.keys(pages).filter(k=>pages[k]);
  const noms={eleve:'Planches élève',adulte:'Feuille de passation',cartes:'Cartes à découper',bilan:'Fiche bilan'};

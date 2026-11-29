@@ -47,7 +47,7 @@
   function versHtml(t){const out=[];let liste=false;
     String(t).split(/\r?\n/).forEach(l=>{l=l.trim();const ferme=()=>{if(liste){out.push('</ul>');liste=false}};
       if(!l){ferme();return}
-      const m=l.match(/^#{1,4}\s*(.+)$/);if(m){ferme();const t=m[1].replace(/\*\*/g,''),c=/appui|réussit/i.test(t)?'#1d6b40':/difficult|effort/i.test(t)?'#b3261e':/priorit|hypoth|objectif/i.test(t)?'#a35a00':'#24527a';
+      const m=l.match(/^#{1,4}\s*(.+)$/);if(m){ferme();const t=m[1].replace(/\*\*/g,''),c=/non encore|non acquis|difficult|effort|erreur/i.test(t)?'#b3261e':/appui|réussit|acquis/i.test(t)?'#1d6b40':/priorit|hypoth|objectif/i.test(t)?'#a35a00':'#24527a';
         out.push(`<h4 style="color:${c}">${esc(t)}</h4>`);return}
       const li=l.match(/^[-•*]\s+(.+)$/)||l.match(/^((?:🟢|🟠|🔴).+)$/u);if(li){if(!liste){out.push('<ul style="list-style:none;padding-left:0;margin:4px 0">');liste=true}
         const t=li[1].replace(/\*\*/g,''),k=t.startsWith('🟢')?['#2f9e62','#eaf6ef']:t.startsWith('🟠')?['#e8912d','#fff5e8']:t.startsWith('🔴')?['#d64545','#fdeeee']:['#8fb0d6','#f2f6fb'];
@@ -66,11 +66,11 @@
     const ctx=(o.contexte&&o.contexte()||[]).map(sansBalise).filter(Boolean);
     if(!par){L.push("## Contexte de l'évaluation");ctx.forEach(c=>L.push(c));L.push(`${its.length} épreuve${its.length>1?'s':''} passée${its.length>1?'s':''}.`,'')}
     else if(ctx.length){L.push(ctx[0],'')}
-    L.push(par?'## Ce que votre enfant réussit':'## Réussites');
+    L.push(par?'## Ce que votre enfant réussit':'## Résultats acquis');
     ok.length?ok.forEach(i=>L.push(`🟢 ${nom(i)} : ${sansBalise(i.score)}.`)):L.push(par?'- Aucune épreuve réussie à 80 % ou plus pour le moment.':'- Aucune épreuve réussie à 80 % ou plus.');
-    L.push('',par?'## Ce qui lui demande encore des efforts':'## Difficultés observées');
+    L.push('',par?'## Ce qui lui demande encore des efforts':'## Résultats non encore acquis');
     const diff=[...non,...enc];
-    diff.length?diff.forEach(i=>L.push(`${i.cl==='p-n'?'🔴':'🟠'} ${nom(i)} : ${sansBalise(i.score)}.${!par&&i.detTxt?' '+sansBalise(i.detTxt):''}`)):L.push('- Aucune difficulté relevée dans les épreuves passées.');
+    diff.length?diff.forEach(i=>L.push(`${i.cl==='p-n'?'🔴':'🟠'} ${nom(i)} : ${sansBalise(i.score)}.${!par&&i.detTxt?' '+sansBalise(i.detTxt):''}`)):L.push('- Toutes les épreuves passées sont acquises.');
     const ob=sansBalise(o.obs&&o.obs());
     if(!par&&ob)L.push('',"## Observations de l'adulte",ob);
     const pc=i=>{const m=sansBalise(i.score).match(/(\d+)\s*%/);return m?+m[1]:(i.cl==='p-n'?40:65)};

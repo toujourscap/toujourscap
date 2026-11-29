@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="/outils/mesure.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Repérer les difficultés en numération et en calcul — cycle 2</title><link rel="canonical" href="https://toujourscap.com/post/bilan-approfondi-numeration-calcul/"><meta name="description" content="Une évaluation pour repérer le type d&#x27;erreur d&#x27;un élève du CP au CE2 en numération et en calcul : écriture des nombres, valeur des chiffres, droite graduée…">
+<title>Évaluation approfondie en numération et en calcul — cycle 2</title><link rel="canonical" href="https://toujourscap.com/post/bilan-approfondi-numeration-calcul/"><meta name="description" content="Une évaluation pour repérer le type d&#x27;erreur d&#x27;un élève du CP au CE2 en numération et en calcul : écriture des nombres, valeur des chiffres, droite graduée…">
 <link rel="stylesheet" href="/fonts/polices.css">
 <style>
 :root{--fond:#fdf8ef;--carte:#fff;--encre:#2c3440;--doux:#6b7280;--vert:#2f9e62;--orange:#e8912d;--rouge:#d64545;--bleu:#2f6fb2;--ligne:#e7dfcf;--jaune:#fff3c4;--titre:#24527a}
@@ -112,7 +112,7 @@ details summary{cursor:pointer;color:var(--titre);font-weight:700;margin:6px 0}
 </style>
 </head>
 <body>
-<header><h1>🔎 Repérer les difficultés en numération et en calcul (CP–CE2)</h1><span id="hdrInfo"></span></header>
+<header><h1>🔎 Évaluation approfondie en numération et en calcul (CP–CE2)</h1><span id="hdrInfo"></span></header>
 <main id="app"></main>
 <script src="compte-rendu-ia.js"></script>
 <script>
@@ -410,7 +410,7 @@ function accueil(){
  onKey=null;R=null;const v=reg.classe?versionDe(reg.classe,reg.periode):'';
  if(v&&!reg.choisis.length)reg.choisis=modulesDe(v);
  app.innerHTML=`<div class="carte">
-  <h2>Repérer les difficultés en numération et en calcul</h2>
+  <h2>Évaluation approfondie en numération et en calcul</h2>
   <p style="margin-top:0">Cette évaluation va plus loin qu'un score : pour chaque erreur, il cherche <b>le type d'erreur</b> (écrire 1007 pour « cent sept », confondre chiffre et nombre de dizaines, oublier la retenue, compter sur ses doigts…) et propose à la fin un <b>profil de l'élève</b> avec des pistes de travail. Il se fait en tête-à-tête : l'adulte lit les consignes, tape ou coche les réponses, l'élève répond à l'oral, sur une feuille ou en montrant l'écran.</p>
   <p class="avert"><b>⚠️ ${AVERT}</b></p>
   <div class="grille">
@@ -518,7 +518,7 @@ function item(){
 }
 
 /* ---------- Bilan ---------- */
-const statut=p=>p===null?['Non évalué','p-0','']:p>=80?['Acquis','p-a','f-a']:p>=50?['Fragile','p-e','f-e']:['Difficulté','p-n','f-n'];
+const statut=p=>p===null?['Non évalué','p-0','']:p>=80?['Acquis','p-a','f-a']:p>=50?['En cours','p-e','f-e']:['Non acquis','p-n','f-n'];
 const lien=k=>L[k]?`<a href="${L[k][1]}" target="_top">${esc(L[k][0])}</a>`:'';
 function analyse(){
  const fam={},tags={},procs={mem:0,dec:0,doigts:0,tout:0},procOk={mem:0,dec:0,doigts:0,tout:0};
@@ -547,12 +547,12 @@ function bilan(){
   <div class="procs">${Object.entries(PROCS).map(([k,[ic,t]])=>`<span style="border-left:6px solid ${PCOUL[k]}">${ic} ${t} : <b>${A.procs[k]}</b>${A.procs[k]?` (${A.procOk[k]} justes)`:''}</span>`).join('')}</div>
   <p>${comptage>=50?`<b>L'élève calcule surtout en comptant (${comptage} % des calculs).</b> Même quand le résultat est juste, les faits numériques ne sont pas encore mémorisés : le comptage occupe la mémoire de travail et rend les calculs plus longs très coûteux. C'est une priorité, plus que la technique.`:comptage>=25?`L'élève compte encore pour une partie des calculs (${comptage} %) : les faits numériques sont en cours de mémorisation.`:`L'élève retrouve la plupart des résultats de tête ou par décomposition : bon point d'appui.`} <span class="note">Les programmes du cycle 2 visent une mémorisation progressive des faits numériques (compléments à 10, doubles, tables d'addition, puis de multiplication).</span></p></div>`:'';
  const lnHtml=A.ecMoy!==null?`<p class="note">Droite graduée : écart moyen de <b>${A.ecMoy} %</b> de la longueur de la droite (repère : moins de 10 % est précis).</p>`:'';
- const html=`<h1 style="color:var(--titre);margin:0 0 4px">Repérer les difficultés en numération et en calcul</h1>
+ const html=`<h1 style="color:var(--titre);margin:0 0 4px">Évaluation approfondie en numération et en calcul</h1>
  <p class="note" style="margin:0 0 8px">${esc([reg.prenom,reg.classe&&'Niveau : '+reg.classe,PERIODES[reg.periode],v&&'version '+v,new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · '))}</p>
  <div class="enbref"><h3>En bref</h3>
   ${appuis.length?`<p><b>✅ Points d'appui :</b> ${appuis.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
-  ${fragiles.length?`<p><b>🟠 Fragile :</b> ${fragiles.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
-  ${diff.length?`<p><b>🔴 Difficultés :</b> ${diff.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
+  ${fragiles.length?`<p><b>🟠 En cours :</b> ${fragiles.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
+  ${diff.length?`<p><b>🔴 Non acquis :</b> ${diff.map(f=>FAMILLES[f].titre.toLowerCase()).join(' ; ')}.</p>`:''}
   ${tagsTri.length?`<p><b>Erreurs les plus fréquentes :</b></p><ul>${tagsTri.slice(0,4).map(([t,o])=>`<li>${esc(TAGS[t].lib)} (${o.n})</li>`).join('')}</ul>`:'<p>Aucune erreur typique repérée.</p>'}
   ${nbProc&&comptage>=50?`<p><b>⚠️ Calcul surtout par comptage (${comptage} %)</b> : priorité à la mémorisation des faits numériques.</p>`:''}
   ${hypotheses(A,tagsTri)}
@@ -568,7 +568,7 @@ function bilan(){
  R=R||{};R.html=html;
  app.innerHTML=`<div class="carte" id="rapport">${html}</div><div class="carte noprint"><div class="actions"><button class="b prim" id="word">📄 Télécharger les résultats (Word)</button><button class="b" id="impr">🖨 Imprimer</button><button class="b" id="docImpr">🖨 Document de passation papier</button><button class="b" id="recom">↺ Nouvelle évaluation</button></div><p class="note" id="msg">Le prénom sert seulement au document : rien n'est enregistré ni envoyé.</p></div><div id="cria" class="noprint"></div>`;
  // Compte rendu rédigé par IA (assets/compte-rendu-ia.js) : texte anonyme, le prénom reste sur l'appareil.
- try{CompteRenduIA.monter($('#cria'),{outil:'numeration-calcul',titre:'Repérer les difficultés en numération et en calcul',donnees:()=>Object.keys(res).length?texteRapport(html):'',prenom:()=>reg.prenom,items:()=>famL.filter(f=>pct(f)!==null).map(f=>{const p=pct(f),ts=tagsTri.filter(([t,o])=>o.fam===f);return {titre:FAMILLES[f].titre,score:`${A.fam[f].ok} réussi${A.fam[f].ok>1?'s':''} sur ${A.fam[f].n} (${p} %)`,cl:statut(p)[1],detTxt:ts.length?'Erreurs relevées : '+ts.map(([t,o])=>(TAGS[t]||TAGS.autre).lib+' × '+o.n).join(' ; ')+'.':''}}),contexte:()=>['Repérer les difficultés en numération et en calcul — '+[reg.classe&&'niveau '+reg.classe,PERIODES[reg.periode],v&&'version '+v,new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' — '),nbProc?'Procédures sur '+nbProc+' calculs observés : '+Object.entries(PROCS).filter(([k])=>A.procs[k]).map(([k,[ic,t]])=>t+' '+A.procs[k]).join(', ')+'.':'']})}catch(e){}
+ try{CompteRenduIA.monter($('#cria'),{outil:'numeration-calcul',titre:'Évaluation approfondie en numération et en calcul',donnees:()=>Object.keys(res).length?texteRapport(html):'',prenom:()=>reg.prenom,items:()=>famL.filter(f=>pct(f)!==null).map(f=>{const p=pct(f),ts=tagsTri.filter(([t,o])=>o.fam===f);return {titre:FAMILLES[f].titre,score:`${A.fam[f].ok} réussi${A.fam[f].ok>1?'s':''} sur ${A.fam[f].n} (${p} %)`,cl:statut(p)[1],detTxt:ts.length?'Erreurs relevées : '+ts.map(([t,o])=>(TAGS[t]||TAGS.autre).lib+' × '+o.n).join(' ; ')+'.':''}}),contexte:()=>['Évaluation approfondie en numération et en calcul — '+[reg.classe&&'niveau '+reg.classe,PERIODES[reg.periode],v&&'version '+v,new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' — '),nbProc?'Procédures sur '+nbProc+' calculs observés : '+Object.entries(PROCS).filter(([k])=>A.procs[k]).map(([k,[ic,t]])=>t+' '+A.procs[k]).join(', ')+'.':'']})}catch(e){}
  $('#impr').onclick=()=>{try{TCStats.doc('impr')}catch(e){}window.print()};
  $('#recom').onclick=()=>{reg.choisis=[];accueil()};
  $('#docImpr').onclick=()=>docPapier(v);
@@ -580,7 +580,7 @@ function bilan(){
 function hypotheses(A,tt){const has=t=>A.tags[t]&&A.tags[t].n>0,h=[];
  if((has('vp_kamii')||has('vp_nbdiz')||has('gr_juxtapose'))&&(has('po_retenue_oubli')||has('po_retenue_ecrite')||has('cm_passage')||has('cm_concat')||has('po_petitgrand')))h.push("Les erreurs de calcul (retenues, passage de la dizaine) semblent venir d'une <b>numération de position fragile</b> : l'élève applique des techniques sans s'appuyer sur la valeur des chiffres. Travailler d'abord les échanges avec le matériel, plutôt que de répéter la technique.");
  if(has('tr_syntaxe')||has('tr_zero'))h.push("Les erreurs d'écriture des nombres dictés montrent que l'élève <b>écrit ce qu'il entend</b> : relier systématiquement oral, écriture chiffrée et décomposition (cent sept = 100 + 7 = 107).");
- if(has('ct_70_99')||has('tr_70_99')||has('lu_70_99'))h.push("Les <b>nombres irréguliers</b> (70 à 99, 11 à 16) posent problème à l'oral comme à l'écrit : c'est une difficulté propre au français, à travailler explicitement.");
+ if(has('ct_70_99')||has('tr_70_99')||has('lu_70_99'))h.push("Les <b>nombres irréguliers</b> (70 à 99, 11 à 16) sont source d'erreurs, à l'oral comme à l'écrit.");
  if(has('ln_compression'))h.push("Sur la droite graduée, les petits nombres sont placés trop loin : la <b>représentation de la grandeur des nombres</b> n'est pas encore régulière. C'est un bon prédicteur de la réussite en calcul : à travailler avec des droites graduées et de l'estimation.");
  if(has('so_motcle'))h.push("En problèmes, l'élève <b>choisit l'opération d'après les mots</b> : le travail doit porter sur la représentation de la situation (dessin, schéma), pas sur des mots-clés.");
  if(has('den_cardinal')||has('den_correspondance'))h.push("Le <b>dénombrement</b> n'est pas encore sûr : avant tout travail sur les grands nombres, consolider le comptage d'objets (un objet = un mot, le dernier mot = la quantité).");
@@ -599,8 +599,8 @@ function texteRapport(h){const d=document.createElement('div');d.innerHTML=h;d.q
 function telecharger(){
  const pr=reg.prenom;const corps=R.html.replace(/<details>|<\/details>/g,'').replace(/<summary>[^<]*<\/summary>/g,'<h4>Détail des réponses</h4>').replace(/var\(--titre\)/g,'#24527a');
  const css='body{font-family:Arial,sans-serif;font-size:11pt;color:#222}h1{font-size:16pt;color:#24527a}h3{font-size:12pt;color:#24527a}h4{font-size:11pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3px 5px;font-size:9.5pt;vertical-align:top}th{background:#eef3f9}.err{border-left:4pt solid #e8912d;padding:3pt 6pt;margin:4pt 0}.note,.avert{font-size:9pt;color:#666}.pastille{font-weight:bold}.enbref{border:1.5pt solid #24527a;padding:6pt}.fam{border:1pt solid #ccc;padding:6pt;margin:6pt 0}.barreP{display:none}';
- const html=`<html><head><meta charset="utf-8"><title>Repérer les difficultés en numération et en calcul</title><style>${css}</style></head><body>${corps}<p style="font-size:8pt;color:#777">Toujours cap ! — toujourscap.com — licence CC BY-NC-SA 4.0</p></body></html>`;
- const nom=('Difficultés numération calcul '+(pr||reg.classe||'')+' '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]/g,'').trim()+'.doc';
+ const html=`<html><head><meta charset="utf-8"><title>Évaluation approfondie en numération et en calcul</title><style>${css}</style></head><body>${corps}<p style="font-size:8pt;color:#777">Toujours cap ! — toujourscap.com — licence CC BY-NC-SA 4.0</p></body></html>`;
+ const nom=('Évaluation numération calcul '+(pr||reg.classe||'')+' '+new Date().toISOString().slice(0,10)).replace(/[\\/:*?"<>|]/g,'').trim()+'.doc';
  try{const u=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));const a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#msg').textContent='Document téléchargé : '+nom;try{TCStats.doc('word')}catch(e){}}catch(e){$('#msg').textContent='Téléchargement impossible ici : utilisez « Imprimer ».'}
 }
 
@@ -610,7 +610,7 @@ function docPapier(v){
  try{TCStats.doc('doc')}catch(e){}
  const mods=modulesDe(v);const pages=[];
  const ent=`<div class="dent"><span>Prénom :</span><span>Niveau : ${esc(reg.classe||v)}</span><span>Moment : ${esc(PERIODES[reg.periode])}</span><span>Date :</span></div>`;
- let fiche=`<div class="dpage"><h1>Repérer les difficultés en numération et en calcul (version ${v})</h1>${ent}<p style="font-size:10pt;margin:0 0 2mm">Fiche de l'adulte : notez la réponse exacte de l'élève (même fausse), et pour les calculs la procédure : ⚡ de tête · 🧩 décompose · ✋ doigts · 🐢 recompte tout. Arrêtez une épreuve après 3 erreurs de suite.</p>`;
+ let fiche=`<div class="dpage"><h1>Évaluation approfondie en numération et en calcul (version ${v})</h1>${ent}<p style="font-size:10pt;margin:0 0 2mm">Fiche de l'adulte : notez la réponse exacte de l'élève (même fausse), et pour les calculs la procédure : ⚡ de tête · 🧩 décompose · ✋ doigts · 🐢 recompte tout. Arrêtez une épreuve après 3 erreurs de suite.</p>`;
  mods.forEach(k=>{const m=MODULES[k],its=m[v]();
   fiche+=`<h2>${FAMILLES[m.fam].ic} ${esc(m.titre)}</h2><table><tr><th style="width:42%">Item</th><th style="width:20%">Attendu</th><th>Réponse / procédure</th><th style="width:28%">Erreurs à repérer</th></tr>${its.map(x=>`<tr><td>${esc(libItem(x))}${x.type==='choix'?'<br><span style="font-size:8.5pt">'+x.choix.map(esc).join(' / ')+'</span>':''}</td><td>${esc(x.type==='obs'&&typeof x.att==='string'&&x.att.length>40?x.att.slice(0,40)+'…':nb(x.att))}</td><td></td><td style="font-size:8pt">${x.type==='obs'?x.tags.map(t=>esc(TAGS[t].lib.split('(')[0])).join(' · '):x.type==='ligne'?'écart &gt; 10 % ; petits nombres trop loin':x.pose?'retenue oubliée / écrite ; petit − grand':x.proc?'±1 ; passage dizaine ; inversion':'juxtaposition ; zéro ; ordre'}</td></tr>`).join('')}</table>`});
  fiche+=`<p class="dpied">⚠️ ${esc(AVERT)}</p></div>`;pages.push(fiche);
