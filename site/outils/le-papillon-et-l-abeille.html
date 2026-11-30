@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le papillon et l'abeille — f ou v, p ou b, t ou d…</title><link rel="canonical" href="https://toujourscap.com/post/le-papillon-et-l-abeille/"><meta name="description" content="f ou v ? p ou b ? ch ou j ? Dans le jardin, le papillon porte le son léger (seulement de l&#x27;air) et l&#x27;abeille le son qui vibre. L&#x27;élève entend le mot de…">
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+/* Le papillon et l'abeille : discrimination auditive des sons proches (consonnes sourdes / sonores).
+   f/v, p/b, t/d, c/g, ch/j, s/z. Le papillon 🦋 porte le son « léger » (seulement de l'air, la gorge ne vibre pas),
+   l'abeille 🐝 porte le son qui vibre (bzzz). Trois jeux : J'entends (image + voix), J'écris (mot à trou),
+   Pareil ou pas pareil (paires minimales). Images : celles des fusées des syllabes, sinon un émoji. */
+:root{
+  --vert:#3f8f3a; --vert-fonce:#2a6427; --ciel:#cfeafa; --jaune:#f7c948; --jaune-fonce:#c3951c; --rose:#e9579a; --rose-fonce:#b23a72;
+  --papier:#fffdf6; --encre:#2b2a26; --gris:#6c6a62; --ok:#2f8a4e; --err:#d0661b;
+  --f-titre:"Grandstander","Comic Sans MS",system-ui,sans-serif;
+  --f-lecture:"Andika","Arial",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2f5d2c;color:var(--encre);font-family:var(--f-lecture);font-size:16px;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:10px 16px 12px}
+#ecran-jeu{max-width:min(100%,calc((100vh - 150px) * 1.7778));margin:0 auto}
+h1,h2,h3{font-family:var(--f-titre);text-wrap:balance;margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- Réglages ---------- */
+.carte{background:var(--papier);border-radius:18px;padding:18px 22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.entete{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.entete .logo{font-size:44px;line-height:1;flex:0 0 auto;letter-spacing:-6px}
+.entete h1{font-size:clamp(24px,4vw,36px);color:var(--vert-fonce)}
+.entete p{margin:4px 0 0;color:var(--gris)}
+.niveaux{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.niv{position:relative}
+.niv input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.niv span{display:block;height:100%;border:3px solid #e2ecd9;border-radius:14px;padding:9px 12px;background:#fff}
+.niv span>b{display:block;font-family:var(--f-titre);font-size:20px;color:var(--vert-fonce)}
+.niv small{display:block;color:var(--gris);font-size:14px;margin-top:4px;line-height:1.35}
+.niv input:checked+span{border-color:var(--vert);background:#eef7e8;box-shadow:0 4px 0 var(--vert)}
+.niv input:focus-visible+span{outline:3px solid var(--jaune);outline-offset:2px}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+fieldset{border:2px solid #e2ecd9;border-radius:14px;padding:12px 16px;margin:0;min-width:0}
+legend{font-family:var(--f-titre);font-weight:600;padding:0 6px;color:var(--vert-fonce)}
+.choix{display:flex;flex-wrap:wrap;gap:7px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.chip span{display:inline-block;padding:5px 12px;border-radius:999px;border:2px solid #cfdcc4;background:#fff;font-weight:700;font-size:18px}
+.chip input:checked+span{background:var(--vert);border-color:var(--vert);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--jaune);outline-offset:2px}
+.etiq{font-size:13px;color:var(--gris);margin:9px 0 5px}
+.coche{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:15px}
+.coche input{width:20px;height:20px;flex:0 0 auto;margin:1px 0 0}
+.coche b{color:var(--vert-fonce)}
+.note{font-size:13px;color:var(--gris);margin:6px 0 0;line-height:1.45}
+.apercu{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px;font-size:16px}
+.apercu span{background:#eef7e8;border-radius:8px;padding:1px 8px}
+.actions{display:flex;justify-content:flex-end;gap:12px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.btn{border:none;border-radius:14px;padding:13px 24px;font-size:20px;font-weight:800;font-family:var(--f-titre)}
+.btn-go{background:var(--vert);color:#fff;box-shadow:0 5px 0 var(--vert-fonce)}
+.btn-go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--vert-fonce)}
+.btn-go:disabled{opacity:.45;cursor:default;transform:none}
+.btn-sec{background:#eef3e6;color:var(--encre)}
+
+/* ---------- Jeu ---------- */
+.bandeau{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#f3fbe9;margin-bottom:8px;flex-wrap:wrap}
+.bandeau h2{font-size:20px}
+.progres{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.progres i{width:16px;height:16px;border-radius:50%;background:rgba(243,251,233,.25);display:block}
+.progres i.fait{background:var(--jaune);box-shadow:0 0 8px var(--jaune)}
+.progres i.rate{background:#9fc38f}
+.progres i.encours{outline:2px solid #f3fbe9}
+.lien{background:none;border:2px solid rgba(243,251,233,.55);color:#f3fbe9;border-radius:10px;padding:5px 12px;font-size:15px}
+
+.scene{position:relative;aspect-ratio:16/9;width:100%;border-radius:18px;overflow:hidden;container-type:inline-size;
+  background:linear-gradient(#bfe6fb 0 55%,#7cc35b 55% 100%) center/cover no-repeat;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+
+/* La fleur (le mot) */
+.fleur{position:absolute;left:50%;top:5%;width:31cqw;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.coeur{width:25cqw;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;
+  box-shadow:0 0 0 1.4cqw #ffd6e7,0 0 0 2.6cqw #f59fc4,0 1.6cqw 2cqw rgba(0,0,0,.25)}
+.coeur img{width:86%;height:86%;object-fit:contain}
+.coeur .emo{font-size:14cqw;line-height:1}
+.mot{background:#fff;border-radius:1.6cqw;padding:.4cqw 2cqw;font-size:4.6cqw;font-weight:700;letter-spacing:.05em;min-height:6.6cqw;
+  box-shadow:0 .5cqw 0 rgba(0,0,0,.18);white-space:nowrap}
+.mot.vide{visibility:hidden}
+.mot .trou{display:inline-block;min-width:3.4cqw;border-bottom:.45cqw solid var(--encre);text-align:center;color:var(--rose)}
+.mot .cible{color:var(--rose)}
+.mot .cible.s{color:#2b7bbf}
+.fleur.secoue .coeur{animation:secoue .45s}
+@keyframes secoue{20%,60%{transform:translateX(-5%)}40%,80%{transform:translateX(5%)}}
+
+/* Les deux insectes = les deux réponses */
+.insecte{position:absolute;top:30%;width:24cqw;border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:.6cqw;
+  transition:left .8s cubic-bezier(.4,1.2,.5,1),top .8s cubic-bezier(.4,1.2,.5,1),transform .8s,opacity .4s;-webkit-tap-highlight-color:transparent}
+.insecte.pap{left:3%}
+.insecte.abe{left:73%}
+.insecte .bete{font-size:12cqw;line-height:1;filter:drop-shadow(0 .8cqw .5cqw rgba(0,0,0,.25));animation:vole 2.8s ease-in-out infinite}
+.insecte.abe .bete{animation-delay:-1.2s}
+@keyframes vole{50%{transform:translateY(-8%) rotate(-4deg)}}
+.insecte .etiq-l{background:#fff;border-radius:2cqw;min-width:11cqw;padding:.4cqw 1.6cqw;text-align:center;font-weight:700;font-size:7cqw;line-height:1.15;
+  box-shadow:0 .7cqw 0 #2b7bbf}
+.insecte.abe .etiq-l{box-shadow:0 .7cqw 0 var(--rose-fonce)}
+.insecte .etiq-l small{display:block;font-size:1.9cqw;font-weight:400;color:var(--gris);line-height:1.2;margin-bottom:.3cqw}
+.insecte .dit{font-family:var(--f-titre);font-size:2cqw;color:#fff;text-shadow:0 .2cqw .4cqw rgba(0,0,0,.6)}
+.insecte,.insecte:disabled{color:var(--encre)}
+.insecte:disabled{cursor:default}
+.insecte.faux{opacity:.4}
+.insecte.secoue .etiq-l{animation:secoue .45s}
+.insecte.indice .etiq-l{box-shadow:0 0 0 .6cqw var(--jaune),0 0 3cqw var(--jaune)}
+.insecte.bon .etiq-l{background:#dff5e5}
+.insecte.butine{transform:scale(.55)}
+
+/* Pareil ou pas pareil : deux fleurs qui parlent */
+.duo{position:absolute;left:0;right:0;top:9%;display:flex;justify-content:center;gap:12cqw}
+.petale{width:21cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.petale .coeur{width:17cqw}
+.petale .coeur b{font-family:var(--f-titre);font-size:8cqw;color:#c9c3b3}
+.petale.parle .coeur{animation:parle .5s ease 2}
+@keyframes parle{50%{transform:scale(1.12)}}
+.petale .mot{font-size:3.6cqw;min-height:5.4cqw}
+.choix-pp{position:absolute;left:0;right:0;bottom:16%;display:flex;justify-content:center;gap:3cqw}
+.pp{border:none;border-radius:2cqw;padding:1.3cqw 2.6cqw;font-family:var(--f-titre);font-weight:800;font-size:3cqw;color:#fff;display:flex;align-items:center;gap:1cqw}
+.pp big{font-size:4.2cqw;line-height:1}
+.pp.pareil{background:var(--ok);box-shadow:0 .6cqw 0 #1e5d33}
+.pp.diff{background:var(--err);box-shadow:0 .6cqw 0 #8f4210}
+.pp:active{transform:translateY(.4cqw);box-shadow:none}
+.pp:disabled{opacity:.5;cursor:default}
+
+.ecouter,.b-astuce{position:absolute;top:3%;border:none;border-radius:999px;font-size:2cqw;padding:.7cqw 1.6cqw;font-weight:800;font-family:var(--f-titre)}
+.ecouter{left:2.5%;background:var(--jaune);color:var(--encre);box-shadow:0 .4cqw 0 var(--jaune-fonce)}
+.b-astuce{right:2.5%;background:#fff;color:var(--vert-fonce);box-shadow:0 .4cqw 0 #9fb98f}
+.ecouter:active,.b-astuce:active{transform:translateY(.25cqw);box-shadow:none}
+.astuce{position:absolute;right:2.5%;top:11%;width:40cqw;background:#fff;border-radius:1.6cqw;padding:1.2cqw 1.6cqw;font-size:2.1cqw;line-height:1.35;
+  box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.3);z-index:3}
+.astuce b{color:var(--vert-fonce)}
+.bulle{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);background:#fff;border-radius:1.6cqw;padding:.7cqw 1.8cqw;font-family:var(--f-titre);
+  font-size:2.4cqw;color:var(--vert-fonce);box-shadow:0 .5cqw 0 rgba(0,0,0,.25);max-width:70cqw;text-align:center;text-wrap:balance}
+.bulle.err{color:var(--err)}
+.bulle.ok{color:var(--ok)}
+.pollen{position:fixed;z-index:21;pointer-events:none;width:12px;height:12px;border-radius:50%;background:#ffd84d;box-shadow:0 0 6px #ffb800}
+.aide-touches{color:#cfe6c2;text-align:center;font-size:13px;margin:8px 0 0}
+
+/* Fin */
+.fin h2{color:var(--vert-fonce);font-size:clamp(26px,4vw,38px)}
+.lg{font-size:22px;font-weight:700}
+table.conf{border-collapse:collapse;margin-top:6px;font-size:16px}
+table.conf th,table.conf td{border:1px solid #dbe5d0;padding:5px 10px;text-align:center}
+table.conf td:first-child{white-space:nowrap}
+table.conf th{background:#eef7e8;font-family:var(--f-titre);font-weight:600}
+.liste-fin{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.liste-fin span{background:#fff;border:2px solid #dbe5d0;border-radius:10px;padding:4px 10px;font-size:20px}
+.liste-fin span.ko{border-color:var(--err)}
+.liste-fin small{font-size:12px;color:var(--gris);margin-left:4px}
+
+@media (max-height:520px){ .bandeau h2{font-size:15px} #ecran-jeu{max-width:min(100%,calc((100vh - 70px) * 1.7778))} .bandeau{margin-bottom:4px} .aide-touches{display:none} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
+<body>
+<div class="wrap">
+
+<!-- ======== Réglages ======== -->
+<section id="ecran-reglages" class="carte">
+  <div class="entete">
+    <div class="logo" aria-hidden="true">🦋🐝</div>
+    <div>
+      <h1>Le papillon et l'abeille</h1>
+      <p>f ou v ? p ou b ? t ou d ? Écoute bien : le papillon souffle, l'abeille fait vibrer sa voix.</p>
+    </div>
+  </div>
+
+  <div class="niveaux" role="radiogroup" aria-label="Niveau">
+    <label class="niv"><input type="radio" name="niveau" value="1" checked><span><b>Niveau 1</b><small>Les sons qu'on peut faire durer : <b>f / v</b> et <b>ch / j</b>. J'entends, pareil ou pas pareil.</small></span></label>
+    <label class="niv"><input type="radio" name="niveau" value="2"><span><b>Niveau 2</b><small>On ajoute <b>p / b</b> et <b>t / d</b>, et le mot à compléter.</small></span></label>
+    <label class="niv"><input type="radio" name="niveau" value="3"><span><b>Niveau 3</b><small>Les six paires, avec <b>c / g</b> et <b>s / z</b>. Les trois jeux mélangés.</small></span></label>
+  </div>
+
+  <div class="grille">
+    <fieldset>
+      <legend>Les sons qui se ressemblent</legend>
+      <div class="choix" id="paires"></div>
+      <p class="note">Le papillon 🦋 porte le son « léger » : seulement de l'air, la gorge ne vibre pas. L'abeille 🐝 porte le son qui vibre.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Les jeux</legend>
+      <label class="coche"><input type="checkbox" name="mode" value="ecoute" checked><span><b>👂 J'entends</b> : on voit l'image, on entend le mot. Papillon ou abeille ?</span></label>
+      <label class="coche"><input type="checkbox" name="mode" value="ecrit"><span><b>✏️ J'écris</b> : le mot a un trou, l'élève choisit la bonne lettre.</span></label>
+      <label class="coche"><input type="checkbox" name="mode" value="pareil" checked><span><b>= Pareil ou pas pareil ?</b> : deux mots entendus (poisson / boisson), sans rien lire.</span></label>
+      <label class="coche"><input type="checkbox" id="opt-dire" checked><span>J'écris : dire le mot quand il apparaît</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>La partie</legend>
+      <div class="etiq">Nombre de tours</div>
+      <div class="choix">
+        <label class="chip"><input type="radio" name="nb" value="6"><span>6</span></label>
+        <label class="chip"><input type="radio" name="nb" value="10" checked><span>10</span></label>
+        <label class="chip"><input type="radio" name="nb" value="15"><span>15</span></label>
+        <label class="chip"><input type="radio" name="nb" value="20"><span>20</span></label>
+      </div>
+      <label class="coche"><input type="checkbox" id="opt-astuce" checked><span>Rappeler l'astuce de la main sur la gorge après une erreur</span></label>
+      <label class="coche"><input type="checkbox" id="opt-son" checked><span>Bruitages</span></label>
+      <p class="note">Les mots sont dits par la voix de l'ordinateur ; ceux enregistrés dans le studio du site (liste « Le papillon et l'abeille ») la remplacent automatiquement.</p>
+    </fieldset>
+  </div>
+
+  <div class="apercu" id="apercu" aria-live="polite"></div>
+
+  <div class="actions">
+    <span class="note" id="msg-reglages"></span>
+    <button class="btn btn-sec" id="b-fiche">🖨️ Fiche à imprimer</button>
+    <button class="btn btn-go" id="jouer">🌸 Butiner</button>
+  </div>
+</section>
+
+<!-- ======== Jeu ======== -->
+<section id="ecran-jeu" hidden>
+  <div class="bandeau">
+    <h2 id="titre-jeu">J'entends</h2>
+    <div class="progres" id="progres" aria-label="Progression"></div>
+    <button class="lien" id="quitter">✕ Réglages</button>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="fleur" id="fleur">
+      <div class="coeur" id="coeur"></div>
+      <div class="mot vide" id="mot"></div>
+    </div>
+
+    <button class="insecte pap" id="b-pap" type="button"><span class="bete" aria-hidden="true">🦋</span><span class="etiq-l" id="l-pap"></span><span class="dit" id="d-pap"></span></button>
+    <button class="insecte abe" id="b-abe" type="button"><span class="bete" aria-hidden="true">🐝</span><span class="etiq-l" id="l-abe"></span><span class="dit" id="d-abe"></span></button>
+
+    <div class="duo" id="duo" hidden>
+      <div class="petale" id="p1"><div class="coeur"><b>1</b></div><div class="mot vide"></div></div>
+      <div class="petale" id="p2"><div class="coeur"><b>2</b></div><div class="mot vide"></div></div>
+    </div>
+    <div class="choix-pp" id="choix-pp" hidden>
+      <button class="pp pareil" id="b-pareil" type="button"><big>=</big>Pareil</button>
+      <button class="pp diff" id="b-diff" type="button"><big>≠</big>Pas pareil</button>
+    </div>
+
+    <button class="ecouter" id="ecouter" type="button">🔊 Réécouter</button>
+    <button class="b-astuce" id="b-astuce" type="button">✋ Astuce</button>
+    <div class="astuce" id="astuce" hidden></div>
+    <div class="bulle" id="bulle">Écoute bien !</div>
+  </div>
+  <p class="aide-touches">Clavier : ← papillon, → abeille (ou 1 et 2). Espace : réécouter. Pareil ou pas pareil : touches = et ≠ (ou P et D).</p>
+</section>
+
+<!-- ======== Fin ======== -->
+<section id="ecran-fin" class="carte fin" hidden>
+  <h2 id="titre-fin">Bravo !</h2>
+  <p id="resume-fin" class="lg"></p>
+  <div class="liste-fin" id="liste-fin"></div>
+  <div id="bilan-conf"></div>
+  <div class="actions">
+    <button class="btn btn-sec" id="b-reglages">Réglages</button>
+    <button class="btn btn-sec" id="b-bilan">📄 Bilan de la partie</button>
+    <button class="btn btn-go" id="b-rejouer">🌸 Rejouer</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const DECOR = "/images/jumeaux/jardin.jpg";
+const IMG = "/images/fusees-syllabes/mots/";
+/* Images du stock (dessins des fusées des syllabes) ; les autres mots s'affichent avec un émoji. */
+const IMAGES = new Set("balai bambou banane barque bateau bebe bobine bonbon bouquet cadeau canape canard carotte casquette champignon chapeau chocolat citron citrouille coq couteau crayon dauphin dindon domino dragon drapeau ecureuil elephant escargot etoile framboise gateau girafe grenouille jupe kiwi lama lapin lavabo loupe lune maison masque moto moulin moustique mouton panda pantalon papillon paquet parapluie pasteque perroquet phoque pied pingouin pique-nique pirate poireau poisson pomme-de-terre pompier poubelle radis requin robot salade sapin serpent tapis tomate tortue tracteur trompette tulipe velo".split(" "));
+
+/* ---------- Les paires : s = son « papillon » (sourd), z = son « abeille » (sonore) ----------
+   Dans les mots, [ ] entoure la lettre qui fait le son (pour le trou de « J'écris » et la couleur).
+   « mot|émoji » quand il n'y a pas de dessin. Un mot ne contient jamais les deux sons de sa paire. */
+const PAIRES = {
+  fv:{ nom:"f / v", s:"f", z:"v", ss:"ph", zs:"", dit:["fff","vvv"],
+    S:["[f]ramboise","gira[f]e","dau[ph]in","élé[ph]ant","[ph]oque","[f]raise|🍓","[f]leur|🌸","[f]eu|🔥","[f]usée|🚀","[f]antôme|👻","[f]romage|🧀","[f]ourchette|🍴","[f]euille|🍁","ca[f]é|☕","[f]ourmi|🐜","gau[f]re|🧇"],
+    Z:["[v]élo","la[v]abo","[v]ache|🐄","[v]alise|🧳","[v]olcan|🌋","a[v]ion|✈️","[v]oiture|🚗","[v]iolon|🎻","li[v]re|📖","che[v]al|🐴","chè[v]re|🐐","[v]ague|🌊","cra[v]ate|👔","cer[v]eau|🧠","poi[v]ron|🫑"],
+    PP:[["fou","vous"],["faim","vin"],["fente","vente"],["file","ville"],["fer","vert"],["fendre","vendre"]] },
+  pb:{ nom:"p / b", s:"p", z:"b", ss:"", zs:"", dit:["p","b"],
+    S:["[p]apillon","[p]anda","[p]antalon","[p]arapluie","[p]aquet","[p]astèque","[p]erroquet","[p]ied","[p]ingouin","[p]ique-nique","[p]irate","[p]oireau","[p]oisson","[p]omme de terre","[p]ompier","ta[p]is","sa[p]in","ju[p]e","lou[p]e","la[p]in","tuli[p]e","trom[p]ette","cha[p]eau"],
+    Z:["[b]alai","[b]ambou","[b]anane","[b]arque","[b]ateau","[b]ébé","[b]obine","[b]onbon","[b]ouquet","ro[b]ot","lava[b]o","[b]allon|🎈","[b]ougie|🕯️","[b]us|🚌","[b]iberon|🍼","[b]aleine|🐋","a[b]eille|🐝","[b]otte|👢"],
+    PP:[["poisson","boisson"],["pain","bain"],["poule","boule"],["pois","bois"],["peau","beau"],["pont","bon"]] },
+  td:{ nom:"t / d", s:"t", z:"d", ss:"", zs:"", dit:["t","d"],
+    S:["[t]apis","[t]omate","[t]ortue","[t]racteur","[t]rompette","[t]ulipe","caro[t]te","cou[t]eau","gâ[t]eau","ci[t]ron","pira[t]e","mo[t]o","ba[t]eau","casque[t]te","é[t]oile","[t]ente|⛺","[t]igre|🐯","[t]rain|🚆","[t]éléphone|📞","[t]ambour|🥁"],
+    Z:["[d]auphin","[d]indon","[d]omino","[d]ragon","[d]rapeau","ra[d]is","sala[d]e","pan[d]a","ca[d]eau","[d]é|🎲","[d]ent|🦷","[d]inosaure|🦕","[d]ouche|🚿"],
+    PP:[["toit","doigt"],["tout","doux"],["thé","dé"],["tôt","dos"],["ton","don"],["temps","dent"]] },
+  kg:{ nom:"c / g", s:"c", z:"g", ss:"k, qu", zs:"gu", dit:["k","g"],
+    S:["[c]anard","[c]arotte","[c]asquette","[c]oq","[c]adeau","[c]anapé","[c]outeau","[c]rayon","[k]iwi","mas[qu]e","re[qu]in","pa[qu]et","bou[qu]et","perro[qu]et","bar[qu]e","mousti[qu]e","cho[c]olat","tra[c]teur","[k]oala|🐨","[c]lé|🔑","[c]ochon|🐷","[c]actus|🌵","[c]amion|🚚"],
+    Z:["[g]âteau","[g]renouille","dra[g]on","[g]uitare|🎸","[g]orille|🦍","[g]lace|🍦","[g]ant|🧤","ba[g]ue|💍","ti[g]re|🐯","[g]outte|💧"],
+    PP:[["car","gare"],["cou","goût"],["classe","glace"],["cris","gris"],["quai","gai"],["coûter","goûter"]] },
+  chj:{ nom:"ch / j", s:"ch", z:"j", ss:"", zs:"g, ge", dit:["chhh","jjj"],
+    S:["[ch]ampignon","[ch]apeau","[ch]ocolat","[ch]at|🐱","[ch]eval|🐴","[ch]ien|🐶","[ch]aussure|👟","va[ch]e|🐄","co[ch]on|🐷","[ch]èvre|🐐","[ch]ameau|🐫","clo[ch]e|🔔","bou[ch]e|👄","[ch]âteau|🏰","four[ch]ette|🍴"],
+    Z:["[j]upe","[g]irafe","bou[g]ie|🕯️","oran[g]e|🍊","[j]us|🧃","[j]ournal|📰","[j]ongleur|🤹","froma[g]e|🧀","nua[g]e|☁️","pla[g]e|🏖️","sin[g]e|🐒","auber[g]ine|🍆"],
+    PP:[["chou","joue"],["chant","gens"],["cache","cage"],["bouche","bouge"],["manche","mange"],["hache","âge"]] },
+  sz:{ nom:"s / z", s:"s", z:"z", ss:"ss, c", zs:"s", dit:["sss","zzz"],
+    S:["[s]erpent","[s]apin","[s]alade","[c]itron","[c]itrouille","poi[s]son","ma[s]que","mou[s]tique","ca[s]quette","e[s]cargot","[s]oleil|☀️","[s]inge|🐒","[s]ucette|🍭","[s]ouris|🐭","gla[c]e|🍦","[s]ac|👜"],
+    Z:["mai[s]on","framboi[s]e","[z]èbre|🦓","oi[s]eau|🐦","ro[s]e|🌹","frai[s]e|🍓","vali[s]e|🧳","lé[z]ard|🦎","fu[s]ée|🚀","rai[s]in|🍇"],
+    PP:[["poisson","poison"],["dessert","désert"],["coussin","cousin"],["russe","ruse"],["casse","case"],["basse","base"]] }
+};
+const ORDRE = ["fv","chj","pb","td","kg","sz"];
+const NIVEAUX = {
+  1:{ p:["fv","chj"], m:["ecoute","pareil"] },
+  2:{ p:["fv","chj","pb","td"], m:["ecoute","ecrit","pareil"] },
+  3:{ p:ORDRE, m:["ecoute","ecrit","pareil"] }
+};
+
+/* Un mot : texte, lettre(s) du son, image */
+function lireMot(e, cle, cote){
+  const [m, emo] = e.split("|"), a = m.indexOf("["), b = m.indexOf("]");
+  const avant = m.slice(0, a), g = m.slice(a + 1, b), apres = m.slice(b + 1), mot = avant + g + apres;
+  const slug = mot.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, "-");
+  const P = PAIRES[cle];
+  return { mot, avant, g, apres, cle, cote, emo: emo || "", img: IMAGES.has(slug) ? IMG + slug + ".jpg" : "",
+    ecrivable: g === P.s || g === P.z };
+}
+const MOTS = {};
+ORDRE.forEach(k => { MOTS[k] = PAIRES[k].S.map(e => lireMot(e, k, "s")).concat(PAIRES[k].Z.map(e => lireMot(e, k, "z"))); });
+
+(function(){
+  $("paires").innerHTML = ORDRE.map(k => `<label class="chip"><input type="checkbox" name="paire" value="${k}"><span>${PAIRES[k].nom}</span></label>`).join("");
+})();
+
+const val = n => (document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const coches = n => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);
+const melanger = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const hasard = a => a[Math.floor(Math.random()*a.length)];
+const son1 = (P, c) => c === "s" ? P.s : P.z;  // lettre principale du son
+
+function appliquerNiveau(){
+  const N = NIVEAUX[val("niveau")]; if(!N) return;
+  document.querySelectorAll('input[name="paire"]').forEach(i => i.checked = N.p.includes(i.value));
+  document.querySelectorAll('input[name="mode"]').forEach(i => i.checked = N.m.includes(i.value));
+  majApercu();
+}
+function majApercu(){
+  const p = coches("paire"), m = coches("mode");
+  $("apercu").innerHTML = p.length ? p.map(k => `<span>🦋 ${PAIRES[k].s} · ${PAIRES[k].z} 🐝</span>`).join("") : `<span style="background:none;color:var(--err)">Choisis au moins une paire de sons.</span>`;
+  const ok = p.length && m.length;
+  $("jouer").disabled = !ok; $("b-fiche").disabled = !p.length;
+  $("msg-reglages").textContent = !p.length ? "" : !m.length ? "Coche au moins un jeu." : `${p.reduce((n,k)=>n+MOTS[k].length,0)} mots`;
+}
+document.querySelectorAll('input[name="niveau"]').forEach(i => i.addEventListener("change", appliquerNiveau));
+document.querySelectorAll("#ecran-reglages input:not([name=niveau])").forEach(i => i.addEventListener("change", majApercu));
+appliquerNiveau();
+
+/* ---------- Sons ---------- */
+let ac = null;
+function son(type){
+  if(!$("opt-son").checked) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=="running") ac.resume();
+    const t = ac.currentTime;
+    const note = (f, d, v=.15, onde="triangle", dt=0) => { const o=ac.createOscillator(), g=ac.createGain(); o.type=onde; o.frequency.setValueAtTime(f,t+dt);
+      g.gain.setValueAtTime(0,t+dt); g.gain.linearRampToValueAtTime(v,t+dt+.01); g.gain.exponentialRampToValueAtTime(.001,t+dt+d); o.connect(g).connect(ac.destination); o.start(t+dt); o.stop(t+dt+d+.05); return o; };
+    if(type==="ok"){ [659,784,988,1319].forEach((f,k)=>note(f,.3,.11,"triangle",k*.07)); }
+    if(type==="err"){ const o=note(240,.4,.12,"sawtooth"); o.frequency.linearRampToValueAtTime(160,t+.38); }
+    if(type==="bzz"){ const o=note(190,.5,.06,"sawtooth"); o.frequency.linearRampToValueAtTime(230,t+.45); }
+    if(type==="fin"){ [523,659,784,1047,784,1047].forEach((f,k)=>note(f,.35,.1,"triangle",k*.12)); }
+  }catch(e){}
+}
+
+/* ---------- Voix (voix.js remplace par les enregistrements du studio quand ils existent) ---------- */
+let voix = null;
+function choisirVoix(){ const v=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)); voix = v.find(x=>/fr-FR/i.test(x.lang)&&/google|amélie|thomas|denise|julie/i.test(x.name)) || v.find(x=>/fr-FR/i.test(x.lang)) || v[0] || null; }
+if("speechSynthesis" in window){ choisirVoix(); speechSynthesis.onvoiceschanged = choisirVoix; }
+let jetonVoix = 0;
+function dire(t, apres){
+  const moi = ++jetonVoix; let fini = false;
+  const suite = () => { if(fini || moi !== jetonVoix) return; fini = true; if(apres) apres(); };
+  if(!("speechSynthesis" in window) || !t){ setTimeout(suite, 300); return; }
+  const parler = () => { const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; if(voix) u.voice=voix; u.rate=.8;
+    u.onend = suite; u.onerror = suite; speechSynthesis.speak(u); };
+  setTimeout(suite, 2600); // filet de sécurité si la fin du mot n'est jamais signalée
+  if(speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(parler, 120); } else parler();
+}
+function debloquerSon(){
+  try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=="running") ac.resume();
+    const b=ac.createBuffer(1,1,22050), src=ac.createBufferSource(); src.buffer=b; src.connect(ac.destination); src.start(0); }catch(e){}
+  try{ if("speechSynthesis" in window){ speechSynthesis.resume(); const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); } }catch(e){}
+}
+document.addEventListener("pointerdown", debloquerSon, {once:true, capture:true});
+
+/* ---------- Partie ---------- */
+const NOMS = { ecoute:"J'entends", ecrit:"J'écris", pareil:"Pareil ou pas pareil ?" };
+let tours = [], idx = 0, enJeu = false, essais = 0, tour = null, paires = [];
+let stats = { tours:[] };
+
+function imageHTML(o){ return o.img ? `<img src="${o.img}" alt="${o.mot}">` : `<span class="emo" role="img" aria-label="${o.mot}">${o.emo}</span>`; }
+function motHTML(o, mode){  // mode : "trou", "plein" (lettre colorée)
+  const c = `<span class="cible ${o.cote}">${o.g}</span>`;
+  return o.avant + (mode === "trou" ? `<span class="trou">&nbsp;</span>` : c) + o.apres;
+}
+
+function demarrer(){
+  paires = coches("paire");
+  const modes = coches("mode"), nb = +val("nb");
+  // Sacs de mots par paire et par côté : un mot ne revient pas avant que les autres soient passés.
+  const sacs = {};
+  const tirer = (k, cote, ecrit) => { const id = k+cote+(ecrit?"e":"");
+    if(!sacs[id] || !sacs[id].length) sacs[id] = melanger(MOTS[k].filter(o => o.cote === cote && (!ecrit || o.ecrivable)));
+    return sacs[id].pop(); };
+  let sacP = [], sacPP = {};
+  tours = [...Array(nb)].map((_, k) => {
+    const mode = modes[k % modes.length];
+    if(!sacP.length) sacP = melanger(paires);
+    const cle = sacP.pop();
+    if(mode === "pareil"){
+      if(!sacPP[cle] || !sacPP[cle].length) sacPP[cle] = melanger(PAIRES[cle].PP);
+      return { mode, cle, pp: sacPP[cle].pop(), meme: Math.random() < .45 };
+    }
+    const cote = Math.random() < .5 ? "s" : "z";
+    return { mode, cle, o: tirer(cle, cote, mode === "ecrit") || tirer(cle, cote === "s" ? "z" : "s", mode === "ecrit") };
+  }).filter(t => t.mode === "pareil" || t.o);
+  tours = melanger(tours);
+  idx = 0; stats = { tours:[] };
+  $("progres").innerHTML = tours.map(()=>"<i></i>").join("");
+  $("ecran-reglages").hidden = true; $("ecran-fin").hidden = true; $("ecran-jeu").hidden = false;
+  const img = new Image(); img.onload = () => { $("scene").style.backgroundImage = `url("${DECOR}")`; }; img.src = DECOR;
+  // Précharge les images de la partie (petites, 480 px)
+  tours.forEach(t => { if(t.o && t.o.img){ const i = new Image(); i.src = t.o.img; } });
+  tourSuivant();
+}
+
+function etiquette(P, cote, ecrit){
+  const l = cote === "s" ? P.s : P.z, autres = cote === "s" ? P.ss : P.zs;
+  return (autres && !ecrit ? `<small>aussi ${autres}</small>` : "") + l;
+}
+
+function tourSuivant(){
+  [...$("progres").children].forEach((e,k)=>e.classList.toggle("encours", k===idx));
+  tour = Object.assign({}, tours[idx]); essais = 0;
+  const P = PAIRES[tour.cle];
+  $("titre-jeu").textContent = NOMS[tour.mode] + " · " + P.nom;
+  $("astuce").hidden = true;
+  $("astuce").innerHTML = astuce(P);
+  const pp = tour.mode === "pareil";
+  $("fleur").hidden = pp; $("b-pap").hidden = pp; $("b-abe").hidden = pp;
+  $("duo").hidden = !pp; $("choix-pp").hidden = !pp;
+  stats.tours.push({ mode:tour.mode, cle:tour.cle, erreurs:0, ok:false, o:tour.o, pp:tour.pp, meme:tour.meme });
+
+  if(pp){
+    tour.paire = tour.meme ? (()=>{ const w = hasard(tour.pp); return [w, w]; })() : (Math.random() < .5 ? tour.pp : [tour.pp[1], tour.pp[0]]);
+    ["p1","p2"].forEach(id => { const m = $(id).querySelector(".mot"); m.textContent = ""; m.classList.add("vide"); });
+    activer(false); bulle("Écoute bien les deux fleurs…");
+    setTimeout(direPaire, 700);
+    return;
+  }
+  const o = tour.o, ecrit = tour.mode === "ecrit";
+  ["pap","abe"].forEach((x, k) => { const b = $("b-"+x), c = k ? "z" : "s";
+    b.className = "insecte " + x; b.style.cssText = "";
+    $("l-"+x).innerHTML = etiquette(P, c, ecrit);
+    $("d-"+x).textContent = P.dit[k] + "…"; });
+  $("coeur").innerHTML = imageHTML(o);
+  const m = $("mot");
+  if(ecrit){ m.innerHTML = motHTML(o, "trou"); m.classList.remove("vide"); } else { m.innerHTML = ""; m.classList.add("vide"); }
+  activer(false);
+  if(ecrit){
+    bulle("Quelle lettre manque ?");
+    if($("opt-dire").checked) setTimeout(() => dire(o.mot, () => activer(true)), 400); else activer(true);
+  } else {
+    bulle("Écoute le mot…");
+    setTimeout(() => dire(o.mot, () => { activer(true); bulle(`Tu entends ${P.s} ou ${P.z} ?`); }), 500);
+  }
+}
+
+function astuce(P){
+  const [a, b] = P.dit;
+  return `✋ <b>Mets ta main sur ta gorge</b> et dis « ${a} » puis « ${b} ».<br>🐝 Avec <b>${P.z}</b>, ta gorge vibre comme l'abeille.<br>🦋 Avec <b>${P.s}</b>, il n'y a que de l'air, léger comme le papillon.`;
+}
+
+function direPaire(){
+  activer(false);
+  const a = $("p1"), b = $("p2");
+  a.classList.add("parle");
+  dire(tour.paire[0], () => { a.classList.remove("parle"); setTimeout(() => { b.classList.add("parle");
+    dire(tour.paire[1], () => { b.classList.remove("parle"); activer(true); bulle("Pareil ou pas pareil ?"); }); }, 600); });
+}
+
+function bulle(t, cls=""){ const b=$("bulle"); b.textContent=t; b.className="bulle "+cls; }
+function activer(on){
+  enJeu = on;
+  ["b-pareil","b-diff"].forEach(id => $(id).disabled = !on);
+  ["b-pap","b-abe"].forEach(id => { const b = $(id); if(!b.classList.contains("faux")) b.disabled = !on; });
+}
+
+function choisir(cote){
+  if(!enJeu || !tour || tour.mode === "pareil") return;
+  const o = tour.o, P = PAIRES[tour.cle], st = stats.tours[stats.tours.length-1];
+  const b = $(cote === "s" ? "b-pap" : "b-abe"), bon = $(o.cote === "s" ? "b-pap" : "b-abe");
+  if(cote === o.cote){
+    activer(false); st.ok = true; son(cote === "z" ? "bzz" : "ok"); setTimeout(() => son("ok"), cote === "z" ? 350 : 0);
+    const m = $("mot"); m.innerHTML = motHTML(o, "plein"); m.classList.remove("vide");
+    b.classList.add("bon"); b.classList.remove("indice");
+    bulle((essais ? "Oui ! " : "Bravo ! ") + `${o.mot} : on entend ${son1(P, o.cote)}.`, "ok");
+    if(tour.mode === "ecrit" || essais) dire(o.mot);
+    // L'insecte vole jusqu'à la fleur
+    setTimeout(() => { b.style.left = cote === "s" ? "17%" : "59%"; b.style.top = "1%"; b.classList.add("butine"); pollen($("coeur")); }, 500);
+    finTour(essais === 0);
+  } else {
+    essais++; st.erreurs++;
+    son("err");
+    b.classList.add("secoue"); setTimeout(() => { b.classList.remove("secoue"); b.classList.add("faux"); b.disabled = true; }, 450);
+    $("fleur").classList.remove("secoue"); void $("fleur").offsetWidth; $("fleur").classList.add("secoue");
+    if(essais >= 1){ bon.classList.add("indice"); }
+    if($("opt-astuce").checked) $("astuce").hidden = false;
+    bulle(tour.mode === "ecrit" ? `Écoute encore… ${o.mot}` : "Écoute encore… Mets ta main sur ta gorge !", "err");
+    setTimeout(() => dire(o.mot), 600);
+  }
+}
+
+function repondrePP(meme){
+  if(!enJeu || !tour || tour.mode !== "pareil") return;
+  activer(false);
+  const st = stats.tours[stats.tours.length-1], juste = meme === tour.meme;
+  st.paire = tour.paire.join(" / ");
+  ["p1","p2"].forEach((id,k) => { const m = $(id).querySelector(".mot"); m.textContent = tour.paire[k]; m.classList.remove("vide"); });
+  if(juste){ st.ok = true; son("ok"); bulle(tour.meme ? "Oui, c'est pareil !" : "Oui, ce n'est pas pareil !", "ok"); pollen($("p1")); pollen($("p2")); }
+  else {
+    st.erreurs = 1; st.choix = meme ? "pareil" : "pas pareil"; son("err");
+    if($("opt-astuce").checked && !tour.meme) $("astuce").hidden = false;
+    bulle(tour.meme ? "Non, c'était pareil. Écoute encore…" : "Non, ce n'était pas pareil. Écoute encore…", "err");
+    setTimeout(() => { const a = $("p1"), b = $("p2"); a.classList.add("parle");
+      dire(tour.paire[0], () => { a.classList.remove("parle"); setTimeout(() => { b.classList.add("parle"); dire(tour.paire[1], () => b.classList.remove("parle")); }, 500); }); }, 700);
+  }
+  finTour(juste, juste ? 1900 : 4600);
+}
+
+function finTour(reussi, delai=2400){
+  const p = $("progres").children[idx]; p.classList.remove("encours"); p.classList.add(reussi ? "fait" : "rate");
+  setTimeout(() => { if($("ecran-jeu").hidden) return; idx++; if(idx < tours.length) tourSuivant(); else finPartie(); }, delai);
+}
+
+function pollen(cible, n=12){
+  const r = cible.getBoundingClientRect();
+  for(let k=0;k<n;k++){
+    const p = document.createElement("span"); p.className="pollen";
+    p.style.left = (r.left + r.width*(.2+Math.random()*.6))+"px"; p.style.top = (r.top + r.height*.45)+"px";
+    document.body.appendChild(p);
+    p.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${(Math.random()-.5)*120}px), calc(-50% - ${40+Math.random()*80}px)) scale(.4)`,opacity:0}],{duration:800+Math.random()*500,easing:"ease-out"}).onfinish=()=>p.remove();
+  }
+}
+
+/* ---------- Résultats ---------- */
+function resume(){
+  const T = stats.tours, prem = T.filter(t=>t.ok && !t.erreurs).length;
+  return { T, prem, txt:`${prem} tour${prem>1?"s":""} sur ${T.length} réussi${prem>1?"s":""} du premier coup.` };
+}
+/* Par paire : réussis du premier coup, et dans quel sens se font les confusions */
+function parPaire(){
+  const r = {};
+  stats.tours.forEach(t => { const x = r[t.cle] = r[t.cle] || { n:0, ok:0, sz:0, zs:0, pp:0 };
+    x.n++; if(t.ok && !t.erreurs) x.ok++;
+    if(t.erreurs){ if(t.mode === "pareil") x.pp++; else if(t.o.cote === "z") x.sz++; else x.zs++; } });
+  return r;
+}
+function tableConf(cls){
+  const r = parPaire();
+  return `<table${cls?` class="${cls}"`:""}><tr><th>Sons</th><th>Réussis du 1ᵉʳ coup</th><th>A entendu le papillon au lieu de l'abeille</th><th>A entendu l'abeille au lieu du papillon</th><th>Pareil / pas pareil ratés</th></tr>${
+    ORDRE.filter(k=>r[k]).map(k => { const x = r[k], P = PAIRES[k];
+      return `<tr><td><b>${P.nom}</b></td><td>${x.ok} / ${x.n}</td><td>${x.sz ? `${x.sz} (${P.s} pour ${P.z})` : "–"}</td><td>${x.zs ? `${x.zs} (${P.z} pour ${P.s})` : "–"}</td><td>${x.pp || "–"}</td></tr>`; }).join("")}</table>`;
+}
+const libelle = t => t.mode === "pareil" ? (t.paire || t.pp.join(" / ")) : t.o.mot;
+function finPartie(){
+  $("ecran-jeu").hidden = true; $("ecran-fin").hidden = false;
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  son("fin");
+  const {T, prem, txt} = resume();
+  $("titre-fin").textContent = prem === T.length ? "Champion des sons !" : "Bravo, petit butineur !";
+  $("resume-fin").textContent = txt;
+  try{TDC.note({s:prem, n:T.length, d:txt, g: prem >= T.length*.8})}catch(e){}
+  $("liste-fin").innerHTML = T.map(t => `<span class="${t.erreurs?"ko":""}">${libelle(t)}<small>${t.mode==="ecoute"?"👂":t.mode==="ecrit"?"✏️":"="} ${t.erreurs ? "✘" : "✔"}</small></span>`).join("");
+  $("bilan-conf").innerHTML = `<p class="note" style="font-size:15px">Pour l'enseignant : les sons confondus.</p>` + tableConf("conf");
+}
+
+/* ---------- Boutons et clavier ---------- */
+$("b-pap").onclick = () => choisir("s");
+$("b-abe").onclick = () => choisir("z");
+$("b-pareil").onclick = () => repondrePP(true);
+$("b-diff").onclick = () => repondrePP(false);
+$("b-astuce").onclick = () => { $("astuce").hidden = !$("astuce").hidden; };
+$("astuce").onclick = () => { $("astuce").hidden = true; };
+$("ecouter").onclick = () => {
+  if(!tour) return;
+  if(tour.mode === "pareil"){ if(enJeu) direPaire(); }
+  else dire(tour.o.mot);
+};
+document.addEventListener("keydown", e => {
+  if($("ecran-jeu").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if(e.key === "ArrowLeft" || e.key === "1") choisir("s");
+  else if(e.key === "ArrowRight" || e.key === "2") choisir("z");
+  else if(e.key === " "){ $("ecouter").click(); e.preventDefault(); }
+  else if(e.key === "=" || e.key.toLowerCase() === "p") repondrePP(true);
+  else if(e.key === "≠" || e.key.toLowerCase() === "d") repondrePP(false);
+});
+$("jouer").onclick = demarrer;
+$("b-rejouer").onclick = demarrer;
+$("b-reglages").onclick = () => { $("ecran-fin").hidden = true; $("ecran-reglages").hidden = false; };
+$("quitter").onclick = () => { $("ecran-jeu").hidden = true; $("ecran-reglages").hidden = false; enJeu = false; if("speechSynthesis" in window) speechSynthesis.cancel(); };
+
+/* ---------- Bilan de la partie (document commun, rien n'est enregistré) ---------- */
+$("b-bilan").onclick = () => {
+  const {T, txt} = resume(), ko = T.filter(t=>t.erreurs);
+  const modes = [...new Set(T.map(t=>NOMS[t.mode]))].join(", ");
+  DocEcrit.ouvrir({titre:"Bilan de la partie", jeu:"Le papillon et l'abeille", nom:"Bilan papillon et abeille", prenom:true, html:()=>`
+  <p>Sons travaillés : <b>${paires.map(k=>PAIRES[k].nom).join(", ")}</b><br>Jeux : ${modes}</p>
+  <h2>Résultats</h2><p><b>${txt}</b></p>
+  <h2>À retravailler</h2><p>${ko.map(t => t.mode === "pareil" ? `${t.paire} (${t.meme ? "pareil" : "pas pareil"})` : `<b>${t.o.mot}</b> (${son1(PAIRES[t.cle], t.o.cote)})`).join(" ; ") || "Rien : bravo !"}</p>
+  <h2>Sons confondus</h2>${tableConf()}
+  <h2>Détail</h2><table><tr><th>Jeu</th><th>Mot</th><th>Son</th><th>Résultat</th></tr>${T.map(t=>`<tr><td>${NOMS[t.mode]}</td><td>${libelle(t)}</td><td>${t.mode==="pareil" ? PAIRES[t.cle].nom : son1(PAIRES[t.cle], t.o.cote)}</td><td>${t.erreurs ? "✘" : "✔ du premier coup"}</td></tr>`).join("")}</table>
+  <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
+};
+
+/* ---------- Fiche à imprimer : 4 exercices + page pour l'adulte + corrigé, nouveau tirage à chaque ouverture ---------- */
+$("b-fiche").onclick = () => {
+  const ps = coches("paire");
+  const tous = melanger(ps.flatMap(k => MOTS[k]));
+  const ex1 = tous.slice(0, 12);                                         // image → entourer la lettre
+  const ex2 = melanger(tous.filter(o => o.ecrivable && !ex1.includes(o))).slice(0, 8); // mot à trou
+  const ex3 = [...Array(8)].map((_, k) => { const P = PAIRES[ps[k % ps.length]], c = hasard(P.PP), meme = Math.random() < .4;
+    return { a: meme ? [c[0], c[0]] : (Math.random() < .5 ? c : [c[1], c[0]]), meme }; });
+  const ex4 = melanger(tous.filter(o => !ex1.includes(o) && !ex2.includes(o))).slice(0, 8); // dictée : entourer la lettre
+  const rond = x => `<span style="border:2px solid #c0392b;border-radius:50%;padding:0 6pt;color:#c0392b">${x}</span>`;
+  const lettres = (o, corr) => { const P = PAIRES[o.cle]; return [["s",P.s],["z",P.z]].map(([c,l]) => corr && c === o.cote ? rond(l) : l).join(" &nbsp; "); };
+  const vignette = o => o.img ? `<img src="${o.img}" alt="" style="width:62pt;height:62pt;object-fit:contain">` : `<span style="font-size:44pt;line-height:62pt">${o.emo}</span>`;
+  const exos = corr => `
+    <p style="margin:0 0 6pt">🦋 le son léger (seulement de l'air) · 🐝 le son qui vibre (main sur la gorge)</p>
+    <h2>1. Je dis le mot de l'image. J'entoure la lettre que j'entends.</h2>
+    <table><tr>${ex1.map((o,k)=>(k && k%6===0 ? "</tr><tr>" : "")+`<td style="text-align:center;padding:4pt;width:78pt">${vignette(o)}<br><span style="font-size:20pt">${lettres(o, corr)}</span></td>`).join("")}</tr></table>
+    <h2>2. Je complète le mot avec la bonne lettre.</h2>
+    <table><tr>${ex2.map((o,k)=>(k && k%4===0 ? "</tr><tr>" : "")+`<td style="text-align:center;padding:4pt 8pt;width:120pt">${vignette(o)}<br><span style="font-size:18pt">${o.avant}<span style="display:inline-block;min-width:22pt;border-bottom:1.5pt solid #000;color:#c0392b">${corr ? o.g : "&nbsp;"}</span>${o.apres}</span><br><span style="font-size:11pt;color:#555">${PAIRES[o.cle].s} ou ${PAIRES[o.cle].z} ?</span></td>`).join("")}</tr></table>
+    <h2>3. Pareil ou pas pareil ? J'écoute et j'entoure = ou ≠.</h2>
+    <table><tr>${ex3.map((e,k)=>`<td style="text-align:center;padding:4pt 8pt;font-size:12pt">${k+1}<br><span style="font-size:20pt">${corr ? (e.meme ? rond("=")+" ≠" : "= "+rond("≠")) : "= &nbsp;≠"}</span></td>`).join("")}</tr></table>
+    <h2>4. J'écoute le mot et j'entoure la lettre que j'entends.</h2>
+    <table><tr>${ex4.map((o,k)=>`<td style="text-align:center;padding:4pt 8pt;font-size:12pt;width:70pt">${k+1}<br><span style="font-size:20pt">${lettres(o, corr)}</span></td>`).join("")}</tr></table>`;
+  DocEcrit.ouvrir({titre:"Fiche d'exercices", jeu:"Le papillon et l'abeille", nom:"Fiche papillon et abeille", prenom:true, html:()=>`
+    ${exos(false)}
+    <div class="saut"><h1 style="font-size:18px;color:#7b4fa0">Pour l'adulte</h1>
+    <p><b>Avant de commencer</b> — faire poser la main sur la gorge : on sent la vibration avec v, b, d, g, j, z (l'abeille), pas avec f, p, t, k, ch, s (le papillon).</p>
+    <p><b>Exercice 1</b> — les images : ${ex1.map((o,k)=>`${k+1}. ${o.mot}`).join(" · ")}</p>
+    <p><b>Exercice 3</b> — dire les deux mots, une seconde d'écart : ${ex3.map((e,k)=>`${k+1}. ${e.a[0]} … ${e.a[1]}`).join(" &nbsp; ")}</p>
+    <p><b>Exercice 4</b> — dire chaque mot deux fois : ${ex4.map((o,k)=>`${k+1}. <b>${o.mot}</b>`).join(" &nbsp; ")}</p>
+    <p style="font-size:12px;color:#666">Ne pas montrer sa bouche (ou se placer derrière l'élève) pour un vrai travail d'écoute : p et b, f et v se ressemblent aussi sur les lèvres.</p></div>
+    <div class="saut"><h1 style="font-size:18px;color:#7b4fa0">Corrigé</h1>${exos(true)}</div>`});
+};
+</script>
+</body>
+</html>

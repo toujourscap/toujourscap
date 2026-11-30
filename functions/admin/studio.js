@@ -157,6 +157,12 @@ const LISTES = [
       { titre:"Pièges entendus dans « Pareil ou pas pareil » : consonne oubliée (pa, la pour pla)", mots:true, items:phrases(sans) },
     ];
   }},
+  { id:"papillon", titre:"Lecture – Le papillon et l'abeille (f/v, p/b, t/d, c/g, ch/j, s/z)", charger: async () => {
+    const PAIRES = await donnees("le-papillon-et-l-abeille", "PAIRES", "\\n};");
+    const mot = (e) => e.split("|")[0].replace(/[\\[\\]]/g, "");
+    return Object.values(PAIRES).map((P) => ({ titre:P.nom + " : les mots des images, puis les paires de « Pareil ou pas pareil » (un mot par case)", mots:true,
+      items:phrases(P.S.concat(P.Z).map(mot).concat(P.PP.flat())) }));
+  }},
   { id:"devinettes", titre:"Compréhension – Les devinettes de la forêt", charger: async () => {
     const DEV = await donnees("les-devinettes-de-la-foret", "DEV", "\\n];");
     return [{ titre:"Fin de chaque devinette", mots:true, items:phrases(["Qui suis-je ?"]) }]
