@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le chemin de la lecture dans mon cerveau</title><link rel="canonical" href="https://toujourscap.com/post/le-chemin-de-la-lecture-dans-le-cerveau/"><meta name="description" content="Un diaporama à projeter pour expliquer aux élèves comment leur cerveau apprend à lire un mot : un long chemin lettre par lettre, puis syllabe par syllabe…">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#1B2140;color:#FBF7EE;font-family:system-ui,sans-serif;overflow:hidden}
+.scene{position:absolute;inset:0 0 56px 0;display:flex;align-items:center;justify-content:center}
+.scene img{max-width:100%;max-height:100%;aspect-ratio:16/9;display:block}
+.barre{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:12px;background:#141933}
+button{font:inherit;font-size:18px;border:0;border-radius:12px;padding:8px 16px;cursor:pointer;background:#F2A541;color:#1B2140;font-weight:700}
+button.clair{background:#252D55;color:#FBF7EE}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:4px solid #4FC1B6;outline-offset:2px}
+.num{min-width:70px;text-align:center;font-size:18px}
+.zone{position:absolute;top:0;bottom:56px;width:30%;cursor:pointer}
+.zone.g{left:0}.zone.d{right:0}
+</style>
+</head>
+<body>
+<div class="scene"><img id="diapo" src="/images/diaporamas/le-chemin-de-la-lecture/01.jpg" alt="Diapositive 1"></div>
+<div class="zone g" id="zg" aria-hidden="true"></div><div class="zone d" id="zd" aria-hidden="true"></div>
+<div class="barre">
+  <button id="prec" aria-label="Diapositive précédente">◀</button>
+  <span class="num" id="num" aria-live="polite">1 / 11</span>
+  <button id="suiv" aria-label="Diapositive suivante">▶</button>
+  <button class="clair" id="plein">⛶ Plein écran</button>
+</div>
+<script>
+(function(){
+  var N=11,i=1,img=document.getElementById('diapo'),num=document.getElementById('num');
+  var alts=['Le chemin de la lecture dans mon cerveau','Mon cerveau est plein de petits chemins','Étape 1 : lettre par lettre','Étape 2 : syllabe par syllabe','Étape 3 : le mot en un coup d’œil','Chacun trace son chemin à sa vitesse','Devant un mot, je me pose des questions','Pour les adultes : ce que dit la recherche','Quatre nuances à garder en tête','En classe et à la maison','Chaque fois que je lis, mon chemin devient plus facile'];
+  function src(k){return '/images/diaporamas/le-chemin-de-la-lecture/'+(k<10?'0':'')+k+'.jpg'}
+  function aller(k){
+    if(k<1||k>N)return; i=k; img.src=src(i); img.alt=alts[i-1]; num.textContent=i+' / '+N;
+    document.getElementById('prec').disabled=i==1; document.getElementById('suiv').disabled=i==N;
+    if(i<N){new Image().src=src(i+1)}
+  }
+  document.getElementById('prec').onclick=function(){aller(i-1)};
+  document.getElementById('suiv').onclick=function(){aller(i+1)};
+  document.getElementById('zg').onclick=function(){aller(i-1)};
+  document.getElementById('zd').onclick=function(){aller(i+1)};
+  document.getElementById('plein').onclick=function(){
+    var d=document.documentElement;
+    if(document.fullscreenElement){document.exitFullscreen()}else if(d.requestFullscreen){d.requestFullscreen()}
+  };
+  document.addEventListener('keydown',function(e){
+    if(e.key=='ArrowRight'||e.key=='PageDown'||e.key==' '){e.preventDefault();aller(i+1)}
+    else if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();aller(i-1)}
+    else if(e.key=='Home'){aller(1)}else if(e.key=='End'){aller(N)}
+  });
+  aller(1);
+})();
+</script>
+</body>
+</html>
