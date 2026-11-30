@@ -123,7 +123,7 @@ button{font:inherit;color:inherit}
 <body>
 <header class="barre">
   <h1>Le Mistigri des attitudes</h1>
-  <div class="score" aria-live="polite"><span id="score">0 / 8</span><div class="points" id="points" aria-hidden="true"></div></div>
+  <div class="score" aria-live="polite"><span id="score">0 / 9</span><div class="points" id="points" aria-hidden="true"></div></div>
   <div class="modes" role="group" aria-label="Activité">
     <button type="button" id="aDec" aria-pressed="true">1. Découvrir</button>
     <button type="button" id="aTrouve" aria-pressed="false">2. Trouve la paire</button>
@@ -173,12 +173,14 @@ button{font:inherit;color:inherit}
     {bonne: "le-stratege", contraire: "le-rapide", theme: "Réfléchir avant d'agir", phrase: "Le stratège écoute, réfléchit, puis il se lance."},
     {bonne: "l-equipe", contraire: "la-demunie", theme: "Avoir son matériel", phrase: "L'équipé a tout son matériel : il est prêt à travailler."},
     {bonne: "le-prevoyant", contraire: "le-retardataire", theme: "S'organiser à l'avance", phrase: "Le prévoyant prépare son cartable la veille."},
-    {bonne: "l-attentif", contraire: "le-distrait", theme: "Écouter la consigne", phrase: "L'attentif écoute la consigne : il sait ce qu'il faut faire."}
+    {bonne: "l-attentif", contraire: "le-distrait", theme: "Écouter la consigne", phrase: "L'attentif écoute la consigne : il sait ce qu'il faut faire."},
+    {bonne: "la-memoire", contraire: "l-oublieux", theme: "Se souvenir de ce qu'on a appris", phrase: "La mémoire repense à ce qu'elle a appris la veille : elle s'en souvient."}
   ];
   var NOMS = {"l-apprenant": "L'apprenant", "le-bloque": "Le bloqué", "la-detective": "La détective", "le-hatif": "Le hâtif",
     "la-methodique": "La méthodique", "le-joueur": "Le joueur", "le-sage": "Le sage", "la-mauvaise-joueuse": "La mauvaise joueuse",
     "le-stratege": "Le stratège", "le-rapide": "Le rapide", "l-equipe": "L'équipé", "la-demunie": "La démunie",
     "le-prevoyant": "Le prévoyant", "le-retardataire": "Le retardataire", "l-attentif": "L'attentif", "le-distrait": "Le distrait",
+    "la-memoire": "La mémoire", "l-oublieux": "L'oublieux",
     "le-mistigri": "Le Mistigri"};
 
   var $ = function (id) { return document.getElementById(id); };
@@ -229,7 +231,7 @@ button{font:inherit;color:inherit}
 
   function points() {
     if (activite !== "memo") return;
-    $("score").textContent = trouvees + " / 8";
+    $("score").textContent = trouvees + " / " + PAIRES.length;
     $("points").innerHTML = PAIRES.map(function (_, i) { return '<i class="' + (i < trouvees ? "on" : "") + '"></i>'; }).join("");
   }
 
@@ -341,8 +343,8 @@ button{font:inherit;color:inherit}
   // ---------- Fin de partie ----------
   function fin() {
     sons.bravo(); confettis();
-    $("vTitre").textContent = "Bravo ! Les 8 paires sont trouvées !";
-  try{TDC.note({s:8,n:8,g:true,d:"Les 8 paires d'attitudes trouvées"})}catch(e){}
+    $("vTitre").textContent = "Bravo ! Les " + PAIRES.length + " paires sont trouvées !";
+  try{TDC.note({s:PAIRES.length,n:PAIRES.length,g:true,d:"Les " + PAIRES.length + " paires d'attitudes trouvées"})}catch(e){}
     $("vCorps").innerHTML = img("le-mistigri", "mistigri-img") + '<p class="question" style="margin:2vh auto 1vh">Le Mistigri, lui, n\'a pas de paire…</p><p class="phrase" style="margin:0 auto 2vh">Quel conseil lui donnez-vous pour bien apprendre&nbsp;?</p><p><button class="btn gros" type="button" id="vSuite">↻ Rejouer</button></p>';
     ouvreVoile();
     $("vSuite").addEventListener("click", nouvellePartie);
