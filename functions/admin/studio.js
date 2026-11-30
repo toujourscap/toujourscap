@@ -141,6 +141,16 @@ const LISTES = [
       { titre:"Mots outils dictés : dis le mot, la phrase, puis le mot (« et. Le chat et le chien jouent. et. »)", mots:true, items:phrases(Object.values(DMX).flat().map(([m,p]) => m + ". " + p + " " + m + ".")) },
     ];
   }},
+  { id:"bilan-phonologie", titre:"Évaluations – Bilan de phonologie (sons isolés, puis mots et phrases dits à l'élève)", charger: () => new Promise((ok, ko) => {
+    // Les textes sont calculés par la page du bilan elle-même (window.STUDIO_PHONO), ouverte dans un cadre caché.
+    const f = document.createElement("iframe"); f.style.display = "none"; f.src = "/outils/bilan-de-phonologie.html";
+    const t = setTimeout(() => { f.remove(); ko(new Error("page du bilan trop lente")); }, 15000);
+    f.onload = () => { try { const d = f.contentWindow.STUDIO_PHONO(); clearTimeout(t); f.remove();
+      ok([{ titre:"Sons isolés : tiens le son environ une seconde (fff, chhh), sans voyelle après — pour les occlusives (b, p, d, t, k, g), un son très bref", mots:true, items:d.sons }]
+        .concat(d.groupes.map((g) => ({ titre:g.titre, mots:true, items:phrases(g.textes) })))); }
+      catch(e){ clearTimeout(t); f.remove(); ko(e); } };
+    document.body.appendChild(f);
+  })},
   { id:"sous-marin", titre:"Lecture – Le sous-marin des syllabes (pla, bra, cri…)", charger: async () => {
     const GR = await donnees("le-sous-marin-des-syllabes", "GR", "};");
     const VOY = await donnees("le-sous-marin-des-syllabes", "VOY", "];");

@@ -179,9 +179,19 @@ const hasard=a=>a[Math.random()*a.length|0];
 
 /* ---------- Contenus (programmes 2025 : cycle 1 « Acquérir les habiletés phonologiques et le principe alphabétique » ; cycle 2, CP) ---------- */
 // Dans chaque épreuve, les items vont du plus facile au plus difficile (après 3 erreurs de suite, l'épreuve s'arrête).
-// Sons dits à voix haute par l'ordinateur quand aucune voix n'est enregistrée (les crochets ne se lisent pas).
-const SON_DIT={'[a]':'a','[i]':'i','[o]':'o','[u]':'u','[é]':'é','[ou]':'ou','[s]':'sss','[f]':'fff','[v]':'vvv','[z]':'zzz','[ch]':'chhh','[j]':'jjj','[l]':'lll','[r]':'rrr','[m]':'mmm','[n]':'nnn','[b]':'beu','[p]':'peu','[d]':'deu','[t]':'teu','[k]':'keu','[g]':'gueu'};
-const sd=s=>s.replace(/\[[^\]]+\]/g,x=>SON_DIT[x]||x.slice(1,-1));
+// Sons isolés : la voix de l'ordinateur ne sait pas les prononcer (fff, chhh…). Ils sont enregistrés une fois dans le studio
+// (/admin/studio, liste « Bilan de phonologie », clés son-f, son-ch…) et joués au milieu des phrases.
+// Sans enregistrement : voyelle dite par l'ordinateur, consonne remplacée par « le son de fusée ».
+const SONS={'[a]':['a','âne'],'[i]':['i','île'],'[o]':['o','orange'],'[u]':['u','lune'],'[é]':['é','école'],'[ou]':['ou','hibou'],
+ '[s]':['s','serpent'],'[f]':['f','fusée'],'[v]':['v','vélo'],'[z]':['z','zèbre'],'[ch]':['ch','chat'],'[j]':['j','jupe'],'[l]':['l','lune'],'[r]':['r','rat'],'[m]':['m','maman'],'[n]':['n','nez'],
+ '[b]':['b','bébé'],'[p]':['p','papa'],'[d]':['d','dodo'],'[t]':['t','tomate'],'[k]':['k','koala'],'[g]':['g','gâteau']};
+const VOYELLES=['[a]','[i]','[o]','[u]','[é]','[ou]'];
+const cleSon=x=>'son-'+SONS[x][0].replace('é','e');
+const sonEnr=x=>{const m=window.VoixSite&&VoixSite.manifeste;return !!(m&&SONS[x]&&m[cleSon(x)])};
+const sd=s=>s.replace(/\[[^\]]+\]/g,x=>!SONS[x]?x.slice(1,-1):VOYELLES.includes(x)?SONS[x][0]:'le son de '+SONS[x][1]);
+const sonsDe=t=>(String(t).match(/\[[^\]]+\]/g)||[]).filter(x=>SONS[x]);
+// Épreuves en autonomie qui font entendre des consonnes isolées : seulement si elles sont enregistrées.
+const sonsPrets=ids=>ids.every(id=>{const e=TOUTES.find(x=>x.id===id);return e.items().every(it=>sonsDe(it.dire||'').every(x=>VOYELLES.includes(x)||sonEnr(x)))});
 // Discrimination auditive
 const PAIRES=[['poule','boule'],['moule','moule'],['bain','pain'],['vent','vent'],['roule','coule'],['chou','joue'],['fou','vous'],['dent','dent'],['cage','case'],['poisson','poison'],['gâteau','gâteau'],['bouche','bouge']];
 const DSP=[['fée','[f]','[v]'],['vélo','[v]','[f]'],['sac','[s]','[ch]'],['chat','[ch]','[s]'],['zéro','[z]','[s]'],['jupe','[j]','[ch]'],['bol','[b]','[p]'],['dame','[d]','[t]']];
@@ -224,7 +234,7 @@ const TOUTES=[
   items:()=>PAIRES.map(([a,b])=>({label:a+' – '+b,bonne:a===b?'Pareil':'Différent',choix:['Pareil','Différent'],dire:a+' … '+b})),
   consigne:"Dites les deux mots à l'élève (maintenez 👁 pour les voir, ou 🔊), en cachant votre bouche. « Est-ce que j'ai dit deux fois le même mot, ou deux mots différents ? » Paires de mots très proches (poule / boule)."},
  {id:'dsp',groupe:'Discrimination auditive',titre:'Sons proches',type:'choix',sorte:'son',
-  items:()=>DSP.map(([w,s,a])=>{const c=ordre([s,a]);return {label:`${w} : ${c.join(' ou ')}`,q:`Au début de « ${w} », entends-tu ${c[0]} ou ${c[1]} ?`,dire:sd(`Au début de ${w}, entends-tu ${c[0]} ou ${c[1]} ?`),vu:`${w} → ${s}`,bonne:s,choix:c}}),
+  items:()=>DSP.map(([w,s,a])=>{const c=ordre([s,a]);return {label:`${w} : ${c.join(' ou ')}`,q:`Au début de « ${w} », entends-tu ${c[0]} ou ${c[1]} ?`,dire:(`Au début de ${w}, entends-tu ${c[0]} ou ${c[1]} ?`),vu:`${w} → ${s}`,bonne:s,choix:c}}),
   consigne:"« Au début de “fée”, entends-tu [f] ou [v] ? » Prononcez les sons (fff, vvv), pas le nom des lettres. L'élève répond ou montre ; cliquez sur sa réponse. Sons proches : [f]/[v], [s]/[ch], [s]/[z], [ch]/[j], [b]/[p], [d]/[t]."},
  {id:'sy1',groupe:'Syllabes',titre:'Compter les syllabes',type:'oral',icone:'👏',
   items:()=>SY1.map(([w,att])=>({q:'Combien de syllabes dans',w,att})),
@@ -266,7 +276,7 @@ const TOUTES=[
   items:()=>PH2.map(([w,att])=>({q:'Quel est le dernier son de',w,att})),
   consigne:"À l'oral. « Quel est le dernier son que tu entends dans… ? » (bol → [l]). Le e final ne s'entend pas : tasse → [s]."},
  {id:'phl',groupe:'Phonèmes',titre:'Où est le son ?',type:'choix',sorte:'son',
-  items:()=>PHL.map(([s,w,b])=>({label:`${s} dans ${w}`,q:`Où entends-tu ${s} dans « ${w} » ?`,dire:sd(`Où entends-tu ${s} dans ${w} ?`),vu:`${s} dans ${w} → ${b.toLowerCase()}`,bonne:b,choix:['Au début','Au milieu','À la fin']})),
+  items:()=>PHL.map(([s,w,b])=>({label:`${s} dans ${w}`,q:`Où entends-tu ${s} dans « ${w} » ?`,dire:(`Où entends-tu ${s} dans ${w} ?`),vu:`${s} dans ${w} → ${b.toLowerCase()}`,bonne:b,choix:['Au début','Au milieu','À la fin']})),
   consigne:"« Où entends-tu [r] dans “carotte” : au début, au milieu ou à la fin ? » Prononcez le son (rrr). L'élève répond ou montre ; cliquez sur sa réponse."},
  {id:'phi',groupe:'Phonèmes',titre:'L\'intrus',type:'choix',sorte:'emoji',
   items:()=>PHI.map(([s,b,ch])=>emo('Lequel ne commence pas par le même son ?',`Écoute : ${ch.map(c=>c[1]).join(', ')}. Lequel ne commence pas par le même son ?`,b,ch,`${ch.map(c=>c[1]).join(', ')} (son ${s})`)),
@@ -275,22 +285,22 @@ const TOUTES=[
   items:()=>PHN.map(([w,att])=>({q:'Combien de sons entends-tu dans',w,att})),
   consigne:"À l'oral. « Combien de sons entends-tu dans “sol” ? » → 3 : [s] [o] [l]. Les sons, pas les lettres (eau → 1 son). L'élève peut lever un doigt par son. Exemple avant : « si » → 2."},
  {id:'phs',groupe:'Phonèmes',titre:'Enlever le premier son',type:'oral',icone:'👂',
-  items:()=>PHS.map(([w,s,att])=>({q:'Enlève le premier son :',w,att,dire:sd(`Dis ${w} sans ${s}.`),vu:`${w} sans ${s}  →  ${att}`})),
+  items:()=>PHS.map(([w,s,att])=>({q:'Enlève le premier son :',w,att,dire:(`Dis ${w} sans ${s}.`),vu:`${w} sans ${s}  →  ${att}`})),
   consigne:"À l'oral. « Dis “sac” sans [s]. » → « ac ». Prononcez le son (sss). Exemple avant de commencer : « lit sans [l] → i »."},
  {id:'phf',groupe:'Phonèmes',titre:'Fusionner des sons',type:'oral',icone:'🧩',
-  items:()=>PHF.map(([s,att])=>({q:'Quel mot entends-tu ?',w:s,att,dire:sd(s.replace(/ – /g,' … ')),vu:`${s}  →  ${att}`})),
+  items:()=>PHF.map(([s,att])=>({q:'Quel mot entends-tu ?',w:s,att,dire:(s.replace(/ – /g,' … ')),vu:`${s}  →  ${att}`})),
   consigne:"À l'oral. Dites les sons un par un, séparés d'une petite pause : « [s] … [o] … [l] : quel mot entends-tu ? » → sol. Exemple avant : « [m] … [a] » → ma."},
  {id:'phg',groupe:'Phonèmes',titre:'Dire tous les sons d\'un mot',type:'oral',icone:'✂️',
   items:()=>PHG.map(([w,att])=>({q:'Dis tous les sons de',w,att})),
   consigne:"À l'oral. « Dis-moi tous les sons de “sol”, un par un. » → [s] [o] [l]. Comptez juste si tous les sons sont dits dans l'ordre ; une segmentation en syllabes (« mo-to ») est une erreur à noter."},
  {id:'phr',groupe:'Phonèmes',titre:'Remplacer un son',type:'oral',icone:'🔁',
-  items:()=>PHR.map(([w,a,b,att])=>({q:'Remplace un son :',w,att,dire:sd(`Dans ${w}, remplace ${a} par ${b}.`),vu:`« ${w} » : ${a} → ${b}  →  ${att}`})),
+  items:()=>PHR.map(([w,a,b,att])=>({q:'Remplace un son :',w,att,dire:(`Dans ${w}, remplace ${a} par ${b}.`),vu:`« ${w} » : ${a} → ${b}  →  ${att}`})),
   consigne:"À l'oral. « Dans “bol”, remplace [b] par [s] : quel mot entends-tu ? » → sol. Chaque fois, on obtient un vrai mot."},
  {id:'sl1',groupe:'Lien sons – lettres',titre:'Le son des lettres',type:'lire',taille:'xl',
   items:()=>SL1.slice(),
   consigne:"Montrez l'écran : « Quel son fait cette lettre ? » Le son est attendu (s → sss), pas le nom de la lettre ; si l'élève donne le nom, demandez « Et quel son fait-elle ? ». Voyelles et consonnes qu'on peut prolonger (le programme de maternelle exclut les occlusives p, b, t, d, k, g)."},
  {id:'sl2',groupe:'Lien sons – lettres',titre:'Quelle lettre fait ce son ?',type:'choix',sorte:'lettre',
-  items:()=>SL2.map(([s,w,b,ch])=>({label:`${s} comme dans ${w}`,q:`Montre la lettre qui fait ${s}, comme dans « ${w} ».`,dire:sd(`Montre la lettre qui fait ${s}, comme dans ${w}.`),vu:`${s} (${w}) → ${b}`,bonne:b,choix:ordre(ch)})),
+  items:()=>SL2.map(([s,w,b,ch])=>({label:`${s} comme dans ${w}`,q:`Montre la lettre qui fait ${s}, comme dans « ${w} ».`,dire:(`Montre la lettre qui fait ${s}, comme dans ${w}.`),vu:`${s} (${w}) → ${b}`,bonne:b,choix:ordre(ch)})),
   consigne:"« Montre-moi la lettre qui fait le son [s], comme dans “serpent”. » Prononcez le son (sss). L'élève montre la lettre ; cliquez dessus."},
  {id:'enc',groupe:'Lien sons – lettres',titre:'Encoder des syllabes et des mots',type:'oral',icone:'✏️',question:"Écris ce que tu entends sur ta feuille.",
   items:()=>ENC[niv2()].map(w=>({w,att:w})),
@@ -301,6 +311,9 @@ const TOUTES=[
   consigne:"À l'oral. « Je vais dire des mots qui n'existent pas. Répète-les exactement. » Dites chaque mot une seule fois, de face, en articulant. Les mots vont de 1 à 5 syllabes."}
 ];
 
+// Lu par le studio (/admin/studio) dans une page cachée : sons isolés + morceaux de phrases + mots dits à l'élève.
+window.STUDIO_PHONO=()=>{const sons=Object.keys(SONS).map(x=>({cle:cleSon(x),texte:x+' (comme dans '+SONS[x][1]+')',dire:'tiens le son environ une seconde, sans voyelle après'}));
+ const g=[];TOUTES.forEach(e=>{if(e.type==='lire')return;const t=[];e.items().forEach(it=>{const d=it.dire||it.w;if(!d)return;String(d).split(/\[[^\]]+\]/).map(x=>x.replace(/^[\s,.?!…;:–-]+|[\s,;:–-]+$/g,'').trim()).filter(x=>/[a-zà-ÿ]/i.test(x)).forEach(x=>t.push(x))});if(t.length)g.push({titre:e.titre,textes:t})});return {sons,groupes:g}};
 const AVERT="Cette évaluation s'appuie sur les programmes officiels de l'école en France (Éducation nationale, programmes 2025), mais elle n'a aucune valeur officielle ni mesurable : c'est un simple outil d'observation proposé par le site Toujours cap ! (toujourscap.com).";
 const PERIODES={debut:'début d\'année',milieu:'milieu d\'année',fin:'fin d\'année'};
 // Moment proposé d'après la date : sept.–déc. début, janv.–mars milieu, avril–août fin.
@@ -326,7 +339,7 @@ let R=null, resultats={}, timers=[], onKey=null, bilanEnregistre=false, envoye=f
 function ordre(a){return reglages.aleatoire?melange(a):a.slice()}
 
 /* ---------- Outils ---------- */
-function stopTimers(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
+function stopTimers(){try{arreterSeq()}catch(e){}timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
 /* ---------- Mode autonomie : l'élève passe l'évaluation seul (Google Chrome : voix de l'ordinateur + micro) ---------- */
 const RECO=window.SpeechRecognition||window.webkitSpeechRecognition;
 const auto=()=>reglages.mode==='auto';
@@ -404,7 +417,8 @@ function blocMode(dispo){
 
 /* Autonomie (phonologie) : les manipulations orales demandent une oreille d'adulte. */
 const SANS_AUTO=['syf','sy2','sy3','syi','sys','ri3','ph0','ph1','ph2','phs','phf','phg','phr','sl1','rep'],AU_MICRO=[];
-const dispoAuto=ep=>!SANS_AUTO.includes(ep.id)&&(!AU_MICRO.includes(ep.id)||!!RECO);
+const AVEC_SONS=['dsp','phl','sl2'];
+const dispoAuto=ep=>!SANS_AUTO.includes(ep.id)&&(!AU_MICRO.includes(ep.id)||!!RECO)&&(!AVEC_SONS.includes(ep.id)||sonsPrets([ep.id]));
 const CONSIGNES_ELEVE={
  par:"Écoute les deux mots. Est-ce deux fois le même mot, ou deux mots différents ?",
  dsp:"Écoute bien le début du mot. Quel son entends-tu ? Touche ta réponse.",
@@ -466,13 +480,22 @@ function lireForm(){reglages.prenom=$('#prenom').value.trim();reglages.classe=$(
 const cle=t=>t.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 // Voix enregistrée si le fichier existe (/audio/bilan-lecture/<cle>.mp3), sinon voix de l'ordinateur.
 let sonEnCours=null;
-function jouer(t,k){let fait=false;const repli=()=>{if(!fait){fait=true;dire(t)}};try{speechSynthesis.cancel()}catch(e){}
+function jouer(t,k){if(!k&&sonsDe(t).length)return dire(t);let fait=false;const repli=()=>{if(!fait){fait=true;dire(t)}};try{speechSynthesis.cancel()}catch(e){}
  try{if(sonEnCours)sonEnCours.pause();const a=new Audio('/audio/bilan-lecture/'+(k||cle(t))+'.mp3');sonEnCours=a;a.onerror=repli;a.play().catch(repli)}catch(e){repli()}}
 function cache(vu){return `<div class="cache noprint"><button class="b" id="voir">👁 Maintenir pour voir</button><span class="mot-cache" id="mot">${esc(vu)}</span><button class="b" id="dire">🔊 Faire écouter</button></div>`}
 function lierCache(t){if(!$('#voir'))return;const v=$('#voir'),m=$('#mot');
  v.addEventListener('pointerdown',e=>{e.preventDefault();m.classList.add('vu')});['pointerup','pointerleave','pointercancel'].forEach(x=>v.addEventListener(x,()=>m.classList.remove('vu')));
  $('#dire').onclick=()=>jouer(t)}
-function dire(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let seqJ=0,sonA=null;
+function arreterSeq(){seqJ++;if(sonA){try{sonA.pause()}catch(e){}sonA=null}}
+function dire(t){arreterSeq();if(sonsDe(t).length)return direSons(t);try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+// Phrase avec des sons : morceaux de texte (voix de l'ordinateur ou enregistrés) et sons enregistrés, l'un après l'autre.
+function direSons(t){const moi=seqJ,parts=String(t).split(/(\[[^\]]+\])/).map(x=>x.trim()).filter(x=>x&&!/^[,.?!…;:]+$/.test(x));let i=0;
+ const voixFr=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));
+ const suite=()=>{if(moi!==seqJ||i>=parts.length)return;const p=parts[i++];
+  if(SONS[p]&&sonEnr(p)){const a=new Audio('/api/voix/'+cleSon(p)+'?v='+VoixSite.manifeste[cleSon(p)]);sonA=a;a.onended=()=>setTimeout(suite,150);a.onerror=suite;a.play().catch(suite);return}
+  try{const u=new SpeechSynthesisUtterance(SONS[p]?sd(p):p);u.lang='fr-FR';u.rate=.85;if(voixFr)u.voice=voixFr;u.onend=()=>setTimeout(suite,120);u.onerror=suite;speechSynthesis.speak(u)}catch(e){suite()}};
+ try{speechSynthesis.cancel()}catch(e){}suite()}
 function majEntete(){$('#hdrInfo').textContent=[reglages.prenom,reglages.classe,reglages.classe?PERIODES[reglages.periode]:'',dateFr(reglages.date)].filter(Boolean).join(' · ')}
 const API='/api/bilan-phonologie';
 // Syllabes dictées : l'élève écrit sur la feuille (l'adulte valide) ou sur l'écran (correction automatique).
@@ -486,6 +509,7 @@ const ecrireHisto=h=>{try{localStorage.setItem('bilanPhonologie',JSON.stringify(
 /* ---------- Accueil ---------- */
 function accueil(){
  stopTimers();onKey=null;R=null;
+ if(!(window.VoixSite&&VoixSite.manifeste)&&!accueil.attente){accueil.attente=1;const t0=Date.now(),iv=setInterval(()=>{if(window.VoixSite&&VoixSite.manifeste||Date.now()-t0>8000){clearInterval(iv);if(!R&&$('#go')&&window.VoixSite&&VoixSite.manifeste){lireForm();accueil()}}},300)}
  const groupes=[...new Set(EPREUVES.map(e=>e.groupe))];
  const h=lireHisto();
  app.innerHTML=`
@@ -514,6 +538,7 @@ function accueil(){
   <div class="actions"><button class="b prim" id="go">▶ Commencer l'évaluation</button><button class="b" id="docImpr">🖨 Document à imprimer</button></div>
  </div>
  ${h.length?`<div class="carte noprint"><h2>Évaluations enregistrées sur cet appareil</h2><ul class="histo">${h.map((x,i)=>`<li>${esc(x.titre)} <button class="b petit" data-voir="${i}">Voir</button></li>`).join('')}</ul><button class="b petit" id="effacer">Effacer la liste</button></div>`:''}
+ <p class="note">🎙 <b>Sons isolés</b> (fff, chhh…) : la voix de l'ordinateur ne sait pas les prononcer. Enregistrez-les une seule fois dans le studio (liste « Bilan de phonologie ») ; en attendant, le bouton 🔊 dit « le son de fusée » et c'est à vous de dire le son. En autonomie, les épreuves « Sons proches », « Où est le son ? » et « Quelle lettre fait ce son ? » attendent ces enregistrements.</p>
  <p class="note">Conseil : faites passer l'évaluation dans un endroit calme, en face de l'élève, en articulant. Prononcez les sons (« sss »), jamais le nom des lettres (« èsse »). Pour les sons, cachez votre bouche si l'élève lit sur vos lèvres.</p>`;
  $$('.mode input').forEach(r=>r.onchange=()=>{const c=reglages.choisies;lireForm();reglages.choisies=[...new Set(reglages.choisies.concat(c))];reglages.mode=r.value;accueil()});
  // Case du titre d'un groupe : coche ou décoche tout le groupe en un clic
