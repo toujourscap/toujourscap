@@ -97,6 +97,7 @@
   ["Maths", [
     ["tour-des-nombres","La tour des nombres","la-tour-des-nombres"],
     ["le-chateau-des-nombres","Le château des nombres","le-chateau-des-nombres"],
+    ["le-pont-des-nombres","Le pont des nombres","le-pont-des-nombres"],
     ["le-puzzle-du-chateau","Le puzzle du château","le-puzzle-du-chateau-des-nombres"],
     ["la-maison-de-briques","La maison de briques","la-maison-de-briques"],
     ["la-course-des-additions","La Course des Additions","la-course-des-additions"],
@@ -182,6 +183,7 @@
     "la-roue-du-magicien": { b: "#b-rejouer" },
     "le-sous-marin-des-syllabes": { b: "#b-rejouer" },
     "le-papillon-et-l-abeille": { b: "#b-rejouer" },
+    "le-pont-des-nombres": { b: "#b-rejouer" },
     "le-chateau-des-detectives": { b: "#again" },
     "le-chateau-des-nombres": { b: "#finRejouer" },
     "le-chemin-des-sons": { b: "#b-rejouer" },

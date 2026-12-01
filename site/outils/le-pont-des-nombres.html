@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- Décor : étang en forêt (images/fonds/lac-foret.jpg, image du stock). La bande numérique = un pont de planches ; le renard le traverse.
+     Calcul minimal : aucune boucle d'animation, seulement des transitions CSS. -->
+<head>
+<meta charset="utf-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le pont des nombres</title><link rel="canonical" href="https://toujourscap.com/post/le-pont-des-nombres/"><meta name="description" content="Des bandes numériques en forme de pont : l&#x27;élève remplace les planches cassées, trouve les voisins d&#x27;un nombre, repère la planche piégée (chiffres inversés…">
+<style>
+:root{--bleu:#2f5d8a;--bleu2:#e6eef7;--vert:#2e8b57;--rouge:#c0392b;--jaune:#f4c542;--txt:#263238;--violet:#7b4fa0;--orange:#e67e22;--bois:#b5793e;--bois2:#e3b47a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;background:linear-gradient(rgba(10,40,60,.15),rgba(10,40,60,.35)),#5b8fb0 url(/images/fonds/lac-foret.jpg) center/cover no-repeat fixed;color:var(--txt);min-height:100vh}
+header{background:linear-gradient(rgba(10,40,60,.6),rgba(10,40,60,0));color:#fff;padding:18px 16px 26px;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;font-weight:bold}
+main{max-width:960px;margin:0 auto;padding:14px}
+.carte{background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:14px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--bleu);background:#fff;color:var(--bleu);border-radius:12px;padding:10px 14px;font-size:1rem;cursor:pointer;font-family:inherit}
+.btn.on{background:var(--bleu);color:#fff}
+.btn.gros{font-size:1.2rem;padding:14px 22px;background:var(--vert);border-color:var(--vert);color:#fff}
+.btn.violet{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.note{font-size:.85rem;color:#666;margin-top:6px}
+.intro{display:flex;gap:14px;align-items:center}
+.intro svg{flex:0 0 90px}
+@media(max-width:520px){.intro{flex-direction:column;text-align:center}}
+#jeu,#fin,#rituel{display:none}
+.barre-haut{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.progress{flex:1;height:12px;background:#eee;border-radius:8px;overflow:hidden;min-width:120px}
+.progress div{height:100%;background:var(--jaune);transition:width .3s}
+.consigne{font-size:1.2rem;text-align:center;margin:4px 0 10px}
+.consigne b{color:var(--bleu)}
+.pas-info{text-align:center;margin:-4px 0 8px;font-weight:bold;color:var(--orange)}
+/* ---------- le pont ---------- */
+.pont{position:relative;padding:62px 4px 26px;margin:6px 0 4px;border-radius:14px;background:linear-gradient(#fff 0,#fff 55%,#d7e9f5 55%,#b9d6ea 100%)}
+.planches{display:flex;gap:4px;position:relative;z-index:1}
+.planche{flex:1;min-width:0;height:64px;border-radius:8px;background:linear-gradient(var(--bois2),var(--bois));border:2px solid #7a4a1e;box-shadow:0 4px 0 #6b3f17;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.8rem;color:#3b2410;font-family:inherit;padding:0;cursor:default;position:relative;font-variant-numeric:tabular-nums;white-space:nowrap}
+.planche::after{content:"";position:absolute;left:50%;bottom:-24px;width:8px;height:20px;margin-left:-4px;background:#6b3f17;border-radius:0 0 3px 3px}
+.d3 .planche{font-size:1.45rem}.d4 .planche{font-size:1.15rem}.d5 .planche{font-size:1rem}
+.planche.trou{background:repeating-linear-gradient(135deg,#dfe8ef 0 8px,#cddae4 8px 16px);border-style:dashed;border-color:#5b7a91;box-shadow:none;color:var(--bleu)}
+.planche.trou.actif{background:#fff8dc;border:3px solid var(--orange);box-shadow:0 0 0 4px rgba(230,126,34,.25)}
+.planche.vide{background:linear-gradient(#efe2cf,#d9c2a2);color:transparent}
+.planche.ok{background:linear-gradient(#d7f2e1,#a8dcbc);border-color:var(--vert);color:#1d5e3a}
+.planche.ko{background:#fbeaea;border-color:var(--rouge);color:var(--rouge);text-decoration:line-through}
+.planche.indice{outline:3px solid var(--jaune);outline-offset:2px}
+.tap .planche{cursor:pointer}
+.tap .planche:hover{filter:brightness(1.06)}
+@media(max-width:600px){.planche{height:52px;font-size:1.35rem}.d3 .planche{font-size:1.05rem}.d4 .planche{font-size:.8rem}.d5 .planche{font-size:.72rem}.planches{gap:2px}.pont{padding-top:54px}}
+.renard{position:absolute;left:0;top:4px;width:56px;height:56px;margin-left:-28px;z-index:2;transition:transform .38s ease-in-out;pointer-events:none}
+.renard svg{width:100%;height:100%;display:block}
+.renard.hop svg{animation:hop .38s ease-in-out}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+.arc{position:absolute;top:40px;height:26px;border:3px solid var(--orange);border-bottom:none;border-radius:50% 50% 0 0/100% 100% 0 0;z-index:1;pointer-events:none}
+.arc span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#fff;color:var(--orange);font-weight:bold;font-size:.85rem;padding:0 4px;border-radius:6px;white-space:nowrap}
+@media(max-width:600px){.renard{width:44px;height:44px;margin-left:-22px}.arc{top:34px}}
+/* clavier */
+.clavier{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:470px;margin:12px auto 0}
+.clavier button{font-size:1.5rem;padding:10px 0;border-radius:12px;border:2px solid #d0d7de;background:#fff;cursor:pointer;font-family:inherit;color:var(--txt)}
+.clavier .ef{background:#fdf1e6;border-color:var(--orange)}
+.clavier .va{background:var(--vert);border-color:var(--vert);color:#fff;grid-column:span 2}
+.clavier button:disabled{opacity:.35}
+@media(max-width:420px){.clavier{grid-template-columns:repeat(4,1fr)}.clavier .va{grid-column:span 4}}
+.aide{margin-top:12px;padding:12px;border-radius:12px;display:none;font-size:1.05rem}
+.aide.err{display:block;background:#fff4e0;border-left:6px solid #e69a28}
+.aide.sol{display:block;background:#eaf2fb;border-left:6px solid var(--bleu)}
+.aide.bravo{display:block;background:#e8f6ee;border-left:6px solid var(--vert)}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.etoiles{font-size:2.4rem;margin:10px 0}
+#fin{text-align:center}
+/* rituel projeté */
+#rituel .planche{height:110px;font-size:3rem}
+#rituel .d3 .planche{font-size:2.4rem}#rituel .d4 .planche{font-size:1.9rem}#rituel .d5 .planche{font-size:1.6rem}
+#rituel .pont{padding-top:30px}
+@media(max-width:600px){#rituel .planche{height:70px;font-size:1.6rem}#rituel .d3 .planche{font-size:1.2rem}#rituel .d4 .planche,#rituel .d5 .planche{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){.renard,.renard.hop svg{transition:none;animation:none}}
+</style>
+<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+</head>
+<body>
+<header>
+  <h1>Le pont des nombres</h1>
+  <p>Répare les bandes numériques pour que le renard traverse l'étang · CP · CE1 · CE2</p>
+</header>
+<main>
+
+<section id="reglages">
+  <div class="carte">
+    <div class="intro">
+      <svg viewBox="0 0 100 100" width="90" height="90" aria-hidden="true"><use href="#renard-svg"/></svg>
+      <div>Le renard veut traverser l'étang, mais des planches du <b>pont des nombres</b> sont cassées ou piégées !<br>
+      Retrouve les nombres qui manquent, les voisins, la planche piégée… et fais <b>sauter</b> le renard de planche en planche.</div>
+    </div>
+  </div>
+
+  <div class="carte">
+    <h2>1. La classe</h2>
+    <div class="choix" id="c-classe">
+      <button class="btn on" data-v="cp">CP</button>
+      <button class="btn" data-v="ce1">CE1</button>
+      <button class="btn" data-v="ce2">CE2</button>
+    </div>
+    <div class="choix" id="c-niv" style="margin-top:8px"></div>
+  </div>
+
+  <div class="carte">
+    <h2>2. Le jeu</h2>
+    <div class="choix" id="c-mode">
+      <button class="btn on" data-v="melange">Mélange</button>
+      <button class="btn" data-v="trous">🧩 Les planches cassées</button>
+      <button class="btn" data-v="voisins">↔ Les voisins</button>
+      <button class="btn" data-v="intrus">🪤 La planche piégée</button>
+      <button class="btn" data-v="bonds">🦊 Les bonds du renard</button>
+    </div>
+    <p class="note" id="note-mode"></p>
+  </div>
+
+  <div class="carte">
+    <h2>3. Réglages</h2>
+    <div class="choix" id="c-nb">
+      <button class="btn" data-v="10">10 questions</button>
+      <button class="btn on" data-v="15">15 questions</button>
+      <button class="btn" data-v="20">20 questions</button>
+    </div>
+    <div class="choix" id="c-voix" style="margin-top:8px">
+      <button class="btn on" data-v="1">🔊 Voix activée</button>
+      <button class="btn" data-v="0">🔇 Sans voix</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn gros" id="b-jouer">▶ Jouer</button>
+    <button class="btn violet" id="b-rituel">📽 Rituel collectif (à projeter)</button>
+    <button class="btn" id="b-fiche">📄 Fiche d'exercices</button>
+  </div>
+</section>
+
+<section id="jeu">
+  <div class="carte">
+    <div class="barre-haut">
+      <button class="btn" id="b-quitter">✖ Quitter</button>
+      <div class="progress"><div id="prog" style="width:0"></div></div>
+      <div id="score">0 point</div>
+    </div>
+    <div id="zone"></div>
+  </div>
+</section>
+
+<section id="rituel">
+  <div class="carte">
+    <div class="barre-haut">
+      <button class="btn" id="r-quitter">✖ Quitter</button>
+      <div id="r-compte"></div>
+    </div>
+    <p class="consigne" id="r-consigne"></p>
+    <div id="r-zone"></div>
+    <div class="actions">
+      <button class="btn violet" id="r-montrer">👀 Montrer</button>
+      <button class="btn gros" id="r-suivant">Suivant ▶</button>
+    </div>
+  </div>
+</section>
+
+<section id="fin" class="carte"></section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="renard-svg" viewBox="0 0 100 100">
+    <path d="M70 70 Q96 62 92 36 Q84 56 66 58 Z" fill="#e67e22"/><path d="M92 36 Q90 46 84 50 L88 40 Z" fill="#fff"/>
+    <ellipse cx="50" cy="70" rx="24" ry="18" fill="#e67e22"/><ellipse cx="50" cy="76" rx="12" ry="10" fill="#fff3e0"/>
+    <rect x="34" y="82" width="7" height="14" rx="3" fill="#7a3b10"/><rect x="58" y="82" width="7" height="14" rx="3" fill="#7a3b10"/>
+    <path d="M24 18 L34 42 L18 40 Z" fill="#e67e22"/><path d="M76 18 L66 42 L82 40 Z" fill="#e67e22"/>
+    <path d="M26 24 L32 38 L23 37 Z" fill="#7a3b10"/><path d="M74 24 L68 38 L77 37 Z" fill="#7a3b10"/>
+    <path d="M18 38 Q50 30 82 38 Q74 62 50 66 Q26 62 18 38 Z" fill="#e67e22"/>
+    <path d="M30 50 Q50 70 70 50 Q62 66 50 66 Q38 66 30 50 Z" fill="#fff"/>
+    <circle cx="38" cy="45" r="4" fill="#263238"/><circle cx="62" cy="45" r="4" fill="#263238"/>
+    <circle cx="50" cy="60" r="4" fill="#263238"/>
+  </symbol>
+</svg>
+
+<script>
+/* ---------- Niveaux (attendus Eduscol, programmes de cycle 2) ----------
+   max = plus grand nombre ; pas = de combien on avance sur les bandes ; bp = taille des bonds du renard ;
+   k = nombre de bonds ; vis = nombres visibles pendant les bonds ; trous = nombre de planches cassées au maximum. */
+const NIV={
+  cp1:{c:"cp",nom:"De 0 à 20",max:20,pas:[1],bp:[1],k:[2,4],vis:true,trous:1},
+  cp2:{c:"cp",nom:"Jusqu'à 69",max:69,pas:[1],bp:[1],k:[2,5],vis:true,trous:2,recule:true},
+  cp3:{c:"cp",nom:"Jusqu'à 100",max:100,pas:[1,1,1,10],bp:[1,10],k:[2,5],vis:true,trous:2,recule:true},
+  ce1a:{c:"ce1",nom:"Jusqu'à 100 · de 2 en 2, de 5 en 5…",max:100,pas:[1,2,5,10],bp:[2,5,10],k:[2,4],trous:2,recule:true},
+  ce1b:{c:"ce1",nom:"Jusqu'à 500",max:500,pas:[1,1,10],bp:[1,10],k:[2,5],trous:2,recule:true},
+  ce1c:{c:"ce1",nom:"Jusqu'à 1 000",max:1000,pas:[1,10,100],bp:[10,100],k:[2,5],trous:3,recule:true},
+  ce2a:{c:"ce2",nom:"Jusqu'à 1 000 · de 5, 50, 100…",max:1000,pas:[1,5,10,50,100],bp:[5,10,50,100],k:[2,5],trous:3,recule:true},
+  ce2b:{c:"ce2",nom:"Jusqu'à 10 000",max:10000,pas:[1,10,100],bp:[10,100],k:[2,5],trous:3,recule:true},
+  ce2c:{c:"ce2",nom:"Jusqu'à 10 000 · grands bonds",max:10000,pas:[1,10,100,1000],bp:[100,1000],k:[2,6],trous:3,recule:true}
+};
+const N=8; // planches par bande
+
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const hasard=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const un=a=>a[Math.floor(Math.random()*a.length)];
+const melanger=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const R={classe:"cp",niv:"cp1",mode:"melange",nb:15,voix:true};
+function choix(id,cle,conv){document.querySelectorAll(id+" .btn").forEach(b=>b.onclick=()=>{document.querySelectorAll(id+" .btn").forEach(x=>x.classList.remove("on"));b.classList.add("on");R[cle]=conv(b.dataset.v);if(cle==="classe")majNiv();majNote();});}
+function majNiv(){
+  const ks=Object.keys(NIV).filter(k=>NIV[k].c===R.classe);
+  if(NIV[R.niv].c!==R.classe)R.niv=ks[0];
+  $("#c-niv").innerHTML=ks.map(k=>`<button class="btn${k===R.niv?" on":""}" data-v="${k}">${NIV[k].nom}</button>`).join("");
+  choix("#c-niv","niv",String);
+}
+choix("#c-classe","classe",String);choix("#c-mode","mode",String);choix("#c-nb","nb",Number);choix("#c-voix","voix",v=>v==="1");
+const NOTES={melange:"Les quatre jeux se mélangent.",trous:"Des planches sont cassées : l'élève écrit les nombres qui manquent (souvent au changement de dizaine ou de centaine).",voisins:"L'élève écrit le nombre juste avant et le nombre juste après.",intrus:"Une planche porte un nombre faux (chiffres inversés, dizaine oubliée…) : l'élève la trouve et la corrige.",bonds:"Le renard avance ou recule de plusieurs bonds : l'élève montre la planche d'arrivée (et, à partir du CE1, écrit le nombre)."};
+function majNote(){$("#note-mode").textContent=NOTES[R.mode];}
+majNiv();majNote();
+function dire(t){if(!R.voix||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function montrer(id){["#reglages","#jeu","#fin","#rituel"].forEach(s=>$(s).style.display=s===id?"block":"none");window.scrollTo(0,0);}
+
+/* ---------- fabrication des bandes ---------- */
+// Renvoie {v:[8 nombres], p, x: indice du passage (dizaine, centaine…) ou -1}
+function bande(niv,p,passage){
+  const C=NIV[niv];
+  // u = le nombre « tout rond » que l'on franchit (dizaine, centaine, millier)
+  const U={1:10,2:10,5:10,10:100,50:1000,100:1000,1000:10000};
+  for(let essai=0;essai<80;essai++){
+    let s,x=-1;
+    if(passage){
+      let u=U[p]||10;
+      if(p===1&&C.max>=200&&Math.random()<.4)u=100;
+      if(p===1&&C.max>=2000&&Math.random()<.25)u=1000;
+      if(p===10&&C.max>=2000&&Math.random()<.3)u=1000;
+      const nm=Math.floor(C.max/u);if(nm<1)break;
+      const m=u*hasard(1,nm);x=hasard(2,6);s=m-x*p;
+    }else{s=p*hasard(0,Math.floor((C.max-(N-1)*p)/p));}
+    if(s<0||s+(N-1)*p>C.max||s%p)continue;
+    return {v:Array.from({length:N},(_,i)=>s+i*p),p,x};
+  }
+  if(passage)return bande(niv,p,false);
+  return {v:Array.from({length:N},(_,i)=>i*p),p,x:-1};
+}
+function classeChiffres(v){const d=Math.max(...v.map(n=>String(n).length));return d<=2?"":"d"+Math.min(d,5);}
+
+/* ---------- dessin du pont ---------- */
+// cells : [{t:texte, c:classe}] ; renvoie le HTML
+function pontHTML(cells,id,tap){
+  GEN++;
+  return `<div class="pont" id="${id}"><div class="renard" id="${id}-r"><svg viewBox="0 0 100 100"><use href="#renard-svg"/></svg></div>
+    <div class="planches ${tap?"tap":""}">${cells.map((c,i)=>`<button class="planche ${c.c||""}" data-i="${i}" ${tap?"":"tabindex='-1'"}>${c.t}</button>`).join("")}</div></div>`;
+}
+function plancheX(id,i){const pl=document.querySelectorAll(`#${id} .planche`)[i];return pl?pl.offsetLeft+pl.offsetWidth/2:0;}
+function renardSur(id,i,saute){
+  const r=document.getElementById(id+"-r");if(!r)return;
+  r.dataset.i=i;r.style.transform=`translateX(${plancheX(id,i)}px)`;
+  if(saute){r.classList.remove("hop");void r.offsetWidth;r.classList.add("hop");}
+}
+// le renard fait des bonds d'une planche à l'autre, puis appelle fin()
+let GEN=0; // change à chaque nouveau pont : arrête les bonds en cours
+function renardBonds(id,de,a,fin){
+  const pas=a>de?1:-1,g=GEN;let i=de;
+  const reduit=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduit){renardSur(id,a);fin&&fin();return;}
+  (function suiv(){if(g!==GEN)return;if(i===a){fin&&setTimeout(()=>{if(g===GEN)fin();},150);return;}i+=pas;renardSur(id,i,true);setTimeout(suiv,420);})();
+}
+function arcs(id,de,a,lib){
+  const pt=document.getElementById(id);if(!pt)return;const pas=a>de?1:-1;
+  for(let i=de;i!==a;i+=pas){const x1=plancheX(id,i),x2=plancheX(id,i+pas),el=document.createElement("div");
+    el.className="arc";el.style.left=Math.min(x1,x2)+"px";el.style.width=Math.abs(x2-x1)+"px";el.innerHTML=`<span>${lib}</span>`;pt.appendChild(el);}
+}
+addEventListener("resize",()=>document.querySelectorAll(".renard").forEach(r=>{const id=r.id.slice(0,-2);if(r.dataset.i!==undefined){r.style.transition="none";renardSur(id,+r.dataset.i);void r.offsetWidth;r.style.transition="";}}));
+
+/* ---------- clavier ---------- */
+let saisie="",surValider=null,surTape=null;
+function clavierHTML(){return `<div class="clavier" id="clav">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join("")}<button class="ef" data-d="e">⌫</button><button class="va" data-d="v">✔ Valider</button></div>`;}
+function brancherClavier(){document.querySelectorAll("#clav button").forEach(b=>b.onclick=()=>touche(b.dataset.d));}
+function touche(d){
+  if(!surValider)return;
+  if(d==="e")saisie=saisie.slice(0,-1);
+  else if(d==="v"){if(saisie!==""){const v=Number(saisie);surValider(v);}return;}
+  else if(saisie.length<5)saisie+=d;
+  surTape&&surTape(saisie);
+}
+addEventListener("keydown",e=>{if($("#jeu").style.display!=="block"||!surValider)return;
+  if(/^[0-9]$/.test(e.key))touche(e.key);else if(e.key==="Backspace")touche("e");else if(e.key==="Enter")touche("v");});
+function clavierActif(on){document.querySelectorAll("#clav button").forEach(b=>b.disabled=!on);if(!on){surValider=null;}}
+
+/* ---------- conseils après une erreur ---------- */
+const inverse=n=>Number(String(n).split("").reverse().join(""));
+function conseil(rep,att,p,avant){
+  const sa=String(att),sr=String(rep);
+  if(sa.length>1&&sr.length===sa.length&&rep!==att&&sr.split("").sort().join("")===sa.split("").sort().join(""))return {t:"inversion",m:"Attention à l'ordre des chiffres : ce sont les bons chiffres, mais pas à la bonne place."};
+  for(const u of [10,100,1000]){
+    if(att%u===0&&p<u&&(rep===att-u||sr===String(Math.floor((att-p)/u))+String(u)))
+      return {t:"passage",m:`Quand on arrive au bout de la ${u===10?"dizaine":u===100?"centaine":"série des mille"}, on passe à la ${u===10?"dizaine":u===100?"centaine":"série"} suivante : après ${fmt(att-p)}, c'est un nombre « tout rond ».`};
+  }
+  if(sr.length!==sa.length&&Math.abs(rep-att)>p)return {t:"chiffres",m:`Compte les chiffres : ce nombre en a ${sa.length}.`};
+  if(Math.abs(rep-att)===p)return {t:"un-de-trop",m:p===1?"Presque ! Tu t'es trompé d'un seul : regarde bien la planche d'avant.":`Presque ! Tu as fait un bond de ${p} de trop ou de moins.`};
+  return {t:"autre",m:avant!==undefined?`Regarde la planche d'avant : ${fmt(avant)}. Avance de ${p}.`:`On avance de ${p} en ${p}.`};
+}
+
+/* ---------- partie ---------- */
+let P;
+$("#b-jouer").onclick=()=>{
+  const types=["trous","voisins","intrus","bonds"];
+  let t=[];while(t.length<R.nb)t=t.concat(melanger(types));
+  P={i:0,score:0,max:R.nb*2,log:[],types:R.mode==="melange"?t.slice(0,R.nb):Array(R.nb).fill(R.mode)};
+  montrer("#jeu");question();
+};
+$("#b-quitter").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}clavierActif(false);montrer("#reglages");};
+function majBarre(){$("#prog").style.width=(P.i/P.types.length*100)+"%";$("#score").textContent=P.score+(P.score>1?" points":" point");}
+function question(){
+  majBarre();saisie="";surValider=null;surTape=null;
+  if(P.i>=P.types.length)return fin();
+  const t=P.types[P.i];P.essai=0;P.log[P.i]={t,err:[],passage:false};
+  ({trous:qTrous,voisins:qVoisins,intrus:qIntrus,bonds:qBonds})[t]();
+}
+function erreur(c){P.log[P.i].err.push(c.m);P.log[P.i].types=(P.log[P.i].types||[]).concat(c.t);const a=$("#aide");a.className="aide err";a.innerHTML=c.m;}
+function suite(gain,txt,sansTraversee){
+  clavierActif(false);
+  P.log[P.i].res=gain;P.score+=gain;majBarre();
+  const a=$("#aide");a.className="aide "+(gain>0?"bravo":"sol");
+  a.innerHTML=txt+`<div class="actions"><button class="btn gros" id="b-suite">Suivant ▶</button></div>`;
+  $("#b-suite").onclick=()=>{P.i++;question();};
+  if(gain>0&&!sansTraversee){const g=GEN;setTimeout(()=>{if(g===GEN)renardBonds("pj",+($("#pj-r").dataset.i||0),N-1);},250);}
+}
+const MSG_OK=["🎉 <b>Bravo !</b>","🎉 <b>Le pont est réparé !</b>","🎉 <b>Bien joué !</b>","🎉 <b>Super, le renard peut passer !</b>"];
+
+/* Jeu 1 : les planches cassées */
+function qTrous(){
+  const C=NIV[R.niv],p=un(C.pas),B=bande(R.niv,p,Math.random()<.75);
+  const nb=hasard(1,C.trous);const deb=p===1?1:2;
+  let pos=[];if(B.x>=0&&Math.random()<.8)pos.push(B.x);
+  const libres=melanger(Array.from({length:N-deb},(_,i)=>i+deb).filter(i=>!pos.includes(i)));
+  while(pos.length<nb)pos.push(libres.pop());pos.sort((a,b)=>a-b);
+  P.log[P.i].q=B.v.map((v,i)=>pos.includes(i)?"…":fmt(v)).join(" ");P.log[P.i].passage=pos.includes(B.x);
+  P.log[P.i].rep=pos.map(i=>B.v[i]).map(fmt).join(", ");
+  $("#zone").innerHTML=`<p class="consigne">🧩 Des planches sont cassées ! Écris les nombres qui manquent.</p>`+
+    pontHTML(B.v.map((v,i)=>pos.includes(i)?{t:"?",c:"trou"}:{t:fmt(v)}),"pj")+clavierHTML()+`<div class="aide" id="aide"></div>`;
+  $("#pj .planches").classList.add(classeChiffres(B.v)||"x");brancherClavier();renardSur("pj",0);
+  let k=0,errTotal=0,errQ=0,donne=false;const pl=document.querySelectorAll("#pj .planche");
+  function activer(){pl[pos[k]].classList.add("actif");pl[pos[k]].textContent="?";saisie="";errQ=0;}
+  surTape=s=>{pl[pos[k]].textContent=s===""?"?":s;};
+  surValider=v=>{
+    const i=pos[k],att=B.v[i];
+    if(v===att){pl[i].className="planche ok";pl[i].textContent=fmt(att);dire(att);k++;
+      if(k>=pos.length){suite(donne?0:errTotal===0?2:1,donne?`Le pont est réparé, avec de l'aide. On avance de ${p} en ${p}.`:un(MSG_OK));return;}
+      activer();
+    }else{errQ++;errTotal++;
+      if(errQ>=2){pl[i].className="planche ok indice";pl[i].textContent=fmt(att);k++;donne=true;
+        if(k>=pos.length){suite(0,`La bonne réponse était <b>${fmt(att)}</b>. On avance de ${p} en ${p}.`);return;}
+        erreur({t:"aide",m:`C'était <b>${fmt(att)}</b>. Continue avec la planche suivante.`});activer();
+      }else{erreur(conseil(v,att,p,B.v[i-1]));saisie="";pl[i].textContent="?";if(i>0)pl[i-1].classList.add("indice");}
+    }
+  };
+  activer();
+}
+
+/* Jeu 2 : les voisins */
+function qVoisins(){
+  const C=NIV[R.niv],p=un(C.pas);let B=bande(R.niv,p,Math.random()<.75);
+  // le nombre du milieu est souvent juste avant ou juste après un passage
+  let c=B.x>=0?(Math.random()<.5?B.x-1:B.x):hasard(2,5);if(c<1)c=1;if(c>N-2)c=N-2;
+  const X=B.v[c],cible=[c-1,c+1];
+  P.log[P.i].q=`… ${fmt(X)} … (de ${p} en ${p})`;P.log[P.i].passage=B.x===c||B.x===c+1;P.log[P.i].rep=fmt(X-p)+" et "+fmt(X+p);
+  $("#zone").innerHTML=`<p class="consigne">↔ Quels sont les <b>voisins</b> de <b>${fmt(X)}</b> ? Écris le nombre juste <b>avant</b>, puis juste <b>après</b>.</p>`+
+    (p>1?`<p class="pas-info">Sur ce pont, on avance de ${p} en ${p}.</p>`:"")+
+    pontHTML(B.v.map((v,i)=>i===c?{t:fmt(v)}:cible.includes(i)?{t:"?",c:"trou"}:{t:"",c:"vide"}),"pj")+clavierHTML()+`<div class="aide" id="aide"></div>`;
+  $("#pj .planches").classList.add(classeChiffres(B.v)||"x");brancherClavier();renardSur("pj",c);dire(X);
+  const pl=document.querySelectorAll("#pj .planche");let k=0,errQ=0,errT=0;
+  const act=()=>{pl[cible[k]].classList.add("actif");saisie="";errQ=0;};
+  surTape=s=>{pl[cible[k]].textContent=s===""?"?":s;};
+  surValider=v=>{const i=cible[k],att=B.v[i];
+    if(v===att){pl[i].className="planche ok";pl[i].textContent=fmt(att);dire(att);k++;
+      if(k>=2){B.v.forEach((n,j)=>{if(pl[j].classList.contains("vide")){pl[j].className="planche";pl[j].textContent=fmt(n);}});suite(errT===0?2:errT<=2?1:0,un(MSG_OK)+` Avant ${fmt(X)}, il y a ${fmt(X-p)} ; après, il y a ${fmt(X+p)}.`);return;}
+      act();}
+    else{errQ++;errT++;
+      if(errQ>=2){pl[i].className="planche ok indice";pl[i].textContent=fmt(att);k++;errT+=2;
+        if(k>=2){suite(0,`Les voisins de ${fmt(X)} sont <b>${fmt(X-p)}</b> et <b>${fmt(X+p)}</b>.`);return;}
+        erreur({t:"aide",m:`Le nombre juste avant était <b>${fmt(att)}</b>. Maintenant, le nombre juste après.`});act();}
+      else{const c2=conseil(v,att,p,k===0?undefined:X);if(k===0&&c2.t==="autre")c2.m=`Le nombre juste avant ${fmt(X)}, c'est ${fmt(X)} moins ${p}.`;erreur(c2);saisie="";pl[i].textContent="?";}}
+  };
+  act();
+}
+
+/* Jeu 3 : la planche piégée */
+const PIEGES={inversion:"chiffres inversés",passage:"changement de dizaine oublié",doublon:"nombre écrit deux fois",zero:"zéro oublié"};
+function piege(v,p){
+  const L=[],s=String(v);
+  if(s.length>=2){const r=s.slice(0,-2)+s.slice(-1)+s.slice(-2,-1);if(r!==s&&r[0]!=="0")L.push({w:Number(r),t:"inversion"});}
+  for(const u of [10,100,1000])if(v%u===0&&v>=u&&p<u){L.push({w:v-u,t:"passage"},{w:v-u,t:"passage"});break;}
+  if(/0/.test(s.slice(1,-1)||"")){const z=Number(s[0]+s.slice(1).replace(/0/,""));if(z!==v)L.push({w:z,t:"zero"});}
+  L.push({w:v-p,t:"doublon"});
+  return un(L.filter(x=>x.w!==v&&x.w>=0));
+}
+function qIntrus(){
+  const C=NIV[R.niv],p=un(C.pas);const B=bande(R.niv,p,Math.random()<.7);
+  let i=B.x>=1&&B.x<=N-2&&Math.random()<.6?B.x:hasard(2,N-2);
+  const pg=piege(B.v[i],p),aff=B.v.slice();aff[i]=pg.w;
+  P.log[P.i].q=aff.map(fmt).join(" ");P.log[P.i].passage=pg.t==="passage";P.log[P.i].rep=`${fmt(pg.w)} → ${fmt(B.v[i])}`;P.log[P.i].piege=pg.t;
+  $("#zone").innerHTML=`<p class="consigne">🪤 Une planche est <b>piégée</b> : elle porte un nombre faux. Touche-la !</p>`+
+    pontHTML(aff.map(v=>({t:fmt(v)})),"pj",true)+`<div id="corr"></div><div class="aide" id="aide"></div>`;
+  $("#pj .planches").classList.add(classeChiffres(aff)||"x");renardSur("pj",0);
+  const pl=document.querySelectorAll("#pj .planche");let errT=0,trouve=false;
+  pl.forEach(b=>b.onclick=()=>{if(trouve)return;const j=+b.dataset.i;
+    if(j===i){trouve=true;b.className="planche ko";corriger();}
+    else{errT++;b.disabled=true;
+      if(errT>=2){trouve=true;pl[i].className="planche ko";erreur({t:"aide",m:`La planche piégée était <b>${fmt(pg.w)}</b> (${PIEGES[pg.t]}).`});corriger();}
+      else erreur({t:"tap",m:`Non, ${fmt(aff[j])} est bien à sa place. Lis les nombres un par un, de gauche à droite.`});}
+  });
+  function corriger(){
+    $("#pj .planches").classList.remove("tap");
+    $("#corr").innerHTML=`<p class="consigne">✏️ Quel nombre faut-il écrire à la place de <s>${fmt(pg.w)}</s> ?</p>`+clavierHTML();brancherClavier();
+    let errQ=0;
+    surTape=s=>{pl[i].className="planche trou actif";pl[i].textContent=s===""?"?":s;};
+    surValider=v=>{const att=B.v[i];
+      if(v===att){pl[i].className="planche ok";pl[i].textContent=fmt(att);dire(att);suite(errT===0&&errQ===0?2:errT+errQ<=2?1:0,un(MSG_OK)+` Le piège : ${PIEGES[pg.t]}.`);}
+      else{errQ++;if(errQ>=2){pl[i].className="planche ok indice";pl[i].textContent=fmt(att);suite(0,`Il fallait écrire <b>${fmt(att)}</b> (piège : ${PIEGES[pg.t]}).`);}
+        else{erreur(conseil(v,att,p,B.v[i-1]));saisie="";pl[i].textContent="?";}}
+    };
+  }
+}
+
+/* Jeu 4 : les bonds du renard */
+function qBonds(){
+  const C=NIV[R.niv],p=un(C.bp);const B=bande(R.niv,p,Math.random()<.5);
+  const k=hasard(C.k[0],Math.min(C.k[1],N-1));const recule=C.recule&&Math.random()<.4;
+  const de=recule?hasard(k,N-1):hasard(0,N-1-k),a=recule?de-k:de+k,tot=k*p;
+  const vis=!!C.vis;
+  const verbe=recule?"recule":"avance";
+  const txt=p===1?`${verbe} de <b>${k}</b>`:`fait <b>${k} bonds de ${p}</b> en ${recule?"reculant":"avançant"}`;
+  P.log[P.i].q=`${fmt(B.v[de])} ${recule?"−":"+"} ${k} bond${k>1?"s":""} de ${p}`;P.log[P.i].rep=fmt(B.v[a]);
+  $("#zone").innerHTML=`<p class="consigne">🦊 Le renard est sur <b>${fmt(B.v[de])}</b>. Il ${txt}.<br>Touche la planche où il arrive.</p>`+
+    (!vis?`<p class="pas-info">Chaque planche vaut ${p} de plus que la précédente.</p>`:"")+
+    pontHTML(B.v.map((v,i)=>vis||i===de?{t:fmt(v)}:{t:"",c:"vide"}),"pj",true)+`<div id="corr"></div><div class="aide" id="aide"></div>`;
+  $("#pj .planches").classList.add(classeChiffres(B.v)||"x");renardSur("pj",de);dire(B.v[de]);
+  const pl=document.querySelectorAll("#pj .planche");let errT=0,fini=false;
+  pl.forEach(b=>b.onclick=()=>{if(fini)return;const j=+b.dataset.i;if(j===de)return;
+    if(j===a){fini=true;$("#pj .planches").classList.remove("tap");renardBonds("pj",de,a,()=>{arcs("pj",de,a,(recule?"−":"+")+p);vis?gagne():nombre();});}
+    else{errT++;b.disabled=true;
+      if(errT>=2){fini=true;$("#pj .planches").classList.remove("tap");renardBonds("pj",de,a,()=>{arcs("pj",de,a,(recule?"−":"+")+p);vis?suite(0,`Le renard arrive sur <b>${fmt(B.v[a])}</b> : ${fmt(B.v[de])} ${recule?"−":"+"} ${fmt(tot)} = ${fmt(B.v[a])}.`,true):nombre();});}
+      else erreur({t:Math.abs(j-a)===1?"un-de-trop":"tap",m:Math.abs(j-a)===1?`Presque ! Compte bien les bonds : ${k}, pas ${Math.abs(j-de)}. Ne compte pas la planche de départ.`:`Compte les bonds un par un, sans compter la planche de départ.`});}
+  });
+  function gagne(){pl[a].className="planche ok";dire(B.v[a]);suite(errT===0?2:1,un(MSG_OK)+` ${fmt(B.v[de])} ${recule?"−":"+"} ${fmt(tot)} = ${fmt(B.v[a])}`,true);}
+  function nombre(){
+    $("#corr").innerHTML=`<p class="consigne">✏️ Sur quel nombre est-il arrivé ?</p>`+clavierHTML();brancherClavier();
+    pl[a].className="planche trou actif";pl[a].textContent="?";let errQ=0;
+    surTape=s=>{pl[a].textContent=s===""?"?":s;};
+    surValider=v=>{const att=B.v[a];
+      if(v===att){pl[a].className="planche ok";pl[a].textContent=fmt(att);dire(att);suite(errT+errQ===0?2:errT+errQ<=2?1:0,un(MSG_OK)+` ${fmt(B.v[de])} ${recule?"−":"+"} ${fmt(tot)} = ${fmt(att)}`,true);}
+      else{errQ++;if(errQ>=2){pl[a].className="planche ok indice";pl[a].textContent=fmt(att);suite(0,`Il arrive sur <b>${fmt(att)}</b> : ${fmt(B.v[de])} ${recule?"−":"+"} ${fmt(tot)} = ${fmt(att)}.`,true);}
+        else{const c=conseil(v,att,p);if(c.t==="autre")c.m=`${k} bonds de ${p}, cela fait ${fmt(tot)}. ${fmt(B.v[de])} ${recule?"−":"+"} ${fmt(tot)} = ?`;erreur(c);saisie="";pl[a].textContent="?";}}
+    };
+  }
+}
+
+/* ---------- fin ---------- */
+function fin(){
+  const p=P.score/P.max,et=p>=.9?"⭐⭐⭐":p>=.7?"⭐⭐":p>=.4?"⭐":"💪";
+  montrer("#fin");
+  $("#fin").innerHTML=`<h2>Fin de la partie !</h2><div class="etoiles">${et}</div>
+    <p style="font-size:1.3rem">${P.score} / ${P.max} points</p>
+    <p>${p>=.9?"Le renard a traversé tous les ponts grâce à toi !":p>=.7?"Presque tous les ponts sont réparés !":"Les ponts sont difficiles… rejoue pour aider le renard !"}</p>
+    <div class="actions"><button class="btn gros" id="b-bilan">📄 Bilan de la partie</button><button class="btn" id="b-fiche2">📄 Fiche d'exercices</button></div>
+    <div class="actions"><button class="btn gros" id="b-rejouer">↻ Rejouer</button><button class="btn" id="b-menu">Changer les réglages</button></div>`;
+  $("#b-bilan").onclick=ouvrirBilan;$("#b-fiche2").onclick=ouvrirFiche;
+  $("#b-rejouer").onclick=()=>$("#b-jouer").onclick();
+  $("#b-menu").onclick=()=>montrer("#reglages");
+  const nv=R.classe.toUpperCase()+" "+NIV[R.niv].nom;
+  try{TDC.note({s:P.score,n:P.max,g:p>=.8,niv:"Pont "+nv,d:`${P.score} / ${P.max} points (bandes numériques : ${nv})`});}catch(e){}
+}
+
+/* ---------- rituel collectif (à projeter) ---------- */
+let RIT;
+$("#b-rituel").onclick=()=>{RIT={i:0};montrer("#rituel");ritAff();};
+function ritAff(){
+  const C=NIV[R.niv],p=un(C.pas),B=bande(R.niv,p,Math.random()<.75),type=RIT.i%2?"intrus":"trous";
+  RIT.B=B;RIT.type=type;$("#r-compte").textContent="Pont n° "+(RIT.i+1);$("#r-montrer").disabled=false;
+  if(type==="trous"){
+    let pos=B.x>=0?[B.x]:[];const deb=p===1?1:2;while(pos.length<Math.min(2,C.trous)){const j=hasard(deb,N-1);if(!pos.includes(j))pos.push(j);}
+    RIT.pos=pos;$("#r-consigne").innerHTML="🧩 Quels nombres manquent sur le pont ?";
+    $("#r-zone").innerHTML=pontHTML(B.v.map((v,i)=>pos.includes(i)?{t:"?",c:"trou"}:{t:fmt(v)}),"pr");
+  }else{
+    const i=B.x>=1&&B.x<=N-2?B.x:hasard(2,N-2),pg=piege(B.v[i],p),aff=B.v.slice();aff[i]=pg.w;RIT.pos=[i];RIT.pg=pg;
+    $("#r-consigne").innerHTML="🪤 Une planche est piégée. Laquelle ? Quel nombre faut-il écrire ?";
+    $("#r-zone").innerHTML=pontHTML(aff.map(v=>({t:fmt(v)})),"pr");
+  }
+  $("#pr .planches").classList.add(classeChiffres(B.v)||"x");renardSur("pr",0);
+}
+$("#r-montrer").onclick=()=>{const pl=document.querySelectorAll("#pr .planche");
+  RIT.pos.forEach(i=>{pl[i].className="planche ok";pl[i].textContent=fmt(RIT.B.v[i]);});
+  if(RIT.type==="intrus")$("#r-consigne").innerHTML+=`<br><small>Le piège : ${PIEGES[RIT.pg.t]} (${fmt(RIT.pg.w)} au lieu de ${fmt(RIT.B.v[RIT.pos[0]])}).</small>`;
+  $("#r-montrer").disabled=true;dire(RIT.B.v[RIT.pos[0]]);renardBonds("pr",0,N-1);};
+$("#r-suivant").onclick=()=>{RIT.i++;ritAff();};
+$("#r-quitter").onclick=()=>montrer("#reglages");
+
+/* ---------- Document écrit : fiche d'exercices et bilan de partie ---------- */
+const TB=(cells)=>`<table><tr>${cells.map(c=>`<td style="min-width:52px;height:30px;text-align:center;font-size:16px">${c}</td>`).join("")}</tr></table>`;
+function ouvrirFiche(){
+  const C=NIV[R.niv],nv=R.classe.toUpperCase()+" — "+C.nom;
+  const e1=[0,1,2,3].map(()=>{const p=un(C.pas),B=bande(R.niv,p,true);let pos=[B.x];const deb=p===1?1:2;while(pos.length<Math.min(3,C.trous+1)){const j=hasard(deb,N-1);if(!pos.includes(j))pos.push(j);}return {B,pos};});
+  const e2=[0,1,2,3,4].map(()=>{const p=un(C.pas),B=bande(R.niv,p,Math.random()<.7);let c=B.x>=0?Math.max(1,Math.min(N-2,B.x-(Math.random()<.5?1:0))):hasard(1,N-2);return {X:B.v[c],p};});
+  const e3=[0,1,2].map(()=>{const p=un(C.pas),B=bande(R.niv,p,true),i=B.x>=1&&B.x<=N-2?B.x:hasard(2,N-2),pg=piege(B.v[i],p),aff=B.v.slice();aff[i]=pg.w;return {aff,v:B.v[i],w:pg.w};});
+  const e4=[0,1,2,3].map(()=>{const p=un(C.bp),k=hasard(C.k[0],Math.min(C.k[1],5)),B=bande(R.niv,p,false),re=C.recule&&Math.random()<.4,de=re?hasard(k,N-1):hasard(0,N-1-k);return {d:B.v[de],k,p,re,a:B.v[re?de-k:de+k],B,de};});
+  DocEcrit.ouvrir({titre:"Fiche d'exercices",jeu:"Le pont des nombres",nom:"Fiche pont des nombres",html:()=>`
+  <p>Bandes numériques : ${nv}</p>
+  <h2>1. Complète les bandes numériques.</h2>${e1.map(e=>TB(e.B.v.map((v,i)=>e.pos.includes(i)?"":fmt(v)))).join("")}
+  <h2>2. Écris le nombre juste avant et le nombre juste après.</h2>${e2.map(e=>`<p>…………… ← <b>${fmt(e.X)}</b> → ……………${e.p>1?` <i>(de ${e.p} en ${e.p})</i>`:""}</p>`).join("")}
+  <h2>3. Une planche est piégée : entoure-la et écris le bon nombre dessous.</h2>${e3.map(e=>TB(e.aff.map(fmt))).join("")}
+  <h2>4. Les bonds du renard : où arrive-t-il ?</h2>${e4.map((e,i)=>`<p>${String.fromCharCode(97+i)}) Le renard est sur ${fmt(e.d)}. Il ${e.re?"recule":"avance"} de ${e.k} bond${e.k>1?"s":""} de ${e.p}. Il arrive sur ……………</p>`).join("")}
+  <div class="saut"><h2>Corrigé</h2>
+  <p><b>1.</b></p>${e1.map(e=>TB(e.B.v.map((v,i)=>e.pos.includes(i)?`<b>${fmt(v)}</b>`:fmt(v)))).join("")}
+  <p><b>2.</b> ${e2.map(e=>`${fmt(e.X-e.p)} ← ${fmt(e.X)} → ${fmt(e.X+e.p)}`).join(" ; ")}</p>
+  <p><b>3.</b> ${e3.map(e=>`${fmt(e.w)} → ${fmt(e.v)}`).join(" ; ")}</p>
+  <p><b>4.</b> ${e4.map((e,i)=>`${String.fromCharCode(97+i)}) ${fmt(e.d)} ${e.re?"−":"+"} ${fmt(e.k*e.p)} = ${fmt(e.a)}`).join(" ; ")}</p></div>`});
+}
+function ouvrirBilan(){
+  const J=P.log.filter(q=>q&&q.res!==undefined),T={trous:"Planches cassées",voisins:"Voisins",intrus:"Planche piégée",bonds:"Bonds du renard"};
+  const nv=R.classe.toUpperCase()+" — "+NIV[R.niv].nom;
+  const r2=J.filter(q=>q.res===2).length,r1=J.filter(q=>q.res===1).length,r0=J.filter(q=>q.res===0).length;
+  const par=Object.keys(T).map(t=>{const l=J.filter(q=>q.t===t);return l.length?`<tr><td>${T[t]}</td><td>${l.filter(q=>q.res===2).length} / ${l.length}</td></tr>`:"";}).join("");
+  const ps=J.filter(q=>q.passage),obs=[];
+  if(ps.length)obs.push(`Passages de dizaine, de centaine ou de millier : ${ps.filter(q=>q.res===2).length} réussis du premier coup sur ${ps.length}.`);
+  const ty=J.flatMap(q=>q.types||[]),cpt=t=>ty.filter(x=>x===t).length;
+  if(cpt("inversion"))obs.push(`Chiffres inversés dans les réponses : ${cpt("inversion")} fois.`);
+  if(cpt("passage"))obs.push(`Changement de dizaine (ou de centaine) non fait : ${cpt("passage")} fois.`);
+  if(cpt("un-de-trop"))obs.push(`Réponse à un bond près : ${cpt("un-de-trop")} fois.`);
+  DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"Le pont des nombres",nom:"Bilan pont des nombres",html:()=>`
+  <p>Bandes numériques : ${nv} — ${J.length} questions</p>
+  <h2>Résultats</h2><p><b>${P.score} points sur ${J.length*2}</b> — réussi du premier coup : ${r2} ; avec une aide : ${r1} ; non réussi : ${r0}.</p>
+  <table><tr><th>Jeu</th><th>Réussi du premier coup</th></tr>${par}</table>
+  <h2>Observations</h2><p>${obs.length?obs.join("<br>"):"Aucune erreur particulière relevée."}</p>
+  <h2>Détail des questions</h2><table><tr><th>Jeu</th><th>Bande / question</th><th>Réponse attendue</th><th>Résultat</th><th>Aide reçue</th></tr>
+  ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${q.q}</td><td>${q.rep}</td><td>${q.res===2?"✔ du premier coup":q.res===1?"✔ avec une aide":"✘"}</td><td>${q.err.join(" ")||"—"}</td></tr>`).join("")}</table>
+  <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
+}
+$("#b-fiche").onclick=ouvrirFiche;
+</script>
+</body>
+</html>
