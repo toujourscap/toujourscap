@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les lunettes du savant</title><link rel="canonical" href="https://toujourscap.com/post/les-lunettes-du-savant/"><meta name="description" content="Un jeu de métacognition pour distinguer ce qu&#x27;on fait (la tâche) de ce qu&#x27;on apprend : trier « je fais / j&#x27;apprends », mettre ses lunettes pour voir le…">
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+:root{
+  --bg:#FBF7F0; --bg-2:#E8E4F6; --ink:#2A2840; --muted:#615E78; --accent:#5B4BA8; --accent-d:#3D3080;
+  --faire:#E8835A; --faire-d:#B95A35; --app:#2C8A73; --app-d:#1B5E4E; --gold:#F5B935; --ok:#2FA463; --ko:#D2463C; --line:#E2DACB;
+  --f-display:"Grandstander","Comic Sans MS",system-ui,sans-serif;
+  --f-read:"Andika","Verdana",system-ui,sans-serif;
+}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(180deg,var(--bg-2),var(--bg) 65%);color:var(--ink);font-family:var(--f-read);display:flex;flex-direction:column;overflow:hidden}
+body.decor{background:var(--bg) url("/images/lunettes-du-savant/decor.jpg") center/cover no-repeat}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit}
+
+.barre{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:rgba(255,255,255,.95);border-bottom:3px solid var(--line)}
+.barre h1{font-family:var(--f-display);font-weight:800;font-size:clamp(18px,1.7vw,26px);color:var(--accent);margin-right:auto;white-space:nowrap}
+.modes{display:flex;flex-wrap:wrap;border:2px solid var(--accent);border-radius:14px;overflow:hidden}
+.modes button{border:0;background:#fff;color:var(--accent);padding:8px 9px;font-family:var(--f-display);font-weight:800;font-size:clamp(13px,1.1vw,17px);cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.btn{font-family:var(--f-display);font-weight:800;font-size:clamp(15px,1.3vw,20px);border:0;border-radius:14px;padding:10px 18px;cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--accent-d)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-d)}
+.btn.clair{background:#fff;color:var(--accent);border:2px solid var(--accent);box-shadow:0 4px 0 #D8D2F0}
+.btn.petit{font-size:15px;padding:7px 10px}
+.btn.gros{font-size:clamp(20px,2vw,30px);padding:14px 30px;border-radius:18px}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn:focus-visible,.choix:focus-visible,.boite:focus-visible{outline:5px solid var(--gold);outline-offset:4px}
+
+.score{font-family:var(--f-display);font-weight:800;font-size:clamp(16px,1.5vw,22px);color:var(--accent-d);background:#fff;border-radius:12px;padding:6px 12px;border:2px solid var(--line)}
+
+main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:12px 16px 18px;gap:14px}
+.consigne{text-align:center;font-family:var(--f-display);font-weight:800;font-size:clamp(20px,2.4vw,36px);background:rgba(255,255,255,.88);border-radius:16px;padding:6px 16px}
+.consigne span{color:var(--faire)}
+.consigne em{font-style:normal;color:var(--app)}
+.carte{position:relative;background:#fff;border-radius:20px;padding:clamp(16px,2.5vw,34px) clamp(20px,3vw,48px);text-align:center;font-family:var(--f-display);font-weight:800;
+  font-size:clamp(24px,3.4vw,52px);line-height:1.2;box-shadow:0 4px 0 rgba(42,40,64,.15),0 10px 24px rgba(42,40,64,.15);max-width:min(92vw,900px);border:4px solid var(--line)}
+.carte small{display:block;font-family:var(--f-read);font-weight:400;font-size:clamp(14px,1.3vw,19px);color:var(--muted);margin-bottom:6px}
+.carte.faire{border-color:var(--faire)} .carte.app{border-color:var(--app)}
+.lire{position:absolute;top:-14px;right:-14px;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);background:#fff;cursor:pointer;font-size:20px;box-shadow:0 3px 0 #D8D2F0}
+.apparait{animation:apparait .4s}
+@keyframes apparait{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.tremble{animation:tremble .4s}
+@keyframes tremble{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+/* Manche 1 */
+.boites{display:flex;gap:clamp(12px,3vw,40px);flex-wrap:wrap;justify-content:center;width:100%}
+.boite{flex:1 1 260px;max-width:440px;border:0;border-radius:22px;padding:clamp(14px,2vw,26px);cursor:pointer;color:#fff;font-family:var(--f-display);font-weight:800;font-size:clamp(22px,2.6vw,40px);display:flex;flex-direction:column;align-items:center;gap:4px}
+.boite .ico{font-size:clamp(40px,5vw,78px);line-height:1}
+.boite small{font-family:var(--f-read);font-weight:400;font-size:clamp(14px,1.2vw,18px);opacity:.95}
+.boite.faire{background:var(--faire);box-shadow:0 6px 0 var(--faire-d)} .boite.app{background:var(--app);box-shadow:0 6px 0 var(--app-d)}
+.boite:active{transform:translateY(3px)}
+.boite .compte{font-size:clamp(14px,1.2vw,18px);background:rgba(255,255,255,.25);border-radius:10px;padding:2px 10px}
+
+/* Retour */
+.retour{max-width:min(92vw,820px);text-align:center;font-size:clamp(17px,1.7vw,26px);background:#fff;border-radius:16px;padding:10px 18px;border:3px solid var(--line)}
+.retour.ok{border-color:var(--ok)} .retour.ko{border-color:var(--ko)}
+.retour b{font-family:var(--f-display)}
+.actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* Manche 2 : lunettes */
+.duo{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px);flex-wrap:wrap;width:100%}
+.lunettes{font-size:clamp(46px,6vw,96px);line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
+.lunettes img{height:clamp(50px,6vw,100px);display:block}
+.choix-liste{display:flex;flex-direction:column;gap:12px;width:min(92vw,720px)}
+.choix-liste.deux{display:grid;grid-template-columns:1fr 1fr;width:min(94vw,1000px)}
+@media (max-width:700px){.choix-liste.deux{grid-template-columns:1fr}}
+.choix{border:3px solid var(--app);background:#fff;border-radius:16px;padding:12px 18px;font-family:var(--f-display);font-weight:800;font-size:clamp(19px,2.1vw,32px);cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px;box-shadow:0 4px 0 #CFE3DC}
+.choix::before{content:"🧠";font-size:.9em}
+.choix.bon{background:var(--ok);border-color:var(--ok);color:#fff}
+.choix.mauvais{background:#FBE3E1;border-color:var(--ko);opacity:.7}
+.choix.coche{background:#DFF2EC}
+.choix.sit::before{content:"⬜"} .choix.sit.coche::before{content:"✅"}
+.choix.sit.rate::before{content:"❗"} .choix.sit.faux::before{content:"❌"}
+.choix.sit.rate{border-color:var(--gold);background:#FFF5D9}
+.choix.sit.faux{border-color:var(--ko);background:#FBE3E1}
+.choix.sit.juste{border-color:var(--ok);background:#DFF2EC}
+.choix[disabled]{cursor:default}
+
+/* Manche 4 : carte du jour */
+.etape{font-family:var(--f-display);font-weight:800;color:var(--accent);font-size:clamp(16px,1.4vw,22px)}
+.grille-choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;width:min(94vw,1000px)}
+.grille-choix .choix{font-size:clamp(16px,1.6vw,22px)}
+.grille-choix .choix.tache::before{content:"🖐️"}
+.grille-choix .choix.lieu::before{content:"🌍"}
+.libre{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.libre input{font:inherit;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;width:min(80vw,420px)}
+.ticket{background:#fff;border:4px dashed var(--accent);border-radius:22px;padding:clamp(16px,2.5vw,30px);max-width:min(92vw,760px);font-size:clamp(18px,1.9vw,28px);line-height:1.5}
+.ticket h2{font-family:var(--f-display);color:var(--accent);font-size:clamp(22px,2.4vw,36px);margin-bottom:8px;text-align:center}
+.ticket p{margin:6px 0}
+.ticket b{font-family:var(--f-display)}
+.ticket .f{color:var(--faire-d)} .ticket .a{color:var(--app-d)} .ticket .l{color:var(--accent-d)}
+
+/* Fin de manche */
+.fin{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;background:rgba(255,255,255,.92);border-radius:22px;padding:22px 28px}
+.fin h2{font-family:var(--f-display);font-size:clamp(26px,3vw,44px);color:var(--accent)}
+.fin p{font-size:clamp(18px,1.8vw,26px)}
+.savant{height:clamp(110px,24vh,230px)}
+
+/* Mes cartes (enseignant) */
+.voile{position:fixed;inset:0;background:rgba(30,28,50,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;z-index:50}
+.voile .boite-v{background:#fff;border-radius:16px;max-width:820px;width:100%;padding:18px 22px;font-size:16px;line-height:1.45}
+.voile h2{font-family:var(--f-display);color:var(--accent);margin-bottom:6px}
+.voile textarea{width:100%;height:46vh;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--line);border-radius:10px;padding:10px}
+.voile .msg{color:var(--ko);min-height:1.4em}
+
+.confettis{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confettis i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:tombe 2.2s linear forwards}
+@keyframes tombe{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media (max-width:760px){.barre h1{width:100%}.barre{gap:6px;padding:6px 8px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="tour-de-controle.js"></script>
+<script src="voix.js"></script>
+<script src="document-ecrit.js"></script>
+</head>
+<body>
+<header class="barre">
+  <h1>👓 Les lunettes du savant</h1>
+  <div class="modes" role="group" aria-label="Manche">
+    <button type="button" data-m="1" aria-pressed="true">1. Faire ou apprendre ?</button>
+    <button type="button" data-m="2" aria-pressed="false">2. Mets tes lunettes</button>
+    <button type="button" data-m="3" aria-pressed="false">3. Ça servira où ?</button>
+    <button type="button" data-m="4" aria-pressed="false">4. Ma carte du jour</button>
+  </div>
+  <span class="score" id="score" aria-live="polite"></span>
+  <button class="btn clair petit" type="button" id="auto" aria-pressed="true" title="Lire les cartes à voix haute" aria-label="Voix">🔊</button>
+  <button class="btn clair petit" type="button" id="cartes" title="Mes cartes : les adapter aux activités de la classe" aria-label="Mes cartes">✏️</button>
+  <button class="btn clair petit" type="button" id="fiche" title="Fiche d'exercices et bilan" aria-label="Fiche">📄</button>
+  <button class="btn petit" type="button" id="ecran">⛶</button>
+</header>
+<main id="main" aria-live="polite"></main>
+
+<div class="voile" id="voile" hidden role="dialog" aria-modal="true" aria-labelledby="vTitre">
+  <div class="boite-v">
+    <h2 id="vTitre">✏️ Mes cartes</h2>
+    <p>Une ligne par carte&nbsp;: <b>ce qu'on fait | ce qu'on apprend</b>. Écrivez les activités de votre classe (au moins 4 lignes). Elles servent aux manches 1, 2 et 4. Elles restent seulement sur cet appareil.</p>
+    <textarea id="vTexte" spellcheck="true"></textarea>
+    <p class="msg" id="vMsg"></p>
+    <div class="actions"><button class="btn" type="button" id="vOk">Enregistrer</button><button class="btn clair" type="button" id="vDefaut">Cartes du site</button><button class="btn clair" type="button" id="vFermer">Fermer</button></div>
+  </div>
+</div>
+<div class="confettis" id="confettis"></div>
+
+<script>
+(function () {
+  var IMG = "/images/lunettes-du-savant/";
+  var $ = function (id) { return document.getElementById(id); };
+  var main = $("main");
+
+  /* ---------- Données ---------- */
+  // Ce qu'on fait (la tâche) | ce qu'on apprend (l'objet d'apprentissage)
+  const PAIRES_SITE = [
+    "Colorier des mots en bleu | Repérer les noms",
+    "Entourer tous les « ou » | Reconnaître le son [ou]",
+    "Faire des paquets de 10 bûchettes | Comprendre les dizaines",
+    "Recopier une phrase du tableau | Écrire sans faire d'erreurs",
+    "Relier des images à des mots | Lire des mots",
+    "Coller des images dans l'ordre | Raconter une histoire dans l'ordre",
+    "Découper et coller des syllabes | Fabriquer des mots avec des syllabes",
+    "Tracer des boucles sur l'ardoise | Bien former les lettres",
+    "Lancer les dés et avancer son pion | Compter et ajouter",
+    "Ranger des étiquettes du plus petit au plus grand | Comparer des nombres",
+    "Mesurer sa table avec une règle | Mesurer une longueur",
+    "Souligner le verbe en rouge | Trouver le verbe dans une phrase",
+    "Réciter la poésie devant la classe | Mémoriser un texte",
+    "Jouer au marchand avec des pièces | Compter de l'argent",
+    // Exemples tirés du dossier Éduscol « Enseigner plus explicitement » et des travaux sur les malentendus scolaires
+    "Écouter l'histoire de la sorcière qui range les mots | Reconnaître les noms",
+    "Répondre aux questions sur un texte | Comprendre une histoire",
+    "Trier des mots en deux colonnes | Classer selon une règle",
+    "Écrire un article pour le journal de l'école | Écrire pour être compris",
+    "Faire la dictée en groupe | Expliquer pourquoi on écrit comme ça",
+    "Relire un mot difficile lettre par lettre | Déchiffrer un mot nouveau",
+    "Plier une feuille en parts égales | Comprendre la moitié et le quart",
+    "Apprendre sa leçon à la maison | Savoir comment on retient",
+    "Dessiner le chemin de la maison à l'école | Se repérer sur un plan",
+    "Mettre un verre d'eau au congélateur | Comprendre que l'eau peut geler",
+    "Dessiner le circuit avec la pile et l'ampoule | Faire un schéma pour comprendre"
+  ];
+  // Pièges de la manche 1 : on croit que c'est apprendre, mais c'est faire
+  const PIEGES = [
+    {t: "Finir ma fiche", e: "Finir, c'est faire. Ce qui compte, c'est ce qu'on a appris en la faisant&nbsp;!"},
+    {t: "Avoir tout colorié", e: "Colorier, c'est faire. Qu'est-ce que le coloriage t'a appris&nbsp;?"},
+    {t: "Aller plus vite que le voisin", e: "Aller vite, c'est faire. Apprendre, ce n'est pas une course&nbsp;!"},
+    {t: "Faire le travail demandé", e: "Faire le travail, c'est faire. La vraie question&nbsp;: qu'est-ce que j'ai appris en le faisant&nbsp;?"},
+    {t: "Avoir de la chance", e: "Réussir, ce n'est pas de la chance&nbsp;: c'est quelque chose qu'on a appris&nbsp;!"},
+    {t: "Être sage pendant l'exercice", e: "Être sage aide à travailler, mais ce n'est pas ce qu'on apprend en lecture ou en maths."},
+    {t: "Faire un joli dessin bien colorié", e: "Un joli dessin, c'est faire. Un schéma sert à comprendre, pas à être beau."}
+  ];
+  // Manche 3 : un savoir, des situations de la vie (v = vrai : on s'en sert)
+  const TRANSFERTS = [
+    {s: "Lire l'heure", o: ["Prendre le bus à l'heure", "Savoir quand commence le dessin animé"], n: ["Faire du vélo", "Caresser un chat"]},
+    {s: "Compter de l'argent", o: ["Acheter du pain", "Savoir combien il y a dans sa tirelire"], n: ["Se brosser les dents", "Chanter une chanson"]},
+    {s: "Lire des mots", o: ["Lire le menu de la cantine", "Lire le nom d'une rue"], n: ["Sauter à la corde", "Dormir"]},
+    {s: "Écrire sans faire d'erreurs", o: ["Écrire une carte d'anniversaire", "Écrire la liste des courses"], n: ["Nager", "Manger une pomme"]},
+    {s: "Mesurer une longueur", o: ["Savoir si un lit rentre dans la chambre", "Construire une cabane"], n: ["Écouter de la musique", "Faire un câlin"]},
+    {s: "Raconter dans l'ordre", o: ["Raconter son week-end", "Expliquer une recette de gâteau"], n: ["Éternuer", "Courir dans la cour"]},
+    {s: "Comparer des nombres", o: ["Savoir qui a gagné au jeu", "Choisir le paquet qui a le plus de bonbons"], n: ["Se laver les mains", "Dessiner un soleil"]},
+    {s: "Classer selon une règle", o: ["Ranger ses jouets par sorte", "Trier le linge par couleur"], n: ["Bâiller", "Sentir une fleur"]},
+    {s: "Comprendre une histoire", o: ["Suivre un dessin animé", "Raconter un film à un copain"], n: ["Faire ses lacets", "Boire un verre d'eau"]},
+    {s: "Comprendre la moitié", o: ["Partager un gâteau avec sa sœur", "Partager des billes en deux tas égaux"], n: ["Siffler", "Mettre son manteau"]},
+    {s: "Se repérer sur un plan", o: ["Trouver son chemin dans un parc", "Retrouver une salle dans un musée"], n: ["Chanter sous la douche", "Manger une glace"]}
+  ];
+  const LIEUX = ["À la maison", "Au magasin", "Dans la cour", "En lisant une histoire", "En jouant avec mes copains", "Plus tard dans un métier", "Dans une autre leçon", "En vacances"];
+
+  // Phrases dites par le jeu (lues aussi par le studio voix /admin/studio : garder les mêmes mots)
+  const PHRASES_VOIX = ["Oui !", "Non.", "Non, cherche encore.", "C'est la tâche. En la faisant, on apprend à :", "C'est ce qu'on apprend. Pour l'apprendre, on peut :",
+    "Ce que j'ai fait :", "Qu'est-ce qu'on apprend ?", "J'ai appris à", "À quoi ça servira ailleurs ?",
+    "Je sais", "Où vas-tu t'en servir ?", "Bravo ! Et toi, où t'en serviras-tu encore ?", "Presque ! Et toi, où t'en serviras-tu encore ?",
+    "Aujourd'hui en classe, qu'est-ce que tu as fait ?", "Mets tes lunettes : qu'est-ce que tu as appris ?", "Où est-ce que ça te servira ?",
+    "Aujourd'hui, ce que j'ai fait :", "Ça me servira :",
+    "Pour savoir si on apprend, on se demande : Qu'est-ce qui restera dans ma tête ?",
+    "Derrière chaque activité, il y a quelque chose à apprendre. Avant de commencer, demande-toi : Qu'est-ce que j'apprends en faisant ça ?",
+    "Ce qu'on apprend à l'école sert aussi en dehors de l'école : à la maison, au magasin, avec les copains…"];
+  var CLE = "lunettes-savant-cartes";
+  function lirePaires(lignes) {
+    return lignes.map(function (l) {
+      var p = l.split("|"); if (p.length < 2) return null;
+      var f = p[0].trim(), a = p.slice(1).join("|").trim();
+      return f && a ? {f: f, a: a} : null;
+    }).filter(Boolean);
+  }
+  var PAIRES = lirePaires(PAIRES_SITE), perso = false;
+  try { var sv = localStorage.getItem(CLE); if (sv) { var pp = lirePaires(sv.split("\n")); if (pp.length >= 4) { PAIRES = pp; perso = true; } } } catch (e) {}
+
+  /* ---------- Outils ---------- */
+  function melange(t) { t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+  function plain(s) { return String(s).replace(/&nbsp;/g, " ").replace(/<[^>]+>/g, ""); }
+
+  var voixAuto = true, voix = null;
+  function choisirVoix() { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+    voix = v.find(function (x) { return /fr-FR/i.test(x.lang) && /google|amélie|thomas|denise|julie/i.test(x.name); }) || v.find(function (x) { return /fr-FR/i.test(x.lang); }) || v[0] || null; }
+  if ("speechSynthesis" in window) { choisirVoix(); speechSynthesis.onvoiceschanged = choisirVoix; }
+  function dire(t, sansVoix) {
+    if (!("speechSynthesis" in window) || !t) return;
+    t = plain(t).replace(/\[(\w+)\]/g, "$1");
+    var parler = function () { var u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; if (voix && !sansVoix) u.voice = voix; u.rate = .85;
+      if (!sansVoix) u.onerror = function (e) { if (e.error !== "interrupted" && e.error !== "canceled") dire(t, true); };
+      speechSynthesis.speak(u); };
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(parler, 120); } else parler();
+  }
+  function auto(t) { if (voixAuto) dire(t); }
+  function boutonLire(t) { return '<button class="lire" type="button" aria-label="Écouter" data-dire="' + esc(plain(t)) + '">🔊</button>'; }
+  main.addEventListener("click", function (e) { var b = e.target.closest("[data-dire]"); if (b) { e.stopPropagation(); dire(b.getAttribute("data-dire")); } });
+
+  function score(t) { $("score").textContent = t || ""; $("score").hidden = !t; }
+  function confettis() {
+    var c = $("confettis"), cols = ["#5B4BA8", "#E8835A", "#2C8A73", "#F5B935", "#2FA463"];
+    for (var i = 0; i < 60; i++) { var d = document.createElement("i"); d.style.left = Math.random() * 100 + "vw"; d.style.background = cols[i % 5]; d.style.animationDelay = Math.random() * .8 + "s"; c.appendChild(d); }
+    setTimeout(function () { c.innerHTML = ""; }, 3200);
+  }
+  function lunettes() { return '<div class="lunettes" aria-hidden="true"><img src="' + IMG + 'lunettes.png" alt="" onerror="this.replaceWith(document.createTextNode(\'👓\'))"></div>'; }
+  function savant() { return '<img class="savant" src="' + IMG + 'savant.png" alt="" onerror="this.remove()">'; }
+
+  // Résultats de la partie (pour le bilan)
+  var BILAN = {};
+
+  function finManche(num, titre, s, n, texte, suite) {
+    BILAN[num] = {s: s, n: n};
+    try { TDC.note({s: s, n: n, g: s === n, d: titre + " : " + s + " / " + n}); } catch (e) {}
+    if (s >= n * .7) confettis();
+    main.innerHTML = '<div class="fin apparait">' + savant() + '<h2>' + (s === n ? "Bravo, savant&nbsp;!" : "Bien joué&nbsp;!") + '</h2><p>' + titre + '&nbsp;: <b>' + s + ' / ' + n + '</b></p><p>' + texte + '</p>' +
+      '<div class="actions"><button class="btn clair" type="button" id="encore">↻ Rejouer</button>' + (suite ? '<button class="btn gros" type="button" id="suite">' + suite[0] + ' ▶</button>' : "") + '</div></div>';
+    auto(plain(texte));
+    $("encore").onclick = function () { manche(num); };
+    if (suite) $("suite").onclick = function () { manche(suite[1]); };
+  }
+
+  /* ---------- Manche 1 : faire ou apprendre ---------- */
+  function m1() {
+    var paires = melange(PAIRES).slice(0, 5), pile = [];
+    paires.forEach(function (p) { pile.push({t: p.f, k: "faire", p: p}); pile.push({t: p.a, k: "app", p: p}); });
+    melange(PIEGES).slice(0, 2).forEach(function (x) { pile.push({t: x.t, k: "faire", e: x.e}); });
+    pile = melange(pile);
+    var i = 0, justes = 0, nf = 0, na = 0;
+    function montre() {
+      score(i + 1 + " / " + pile.length + " · " + justes + " ✓");
+      var c = pile[i];
+      main.innerHTML = '<p class="consigne">Est-ce qu\'on le <span>fait</span>, ou est-ce qu\'on l\'<em>apprend</em>&nbsp;?</p>' +
+        '<div class="carte apparait" id="c1">' + boutonLire(c.t) + esc(c.t) + '</div>' +
+        '<div class="boites"><button class="boite faire" type="button" data-k="faire"><span class="ico">🖐️</span>Je fais<small>avec mes mains, mes yeux, mes outils</small><span class="compte">' + nf + '</span></button>' +
+        '<button class="boite app" type="button" data-k="app"><span class="ico">🧠</span>J\'apprends<small>ça reste dans ma tête, je pourrai le refaire ailleurs</small><span class="compte">' + na + '</span></button></div>' +
+        '<div id="r1"></div>';
+      auto(c.t);
+      main.querySelectorAll(".boite").forEach(function (b) { b.onclick = function () { repond(b.getAttribute("data-k")); }; });
+    }
+    function repond(k) {
+      var c = pile[i], ok = k === c.k;
+      main.querySelectorAll(".boite").forEach(function (b) { b.disabled = true; });
+      if (ok) justes++;
+      if (c.k === "faire") nf++; else na++;
+      var expl;
+      if (c.e) expl = c.e;
+      else if (c.k === "faire") expl = "C'est la tâche. En la faisant, on apprend à&nbsp;: <b>" + esc(c.p.a.charAt(0).toLowerCase() + c.p.a.slice(1)) + "</b>.";
+      else expl = "C'est ce qu'on apprend. Pour l'apprendre, on peut&nbsp;: <b>" + esc(c.p.f.charAt(0).toLowerCase() + c.p.f.slice(1)) + "</b>.";
+      if (!ok) $("c1").classList.add("tremble");
+      $("r1").innerHTML = '<p class="retour ' + (ok ? "ok" : "ko") + ' apparait"><b>' + (ok ? "✓ Oui&nbsp;!" : "✗ Non, ") + (ok ? "" : (c.k === "faire" ? "on le fait." : "on l'apprend.")) + '</b> ' + expl + '</p>' +
+        '<div class="actions" style="margin-top:12px"><button class="btn gros" type="button" id="s1">' + (i + 1 < pile.length ? "Suivante ▶" : "Fini ▶") + '</button></div>';
+      auto((ok ? "Oui ! " : "Non. ") + plain(expl));
+      score(i + 1 + " / " + pile.length + " · " + justes + " ✓");
+      $("s1").focus();
+      $("s1").onclick = function () { i++; if (i < pile.length) montre(); else finManche(1, "Faire ou apprendre", justes, pile.length, "Pour savoir si on apprend, on se demande&nbsp;: «&nbsp;Qu'est-ce qui restera dans ma tête&nbsp;?&nbsp;»", ["Mets tes lunettes", 2]); };
+    }
+    montre();
+  }
+
+  /* ---------- Manche 2 : mets tes lunettes ---------- */
+  function m2() {
+    var pile = melange(PAIRES).slice(0, Math.min(8, PAIRES.length)), i = 0, justes = 0;
+    function montre() {
+      score(i + 1 + " / " + pile.length + " · " + justes + " ✓");
+      var p = pile[i], autres = melange(PAIRES.filter(function (q) { return q.a !== p.a; })).slice(0, 2);
+      var opts = melange([p.a].concat(autres.map(function (q) { return q.a; }))), essai = 0;
+      main.innerHTML = '<p class="consigne">Mets tes lunettes&nbsp;: qu\'est-ce qu\'on <em>apprend</em> en faisant ça&nbsp;?</p>' +
+        '<div class="duo"><div class="carte faire apparait">' + boutonLire(p.f) + '<small>🖐️ Ce que j\'ai fait</small>' + esc(p.f) + '</div>' + lunettes() + '</div>' +
+        '<div class="choix-liste">' + opts.map(function (o) { return '<button class="choix" type="button">' + esc(o) + '</button>'; }).join("") + '</div><div id="r2"></div>';
+      auto("Ce que j'ai fait : " + p.f + ". Qu'est-ce qu'on apprend ? " + opts.join(" ? ") + " ?");
+      main.querySelectorAll(".choix").forEach(function (b) {
+        b.onclick = function () {
+          if (b.textContent === p.a) {
+            if (!essai) justes++;
+            b.classList.add("bon");
+            main.querySelectorAll(".choix").forEach(function (x) { x.disabled = true; });
+            main.querySelector(".choix-liste").remove();
+            main.querySelector(".duo").insertAdjacentHTML("beforeend", '<div class="carte app apparait">' + boutonLire("J'ai appris à " + p.a) + '<small>🧠 Ce que j\'ai appris</small>' + esc(p.a) + '</div>');
+            $("r2").innerHTML = '<p class="retour ok apparait">«&nbsp;' + esc(p.f) + '&nbsp;», c\'est ce qu\'on a fait. <b>«&nbsp;J\'ai appris à ' + esc(p.a.charAt(0).toLowerCase() + p.a.slice(1)) + '&nbsp;»</b>, c\'est ce qui reste dans la tête.<br>À quoi ça servira ailleurs&nbsp;? Dites-le à voix haute&nbsp;!</p>' +
+              '<div class="actions" style="margin-top:12px"><button class="btn gros" type="button" id="s2">' + (i + 1 < pile.length ? "Suivante ▶" : "Fini ▶") + '</button></div>';
+            auto("Oui ! J'ai appris à " + p.a + ". À quoi ça servira ailleurs ?");
+            score(i + 1 + " / " + pile.length + " · " + justes + " ✓");
+            $("s2").focus();
+            $("s2").onclick = function () { i++; if (i < pile.length) montre(); else finManche(2, "Mets tes lunettes", justes, pile.length, "Derrière chaque activité, il y a quelque chose à apprendre. Avant de commencer, demande-toi&nbsp;: «&nbsp;Qu'est-ce que j'apprends en faisant ça&nbsp;?&nbsp;»", ["Ça servira où ?", 3]); };
+          } else { essai++; b.classList.add("mauvais"); b.disabled = true; auto("Non, cherche encore."); }
+        };
+      });
+    }
+    montre();
+  }
+
+  /* ---------- Manche 3 : ça servira où ---------- */
+  function m3() {
+    var pile = melange(TRANSFERTS).slice(0, 5), i = 0, justes = 0;
+    function montre() {
+      score(i + 1 + " / " + pile.length + " · " + justes + " ✓");
+      var t = pile[i], sits = melange(t.o.map(function (x) { return {t: x, v: true}; }).concat(t.n.map(function (x) { return {t: x, v: false}; })));
+      main.innerHTML = '<p class="consigne">Où vas-tu t\'en servir&nbsp;? <span>Clique sur toutes les bonnes réponses.</span></p>' +
+        '<div class="carte app apparait">' + boutonLire("Je sais " + t.s) + '<small>🧠 Je sais…</small>' + esc(t.s) + '</div>' +
+        '<div class="choix-liste deux">' + sits.map(function (s, k) { return '<button class="choix sit" type="button" data-k="' + k + '">' + esc(s.t) + '</button>'; }).join("") + '</div>' +
+        '<div class="actions"><button class="btn gros" type="button" id="v3">Vérifier ✓</button></div><div id="r3"></div>';
+      auto("Je sais " + t.s + ". Où vas-tu t'en servir ? " + sits.map(function (s) { return s.t; }).join(". ") + ".");
+      main.querySelectorAll(".choix.sit").forEach(function (b) { b.onclick = function () { b.classList.toggle("coche"); dire(b.textContent); }; });
+      $("v3").onclick = function () {
+        var tout = true;
+        main.querySelectorAll(".choix.sit").forEach(function (b) {
+          var s = sits[+b.getAttribute("data-k")], c = b.classList.contains("coche");
+          b.disabled = true;
+          if (s.v && c) b.classList.add("juste");
+          else if (s.v && !c) { b.classList.add("rate"); tout = false; }
+          else if (!s.v && c) { b.classList.add("faux"); b.classList.remove("coche"); tout = false; }
+        });
+        if (tout) justes++;
+        $("v3").remove();
+        $("r3").innerHTML = '<p class="retour ' + (tout ? "ok" : "ko") + ' apparait"><b>' + (tout ? "✓ Bravo&nbsp;!" : "Presque&nbsp;!") + '</b> ' +
+          (tout ? "" : "Les ❗ sont des moments où on s'en sert aussi. ") + 'Et toi, où t\'en serviras-tu encore&nbsp;?</p>' +
+          '<div class="actions" style="margin-top:12px"><button class="btn gros" type="button" id="s3">' + (i + 1 < pile.length ? "Suivante ▶" : "Fini ▶") + '</button></div>';
+        auto(tout ? "Bravo ! Et toi, où t'en serviras-tu encore ?" : "Presque ! Et toi, où t'en serviras-tu encore ?");
+        score(i + 1 + " / " + pile.length + " · " + justes + " ✓");
+        $("s3").focus();
+        $("s3").onclick = function () { i++; if (i < pile.length) montre(); else finManche(3, "Ça servira où", justes, pile.length, "Ce qu'on apprend à l'école sert aussi en dehors de l'école&nbsp;: à la maison, au magasin, avec les copains…", ["Ma carte du jour", 4]); };
+      };
+    }
+    montre();
+  }
+
+  /* ---------- Manche 4 : ma carte du jour ---------- */
+  var CARTE = null;
+  function m4() {
+    score("");
+    var c = {f: "", a: "", l: ""};
+    function etape1() {
+      main.innerHTML = '<p class="etape">Étape 1 sur 3</p><p class="consigne">Aujourd\'hui en classe, <span>qu\'est-ce que tu as fait</span>&nbsp;?</p>' +
+        '<div class="grille-choix">' + PAIRES.map(function (p) { return '<button class="choix tache" type="button">' + esc(p.f) + '</button>'; }).join("") + '</div>' +
+        '<div class="libre"><input id="l1" maxlength="80" placeholder="Autre chose : écris-le ici"><button class="btn" type="button" id="b1">OK</button></div>';
+      auto("Aujourd'hui en classe, qu'est-ce que tu as fait ?");
+      main.querySelectorAll(".choix").forEach(function (b) { b.onclick = function () { dire(b.textContent); c.f = b.textContent; etape2(); }; });
+      $("b1").onclick = function () { var v = $("l1").value.trim(); if (v) { c.f = v; etape2(); } else $("l1").focus(); };
+    }
+    function etape2() {
+      var p = PAIRES.find(function (q) { return q.f === c.f; });
+      var liste = PAIRES.map(function (q) { return q.a; });
+      if (p) liste = [p.a].concat(melange(liste.filter(function (a) { return a !== p.a; })).slice(0, 3));
+      liste = melange(liste);
+      main.innerHTML = '<p class="etape">Étape 2 sur 3</p><div class="duo"><div class="carte faire">' + boutonLire(c.f) + '<small>🖐️ J\'ai fait</small>' + esc(c.f) + '</div>' + lunettes() + '</div>' +
+        '<p class="consigne">Mets tes lunettes&nbsp;: <em>qu\'est-ce que tu as appris</em>&nbsp;?</p>' +
+        '<div class="grille-choix">' + liste.map(function (a) { return '<button class="choix" type="button">' + esc(a) + '</button>'; }).join("") + '</div>' +
+        '<div class="libre"><input id="l2" maxlength="80" placeholder="J\'ai appris à… (écris-le ici)"><button class="btn" type="button" id="b2">OK</button></div>';
+      auto("Mets tes lunettes : qu'est-ce que tu as appris ?");
+      main.querySelectorAll(".choix").forEach(function (b) { b.onclick = function () { dire(b.textContent); c.a = b.textContent; etape3(); }; });
+      $("b2").onclick = function () { var v = $("l2").value.trim(); if (v) { c.a = v; etape3(); } else $("l2").focus(); };
+    }
+    function etape3() {
+      main.innerHTML = '<p class="etape">Étape 3 sur 3</p><div class="carte app">' + boutonLire("J'ai appris à " + c.a) + '<small>🧠 J\'ai appris à</small>' + esc(c.a) + '</div>' +
+        '<p class="consigne">Où est-ce que <span>ça te servira</span>&nbsp;?</p>' +
+        '<div class="grille-choix">' + LIEUX.map(function (l) { return '<button class="choix lieu" type="button">' + esc(l) + '</button>'; }).join("") + '</div>' +
+        '<div class="libre"><input id="l3" maxlength="80" placeholder="Ailleurs : écris-le ici"><button class="btn" type="button" id="b3">OK</button></div>';
+      auto("Où est-ce que ça te servira ?");
+      main.querySelectorAll(".choix").forEach(function (b) { b.onclick = function () { dire(b.textContent); c.l = b.textContent; carte(); }; });
+      $("b3").onclick = function () { var v = $("l3").value.trim(); if (v) { c.l = v; carte(); } else $("l3").focus(); };
+    }
+    function minus(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+    function carte() {
+      CARTE = c;
+      try { TDC.note({s: 1, n: 1, g: true, d: "Ma carte du jour : j'ai appris à " + minus(c.a)}); } catch (e) {}
+      confettis();
+      main.innerHTML = '<div class="ticket apparait">' + boutonLire("Aujourd'hui, ce que j'ai fait : " + minus(c.f) + ". J'ai appris à " + minus(c.a) + ". Ça me servira : " + minus(c.l) + ".") +
+        '<h2>👓 Ma carte du jour</h2>' +
+        '<p>🖐️ Aujourd\'hui, ce que j\'ai fait&nbsp;: <b class="f">' + esc(minus(c.f)) + '</b>.</p>' +
+        '<p>🧠 J\'ai appris à <b class="a">' + esc(minus(c.a)) + '</b>.</p>' +
+        '<p>🌍 Ça me servira&nbsp;: <b class="l">' + esc(minus(c.l)) + '</b>.</p></div>' +
+        '<div class="actions"><button class="btn" type="button" id="imp">🖨️ Imprimer ma carte</button><button class="btn clair" type="button" id="autre">↻ Une autre carte</button></div>';
+      auto("Aujourd'hui, ce que j'ai fait : " + minus(c.f) + ". J'ai appris à " + minus(c.a) + ". Ça me servira : " + minus(c.l) + ".");
+      $("imp").onclick = function () {
+        DocEcrit.ouvrir({titre: "Ma carte du jour", jeu: "Les lunettes du savant", nom: "Carte du jour", prenom: true, html: function () {
+          return '<p style="font-size:18px;line-height:2">🖐️ Aujourd\'hui, ce que j\'ai fait&nbsp;: <b>' + esc(minus(c.f)) + '</b>.<br>🧠 J\'ai appris à <b>' + esc(minus(c.a)) + '</b>.<br>🌍 Ça me servira&nbsp;: <b>' + esc(minus(c.l)) + '</b>.</p>' +
+            '<p>Pour m\'en souvenir, je dessine ou j\'écris un exemple&nbsp;:</p><div style="border:2px solid #888;height:180px;border-radius:8px"></div>';
+        }});
+      };
+      $("autre").onclick = m4;
+    }
+    etape1();
+  }
+
+  /* ---------- Fiche d'exercices + bilan ---------- */
+  function fiche() {
+    var tri = melange(PAIRES).slice(0, 4), items = melange(tri.map(function (p) { return p.f; }).concat(tri.map(function (p) { return p.a; })).concat([PIEGES[0].t]));
+    var rel = melange(PAIRES.filter(function (p) { return tri.indexOf(p) < 0; })).slice(0, 4); if (rel.length < 4) rel = melange(PAIRES).slice(0, 4);
+    var relD = melange(rel.slice());
+    var tr = melange(TRANSFERTS).slice(0, 2).map(function (t) { return {t: t, s: melange(t.o.concat(t.n))}; });
+    var estFaire = function (x) { return tri.some(function (p) { return p.f === x; }) || x === PIEGES[0].t; };
+    DocEcrit.ouvrir({titre: "Fiche d'exercices", jeu: "Les lunettes du savant", nom: "Fiche lunettes du savant", prenom: true, html: function () {
+      var h = '<h2>1. Je fais ou j\'apprends&nbsp;?</h2><p>Colorie la case en <b>orange</b> si je le <b>fais</b>, en <b>vert</b> si je l\'<b>apprends</b>.</p><table>' +
+        items.map(function (x) { return '<tr><td style="width:380px">' + esc(x) + '</td><td style="width:60px"></td></tr>'; }).join("") + '</table>' +
+        '<h2>2. Mets tes lunettes</h2><p>Relie ce que j\'ai fait à ce que j\'ai appris.</p><table>' +
+        rel.map(function (p, k) { return '<tr><td style="width:300px">🖐️ ' + esc(p.f) + ' &nbsp;•</td><td style="width:80px;border:none"></td><td style="width:300px">• &nbsp;🧠 ' + esc(relD[k].a) + '</td></tr>'; }).join("") + '</table>' +
+        '<h2>3. Ça servira où&nbsp;?</h2>' + tr.map(function (x) { return '<p>Je sais <b>' + esc(minusc(x.t.s)) + '</b>. Entoure quand je m\'en sers&nbsp;:</p><p>' + x.s.map(esc).join(" &nbsp;—&nbsp; ") + '</p>'; }).join("") +
+        '<h2>4. Ma phrase du jour</h2><p>Aujourd\'hui, ce que j\'ai fait&nbsp;: ……………………………………………………………</p><p>J\'ai appris à ……………………………………………………………</p><p>Ça me servira ……………………………………………………………</p>' +
+        '<div class="saut"><h2>Corrigé</h2><p><b>1.</b> Je fais&nbsp;: ' + items.filter(estFaire).map(esc).join(", ") + '. — J\'apprends&nbsp;: ' + items.filter(function (x) { return !estFaire(x); }).map(esc).join(", ") + '.</p>' +
+        '<p><b>2.</b> ' + rel.map(function (p) { return esc(p.f) + ' → ' + esc(p.a); }).join(" ; ") + '.</p>' +
+        '<p><b>3.</b> ' + tr.map(function (x) { return esc(x.t.s) + '&nbsp;: ' + x.t.o.map(esc).join(", "); }).join(" ; ") + '.</p></div>';
+      var noms = {1: "Faire ou apprendre", 2: "Mets tes lunettes", 3: "Ça servira où"}, lignes = Object.keys(noms).filter(function (k) { return BILAN[k]; });
+      h += '<div class="saut"><h2>Bilan de la partie</h2>' + (lignes.length ? '<table><tr><th>Manche</th><th>Réussi</th></tr>' + lignes.map(function (k) { return '<tr><td>' + noms[k] + '</td><td>' + BILAN[k].s + ' / ' + BILAN[k].n + '</td></tr>'; }).join("") + '</table>' : '<p>Aucune manche terminée pour l\'instant.</p>') +
+        (CARTE ? '<p>Ma carte du jour&nbsp;: ce que j\'ai fait&nbsp;: ' + esc(minusc(CARTE.f)) + '&nbsp;; j\'ai appris à ' + esc(minusc(CARTE.a)) + ', ça me servira&nbsp;: ' + esc(minusc(CARTE.l)) + '.</p>' : "") +
+        '<p>Je sais faire la différence entre ce que je fais et ce que j\'apprends&nbsp;: ☐ oui &nbsp; ☐ pas encore</p></div>';
+      return h;
+    }});
+  }
+  function minusc(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+
+  /* ---------- Mes cartes ---------- */
+  $("cartes").onclick = function () {
+    $("vTexte").value = PAIRES.map(function (p) { return p.f + " | " + p.a; }).join("\n");
+    $("vMsg").textContent = perso ? "Ce sont vos cartes." : "Ce sont les cartes du site.";
+    $("vMsg").style.color = "var(--muted)";
+    $("voile").hidden = false; $("vTexte").focus();
+  };
+  $("vFermer").onclick = function () { $("voile").hidden = true; };
+  $("voile").onclick = function (e) { if (e.target === $("voile")) $("voile").hidden = true; };
+  $("vDefaut").onclick = function () { $("vTexte").value = PAIRES_SITE.join("\n"); };
+  $("vOk").onclick = function () {
+    var lignes = $("vTexte").value.split("\n").filter(function (l) { return l.trim(); }), pp = lirePaires(lignes);
+    if (pp.length < 4) { $("vMsg").style.color = "var(--ko)"; $("vMsg").textContent = "Il faut au moins 4 lignes avec le signe | entre les deux parties."; return; }
+    var site = pp.map(function (p) { return p.f + " | " + p.a; }).join("\n") === PAIRES_SITE.join("\n");
+    PAIRES = pp; perso = !site;
+    try { if (site) localStorage.removeItem(CLE); else localStorage.setItem(CLE, pp.map(function (p) { return p.f + " | " + p.a; }).join("\n")); } catch (e) {}
+    $("voile").hidden = true; manche(courante);
+  };
+
+  /* ---------- Navigation ---------- */
+  var courante = 1;
+  function manche(n) {
+    courante = n;
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    document.querySelectorAll(".modes button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") == n ? "true" : "false"); });
+    main.scrollTop = 0;
+    [m1, m2, m3, m4][n - 1]();
+  }
+  document.querySelectorAll(".modes button").forEach(function (b) { b.onclick = function () { manche(+b.getAttribute("data-m")); }; });
+  $("auto").onclick = function () { voixAuto = !voixAuto; this.setAttribute("aria-pressed", voixAuto); this.textContent = voixAuto ? "🔊" : "🔇"; if (!voixAuto && "speechSynthesis" in window) speechSynthesis.cancel(); };
+  $("fiche").onclick = fiche;
+  $("ecran").onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} };
+
+  // Décor (image Canva) s'il existe
+  var d = new Image(); d.onload = function () { document.body.classList.add("decor"); }; d.src = IMG + "decor.jpg";
+
+  // Écran d'accueil
+  score("");
+  main.innerHTML = '<div class="fin apparait">' + savant() + lunettes() + '<h2>Les lunettes du savant</h2>' +
+    '<p>Quand on travaille, on <b style="color:var(--faire-d)">fait</b> des choses&nbsp;: colorier, découper, recopier…<br>Avec les lunettes du savant, on voit ce qu\'on <b style="color:var(--app-d)">apprend</b>&nbsp;!</p>' +
+    '<div class="actions"><button class="btn gros" type="button" id="go">Mettre les lunettes ▶</button></div></div>';
+  $("go").onclick = function () {
+    try { if ("speechSynthesis" in window) { speechSynthesis.resume(); var u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+    manche(1);
+  };
+})();
+</script>
+</body>
+</html>

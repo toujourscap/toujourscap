@@ -183,6 +183,20 @@ const LISTES = [
     return DATA.cats.map((c) => ({ titre:c.nom + " (texte, question, puis chaque réponse)", mots:true,
       items:phrases(DATA.cartes.filter((x) => x.cat === c.id).flatMap((x) => [x.texte, x.q].concat(x.rep))) }));
   }},
+  { id:"lunettes", titre:"Métacognition – Les lunettes du savant", charger: async () => {
+    const pg = "les-lunettes-du-savant", net = (t) => String(t).replace(/&nbsp;/g, " ").replace(/\\[(\\w+)\\]/g, "$1");
+    const PH = await donnees(pg, "PHRASES_VOIX", "];"), PA = await donnees(pg, "PAIRES_SITE", "];"), PI = await donnees(pg, "PIEGES", "];");
+    const TR = await donnees(pg, "TRANSFERTS", "];"), LI = await donnees(pg, "LIEUX", "];");
+    const paires = PA.map((l) => l.split("|").map((x) => net(x.trim())));
+    return [
+      { titre:"Phrases du jeu (dites bien chaque morceau seul : le jeu les assemble)", mots:true, items:phrases(PH) },
+      { titre:"Ce qu'on fait (les tâches)", mots:true, items:phrases(paires.map((p) => p[0]).concat(PI.map((x) => x.t))) },
+      { titre:"Ce qu'on apprend (les savoirs)", mots:true, items:phrases(paires.map((p) => p[1]).concat(TR.map((t) => t.s))) },
+      { titre:"Explications des pièges", mots:true, items:phrases(PI.map((x) => net(x.e))) },
+      { titre:"Ça servira où ? (situations)", mots:true, items:phrases(TR.flatMap((t) => t.o.concat(t.n))) },
+      { titre:"Ma carte du jour (lieux)", mots:true, items:phrases(LI) },
+    ];
+  }},
   { id:"contes", titre:"Compréhension – La bibliothèque des contes", charger: async () => {
     const CONTES = await donnees("la-bibliotheque-des-contes", "CONTES", "\\n];");
     const g = [{ titre:"Lettres des réponses", mots:true, items:phrases(["A","B","C","D","E"]) }];
