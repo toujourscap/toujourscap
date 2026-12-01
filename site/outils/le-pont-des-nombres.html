@@ -56,6 +56,12 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .arc{position:absolute;top:40px;height:26px;border:3px solid var(--orange);border-bottom:none;border-radius:50% 50% 0 0/100% 100% 0 0;z-index:1;pointer-events:none}
 .arc span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#fff;color:var(--orange);font-weight:bold;font-size:.85rem;padding:0 4px;border-radius:6px;white-space:nowrap}
 @media(max-width:600px){.renard{width:44px;height:44px;margin-left:-22px}.arc{top:34px}}
+/* quantités (points et barres de dix) */
+.quantite{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-end;margin:4px auto 10px;padding:10px;background:#fffdf3;border:2px solid var(--jaune);border-radius:14px;max-width:560px}
+.dix{display:grid;grid-template-rows:repeat(10,10px);gap:2px;padding:3px;border:2px solid var(--bleu);border-radius:6px;background:#fff}
+.cinq{display:grid;grid-template-columns:repeat(5,16px);gap:4px}
+.pt{width:16px;height:16px;border-radius:50%;background:var(--rouge)}.dix .pt{width:10px;height:10px;background:var(--bleu)}
+.planche.cible{background:linear-gradient(#ffe9a8,#f4c542);border-color:var(--orange)}
 /* clavier */
 .clavier{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:470px;margin:12px auto 0}
 .clavier button{font-size:1.5rem;padding:10px 0;border-radius:12px;border:2px solid #d0d7de;background:#fff;cursor:pointer;font-family:inherit;color:var(--txt)}
@@ -113,6 +119,7 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
       <button class="btn" data-v="voisins">↔ Les voisins</button>
       <button class="btn" data-v="intrus">🪤 La planche piégée</button>
       <button class="btn" data-v="bonds">🦊 Les bonds du renard</button>
+      <button class="btn" data-v="place">📍 Où est le nombre ?</button>
     </div>
     <p class="note" id="note-mode"></p>
   </div>
@@ -212,7 +219,7 @@ function majNiv(){
   choix("#c-niv","niv",String);
 }
 choix("#c-classe","classe",String);choix("#c-mode","mode",String);choix("#c-nb","nb",Number);choix("#c-voix","voix",v=>v==="1");
-const NOTES={melange:"Les quatre jeux se mélangent.",trous:"Des planches sont cassées : l'élève écrit les nombres qui manquent (souvent au changement de dizaine ou de centaine).",voisins:"L'élève écrit le nombre juste avant et le nombre juste après.",intrus:"Une planche porte un nombre faux (chiffres inversés, dizaine oubliée…) : l'élève la trouve et la corrige.",bonds:"Le renard avance ou recule de plusieurs bonds : l'élève montre la planche d'arrivée (et, à partir du CE1, écrit le nombre)."};
+const NOTES={melange:"Les cinq jeux se mélangent.",trous:"Des planches sont cassées : l'élève écrit les nombres qui manquent (souvent au changement de dizaine ou de centaine).",voisins:"L'élève écrit le nombre juste avant et le nombre juste après.",intrus:"Une planche porte un nombre faux (chiffres inversés, dizaine oubliée…) : l'élève la trouve et la corrige.",place:"Sur un pont sans repère (seule la première planche est écrite), l'élève montre où se trouve la quantité (points et barres de dix au CP) ou le nombre (CE1, CE2).",bonds:"Le renard avance ou recule de plusieurs bonds : l'élève montre la planche d'arrivée (et, à partir du CE1, écrit le nombre)."};
 function majNote(){$("#note-mode").textContent=NOTES[R.mode];}
 majNiv();majNote();
 function dire(t){if(!R.voix||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
@@ -302,7 +309,7 @@ function conseil(rep,att,p,avant){
 /* ---------- partie ---------- */
 let P;
 $("#b-jouer").onclick=()=>{
-  const types=["trous","voisins","intrus","bonds"];
+  const types=["trous","voisins","intrus","bonds","place"];
   let t=[];while(t.length<R.nb)t=t.concat(melanger(types));
   P={i:0,score:0,max:R.nb*2,log:[],types:R.mode==="melange"?t.slice(0,R.nb):Array(R.nb).fill(R.mode)};
   montrer("#jeu");question();
@@ -313,7 +320,7 @@ function question(){
   majBarre();saisie="";surValider=null;surTape=null;
   if(P.i>=P.types.length)return fin();
   const t=P.types[P.i];P.essai=0;P.log[P.i]={t,err:[],passage:false};
-  ({trous:qTrous,voisins:qVoisins,intrus:qIntrus,bonds:qBonds})[t]();
+  ({trous:qTrous,voisins:qVoisins,intrus:qIntrus,bonds:qBonds,place:qPlace})[t]();
 }
 function erreur(c){P.log[P.i].err.push(c.m);P.log[P.i].types=(P.log[P.i].types||[]).concat(c.t);const a=$("#aide");a.className="aide err";a.innerHTML=c.m;}
 function suite(gain,txt,sansTraversee){
@@ -322,7 +329,7 @@ function suite(gain,txt,sansTraversee){
   const a=$("#aide");a.className="aide "+(gain>0?"bravo":"sol");
   a.innerHTML=txt+`<div class="actions"><button class="btn gros" id="b-suite">Suivant ▶</button></div>`;
   $("#b-suite").onclick=()=>{P.i++;question();};
-  if(gain>0&&!sansTraversee){const g=GEN;setTimeout(()=>{if(g===GEN)renardBonds("pj",+($("#pj-r").dataset.i||0),N-1);},250);}
+  if(gain>0&&!sansTraversee){const g=GEN;setTimeout(()=>{if(g===GEN)renardBonds("pj",+($("#pj-r").dataset.i||0),document.querySelectorAll("#pj .planche").length-1);},250);}
 }
 const MSG_OK=["🎉 <b>Bravo !</b>","🎉 <b>Le pont est réparé !</b>","🎉 <b>Bien joué !</b>","🎉 <b>Super, le renard peut passer !</b>"];
 
@@ -454,6 +461,41 @@ function qBonds(){
   }
 }
 
+/* Jeu 5 : où est le nombre ? (pont sans repère : seule la première planche est écrite) */
+const NL=10; // planches du pont sans repère
+function quantiteHTML(v){ // dizaines = barres de dix points, unités = points rangés par 5
+  const d=Math.floor(v/10),u=v%10,pts=n=>Array(n).fill('<span class="pt"></span>').join("");
+  let h=Array(d).fill(`<span class="dix">${pts(10)}</span>`).join("");
+  if(u)h+=`<span class="cinq">${pts(Math.min(u,5))}</span>`+(u>5?`<span class="cinq">${pts(u-5)}</span>`:"");
+  return `<div class="quantite" aria-label="quantité">${h}</div>`;
+}
+function bandePlace(niv,p){
+  const C=NIV[niv];let s;
+  for(let e=0;e<50;e++){s=p*hasard(0,Math.floor((C.max-(NL-1)*p)/p));if(s+(NL-1)*p<=C.max)break;}
+  if(C.c==="cp"&&p===1&&Math.random()<.5)s=Math.max(0,Math.min(s,C.max-(NL-1)))-(Math.max(0,Math.min(s,C.max-(NL-1)))%10); // souvent une dizaine ronde au départ
+  return Array.from({length:NL},(_,i)=>s+i*p);
+}
+function qPlace(){
+  const C=NIV[R.niv],p=C.c==="cp"?un(C.pas.filter(x=>x<=10)):un(C.pas),V=bandePlace(R.niv,p),t=hasard(2,NL-1),X=V[t];
+  const qte=C.c==="cp"&&X<=100&&(p===1||p===10);
+  P.log[P.i].q=`trouver ${fmt(X)} sur ${fmt(V[0])} … (de ${p} en ${p}, sans repère)`;P.log[P.i].rep=`planche n° ${t+1}`;
+  $("#zone").innerHTML=`<p class="consigne">📍 Le renard veut aller sur la planche ${qte?"de cette quantité":`<b>${fmt(X)}</b>`}. Touche-la !</p>`+
+    (qte?quantiteHTML(X):"")+(p>1?`<p class="pas-info">Sur ce pont, on avance de ${p} en ${p}.</p>`:"")+
+    pontHTML(V.map((v,i)=>i===0?{t:fmt(v)}:{t:"",c:"vide"}),"pj",true)+`<div class="aide" id="aide"></div>`;
+  $("#pj .planches").classList.add(classeChiffres(V)||"x");renardSur("pj",0);if(!qte)dire(X);
+  const pl=document.querySelectorAll("#pj .planche");let errT=0,fini=false;
+  const montrerTout=()=>V.forEach((v,i)=>{if(pl[i].classList.contains("vide")){pl[i].className="planche";pl[i].textContent=fmt(v);}});
+  pl.forEach(b=>b.onclick=()=>{if(fini)return;const j=+b.dataset.i;if(j===0)return;
+    if(j===t){fini=true;$("#pj .planches").classList.remove("tap");montrerTout();pl[t].className="planche ok";
+      renardBonds("pj",0,t,()=>{dire(X);suite(errT===0?2:1,un(MSG_OK)+` C'est <b>${fmt(X)}</b>.`,true);});}
+    else{errT++;pl[j].className="planche";pl[j].textContent=fmt(V[j]);b.disabled=true;
+      if(errT>=2){fini=true;$("#pj .planches").classList.remove("tap");montrerTout();pl[t].className="planche ok indice";
+        renardBonds("pj",0,t,()=>suite(0,`${qte?"Cette quantité, c'est":"Le nombre"} <b>${fmt(X)}</b> : il est sur la planche n° ${t+1}.`,true));}
+      else{P.log[P.i].types=(P.log[P.i].types||[]).concat(Math.abs(j-t)===1?"un-de-trop":"place");
+        erreur({t:"place",m:`Ici, c'est ${fmt(V[j])}. ${qte?"Ta quantité est":"Ton nombre est"} ${X>V[j]?"plus grand : va plus loin":"plus petit : reviens en arrière"}. Cette planche t'aide maintenant comme repère.`});}}
+  });
+}
+
 /* ---------- fin ---------- */
 function fin(){
   const p=P.score/P.max,et=p>=.9?"⭐⭐⭐":p>=.7?"⭐⭐":p>=.4?"⭐":"💪";
@@ -474,8 +516,15 @@ function fin(){
 let RIT;
 $("#b-rituel").onclick=()=>{RIT={i:0};montrer("#rituel");ritAff();};
 function ritAff(){
-  const C=NIV[R.niv],p=un(C.pas),B=bande(R.niv,p,Math.random()<.75),type=RIT.i%2?"intrus":"trous";
+  const C=NIV[R.niv],p=un(C.pas),B=bande(R.niv,p,Math.random()<.75),type=["trous","intrus","place"][RIT.i%3];
   RIT.B=B;RIT.type=type;$("#r-compte").textContent="Pont n° "+(RIT.i+1);$("#r-montrer").disabled=false;
+  if(type==="place"){
+    const q=C.c==="cp"?un(C.pas.filter(x=>x<=10)):p,V=bandePlace(R.niv,q),t=hasard(2,NL-1);RIT.B={v:V};RIT.pos=[t];
+    const qte=C.c==="cp"&&(q===1||q===10);
+    $("#r-consigne").innerHTML=`📍 Où se trouve ${qte?"cette quantité":`<b>${fmt(V[t])}</b>`} sur le pont ?`+(qte?quantiteHTML(V[t]):"");
+    $("#r-zone").innerHTML=pontHTML(V.map((v,i)=>i===0?{t:fmt(v)}:{t:"",c:"vide"}),"pr");
+    $("#pr .planches").classList.add(classeChiffres(V)||"x");renardSur("pr",0);return;
+  }
   if(type==="trous"){
     let pos=B.x>=0?[B.x]:[];const deb=p===1?1:2;while(pos.length<Math.min(2,C.trous)){const j=hasard(deb,N-1);if(!pos.includes(j))pos.push(j);}
     RIT.pos=pos;$("#r-consigne").innerHTML="🧩 Quels nombres manquent sur le pont ?";
@@ -488,9 +537,10 @@ function ritAff(){
   $("#pr .planches").classList.add(classeChiffres(B.v)||"x");renardSur("pr",0);
 }
 $("#r-montrer").onclick=()=>{const pl=document.querySelectorAll("#pr .planche");
+  if(RIT.type==="place")RIT.B.v.forEach((v,i)=>{pl[i].className="planche";pl[i].textContent=fmt(v);});
   RIT.pos.forEach(i=>{pl[i].className="planche ok";pl[i].textContent=fmt(RIT.B.v[i]);});
   if(RIT.type==="intrus")$("#r-consigne").innerHTML+=`<br><small>Le piège : ${PIEGES[RIT.pg.t]} (${fmt(RIT.pg.w)} au lieu de ${fmt(RIT.B.v[RIT.pos[0]])}).</small>`;
-  $("#r-montrer").disabled=true;dire(RIT.B.v[RIT.pos[0]]);renardBonds("pr",0,N-1);};
+  $("#r-montrer").disabled=true;dire(RIT.B.v[RIT.pos[0]]);renardBonds("pr",0,RIT.type==="place"?RIT.pos[0]:N-1);};
 $("#r-suivant").onclick=()=>{RIT.i++;ritAff();};
 $("#r-quitter").onclick=()=>montrer("#reglages");
 
@@ -502,20 +552,23 @@ function ouvrirFiche(){
   const e2=[0,1,2,3,4].map(()=>{const p=un(C.pas),B=bande(R.niv,p,Math.random()<.7);let c=B.x>=0?Math.max(1,Math.min(N-2,B.x-(Math.random()<.5?1:0))):hasard(1,N-2);return {X:B.v[c],p};});
   const e3=[0,1,2].map(()=>{const p=un(C.pas),B=bande(R.niv,p,true),i=B.x>=1&&B.x<=N-2?B.x:hasard(2,N-2),pg=piege(B.v[i],p),aff=B.v.slice();aff[i]=pg.w;return {aff,v:B.v[i],w:pg.w};});
   const e4=[0,1,2,3].map(()=>{const p=un(C.bp),k=hasard(C.k[0],Math.min(C.k[1],5)),B=bande(R.niv,p,false),re=C.recule&&Math.random()<.4,de=re?hasard(k,N-1):hasard(0,N-1-k);return {d:B.v[de],k,p,re,a:B.v[re?de-k:de+k],B,de};});
+  const e5=[0,1,2].map(()=>{const p=C.c==="cp"?un(C.pas.filter(x=>x<=10)):un(C.pas),V=bandePlace(R.niv,p),t=hasard(2,NL-1);return {V,t,p};});
   DocEcrit.ouvrir({titre:"Fiche d'exercices",jeu:"Le pont des nombres",nom:"Fiche pont des nombres",html:()=>`
   <p>Bandes numériques : ${nv}</p>
   <h2>1. Complète les bandes numériques.</h2>${e1.map(e=>TB(e.B.v.map((v,i)=>e.pos.includes(i)?"":fmt(v)))).join("")}
   <h2>2. Écris le nombre juste avant et le nombre juste après.</h2>${e2.map(e=>`<p>…………… ← <b>${fmt(e.X)}</b> → ……………${e.p>1?` <i>(de ${e.p} en ${e.p})</i>`:""}</p>`).join("")}
   <h2>3. Une planche est piégée : entoure-la et écris le bon nombre dessous.</h2>${e3.map(e=>TB(e.aff.map(fmt))).join("")}
   <h2>4. Les bonds du renard : où arrive-t-il ?</h2>${e4.map((e,i)=>`<p>${String.fromCharCode(97+i)}) Le renard est sur ${fmt(e.d)}. Il ${e.re?"recule":"avance"} de ${e.k} bond${e.k>1?"s":""} de ${e.p}. Il arrive sur ……………</p>`).join("")}
+  <h2>5. Colorie la case où se trouve le nombre.</h2>${e5.map(e=>`<p>Colorie <b>${fmt(e.V[e.t])}</b>${e.p>1?` <i>(de ${e.p} en ${e.p})</i>`:""} :</p>`+TB(e.V.map((v,i)=>i===0?fmt(v):""))).join("")}
   <div class="saut"><h2>Corrigé</h2>
   <p><b>1.</b></p>${e1.map(e=>TB(e.B.v.map((v,i)=>e.pos.includes(i)?`<b>${fmt(v)}</b>`:fmt(v)))).join("")}
   <p><b>2.</b> ${e2.map(e=>`${fmt(e.X-e.p)} ← ${fmt(e.X)} → ${fmt(e.X+e.p)}`).join(" ; ")}</p>
   <p><b>3.</b> ${e3.map(e=>`${fmt(e.w)} → ${fmt(e.v)}`).join(" ; ")}</p>
-  <p><b>4.</b> ${e4.map((e,i)=>`${String.fromCharCode(97+i)}) ${fmt(e.d)} ${e.re?"−":"+"} ${fmt(e.k*e.p)} = ${fmt(e.a)}`).join(" ; ")}</p></div>`});
+  <p><b>4.</b> ${e4.map((e,i)=>`${String.fromCharCode(97+i)}) ${fmt(e.d)} ${e.re?"−":"+"} ${fmt(e.k*e.p)} = ${fmt(e.a)}`).join(" ; ")}</p>
+  <p><b>5.</b></p>${e5.map(e=>TB(e.V.map((v,i)=>i===e.t?`<b>${fmt(v)}</b>`:i===0?fmt(v):""))).join("")}</div>`});
 }
 function ouvrirBilan(){
-  const J=P.log.filter(q=>q&&q.res!==undefined),T={trous:"Planches cassées",voisins:"Voisins",intrus:"Planche piégée",bonds:"Bonds du renard"};
+  const J=P.log.filter(q=>q&&q.res!==undefined),T={trous:"Planches cassées",voisins:"Voisins",intrus:"Planche piégée",bonds:"Bonds du renard",place:"Où est le nombre"};
   const nv=R.classe.toUpperCase()+" — "+NIV[R.niv].nom;
   const r2=J.filter(q=>q.res===2).length,r1=J.filter(q=>q.res===1).length,r0=J.filter(q=>q.res===0).length;
   const par=Object.keys(T).map(t=>{const l=J.filter(q=>q.t===t);return l.length?`<tr><td>${T[t]}</td><td>${l.filter(q=>q.res===2).length} / ${l.length}</td></tr>`:"";}).join("");
@@ -524,6 +577,7 @@ function ouvrirBilan(){
   const ty=J.flatMap(q=>q.types||[]),cpt=t=>ty.filter(x=>x===t).length;
   if(cpt("inversion"))obs.push(`Chiffres inversés dans les réponses : ${cpt("inversion")} fois.`);
   if(cpt("passage"))obs.push(`Changement de dizaine (ou de centaine) non fait : ${cpt("passage")} fois.`);
+  const pl5=J.filter(q=>q.t==="place");if(pl5.length)obs.push(`Placer un nombre sur une bande sans repère : ${pl5.filter(q=>q.res===2).length} réussis du premier coup sur ${pl5.length}.`);
   if(cpt("un-de-trop"))obs.push(`Réponse à un bond près : ${cpt("un-de-trop")} fois.`);
   DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"Le pont des nombres",nom:"Bilan pont des nombres",html:()=>`
   <p>Bandes numériques : ${nv} — ${J.length} questions</p>
