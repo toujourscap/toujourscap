@@ -232,6 +232,11 @@ body.fond.fond-lac-brume::before { filter: brightness(.78); }
    le texte reste en colonne lisible au centre */
 body main > article.wrap.narrow:has(.embed-large) { max-width: 1240px; }
 article:has(.embed-large) .embed-large { width: auto; left: 0; transform: none; }
+/* Pages d'article : tous les cadres (article, commentaires, « À lire aussi ») ont la même largeur */
+body main > section.wrap.related { max-width: 760px; }
+body main:has(> article .embed-large) > section.wrap.comments,
+body main:has(> article .embed-large) > section.wrap.related { max-width: 1240px; }
+main:has(> article .embed-large) > .comments > * { max-width: 680px; margin-left: auto; margin-right: auto; }
 article:has(.embed-large) > :not(.prose),
 article:has(.embed-large) .prose > :not(.embed):not(script):not(style) { max-width: 680px; margin-left: auto; margin-right: auto; }
 
