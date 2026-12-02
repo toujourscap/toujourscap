@@ -62,7 +62,41 @@
   <h1>Les calebasses de Kouss</h1>
   <p class="meta">20 octobre 2026 · <span class="chip">Langage oral</span></p>
   
-  <div class="prose"><p>Un conte traditionnel du Sénégal à raconter en cercle conteur, en GS ou en CP. Sa structure est en miroir : deux personnages reçoivent les mêmes consignes ; l&#x27;un obéit et est récompensé, l&#x27;autre désobéit et est puni. Durée de narration : 4 à 5 minutes.</p><h2>Le conte</h2><p>Leuk le Lièvre et Bouki l&#x27;Hyène sont chacun mariés : Leuk à une épouse douce et joyeuse, Bouki à une épouse acariâtre qui ne cesse de réclamer de beaux bijoux. Un jour, en chemin, Leuk rencontre un petit génie, le Kouss, qui lui propose de l&#x27;aider, à une seule condition : suivre ses instructions à la lettre, sans jamais poser de question ni se retourner.</p><p>Leuk obéit exactement, pas à pas, malgré sa curiosité. Au bout du chemin, le Kouss lui offre une calebasse remplie des plus beaux bijoux qui soient. Bouki, jaloux en apprenant la nouvelle, se précipite à son tour vers le Kouss et réclame le même traitement.</p><p>Mais Bouki, impatient, désobéit à chaque consigne : il se retourne, il proteste, il veut aller plus vite. Le Kouss lui remet tout de même une calebasse, mais à peine ouverte, ce ne sont pas des bijoux qui en sortent : c&#x27;est un bâton qui se met à le frapper sans s&#x27;arrêter ! Depuis ce jour, dit-on, l&#x27;Hyène garde une démarche de travers.</p><h2>Conseils pour le cercle</h2><ul><li>Racontez les deux parcours en miroir, avec la même formule pour chaque consigne du Kouss (« Marche, et ne te retourne surtout pas ! »), d&#x27;abord pour Leuk, puis à l&#x27;identique pour Bouki : les enfants perçoivent d&#x27;eux-mêmes que tout se joue sur l&#x27;obéissance.</li><li>Bon point de départ pour une discussion après le conte : pourquoi Leuk a-t-il été récompensé et pas Bouki ? Une manière simple d&#x27;aborder la patience et l&#x27;écoute des consignes.</li></ul><p>Pour aller plus loin : « Les Contes d&#x27;Amadou Koumba » de Birago Diop (1947).</p></div>
+  <div class="prose"><p>Un conte traditionnel du Sénégal à raconter en cercle conteur, en GS ou en CP. Sa structure est en miroir : deux personnages reçoivent les mêmes consignes ; l&#x27;un obéit et est récompensé, l&#x27;autre désobéit et est puni. Durée de narration : 4 à 5 minutes.</p><h2>Le conte</h2><style>.conte-ici { background: #fff4d6; border-radius: 6px; box-shadow: 0 0 0 6px #fff4d6; }</style>
+<p class="btn-wrap conte-ecoute"><button type="button" class="btn" id="conte-ecoute">🔊 Écouter le conte</button></p>
+<script>
+(function () {
+  var b = document.getElementById("conte-ecoute"), en = false, i = 0, prets = null;
+  var ps = [];
+  function fin() { en = false; b.textContent = "🔊 Écouter le conte"; ps.forEach(function (p) { p.classList.remove("conte-ici"); }); try { speechSynthesis.cancel(); } catch (e) {} }
+  function dire() {
+    if (!en) return;
+    ps.forEach(function (p) { p.classList.remove("conte-ici"); });
+    if (i >= ps.length) return fin();
+    var p = ps[i++]; p.classList.add("conte-ici");
+    var u = new SpeechSynthesisUtterance(p.getAttribute("data-lire")); u.lang = "fr-FR"; u.rate = 0.9;
+    u.onend = function () { setTimeout(dire, 500); };
+    speechSynthesis.speak(u);
+  }
+  // voix.js n'est chargé qu'au premier clic : aucune requête pour les visiteurs qui n'écoutent pas.
+  function charger(ok) {
+    if (prets) return prets.then(ok);
+    prets = new Promise(function (r) {
+      var s = document.createElement("script"); s.src = "/outils/voix.js"; s.onerror = r;
+      s.onload = function () { var t = 0, k = setInterval(function () { if ((window.VoixSite && window.VoixSite.manifeste) || ++t > 20) { clearInterval(k); r(); } }, 100); };
+      document.head.appendChild(s);
+    });
+    prets.then(ok);
+  }
+  if (!("speechSynthesis" in window)) { b.parentNode.remove(); return; }
+  b.onclick = function () {
+    if (en) return fin();
+    ps = [].slice.call(document.querySelectorAll(".conte-lu"));  // le texte est placé après le bouton
+    en = true; i = 0; b.textContent = "⏹ Arrêter";
+    charger(dire);
+  };
+})();
+</script><p class="conte-lu" data-lire="Leuk le Lièvre et Bouki l&#x27;Hyène sont chacun mariés : Leuk à une épouse douce et joyeuse, Bouki à une épouse acariâtre qui ne cesse de réclamer de beaux bijoux. Un jour, en chemin, Leuk rencontre un petit génie, le Kouss, qui lui propose de l&#x27;aider, à une seule condition : suivre ses instructions à la lettre, sans jamais poser de question ni se retourner.">Leuk le Lièvre et Bouki l&#x27;Hyène sont chacun mariés : Leuk à une épouse douce et joyeuse, Bouki à une épouse acariâtre qui ne cesse de réclamer de beaux bijoux. Un jour, en chemin, Leuk rencontre un petit génie, le Kouss, qui lui propose de l&#x27;aider, à une seule condition : suivre ses instructions à la lettre, sans jamais poser de question ni se retourner.</p><p class="conte-lu" data-lire="Leuk obéit exactement, pas à pas, malgré sa curiosité. Au bout du chemin, le Kouss lui offre une calebasse remplie des plus beaux bijoux qui soient. Bouki, jaloux en apprenant la nouvelle, se précipite à son tour vers le Kouss et réclame le même traitement.">Leuk obéit exactement, pas à pas, malgré sa curiosité. Au bout du chemin, le Kouss lui offre une calebasse remplie des plus beaux bijoux qui soient. Bouki, jaloux en apprenant la nouvelle, se précipite à son tour vers le Kouss et réclame le même traitement.</p><p class="conte-lu" data-lire="Mais Bouki, impatient, désobéit à chaque consigne : il se retourne, il proteste, il veut aller plus vite. Le Kouss lui remet tout de même une calebasse, mais à peine ouverte, ce ne sont pas des bijoux qui en sortent : c&#x27;est un bâton qui se met à le frapper sans s&#x27;arrêter ! Depuis ce jour, dit-on, l&#x27;Hyène garde une démarche de travers.">Mais Bouki, impatient, désobéit à chaque consigne : il se retourne, il proteste, il veut aller plus vite. Le Kouss lui remet tout de même une calebasse, mais à peine ouverte, ce ne sont pas des bijoux qui en sortent : c&#x27;est un bâton qui se met à le frapper sans s&#x27;arrêter ! Depuis ce jour, dit-on, l&#x27;Hyène garde une démarche de travers.</p><h2>Conseils pour le cercle</h2><ul><li>Racontez les deux parcours en miroir, avec la même formule pour chaque consigne du Kouss (« Marche, et ne te retourne surtout pas ! »), d&#x27;abord pour Leuk, puis à l&#x27;identique pour Bouki : les enfants perçoivent d&#x27;eux-mêmes que tout se joue sur l&#x27;obéissance.</li><li>Bon point de départ pour une discussion après le conte : pourquoi Leuk a-t-il été récompensé et pas Bouki ? Une manière simple d&#x27;aborder la patience et l&#x27;écoute des consignes.</li></ul><p>Pour aller plus loin : « Les Contes d&#x27;Amadou Koumba » de Birago Diop (1947).</p></div>
 </article>
 <section class="wrap narrow comments" id="commentaires" data-page="les-calebasses-de-kouss" hidden>
   <h2>Vos commentaires</h2>

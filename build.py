@@ -212,6 +212,69 @@ def text_node(n):
     return out
 
 
+# ---------- Contes du cercle conteur lus à voix haute (voix enregistrée dans /admin/studio) ----------
+# Les paragraphes des parties « Le conte… » et « La formule… » reçoivent data-lire (texte dit) ;
+# le studio lit /outils/contes-voix.json, la page joue les enregistrements avec voix.js.
+CONTES_VOIX = []
+
+
+def texte_brut(n):
+    return "".join(c.get("textData", {}).get("text", "") if c.get("type") == "TEXT" else texte_brut(c) for c in n.get("nodes", []))
+
+
+def a_lire(n, ctx):
+    if not ctx.get("lire") or ctx.get("dans_li"):
+        return ""
+    t = re.sub(r"\s+", " ", texte_brut(n)).strip()
+    if ctx["lire"] == "etapes":  # « Abandonnée — Pendant la cueillette… » : on ne dit pas le titre de l'étape
+        m = re.match(r"^([^«—]{1,60}) — (.+)$", t)
+        t = m.group(2) if m else t
+    if not t:
+        return ""
+    ctx.setdefault("lus", []).append(t)
+    if ctx["lire"] == "formule":  # seule la formule elle-même (studio), pas l'explication qui suit ; pas dans le bouton Écouter
+        ctx["lire"] = None
+        return f' data-lire="{esc(t)}"'
+    return f' class="conte-lu" data-lire="{esc(t)}"'
+
+
+LECTEUR_CONTE = """<style>.conte-ici { background: #fff4d6; border-radius: 6px; box-shadow: 0 0 0 6px #fff4d6; }</style>
+<p class="btn-wrap conte-ecoute"><button type="button" class="btn" id="conte-ecoute">🔊 Écouter le conte</button></p>
+<script>
+(function () {
+  var b = document.getElementById("conte-ecoute"), en = false, i = 0, prets = null;
+  var ps = [];
+  function fin() { en = false; b.textContent = "🔊 Écouter le conte"; ps.forEach(function (p) { p.classList.remove("conte-ici"); }); try { speechSynthesis.cancel(); } catch (e) {} }
+  function dire() {
+    if (!en) return;
+    ps.forEach(function (p) { p.classList.remove("conte-ici"); });
+    if (i >= ps.length) return fin();
+    var p = ps[i++]; p.classList.add("conte-ici");
+    var u = new SpeechSynthesisUtterance(p.getAttribute("data-lire")); u.lang = "fr-FR"; u.rate = 0.9;
+    u.onend = function () { setTimeout(dire, 500); };
+    speechSynthesis.speak(u);
+  }
+  // voix.js n'est chargé qu'au premier clic : aucune requête pour les visiteurs qui n'écoutent pas.
+  function charger(ok) {
+    if (prets) return prets.then(ok);
+    prets = new Promise(function (r) {
+      var s = document.createElement("script"); s.src = "/outils/voix.js"; s.onerror = r;
+      s.onload = function () { var t = 0, k = setInterval(function () { if ((window.VoixSite && window.VoixSite.manifeste) || ++t > 20) { clearInterval(k); r(); } }, 100); };
+      document.head.appendChild(s);
+    });
+    prets.then(ok);
+  }
+  if (!("speechSynthesis" in window)) { b.parentNode.remove(); return; }
+  b.onclick = function () {
+    if (en) return fin();
+    ps = [].slice.call(document.querySelectorAll(".conte-lu"));  // le texte est placé après le bouton
+    en = true; i = 0; b.textContent = "⏹ Arrêter";
+    charger(dire);
+  };
+})();
+</script>"""
+
+
 def children(n, ctx):
     return "".join(render(c, ctx) for c in n.get("nodes", []))
 
@@ -222,7 +285,7 @@ def render(n, ctx):
         return text_node(n)
     if t == "PARAGRAPH":
         inner = children(n, ctx)
-        return f"<p>{inner}</p>" if inner.strip() else ""
+        return f"<p{a_lire(n, ctx)}>{inner}</p>" if inner.strip() else ""
     if t == "HEADING":
         lvl = max(2, min(4, n.get("headingData", {}).get("level", 2)))
         return f"<h{lvl}>{children(n, ctx)}</h{lvl}>"
@@ -233,9 +296,11 @@ def render(n, ctx):
     if t == "BULLETED_LIST":
         return f"<ul>{children(n, ctx)}</ul>"
     if t == "LIST_ITEM":
+        ctx["dans_li"] = True
         inner = children(n, ctx)
+        ctx["dans_li"] = False
         inner = re.sub(r"^<p>(.*)</p>$", r"\1", inner, flags=re.S) if inner.count("<p>") == 1 else inner
-        return f"<li>{inner}</li>"
+        return f"<li{a_lire(n, ctx)}>{inner}</li>"
     if t == "DIVIDER":
         return "<hr>"
     if t == "IMAGE":
@@ -978,7 +1043,24 @@ def main():
     # Articles
     for i, p in enumerate(posts):
         ctx = {"slug": p["slug"], "excerpt": p["excerpt"], "title": p["title"]}
-        content = "".join(render(n, ctx) for n in p["nodes"])
+        if p["cat"] == "cercle-conteur":
+            parts = []
+            for n in p["nodes"]:
+                if n.get("type") == "HEADING":
+                    h = texte_brut(n).strip()
+                    ctx["lire"] = "formule" if h.startswith("La formule") else ("etapes" if re.match(r"Le conte en \d", h) else "texte") if h.startswith("Le conte") else None
+                    parts.append(render(n, ctx))
+                    if ctx["lire"] and ctx["lire"] != "formule" and not ctx.get("lecteur"):
+                        ctx["lecteur"] = True
+                        parts.append(LECTEUR_CONTE)
+                else:
+                    parts.append(render(n, ctx))
+            ctx["lire"] = None
+            content = "".join(parts)
+            if ctx.get("lus"):
+                CONTES_VOIX.append({"slug": p["slug"], "titre": p["title"], "textes": ctx["lus"]})
+        else:
+            content = "".join(render(n, ctx) for n in p["nodes"])
         # Date de mise à jour : dernier changement du jeu ou du texte de l'article (historique git)
         fics = [f"assets/{COPIES.get(os.path.basename(t), os.path.basename(t))}" for t in ctx.get("tools", []) if t.startswith("/outils/")]
         fics += [f"assets/articles/{n['file']}" for n in p["nodes"] if n.get("type") == "RAW_HTML"]
@@ -1384,6 +1466,8 @@ def main():
         titre = html.unescape(re.sub(r"<[^>]+>", "", h1.group(1))).strip() if h1 else d
         for j in re.findall(r'<iframe[^>]+src="/outils/([a-z0-9-]+)', txt):
             jeux.setdefault(j, {"titre": titre, "article": f"/post/{d}/"})
+    with open(os.path.join(OUT, "outils", "contes-voix.json"), "w") as f:  # liste du studio (contes du cercle conteur)
+        json.dump(CONTES_VOIX, f, ensure_ascii=False)
     with open(os.path.join(OUT, "jeux.json"), "w") as f:
         json.dump(jeux, f, ensure_ascii=False)
     print(f"OK : {len(posts)} articles, {len(SITEMAP)} pages dans le sitemap")

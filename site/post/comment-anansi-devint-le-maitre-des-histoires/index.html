@@ -62,7 +62,41 @@
   <h1>Comment Anansi devint le maître des histoires</h1>
   <p class="meta">20 octobre 2026 · <span class="chip">Langage oral</span></p>
   
-  <div class="prose"><p>Un conte traditionnel du peuple ashanti (Ghana) à raconter en cercle conteur, en GS ou en CP. Sa structure est une accumulation d&#x27;épreuves : chaque défi suit la même mécanique, avec une ruse renouvelée. Durée de narration : 5 à 6 minutes.</p><h2>Le conte</h2><p>Il y a très longtemps, toutes les histoires du monde appartenaient à Nyamé, le dieu du ciel. La petite araignée Anansi, qui rêvait de les posséder, vint les lui demander. Nyamé, amusé par tant d&#x27;audace, accepta, mais à un prix immense : Anansi devrait lui apporter Onini le python, Mbroro les frelons et Osebo le léopard, trois créatures que personne n&#x27;avait jamais réussi à capturer.</p><p>Pour les frelons, Anansi perça un trou dans une calebasse, arrosa leur nid et leur proposa de s&#x27;abriter de la pluie à l&#x27;intérieur : dès qu&#x27;ils furent tous entrés, il boucha le trou. Pour le python, il le mit au défi de se mesurer à une branche de palmier, puis, pendant qu&#x27;Onini s&#x27;étirait de tout son long, il l&#x27;attacha solidement à la branche. Pour le léopard, il creusa un grand trou sur son chemin ; quand Osebo y tomba, Anansi fit mine de le secourir avec sa toile, et c&#x27;est empêtré dans les fils gluants que le léopard fut livré à Nyamé.</p><p>Nyamé, stupéfait qu&#x27;une si petite araignée ait réussi là où tous les grands animaux avaient échoué, tint parole : il lui donna toutes les histoires du monde. Depuis ce jour, dit-on, les contes s&#x27;appellent « Anansesem », les histoires de l&#x27;araignée.</p><h2>Conseils pour le cercle</h2><ul><li>Gardez une formule d&#x27;introduction identique pour chaque épreuve (« Anansi réfléchit, sourit dans sa barbe… et voici ce qu&#x27;il inventa ! ») : les enfants savent qu&#x27;une nouvelle ruse arrive, sans en connaître le contenu.</li><li>Le conte fonctionne très bien avec des marionnettes à doigts (une petite araignée, un serpent, un léopard) pour que les enfants miment chaque piège juste après l&#x27;avoir entendu.</li></ul><p>Pour aller plus loin : « Anansi l&#x27;Araignée » de Gerald McDermott.</p></div>
+  <div class="prose"><p>Un conte traditionnel du peuple ashanti (Ghana) à raconter en cercle conteur, en GS ou en CP. Sa structure est une accumulation d&#x27;épreuves : chaque défi suit la même mécanique, avec une ruse renouvelée. Durée de narration : 5 à 6 minutes.</p><h2>Le conte</h2><style>.conte-ici { background: #fff4d6; border-radius: 6px; box-shadow: 0 0 0 6px #fff4d6; }</style>
+<p class="btn-wrap conte-ecoute"><button type="button" class="btn" id="conte-ecoute">🔊 Écouter le conte</button></p>
+<script>
+(function () {
+  var b = document.getElementById("conte-ecoute"), en = false, i = 0, prets = null;
+  var ps = [];
+  function fin() { en = false; b.textContent = "🔊 Écouter le conte"; ps.forEach(function (p) { p.classList.remove("conte-ici"); }); try { speechSynthesis.cancel(); } catch (e) {} }
+  function dire() {
+    if (!en) return;
+    ps.forEach(function (p) { p.classList.remove("conte-ici"); });
+    if (i >= ps.length) return fin();
+    var p = ps[i++]; p.classList.add("conte-ici");
+    var u = new SpeechSynthesisUtterance(p.getAttribute("data-lire")); u.lang = "fr-FR"; u.rate = 0.9;
+    u.onend = function () { setTimeout(dire, 500); };
+    speechSynthesis.speak(u);
+  }
+  // voix.js n'est chargé qu'au premier clic : aucune requête pour les visiteurs qui n'écoutent pas.
+  function charger(ok) {
+    if (prets) return prets.then(ok);
+    prets = new Promise(function (r) {
+      var s = document.createElement("script"); s.src = "/outils/voix.js"; s.onerror = r;
+      s.onload = function () { var t = 0, k = setInterval(function () { if ((window.VoixSite && window.VoixSite.manifeste) || ++t > 20) { clearInterval(k); r(); } }, 100); };
+      document.head.appendChild(s);
+    });
+    prets.then(ok);
+  }
+  if (!("speechSynthesis" in window)) { b.parentNode.remove(); return; }
+  b.onclick = function () {
+    if (en) return fin();
+    ps = [].slice.call(document.querySelectorAll(".conte-lu"));  // le texte est placé après le bouton
+    en = true; i = 0; b.textContent = "⏹ Arrêter";
+    charger(dire);
+  };
+})();
+</script><p class="conte-lu" data-lire="Il y a très longtemps, toutes les histoires du monde appartenaient à Nyamé, le dieu du ciel. La petite araignée Anansi, qui rêvait de les posséder, vint les lui demander. Nyamé, amusé par tant d&#x27;audace, accepta, mais à un prix immense : Anansi devrait lui apporter Onini le python, Mbroro les frelons et Osebo le léopard, trois créatures que personne n&#x27;avait jamais réussi à capturer.">Il y a très longtemps, toutes les histoires du monde appartenaient à Nyamé, le dieu du ciel. La petite araignée Anansi, qui rêvait de les posséder, vint les lui demander. Nyamé, amusé par tant d&#x27;audace, accepta, mais à un prix immense : Anansi devrait lui apporter Onini le python, Mbroro les frelons et Osebo le léopard, trois créatures que personne n&#x27;avait jamais réussi à capturer.</p><p class="conte-lu" data-lire="Pour les frelons, Anansi perça un trou dans une calebasse, arrosa leur nid et leur proposa de s&#x27;abriter de la pluie à l&#x27;intérieur : dès qu&#x27;ils furent tous entrés, il boucha le trou. Pour le python, il le mit au défi de se mesurer à une branche de palmier, puis, pendant qu&#x27;Onini s&#x27;étirait de tout son long, il l&#x27;attacha solidement à la branche. Pour le léopard, il creusa un grand trou sur son chemin ; quand Osebo y tomba, Anansi fit mine de le secourir avec sa toile, et c&#x27;est empêtré dans les fils gluants que le léopard fut livré à Nyamé.">Pour les frelons, Anansi perça un trou dans une calebasse, arrosa leur nid et leur proposa de s&#x27;abriter de la pluie à l&#x27;intérieur : dès qu&#x27;ils furent tous entrés, il boucha le trou. Pour le python, il le mit au défi de se mesurer à une branche de palmier, puis, pendant qu&#x27;Onini s&#x27;étirait de tout son long, il l&#x27;attacha solidement à la branche. Pour le léopard, il creusa un grand trou sur son chemin ; quand Osebo y tomba, Anansi fit mine de le secourir avec sa toile, et c&#x27;est empêtré dans les fils gluants que le léopard fut livré à Nyamé.</p><p class="conte-lu" data-lire="Nyamé, stupéfait qu&#x27;une si petite araignée ait réussi là où tous les grands animaux avaient échoué, tint parole : il lui donna toutes les histoires du monde. Depuis ce jour, dit-on, les contes s&#x27;appellent « Anansesem », les histoires de l&#x27;araignée.">Nyamé, stupéfait qu&#x27;une si petite araignée ait réussi là où tous les grands animaux avaient échoué, tint parole : il lui donna toutes les histoires du monde. Depuis ce jour, dit-on, les contes s&#x27;appellent « Anansesem », les histoires de l&#x27;araignée.</p><h2>Conseils pour le cercle</h2><ul><li>Gardez une formule d&#x27;introduction identique pour chaque épreuve (« Anansi réfléchit, sourit dans sa barbe… et voici ce qu&#x27;il inventa ! ») : les enfants savent qu&#x27;une nouvelle ruse arrive, sans en connaître le contenu.</li><li>Le conte fonctionne très bien avec des marionnettes à doigts (une petite araignée, un serpent, un léopard) pour que les enfants miment chaque piège juste après l&#x27;avoir entendu.</li></ul><p>Pour aller plus loin : « Anansi l&#x27;Araignée » de Gerald McDermott.</p></div>
 </article>
 <section class="wrap narrow comments" id="commentaires" data-page="comment-anansi-devint-le-maitre-des-histoires" hidden>
   <h2>Vos commentaires</h2>

@@ -62,7 +62,41 @@
   <h1>La petite poule et le grain de mil</h1>
   <p class="meta">20 octobre 2026 · <span class="chip">Langage oral</span></p>
   
-  <div class="prose"><p>Un conte de randonnée à raconter en cercle conteur, en GS ou en CP. C&#x27;est une adaptation sahélienne de « La petite poule rousse » : le blé devient du mil, le moulin devient le mortier et le pilon, le pain devient des galettes cuites sur le feu. Les amis paresseux sont la chèvre, le singe et la pintade.</p><h2>La formule à dire en chœur</h2><blockquote><p>« Qui veut m&#x27;aider ? » — « Pas moi ! » dit la chèvre. « Pas moi ! » dit le singe. « Pas moi ! » dit la pintade. — « Eh bien, je le ferai toute seule ! »</p></blockquote><p>La formule revient à chaque étape : c&#x27;est elle qui permet aux enfants d&#x27;entrer dans le récit et de le reprendre avec vous.</p><h2>Le conte en 9 images</h2><ol><li>Le grain de mil — Au village, la petite poule gratte la terre devant sa case et trouve un grain de mil.</li><li>Qui veut m&#x27;aider à semer ? — La chèvre, le singe et la pintade se reposent sous le baobab.</li><li>Elle le sème toute seule — « Eh bien, je le sèmerai toute seule ! » La pluie arrive et arrose la graine.</li><li>Le mil pousse — Le soleil chauffe, le mil pousse, pousse… plus haut que la petite poule !</li><li>Qui veut m&#x27;aider à couper le mil ? — Les trois amis refusent encore. La petite poule coupe les épis toute seule.</li><li>Qui veut m&#x27;aider à piler le mil ? — Pan, pan, pan ! Elle pile les grains dans le mortier pour faire la farine.</li><li>Qui veut m&#x27;aider à faire les galettes ? — Elle allume le feu entre les trois pierres et fait cuire les galettes de mil.</li><li>Qui veut m&#x27;aider à manger les galettes ? — Ça sent si bon que tout le monde accourt !</li><li>Avec mes poussins ! — « Vous n&#x27;avez pas voulu m&#x27;aider : je les mangerai avec mes poussins ! » Et c&#x27;est ce qu&#x27;elle fait.</li></ol><h2>Conseils pour le cercle</h2><ul><li>Trois groupes, trois voix : chaque groupe d&#x27;enfants joue un animal. La chèvre bêle « Pas moi ! », le singe le crie en sautillant, la pintade le caquette.</li><li>Un geste par étape : semer (jeter les grains), couper (faucher), piler (le pilon qui monte et descend), retourner les galettes sur le feu.</li><li>Le rythme du pilon : pendant le pilage, tapez le rythme sur les genoux avec les enfants : « Pan, pan, je pile le mil ! »</li></ul></div>
+  <div class="prose"><p>Un conte de randonnée à raconter en cercle conteur, en GS ou en CP. C&#x27;est une adaptation sahélienne de « La petite poule rousse » : le blé devient du mil, le moulin devient le mortier et le pilon, le pain devient des galettes cuites sur le feu. Les amis paresseux sont la chèvre, le singe et la pintade.</p><h2>La formule à dire en chœur</h2><blockquote><p data-lire="« Qui veut m&#x27;aider ? » — « Pas moi ! » dit la chèvre. « Pas moi ! » dit le singe. « Pas moi ! » dit la pintade. — « Eh bien, je le ferai toute seule ! »">« Qui veut m&#x27;aider ? » — « Pas moi ! » dit la chèvre. « Pas moi ! » dit le singe. « Pas moi ! » dit la pintade. — « Eh bien, je le ferai toute seule ! »</p></blockquote><p>La formule revient à chaque étape : c&#x27;est elle qui permet aux enfants d&#x27;entrer dans le récit et de le reprendre avec vous.</p><h2>Le conte en 9 images</h2><style>.conte-ici { background: #fff4d6; border-radius: 6px; box-shadow: 0 0 0 6px #fff4d6; }</style>
+<p class="btn-wrap conte-ecoute"><button type="button" class="btn" id="conte-ecoute">🔊 Écouter le conte</button></p>
+<script>
+(function () {
+  var b = document.getElementById("conte-ecoute"), en = false, i = 0, prets = null;
+  var ps = [];
+  function fin() { en = false; b.textContent = "🔊 Écouter le conte"; ps.forEach(function (p) { p.classList.remove("conte-ici"); }); try { speechSynthesis.cancel(); } catch (e) {} }
+  function dire() {
+    if (!en) return;
+    ps.forEach(function (p) { p.classList.remove("conte-ici"); });
+    if (i >= ps.length) return fin();
+    var p = ps[i++]; p.classList.add("conte-ici");
+    var u = new SpeechSynthesisUtterance(p.getAttribute("data-lire")); u.lang = "fr-FR"; u.rate = 0.9;
+    u.onend = function () { setTimeout(dire, 500); };
+    speechSynthesis.speak(u);
+  }
+  // voix.js n'est chargé qu'au premier clic : aucune requête pour les visiteurs qui n'écoutent pas.
+  function charger(ok) {
+    if (prets) return prets.then(ok);
+    prets = new Promise(function (r) {
+      var s = document.createElement("script"); s.src = "/outils/voix.js"; s.onerror = r;
+      s.onload = function () { var t = 0, k = setInterval(function () { if ((window.VoixSite && window.VoixSite.manifeste) || ++t > 20) { clearInterval(k); r(); } }, 100); };
+      document.head.appendChild(s);
+    });
+    prets.then(ok);
+  }
+  if (!("speechSynthesis" in window)) { b.parentNode.remove(); return; }
+  b.onclick = function () {
+    if (en) return fin();
+    ps = [].slice.call(document.querySelectorAll(".conte-lu"));  // le texte est placé après le bouton
+    en = true; i = 0; b.textContent = "⏹ Arrêter";
+    charger(dire);
+  };
+})();
+</script><ol><li class="conte-lu" data-lire="Au village, la petite poule gratte la terre devant sa case et trouve un grain de mil.">Le grain de mil — Au village, la petite poule gratte la terre devant sa case et trouve un grain de mil.</li><li class="conte-lu" data-lire="La chèvre, le singe et la pintade se reposent sous le baobab.">Qui veut m&#x27;aider à semer ? — La chèvre, le singe et la pintade se reposent sous le baobab.</li><li class="conte-lu" data-lire="« Eh bien, je le sèmerai toute seule ! » La pluie arrive et arrose la graine.">Elle le sème toute seule — « Eh bien, je le sèmerai toute seule ! » La pluie arrive et arrose la graine.</li><li class="conte-lu" data-lire="Le soleil chauffe, le mil pousse, pousse… plus haut que la petite poule !">Le mil pousse — Le soleil chauffe, le mil pousse, pousse… plus haut que la petite poule !</li><li class="conte-lu" data-lire="Les trois amis refusent encore. La petite poule coupe les épis toute seule.">Qui veut m&#x27;aider à couper le mil ? — Les trois amis refusent encore. La petite poule coupe les épis toute seule.</li><li class="conte-lu" data-lire="Pan, pan, pan ! Elle pile les grains dans le mortier pour faire la farine.">Qui veut m&#x27;aider à piler le mil ? — Pan, pan, pan ! Elle pile les grains dans le mortier pour faire la farine.</li><li class="conte-lu" data-lire="Elle allume le feu entre les trois pierres et fait cuire les galettes de mil.">Qui veut m&#x27;aider à faire les galettes ? — Elle allume le feu entre les trois pierres et fait cuire les galettes de mil.</li><li class="conte-lu" data-lire="Ça sent si bon que tout le monde accourt !">Qui veut m&#x27;aider à manger les galettes ? — Ça sent si bon que tout le monde accourt !</li><li class="conte-lu" data-lire="« Vous n&#x27;avez pas voulu m&#x27;aider : je les mangerai avec mes poussins ! » Et c&#x27;est ce qu&#x27;elle fait.">Avec mes poussins ! — « Vous n&#x27;avez pas voulu m&#x27;aider : je les mangerai avec mes poussins ! » Et c&#x27;est ce qu&#x27;elle fait.</li></ol><h2>Conseils pour le cercle</h2><ul><li>Trois groupes, trois voix : chaque groupe d&#x27;enfants joue un animal. La chèvre bêle « Pas moi ! », le singe le crie en sautillant, la pintade le caquette.</li><li>Un geste par étape : semer (jeter les grains), couper (faucher), piler (le pilon qui monte et descend), retourner les galettes sur le feu.</li><li>Le rythme du pilon : pendant le pilage, tapez le rythme sur les genoux avec les enfants : « Pan, pan, je pile le mil ! »</li></ul></div>
 </article>
 <section class="wrap narrow comments" id="commentaires" data-page="la-petite-poule-et-le-grain-de-mil" hidden>
   <h2>Vos commentaires</h2>

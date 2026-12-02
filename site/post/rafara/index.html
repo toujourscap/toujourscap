@@ -62,7 +62,41 @@
   <h1>Rafara</h1>
   <p class="meta">20 octobre 2026 · <span class="chip">Langage oral</span></p>
   
-  <div class="prose"><p>Un conte populaire de Madagascar à raconter en cercle conteur, en fin de GS ou en CP. C&#x27;est un conte de poursuite : la petite Rafara fuit le monstre Trimobe, et à chaque fois qu&#x27;il va la rattraper, un objet magique fait surgir un obstacle. Durée de narration : 5 à 6 minutes.</p><h2>Le conte en 6 étapes</h2><ol><li>Abandonnée — Pendant la cueillette, les deux sœurs de Rafara l&#x27;abandonnent dans la forêt.</li><li>Capturée — Le monstre Trimobe l&#x27;enferme et la nourrit, bien décidé à la manger dès qu&#x27;elle sera bien grasse.</li><li>La souris — Une nuit, une petite souris se glisse sous son oreiller. Rafara, qui a bon cœur, lui donne un peu de son riz. En remerciement, la souris lui confie trois objets magiques : un bâton, une pierre et un œuf, et l&#x27;aide à s&#x27;échapper pendant que Trimobe dort.</li><li>La poursuite — Trimobe découvre la fuite et se lance à sa poursuite. Rafara lance le bâton : il devient une forêt immense. Puis la pierre : elle devient une haute montagne. Chaque fois, Trimobe franchit l&#x27;obstacle, mais il perd un temps précieux.</li><li>Le dernier objet — Trimobe est presque sur elle. Rafara jette l&#x27;œuf : il devient un immense lac. Trimobe s&#x27;y enfonce, mais Rafara, épuisée, ne peut plus courir.</li><li>Vovondréo — Un grand oiseau passe par là. Rafara l&#x27;appelle à l&#x27;aide, et il la porte sur son dos jusqu&#x27;à la case de ses parents, bien loin des griffes de Trimobe.</li></ol><h2>Conseils pour le cercle</h2><ul><li>Ici, c&#x27;est le geste qui se répète : mimez le lancer de chaque objet et l&#x27;obstacle qui surgit (les mains qui dessinent une forêt, puis une montagne). Les enfants anticipent vite la mécanique du conte.</li><li>La marionnette fonctionne très bien pour Rafara ou pour la souris : elle aide les enfants à entrer dans l&#x27;histoire et à la reprendre.</li><li>C&#x27;est un conte plus long et plus intense que les contes de randonnée classiques (un vrai monstre, un vrai suspense) : à réserver à un groupe déjà à l&#x27;aise avec le cercle conteur.</li></ul><p>Pour aller plus loin : une version très connue en classe est l&#x27;album « Rafara, un conte populaire africain », texte d&#x27;Anne Prigent, illustrations d&#x27;Anne-Catherine De Boel (Pastel - L&#x27;école des loisirs).</p></div>
+  <div class="prose"><p>Un conte populaire de Madagascar à raconter en cercle conteur, en fin de GS ou en CP. C&#x27;est un conte de poursuite : la petite Rafara fuit le monstre Trimobe, et à chaque fois qu&#x27;il va la rattraper, un objet magique fait surgir un obstacle. Durée de narration : 5 à 6 minutes.</p><h2>Le conte en 6 étapes</h2><style>.conte-ici { background: #fff4d6; border-radius: 6px; box-shadow: 0 0 0 6px #fff4d6; }</style>
+<p class="btn-wrap conte-ecoute"><button type="button" class="btn" id="conte-ecoute">🔊 Écouter le conte</button></p>
+<script>
+(function () {
+  var b = document.getElementById("conte-ecoute"), en = false, i = 0, prets = null;
+  var ps = [];
+  function fin() { en = false; b.textContent = "🔊 Écouter le conte"; ps.forEach(function (p) { p.classList.remove("conte-ici"); }); try { speechSynthesis.cancel(); } catch (e) {} }
+  function dire() {
+    if (!en) return;
+    ps.forEach(function (p) { p.classList.remove("conte-ici"); });
+    if (i >= ps.length) return fin();
+    var p = ps[i++]; p.classList.add("conte-ici");
+    var u = new SpeechSynthesisUtterance(p.getAttribute("data-lire")); u.lang = "fr-FR"; u.rate = 0.9;
+    u.onend = function () { setTimeout(dire, 500); };
+    speechSynthesis.speak(u);
+  }
+  // voix.js n'est chargé qu'au premier clic : aucune requête pour les visiteurs qui n'écoutent pas.
+  function charger(ok) {
+    if (prets) return prets.then(ok);
+    prets = new Promise(function (r) {
+      var s = document.createElement("script"); s.src = "/outils/voix.js"; s.onerror = r;
+      s.onload = function () { var t = 0, k = setInterval(function () { if ((window.VoixSite && window.VoixSite.manifeste) || ++t > 20) { clearInterval(k); r(); } }, 100); };
+      document.head.appendChild(s);
+    });
+    prets.then(ok);
+  }
+  if (!("speechSynthesis" in window)) { b.parentNode.remove(); return; }
+  b.onclick = function () {
+    if (en) return fin();
+    ps = [].slice.call(document.querySelectorAll(".conte-lu"));  // le texte est placé après le bouton
+    en = true; i = 0; b.textContent = "⏹ Arrêter";
+    charger(dire);
+  };
+})();
+</script><ol><li class="conte-lu" data-lire="Pendant la cueillette, les deux sœurs de Rafara l&#x27;abandonnent dans la forêt.">Abandonnée — Pendant la cueillette, les deux sœurs de Rafara l&#x27;abandonnent dans la forêt.</li><li class="conte-lu" data-lire="Le monstre Trimobe l&#x27;enferme et la nourrit, bien décidé à la manger dès qu&#x27;elle sera bien grasse.">Capturée — Le monstre Trimobe l&#x27;enferme et la nourrit, bien décidé à la manger dès qu&#x27;elle sera bien grasse.</li><li class="conte-lu" data-lire="Une nuit, une petite souris se glisse sous son oreiller. Rafara, qui a bon cœur, lui donne un peu de son riz. En remerciement, la souris lui confie trois objets magiques : un bâton, une pierre et un œuf, et l&#x27;aide à s&#x27;échapper pendant que Trimobe dort.">La souris — Une nuit, une petite souris se glisse sous son oreiller. Rafara, qui a bon cœur, lui donne un peu de son riz. En remerciement, la souris lui confie trois objets magiques : un bâton, une pierre et un œuf, et l&#x27;aide à s&#x27;échapper pendant que Trimobe dort.</li><li class="conte-lu" data-lire="Trimobe découvre la fuite et se lance à sa poursuite. Rafara lance le bâton : il devient une forêt immense. Puis la pierre : elle devient une haute montagne. Chaque fois, Trimobe franchit l&#x27;obstacle, mais il perd un temps précieux.">La poursuite — Trimobe découvre la fuite et se lance à sa poursuite. Rafara lance le bâton : il devient une forêt immense. Puis la pierre : elle devient une haute montagne. Chaque fois, Trimobe franchit l&#x27;obstacle, mais il perd un temps précieux.</li><li class="conte-lu" data-lire="Trimobe est presque sur elle. Rafara jette l&#x27;œuf : il devient un immense lac. Trimobe s&#x27;y enfonce, mais Rafara, épuisée, ne peut plus courir.">Le dernier objet — Trimobe est presque sur elle. Rafara jette l&#x27;œuf : il devient un immense lac. Trimobe s&#x27;y enfonce, mais Rafara, épuisée, ne peut plus courir.</li><li class="conte-lu" data-lire="Un grand oiseau passe par là. Rafara l&#x27;appelle à l&#x27;aide, et il la porte sur son dos jusqu&#x27;à la case de ses parents, bien loin des griffes de Trimobe.">Vovondréo — Un grand oiseau passe par là. Rafara l&#x27;appelle à l&#x27;aide, et il la porte sur son dos jusqu&#x27;à la case de ses parents, bien loin des griffes de Trimobe.</li></ol><h2>Conseils pour le cercle</h2><ul><li>Ici, c&#x27;est le geste qui se répète : mimez le lancer de chaque objet et l&#x27;obstacle qui surgit (les mains qui dessinent une forêt, puis une montagne). Les enfants anticipent vite la mécanique du conte.</li><li>La marionnette fonctionne très bien pour Rafara ou pour la souris : elle aide les enfants à entrer dans l&#x27;histoire et à la reprendre.</li><li>C&#x27;est un conte plus long et plus intense que les contes de randonnée classiques (un vrai monstre, un vrai suspense) : à réserver à un groupe déjà à l&#x27;aise avec le cercle conteur.</li></ul><p>Pour aller plus loin : une version très connue en classe est l&#x27;album « Rafara, un conte populaire africain », texte d&#x27;Anne Prigent, illustrations d&#x27;Anne-Catherine De Boel (Pastel - L&#x27;école des loisirs).</p></div>
 </article>
 <section class="wrap narrow comments" id="commentaires" data-page="rafara" hidden>
   <h2>Vos commentaires</h2>

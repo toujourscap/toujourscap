@@ -58,10 +58,18 @@ select,input[type=text]{font:inherit;padding:8px 12px;border:1px solid #e7e0d4;b
 .case.actif{outline:3px solid #c2410c}
 .etat{font-weight:700}.etat.err{color:#b91c1c}
 .compteur{color:#66716d}
+.niveau{display:inline-block;width:160px;height:12px;border-radius:6px;background:#eee;overflow:hidden;vertical-align:middle}
+.niveau i{display:block;height:100%;width:0;background:#1f6f5c;transition:width .08s}
+.niveau i.fort{background:#dc2626}
 </style>
 <div class="barre-liste">
   <label>Liste : <select id="liste"></select></label>
   <span class="compteur" id="compteur"></span>
+</div>
+<div class="barre-liste">
+  <label>Micro : <select id="choixMicro"><option value="">Micro par défaut</option></select></label>
+  <span class="niveau" title="Niveau du micro"><i id="niveau"></i></span>
+  <span class="aide" id="infoMicro"></span>
 </div>
 <div class="poste">
   <div class="aide" id="consigne">Choisis une case, puis maintiens le bouton rouge (ou la barre d'espace) appuyé pendant que tu parles.</div>
@@ -197,6 +205,11 @@ const LISTES = [
       { titre:"Ma carte du jour (lieux)", mots:true, items:phrases(LI) },
     ];
   }},
+  { id:"cercle-conteur", titre:"Langage oral – Les contes du cercle conteur (bouton « Écouter le conte » des articles)", charger: async () => {
+    // Liste fabriquée par build.py à partir des articles : si un conte change, le studio suit.
+    const C = await (await fetch("/outils/contes-voix.json", {cache:"no-store"})).json();
+    return C.map((c) => ({ titre:c.titre + " (un paragraphe par case, comme sur la page du conte)", mots:true, items:phrases(c.textes) }));
+  }},
   { id:"contes", titre:"Compréhension – La bibliothèque des contes", charger: async () => {
     const CONTES = await donnees("la-bibliotheque-des-contes", "CONTES", "\\n];");
     const g = [{ titre:"Lettres des réponses", mots:true, items:phrases(["A","B","C","D","E"]) }];
@@ -266,23 +279,58 @@ function ecouter(cles, fin){
 
 // Le micro écoute en continu dès qu'il est ouvert : on garde toujours les 0,8 dernières secondes,
 // pour que le début du mot ne soit jamais coupé (même si on parle en appuyant).
-let ctxA = null, avant = [], prises = null, sr = 48000, fin = null;
+// Le son est capté par un AudioWorklet (fil audio séparé) : plus de craquements quand la page est occupée.
+let ctxA = null, avant = [], prises = null, sr = 48000, fin = null, noeud = null, srcA = null, crete = 0;
+const WORKLET = "class Capte extends AudioWorkletProcessor{process(e){const c=e[0]&&e[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('capte',Capte)";
+function recevoir(d){
+  let p = 0; for(let i = 0; i < d.length; i++){ const v = Math.abs(d[i]); if(v > p) p = v; }
+  crete = Math.max(crete * .9, p);
+  if(prises) prises.push(d);
+  else { avant.push(d); let n = 0; for(let i = avant.length - 1; i >= 0; i--){ n += avant[i].length; if(n > sr * .8){ avant = avant.slice(i); break; } } }
+}
 async function micro(){
   if(flux){ if(ctxA.state !== "running") await ctxA.resume(); return true; }
-  try { flux = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  const id = $("choixMicro").value;
+  try { flux = await navigator.mediaDevices.getUserMedia({audio:{deviceId: id ? {exact:id} : undefined, channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
   catch(e){ etat("Micro refusé : autorise le micro pour ce site dans le navigateur.", true); return false; }
-  ctxA = new (window.AudioContext || window.webkitAudioContext)();
-  sr = ctxA.sampleRate;
-  const src = ctxA.createMediaStreamSource(flux), proc = ctxA.createScriptProcessor(2048, 1, 1);
-  proc.onaudioprocess = (e) => {
-    const d = new Float32Array(e.inputBuffer.getChannelData(0));
-    if(prises) prises.push(d);
-    else { avant.push(d); let n = 0; for(let i = avant.length - 1; i >= 0; i--){ n += avant[i].length; if(n > sr * .8){ avant = avant.slice(i); break; } } }
-  };
-  src.connect(proc); proc.connect(ctxA.destination);
+  if(!ctxA){ ctxA = new (window.AudioContext || window.webkitAudioContext)(); sr = ctxA.sampleRate; }
+  srcA = ctxA.createMediaStreamSource(flux);
+  try {
+    if(!noeud){
+      await ctxA.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], {type:"application/javascript"})));
+      noeud = new AudioWorkletNode(ctxA, "capte", {numberOfInputs:1, numberOfOutputs:1, channelCount:1, channelCountMode:"explicit"});
+      noeud.port.onmessage = (e) => recevoir(e.data);
+      const muet = ctxA.createGain(); muet.gain.value = 0; noeud.connect(muet).connect(ctxA.destination);
+    }
+  } catch(e){ // vieux navigateur : ancienne méthode
+    if(!noeud){ noeud = ctxA.createScriptProcessor(4096, 1, 1); noeud.onaudioprocess = (ev) => recevoir(new Float32Array(ev.inputBuffer.getChannelData(0))); noeud.connect(ctxA.destination); }
+  }
+  srcA.connect(noeud);
   if(ctxA.state !== "running") await ctxA.resume();
+  infoMicro();
   return true;
 }
+// Nom du micro utilisé : un micro Bluetooth (casque, écouteurs) donne un son « téléphone ».
+async function infoMicro(){
+  try {
+    const l = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+    const sel = $("choixMicro"), garde = sel.value;
+    sel.innerHTML = '<option value="">Micro par défaut</option>' + l.filter((d) => d.deviceId && d.deviceId !== "default" && d.deviceId !== "communications")
+      .map((d) => '<option value="' + d.deviceId + '">' + (d.label || "Micro").replace(/[<>&"]/g, "") + '</option>').join("");
+    sel.value = garde;
+    const t = flux && flux.getAudioTracks()[0], nom = (t && t.label) || "";
+    $("infoMicro").textContent = /bluetooth|hands-?free|headset|airpods|buds|mains libres/i.test(nom)
+      ? "⚠️ " + nom + " : un micro Bluetooth enregistre en qualité téléphone. Choisis plutôt le micro intégré ou un micro filaire."
+      : (nom ? "Micro utilisé : " + nom : "");
+  } catch(e){}
+}
+async function changerMicro(){
+  if(flux) flux.getTracks().forEach((t) => t.stop());
+  if(srcA) try { srcA.disconnect(); } catch(e){}
+  flux = null; avant = [];
+  await micro();
+}
+setInterval(() => { const b = $("niveau"); if(!b) return; b.style.width = Math.min(100, crete * 110) + "%"; b.classList.toggle("fort", crete > .97); }, 100);
 
 async function demarrer(){
   if(enreg || prises || courant < 0){ if(courant < 0) etat("Choisis d'abord une case.", true); return; }
@@ -305,13 +353,15 @@ async function traiter(p, retire){
   try {
     const x = new Float32Array(p.reduce((s, a) => s + a.length, 0)); let o = 0;
     for(const a of p){ x.set(a, o); o += a.length; }
-    const wav = nettoyer(x.subarray(0, Math.max(0, x.length - (retire || 0))), sr);
+    const sature = x.reduce((n, v) => n + (Math.abs(v) > .985 ? 1 : 0), 0) > sr * .002;
+    const wav = await nettoyer(x.subarray(0, Math.max(0, x.length - (retire || 0))), sr);
     if(!wav){ if(!/Trop long/.test($("etat").textContent)) etat("Je n'ai rien entendu : parle un peu plus fort.", true); return; }
     etat("Envoi…");
     const r = await fetch("/admin/studio?cle=" + it.cle, {method:"POST", headers:{"content-type":"audio/wav"}, body:wav});
     const d = await r.json();
     if(!r.ok || !d.ok) throw new Error(d.erreur || r.status);
     voix[it.cle] = d.maj; maj(); etat("✓ « " + it.texte + " » enregistré");
+    if(sature){ etat("⚠️ Son saturé (trop fort) : recule-toi un peu du micro ou baisse le volume du micro, puis refais cette case.", true); ecouter([it.cle]); return; }
     // Toujours : on réécoute et on passe tout de suite à la case vide suivante.
     ecouter([it.cle]);
     if(items[courant] === it){
@@ -323,8 +373,8 @@ async function traiter(p, retire){
 }
 
 // Coupe les silences au début et à la fin (en gardant les sons doux comme « s », « f », « ch »),
-// met au même volume, et convertit en WAV mono 22 kHz.
-function nettoyer(x, sr){
+// met au même volume, et convertit en WAV mono 22 kHz (rééchantillonnage fait par le navigateur : son plus net).
+async function nettoyer(x, sr){
   const fen = Math.round(sr * .01), nb = Math.floor(x.length / fen);
   if(nb < 10) return null;
   let pic = 0; for(let i=0;i<x.length;i++) pic = Math.max(pic, Math.abs(x[i]));
@@ -340,19 +390,34 @@ function nettoyer(x, sr){
   while(b < nb - 1 && e[b+1] > doux) b++;
   a = Math.max(0, a*fen - Math.round(sr*.12)); b = Math.min(x.length, (b+1)*fen + Math.round(sr*.15));
   if((b - a) / sr > 44){ etat("Trop long (45 s au plus) : coupe ce texte en deux.", true); return null; }
-  const out = (b - a) / sr > 30 ? 16000 : 22050, k = sr / out, n = Math.floor((b - a) / k), gain = .9 / pic;
-  const buf = new ArrayBuffer(44 + n*2), v = new DataView(buf);
+  const out = (b - a) / sr > 30 ? 16000 : 22050;
+  // Volume : réglé sur les sons forts de la voix (pas sur un petit claquement isolé), sans jamais saturer.
+  const seg = x.subarray(a, b);
+  // Filtre passe-bas avant de réduire la fréquence (sinon les « s » et les aigus se replient en grésillement).
+  let z = seg;
+  try {
+    const oc = new OfflineAudioContext(1, seg.length, sr), buf = oc.createBuffer(1, seg.length, sr); buf.copyToChannel(seg, 0);
+    const s0 = oc.createBufferSource(); s0.buffer = buf; let der = s0;
+    for(let q = 0; q < 4; q++){ const f = oc.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = out * .43; f.Q.value = [.54, .63, .9, 2.6][q]; der.connect(f); der = f; }
+    der.connect(oc.destination); s0.start();
+    z = (await oc.startRendering()).getChannelData(0);
+  } catch(err){}
+  const k = sr / out, n0 = Math.floor(z.length / k), y = new Float32Array(n0);
+  for(let i=0;i<n0;i++){ const p = i*k, j = Math.floor(p), f = p - j; y[i] = (z[j] || 0) * (1-f) + (z[j+1] || 0) * f; }
+  const abs = Float32Array.from(y, Math.abs).sort();
+  const ref = Math.max(abs[Math.floor(abs.length * .999)] || pic, .02), gain = Math.min(.85 / ref, 30);
+  const n = y.length, bufW = new ArrayBuffer(44 + n*2), v = new DataView(bufW);
   const ecr = (o, s) => { for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
   ecr(0,"RIFF"); v.setUint32(4, 36 + n*2, true); ecr(8,"WAVE"); ecr(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
   v.setUint32(24,out,true); v.setUint32(28,out*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); ecr(36,"data"); v.setUint32(40,n*2,true);
   const fondu = Math.round(out * .01);
   for(let i=0;i<n;i++){
-    const p = a + i*k, j = Math.floor(p), f = p - j;
-    let s = ((x[j] || 0) * (1-f) + (x[j+1] || 0) * f) * gain;
+    let s = y[i] * gain;
+    if(Math.abs(s) > .85) s = Math.sign(s) * (.85 + .15 * Math.tanh((Math.abs(s) - .85) / .15)); // limiteur doux
     if(i < fondu) s *= i / fondu; if(n - i < fondu) s *= (n - i) / fondu;
     v.setInt16(44 + i*2, Math.max(-1, Math.min(1, s)) * 0x7fff, true);
   }
-  return new Blob([buf], {type:"audio/wav"});
+  return new Blob([bufW], {type:"audio/wav"});
 }
 
 const m = $("micro");
@@ -389,6 +454,7 @@ $("btnEssai").onclick = () => {
 $("liste").innerHTML = LISTES.map((l) => '<option value="' + l.id + '">' + l.titre + '</option>').join("");
 $("liste").onchange = () => { liste = LISTES.find((l) => l.id === $("liste").value); courant = -1; dessiner().then(() => { const j = items.findIndex((x) => !voix[x.cle]); choisir(j < 0 ? 0 : j); }); };
 if(!navigator.mediaDevices) etat("Ce navigateur ne sait pas enregistrer : utilise Chrome.", true);
+$("choixMicro").onchange = changerMicro;
 micro(); // ouvre le micro dès l'arrivée (le navigateur demande l'autorisation)
 chargerVoix().then(() => { dessiner(); const j = items.findIndex((x) => !voix[x.cle]); choisir(j < 0 ? 0 : j); });
 })();
