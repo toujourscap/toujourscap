@@ -5355,7 +5355,7 @@
    "slug": "les-devinettes-de-la-foret",
    "excerpt": "« Qui suis-je ? » : à l'école de la forêt, l'élève lit des devinettes sur les animaux, les objets du quotidien, les métiers, les fruits et légumes, les transports, puis choisit l'étiquette ou écrit le mot. CP, CE1, CE2.",
    "date": "2026-11-06T15:00:00.000Z",
-   "cat": "lecture",
+   "cat": "comprehension",
    "categoryIds": [],
    "jeu": {
     "competence": "comprehension",
@@ -6773,7 +6773,7 @@
    "slug": "la-bibliotheque-des-contes",
    "excerpt": "Jeu de compréhension de texte du CP au CE2 : six contes du domaine public en trois versions, des questions par compétence, des indices surlignés, le professeur Zigzag et une version à imprimer.",
    "date": "2026-11-04T13:00:00.000Z",
-   "cat": "lecture",
+   "cat": "comprehension",
    "categoryIds": [],
    "jeu": {
     "competence": "comprehension",
@@ -17434,7 +17434,7 @@
    "slug": "le-chateau-des-detectives",
    "excerpt": "Lire les messages cachés sur les portes d'un château pour trouver la pièce secrète au trésor : pronoms, inférences, implicite, états mentaux et connecteurs pour le CP et le CE1.",
    "date": "2026-10-27T15:00:00.000Z",
-   "cat": "lecture",
+   "cat": "comprehension",
    "categoryIds": [],
    "richContent": {
     "nodes": [

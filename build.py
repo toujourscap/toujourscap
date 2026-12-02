@@ -52,7 +52,8 @@ JACKPOT_URL = "https://b0bbbd46-7a7a-40c3-ab1e-0aebb386faeb.filesusr.com/html/5e
 
 CATS = {
     "cercle-conteur": {"name": "Langage oral", "desc": "Outils et contes pour mener des cercles conteurs en GS et CP.", "domain": "francais"},
-    "lecture": {"name": "Lecture-compréhension", "desc": "Jeux et outils numériques pour lire plus vite et avec plaisir au CP et au CE1 : tachistoscope, téléprompteurs, jeux de déchiffrage et de compréhension.", "domain": "francais"},
+    "lecture": {"name": "Lecture", "desc": "Jeux et outils numériques pour lire plus vite et avec plaisir au CP et au CE1 : sons, syllabes, mots, phrases, tachistoscope et téléprompteurs.", "domain": "francais"},
+    "comprehension": {"name": "Compréhension", "desc": "Jeux pour comprendre ce qu'on lit ou ce qu'on entend, du CP au CE2 : devinettes, enquêtes dans un texte, contes à écouter et à lire.", "domain": "francais"},
     "etude-langue": {"name": "Étude de la langue", "desc": "Jeux et outils pour travailler l'orthographe, la grammaire, la conjugaison et le vocabulaire au cycle 2 : dictées, mots à retenir, machine à conjuguer.", "domain": "francais"},
     "numeration": {"name": "Numération", "desc": "Jeux et activités pour lire, écrire, dire et comparer les nombres au cycle 2 : dizaines et unités, tableau des nombres, plus grand ou plus petit, fractions.", "domain": "maths"},
     "problemes": {"name": "Résolution de problèmes", "desc": "Jeux pour apprendre à résoudre des problèmes au CP et au CE1 : lire l'énoncé, se représenter la situation, choisir l'opération, trouver la réponse.", "domain": "maths"},
@@ -883,7 +884,7 @@ def dimensions(content):
 # Texte de présentation en bas des pages d'onglet et de rubrique (référencement : pages trop courtes sinon)
 TEXTES_PAGES = {
     "/francais/": ("Des jeux de français pour la GS, le CP et le CE1",
-        ["Les ressources de français sont rangées par compétence. Le langage oral passe par les contes du cercle conteur, à raconter ensemble en GS et en CP. La lecture-compréhension réunit les jeux pour lire des syllabes, des mots puis des phrases, et pour comprendre ce qu'on lit. L'étude de la langue propose la dictée, les règles d'orthographe et la conjugaison. La discrimination visuelle aide les élèves qui confondent encore b, d, p et q.",
+        ["Les ressources de français sont rangées par compétence. Le langage oral passe par les contes du cercle conteur, à raconter ensemble en GS et en CP. La lecture réunit les jeux pour lire des sons, des syllabes, des mots puis des phrases ; la compréhension, ceux pour comprendre ce qu'on lit ou ce qu'on entend. L'étude de la langue propose la dictée, les règles d'orthographe et la conjugaison. La discrimination visuelle aide les élèves qui confondent encore b, d, p et q.",
          "Sur chaque vignette, vous trouvez le niveau (GS, CP, CE1, CE2…), le nombre de joueurs et les supports : à l'écran, à projeter au tableau ou à imprimer. Tous les jeux sont gratuits, sans publicité et sans inscription, en classe comme à la maison."]),
     "/maths/": ("Des jeux de maths pour le cycle 2",
         ["Les ressources de mathématiques suivent les grands domaines du cycle 2. En numération, les élèves lisent, écrivent et comparent les nombres, et comprennent les dizaines et les unités. En calcul, ils automatisent les doubles, les compléments à 10, les tables d'addition et de multiplication, puis posent les opérations en colonne. En résolution de problèmes, ils apprennent à lire l'énoncé, à se représenter la situation et à choisir le bon calcul.",
@@ -1112,19 +1113,21 @@ def main():
     fr = [p for p in posts if CATS[p["cat"]]["domain"] == "francais"]
     cc = epingles_d_abord([p for p in fr if p["cat"] == "cercle-conteur"])
     lec = [p for p in fr if p["cat"] == "lecture"]
+    compr = epingles_d_abord([p for p in fr if p["cat"] == "comprehension"])
     edl = epingles_d_abord([p for p in fr if p["cat"] == "etude-langue"])
     def cover_of(lst):
         return next((q["cover"] for q in lst if q["cover"]), "")
     subs = [("cercle-conteur", "Langage oral", "Des contes à raconter ensemble en GS et en CP, avec leurs formules à dire en chœur et des outils pour inventer des histoires.", cc),
             ("lecture", CATS["lecture"]["name"], CATS["lecture"]["desc"], lec),
+            ("comprehension", CATS["comprehension"]["name"], CATS["comprehension"]["desc"], compr),
             ("etude-langue", "Étude de la langue", CATS["etude-langue"]["desc"], edl),
-            # Raccourci vers les jeux de discrimination visuelle (ils restent aussi dans Lecture-compréhension)
+            # Raccourci vers les jeux de discrimination visuelle (ils restent aussi dans Lecture)
             ("discrimination-visuelle", "Discrimination visuelle", "Jeux pour bien regarder les lettres et ne plus les confondre (b, d, p, q, m, n, u…) et pour garder plusieurs lettres en tête d'un seul coup d'œil.",
              sorted([q for q in lec if "discrimination-visuelle" in comps(q)], key=lambda q: q["date"], reverse=True)),
             # Rubrique « Évaluations » de Français : les évaluations de français (aussi rangées dans Divers › Évaluations)
             ("evaluations", "Évaluations", "Des évaluations de lecture et de phonologie à faire passer à un élève de la GS au CE2, avec l'enseignant ou en autonomie, avec un compte rendu écrit et des documents papier.",
              epingles_d_abord([q for q in fr if "evaluations" in q["aussi"]]))]
-    # Lecture-compréhension : vignette prise sur un jeu qui n'est pas de discrimination visuelle (ceux-ci ont leur propre vignette)
+    # Lecture : vignette prise sur un jeu qui n'est pas de discrimination visuelle (ceux-ci ont leur propre vignette)
     vimg_fr = lambda k, lst: cover_of([q for q in lst if "discrimination-visuelle" not in comps(q)]) if k == "lecture" else cover_of(lst)
     vignettes = '<div class="grid quatre">' + "".join(f"""<a class="card" href="/francais/{k}/">
   <div class="card-img">{f'<img src="{esc(vimg_fr(k, lst))}" alt="{esc(t)}" loading="lazy">' if vimg_fr(k, lst) else f'<div class="card-ph">{t[:1]}</div>'}</div>
@@ -1352,7 +1355,7 @@ def main():
 </section>""", "", "Confidentialité et mentions légales du site Toujours cap ! : données enregistrées, services utilisés, hébergeur, vos droits."))
 
     domains = [
-        ("/francais/", "Lecture-compréhension · Langage oral · Étude de la langue", "Français", "Découvrez des activités ludiques testées et validées par nos petits écoliers.", "/images/domaines/lettrine.jpg"),
+        ("/francais/", "Lecture · Compréhension · Langage oral · Étude de la langue", "Français", "Découvrez des activités ludiques testées et validées par nos petits écoliers.", "/images/domaines/lettrine.jpg"),
         ("/maths/", "Numération · Calcul", "Maths", "Des activités stimulantes pour booster la réussite de vos élèves en mathématiques.", "/images/domaines/maths.jpg"),
         ("/divers/", "Motivation · Métacognition", "Divers", "Découvrez des pistes variées pour stimuler la motivation et la métacognition.", "/images/domaines/divers.jpg"),
     ]
@@ -1418,8 +1421,6 @@ def main():
         if p["slug"] != ascii_slug(p["slug"]):
             from urllib.parse import quote
             redirects.append(f"/post/{quote(p['slug'])} /post/{ascii_slug(p['slug'])}/ 301")
-    # ancienne rubrique Compréhension : ses jeux sont maintenant dans Lecture
-    redirects += ["/francais/comprehension/ /francais/lecture/ 301", "/blog/comprehension/ /francais/lecture/ 301"]
     # ancien article « Lecture rapide, fluence » : ses trois outils sont devenus des articles
     redirects += ["/post/lecture-rapide-de-mots-avec-le-tachitoscope/ /francais/lecture/ 301",
                   "/francais/lecture/tachistoscope/ /post/lecture-rapide-de-mots-tachistoscope/ 301",
