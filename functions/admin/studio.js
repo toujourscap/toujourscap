@@ -332,9 +332,15 @@ async function changerMicro(){
 }
 setInterval(() => { const b = $("niveau"); if(!b) return; b.style.width = Math.min(100, crete * 110) + "%"; b.classList.toggle("fort", crete > .97); }, 100);
 
+// Le navigateur garde le micro endormi tant qu'on n'a pas touché la page : on le réveille au premier geste,
+// pour que les 0,8 s gardées avant l'appui soient déjà là (sinon le début — l'explosion d'un p, t, k — est abîmé).
+const reveil = () => { if(ctxA && ctxA.state !== "running") ctxA.resume(); };
+["pointerdown","keydown"].forEach((t) => document.addEventListener(t, reveil, true));
 async function demarrer(){
   if(enreg || prises || courant < 0){ if(courant < 0) etat("Choisis d'abord une case.", true); return; }
+  const dormait = !flux || !ctxA || ctxA.state !== "running";
   if(!(await micro())) return;
+  if(dormait){ etat("Micro en route… attends une seconde puis recommence.", true); return; }
   prises = avant.slice(); avant = []; enreg = true; debut = Date.now();
   $("micro").classList.add("rec"); etat("🔴 Je t'écoute…");
   $("micro").innerHTML = "<span>🔴</span>Lâche pour<br>arrêter";
@@ -398,14 +404,15 @@ async function nettoyer(x, sr){
   try {
     const oc = new OfflineAudioContext(1, seg.length, sr), buf = oc.createBuffer(1, seg.length, sr); buf.copyToChannel(seg, 0);
     const s0 = oc.createBufferSource(); s0.buffer = buf; let der = s0;
-    for(let q = 0; q < 4; q++){ const f = oc.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = out * .43; f.Q.value = [.54, .63, .9, 2.6][q]; der.connect(f); der = f; }
+    for(let q = 0; q < 2; q++){ const f = oc.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = out * .42; f.Q.value = [.54, 1.31][q]; der.connect(f); der = f; }
     der.connect(oc.destination); s0.start();
     z = (await oc.startRendering()).getChannelData(0);
   } catch(err){}
   const k = sr / out, n0 = Math.floor(z.length / k), y = new Float32Array(n0);
   for(let i=0;i<n0;i++){ const p = i*k, j = Math.floor(p), f = p - j; y[i] = (z[j] || 0) * (1-f) + (z[j+1] || 0) * f; }
   const abs = Float32Array.from(y, Math.abs).sort();
-  const ref = Math.max(abs[Math.floor(abs.length * .999)] || pic, .02), gain = Math.min(.85 / ref, 30);
+  const ref = Math.max(abs[Math.floor(abs.length * .999)] || pic, .02), crY = abs[abs.length - 1] || pic;
+  const gain = Math.min(.85 / ref, .97 / crY, 30); // la crête (explosion d'un p, t, k) n'est jamais écrasée
   const n = y.length, bufW = new ArrayBuffer(44 + n*2), v = new DataView(bufW);
   const ecr = (o, s) => { for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
   ecr(0,"RIFF"); v.setUint32(4, 36 + n*2, true); ecr(8,"WAVE"); ecr(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
