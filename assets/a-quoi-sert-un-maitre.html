@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À quoi sert un maître ?</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#1B2140;color:#FBF7EE;font-family:system-ui,sans-serif;overflow:hidden}
+.scene{position:absolute;inset:0 0 56px 0;display:flex;align-items:center;justify-content:center}
+.scene img{max-width:100%;max-height:100%;aspect-ratio:16/9;display:block}
+.barre{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:12px;background:#141933}
+button{font:inherit;font-size:18px;border:0;border-radius:12px;padding:8px 16px;cursor:pointer;background:#F2A541;color:#1B2140;font-weight:700}
+button.clair{background:#252D55;color:#FBF7EE}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:4px solid #4FC1B6;outline-offset:2px}
+.num{min-width:70px;text-align:center;font-size:18px}
+.zone{position:absolute;top:0;bottom:56px;width:30%;cursor:pointer}
+.zone.g{left:0}.zone.d{right:0}
+</style>
+</head>
+<body>
+<div class="scene"><img id="diapo" src="/images/diaporamas/a-quoi-sert-un-maitre/01.jpg?v=1" alt="Diapositive 1"></div>
+<div class="zone g" id="zg" aria-hidden="true"></div><div class="zone d" id="zd" aria-hidden="true"></div>
+<div class="barre">
+  <button id="prec" aria-label="Diapositive précédente">◀</button>
+  <span class="num" id="num" aria-live="polite">1 / 17</span>
+  <button id="suiv" aria-label="Diapositive suivante">▶</button>
+  <button class="clair" id="plein">⛶ Plein écran</button>
+</div>
+<script>
+(function(){
+  var V='1',N=17,i=1,img=document.getElementById('diapo'),num=document.getElementById('num');
+  var alts=["À quoi sert un maître ?", "Une classe sans maître pendant une semaine", "Maître, c’est un vrai métier", "En classe, le maître explique, aide, corrige, écoute", "À la maison, le maître prépare ta journée", "Le maître rencontre tes parents", "Le maître travaille avec les autres maîtres", "Son travail : que tu apprennes, que tu grandisses et que tu sois joyeux", "Il faut une classe calme et agréable", "Chacun a ses besoins, mais la maîtresse n’a que deux mains", "Dans la classe, on s’entraide", "Quand un élève refuse, s’oppose, rigole ou s’agite", "Il ne se fâche pas contre toi", "Tout ce que tu apprends te servira", "Maintenant, on s’engage", "Notre affiche de classe", "Le maître est là pour toi"];
+  function src(k){return '/images/diaporamas/a-quoi-sert-un-maitre/'+(k<10?'0':'')+k+'.jpg?v='+V}
+  function aller(k){
+    if(k<1||k>N)return; i=k; img.src=src(i); img.alt=alts[i-1]; num.textContent=i+' / '+N;
+    document.getElementById('prec').disabled=i==1; document.getElementById('suiv').disabled=i==N;
+    if(i<N){new Image().src=src(i+1)}
+  }
+  document.getElementById('prec').onclick=function(){aller(i-1)};
+  document.getElementById('suiv').onclick=function(){aller(i+1)};
+  document.getElementById('zg').onclick=function(){aller(i-1)};
+  document.getElementById('zd').onclick=function(){aller(i+1)};
+  document.getElementById('plein').onclick=function(){
+    var d=document.documentElement;
+    if(document.fullscreenElement){document.exitFullscreen()}else if(d.requestFullscreen){d.requestFullscreen()}
+  };
+  document.addEventListener('keydown',function(e){
+    if(e.key=='ArrowRight'||e.key=='PageDown'||e.key==' '){e.preventDefault();aller(i+1)}
+    else if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();aller(i-1)}
+    else if(e.key=='Home'){aller(1)}else if(e.key=='End'){aller(N)}
+  });
+  aller(1);
+})();
+</script>
+</body>
+</html>
