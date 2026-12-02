@@ -21,7 +21,7 @@ button:focus-visible{outline:4px solid #4FC1B6;outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="scene"><img id="diapo" src="/images/diaporamas/a-quoi-sert-un-maitre/01.jpg?v=1" alt="Diapositive 1"></div>
+<div class="scene"><img id="diapo" src="/images/diaporamas/a-quoi-sert-un-maitre/01.jpg?v=2" alt="Diapositive 1"></div>
 <div class="zone g" id="zg" aria-hidden="true"></div><div class="zone d" id="zd" aria-hidden="true"></div>
 <div class="barre">
   <button id="prec" aria-label="Diapositive précédente">◀</button>
@@ -31,7 +31,7 @@ button:focus-visible{outline:4px solid #4FC1B6;outline-offset:2px}
 </div>
 <script>
 (function(){
-  var V='1',N=17,i=1,img=document.getElementById('diapo'),num=document.getElementById('num');
+  var V='2',N=17,i=1,img=document.getElementById('diapo'),num=document.getElementById('num');
   var alts=["À quoi sert un maître ?", "Une classe sans maître pendant une semaine", "Maître, c’est un vrai métier", "En classe, le maître explique, aide, corrige, écoute", "À la maison, le maître prépare ta journée", "Le maître rencontre tes parents", "Le maître travaille avec les autres maîtres", "Son travail : que tu apprennes, que tu grandisses et que tu sois joyeux", "Il faut une classe calme et agréable", "Chacun a ses besoins, mais la maîtresse n’a que deux mains", "Dans la classe, on s’entraide", "Quand un élève refuse, s’oppose, rigole ou s’agite", "Il ne se fâche pas contre toi", "Tout ce que tu apprends te servira", "Maintenant, on s’engage", "Notre affiche de classe", "Le maître est là pour toi"];
   function src(k){return '/images/diaporamas/a-quoi-sert-un-maitre/'+(k<10?'0':'')+k+'.jpg?v='+V}
   function aller(k){
