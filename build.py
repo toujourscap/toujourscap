@@ -815,7 +815,7 @@ SEO_TITRES = {
     "/post/le-mistigri-des-attitudes/": "Le Mistigri des attitudes : métacognition à projeter",
     "/post/apprendre-a-apprendre-diaporama-memoire/": "Apprendre ! Diaporama sur la mémoire et l'erreur, CE1-CE2",
     "/post/le-chemin-de-la-lecture-dans-le-cerveau/": "Le chemin de la lecture dans le cerveau : diaporama GS-CP-CE1",
-    "/post/a-quoi-sert-un-maitre/": "À quoi sert un maître ? Diaporama pour débattre en classe",
+    "/post/a-quoi-sert-un-maitre/": "À quoi sert une maîtresse ou un maître ? Diaporama CP-CE2",
     "/divers/metacognition/": "Métacognition au cycle 2 : jeux pour apprendre à apprendre",
     "/post/les-explorateurs-du-cerveau/": "Explorateurs du cerveau : apprendre à apprendre CE1-CE2",
     "/divers/memorisation/": "Mémorisation : aider les élèves à apprendre leurs leçons",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="/outils/mesure.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>À quoi sert un maître ?</title><link rel="canonical" href="https://toujourscap.com/post/a-quoi-sert-un-maitre/"><meta name="description" content="Un diaporama à projeter pour débattre avec les élèves du rôle du maître : son métier, le travail qu’on ne voit pas, pourquoi il faut une classe calme et…">
+<title>À quoi sert une maîtresse ou un maître ?</title><link rel="canonical" href="https://toujourscap.com/post/a-quoi-sert-un-maitre/"><meta name="description" content="Un diaporama à projeter pour débattre avec les élèves du rôle du maître : son métier, le travail qu’on ne voit pas, pourquoi il faut une classe calme et…">
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:#1B2140;color:#FBF7EE;font-family:system-ui,sans-serif;overflow:hidden}
@@ -21,7 +21,7 @@ button:focus-visible{outline:4px solid #4FC1B6;outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="scene"><img id="diapo" src="/images/diaporamas/a-quoi-sert-un-maitre/01.jpg?v=2" alt="Diapositive 1"></div>
+<div class="scene"><img id="diapo" src="/images/diaporamas/a-quoi-sert-un-maitre/01.jpg?v=3" alt="Diapositive 1"></div>
 <div class="zone g" id="zg" aria-hidden="true"></div><div class="zone d" id="zd" aria-hidden="true"></div>
 <div class="barre">
   <button id="prec" aria-label="Diapositive précédente">◀</button>
@@ -31,8 +31,8 @@ button:focus-visible{outline:4px solid #4FC1B6;outline-offset:2px}
 </div>
 <script>
 (function(){
-  var V='2',N=17,i=1,img=document.getElementById('diapo'),num=document.getElementById('num');
-  var alts=["À quoi sert un maître ?", "Une classe sans maître pendant une semaine", "Maître, c’est un vrai métier", "En classe, le maître explique, aide, corrige, écoute", "À la maison, le maître prépare ta journée", "Le maître rencontre tes parents", "Le maître travaille avec les autres maîtres", "Son travail : que tu apprennes, que tu grandisses et que tu sois joyeux", "Il faut une classe calme et agréable", "Chacun a ses besoins, mais la maîtresse n’a que deux mains", "Dans la classe, on s’entraide", "Quand un élève refuse, s’oppose, rigole ou s’agite", "Il ne se fâche pas contre toi", "Tout ce que tu apprends te servira", "Maintenant, on s’engage", "Notre affiche de classe", "Le maître est là pour toi"];
+  var V='3',N=17,i=1,img=document.getElementById('diapo'),num=document.getElementById('num');
+  var alts=["À quoi sert une maîtresse ou un maître ?", "Une classe sans maître pendant une semaine", "Maître, c’est un vrai métier", "En classe, le maître explique, aide, corrige, écoute", "À la maison, le maître prépare ta journée", "Le maître rencontre tes parents", "Le maître travaille avec les autres maîtres", "Son travail : que tu apprennes, que tu grandisses et que tu sois joyeux", "Il faut une classe calme et agréable", "Chacun a ses besoins, mais la maîtresse n’a que deux mains", "Dans la classe, on s’entraide", "Quand un élève refuse, s’oppose, rigole ou s’agite", "Il ne se fâche pas contre toi", "Tout ce que tu apprends te servira", "Maintenant, on s’engage", "Notre affiche de classe", "Le maître est là pour toi"];
   function src(k){return '/images/diaporamas/a-quoi-sert-un-maitre/'+(k<10?'0':'')+k+'.jpg?v='+V}
   function aller(k){
     if(k<1||k>N)return; i=k; img.src=src(i); img.alt=alts[i-1]; num.textContent=i+' / '+N;
