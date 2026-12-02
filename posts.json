@@ -16887,6 +16887,7 @@
    "excerpt": "Une image, quatre phrases : l'élève lit et choisit la phrase qui décrit l'image. Trois niveaux, des pièges de plus en plus proches, pour travailler la compréhension de phrases au CP et au CE1.",
    "date": "2026-10-26T21:30:00.000Z",
    "cat": "lecture",
+   "aussi": ["comprehension"],
    "jeu": {
     "competence": "phrases-textes",
     "niveaux": [

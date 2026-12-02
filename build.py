@@ -1113,7 +1113,7 @@ def main():
     fr = [p for p in posts if CATS[p["cat"]]["domain"] == "francais"]
     cc = epingles_d_abord([p for p in fr if p["cat"] == "cercle-conteur"])
     lec = [p for p in fr if p["cat"] == "lecture"]
-    compr = epingles_d_abord([p for p in fr if p["cat"] == "comprehension"])
+    compr = epingles_d_abord([p for p in fr if p["cat"] == "comprehension" or "comprehension" in p["aussi"]])  # « aussi » : jeu rangé dans les deux rubriques
     edl = epingles_d_abord([p for p in fr if p["cat"] == "etude-langue"])
     def cover_of(lst):
         return next((q["cover"] for q in lst if q["cover"]), "")
