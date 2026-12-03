@@ -92,11 +92,15 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.bande.ko,.pill.bump,#suivant.auto::after{animation:none}}
 /* ---------- impression en cursive ---------- */
 #impression{display:none}
+body.imp-cursive>*:not(#impression){display:none!important}
+body.imp-cursive{background:#e9edf3}
+body.imp-cursive #impression{display:block;max-width:210mm;margin:0 auto;background:#fff;padding:8mm 10mm;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.i-barre{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 @media print{
   @page{size:A4 portrait;margin:10mm 12mm}
   body.imp-cursive{background:#fff!important;color:#000!important;padding:0!important}
-  body.imp-cursive>*:not(#impression){display:none!important}
-  body.imp-cursive #impression{display:block}
+  body.imp-cursive #impression{max-width:none;padding:0;box-shadow:none;border-radius:0}
+  .i-barre{display:none!important}
 }
 #impression{color:#000;font-family:"Andika","Comic Sans MS",Verdana,sans-serif}
 .i-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:.5mm solid #1d3b6e;padding-bottom:2mm;margin-bottom:3mm}
@@ -315,22 +319,36 @@ function seyes(modele,nCopies,i,W){
   modele.forEach((t,k)=>{s+=`<text x="${marge+2.5}" y="${(3+4*k)*i}" font-family="Playwrite FR Moderne, cursive" font-size="${f}" fill="#1d2a5a">${esc(t)}</text>`;});
   return s+"</svg>";
 }
+// Dans l'article, le jeu est dans un cadre : sur tablette, imprimer un cadre ne marche pas toujours.
+// On ouvre alors les phrases dans un onglet à part (données passées par localStorage), affichées à l'écran avec un bouton Imprimer.
 function imprimer(liste,titre){
+  let cadre=false;try{cadre=window.self!==window.top;}catch(e){cadre=true;}
+  if(cadre){try{localStorage.setItem("pd-impression",JSON.stringify({l:liste.map(o=>({i:ITEMS.indexOf(o.it),p:o.phrase})),t:titre,o:IMP}));
+    const w=window.open(location.pathname+"#imprimer","_blank");if(w)return;}catch(e){}}
+  preparer(liste,titre,cadre?"jeu":"");
+}
+function preparer(liste,titre,retour){
   const go=()=>{
     const i=IMP.i,W=152,f=2*i;
     const blocs=liste.map((o,n)=>{const mod=couper(o.phrase,f,W-16);
       return `<div class="i-bloc"><div class="i-num">${n+1}</div><div class="i-img">${image(o.it)}</div>${seyes(mod,IMP.copies*mod.length,i,W)}</div>`;}).join("");
-    $("impression").innerHTML=`<div class="i-tete"><h1>${esc(titre)} — en écriture attachée</h1><div>Prénom : ${IMP.prenom?esc(IMP.prenom):"……………………"} &nbsp; Date : ${new Date().toLocaleDateString("fr-FR")}</div></div>
+    $("impression").innerHTML=`<div class="i-barre"><button class="btn vert" id="i-imp">🖨 Imprimer</button><button class="btn ghost" id="i-ret">${retour==="onglet"?"✖ Fermer":"↩ Retour au jeu"}</button></div>
+      <div class="i-tete"><h1>${esc(titre)} — en écriture attachée</h1><div>Prénom : ${IMP.prenom?esc(IMP.prenom):"……………………"} &nbsp; Date : ${new Date().toLocaleDateString("fr-FR")}</div></div>
       <p class="i-consigne">Lis chaque phrase, puis recopie-la sur la ligne en dessous, sans oublier la majuscule et le point.</p>${blocs}
       <div class="i-pied">toujourscap.com — La phrase en désordre — CC BY-NC-SA 4.0 — photos : Unsplash</div>`;
-    const imgs=[...$("impression").querySelectorAll("img")];let reste=imgs.length;
-    let fait=false;const lance=()=>{if(fait)return;fait=true;setTimeout(()=>{document.body.classList.add("imp-cursive");try{window.TCStats&&TCStats.doc("impr");}catch(e){}
-      try{window.print();}catch(e){}setTimeout(()=>document.body.classList.remove("imp-cursive"),800);},150);};
+    document.body.classList.add("imp-cursive");window.scrollTo(0,0);
+    const imp=()=>{try{window.TCStats&&TCStats.doc("impr");}catch(e){}try{window.print();}catch(e){}};
+    $("i-imp").onclick=imp;
+    $("i-ret").onclick=()=>{if(retour==="onglet"){try{window.close();}catch(e){}}document.body.classList.remove("imp-cursive");$("impression").innerHTML="";};
+    const imgs=[...$("impression").querySelectorAll("img")];let reste=imgs.length,fait=false;
+    const lance=()=>{if(fait)return;fait=true;setTimeout(imp,300);};
     if(!reste)lance();else imgs.forEach(im=>{if(im.complete){if(!--reste)lance();}else im.onload=im.onerror=()=>{if(!--reste)lance();};});
   };
   // la police cursive doit être chargée avant de mesurer et d'imprimer
   try{document.fonts.load('20px "Playwrite FR Moderne"').then(go,go);}catch(e){go();}
 }
+if(location.hash==="#imprimer"){try{const d=JSON.parse(localStorage.getItem("pd-impression"));
+  if(d&&d.l&&d.l.length){Object.assign(IMP,d.o||{});preparer(d.l.filter(x=>ITEMS[x.i]).map(x=>({it:ITEMS[x.i],phrase:x.p})),d.t||"Mes phrases","onglet");}}catch(e){}}
 $("b-toutes").onclick=()=>{
   const z=$("reglages");let box=$("imp-toutes");
   if(!box){box=document.createElement("div");box.id="imp-toutes";box.className="imp";box.style.marginTop="14px";z.appendChild(box);}

@@ -40,7 +40,8 @@
     el.onclick=e=>{if(e.target===el)el.style.display="none";};
     el.querySelector(".de-imp").onclick=()=>{document.body.classList.add("de-imprime");
       try{window.print();}catch(e){msg("L'impression n'est pas possible ici : elle fonctionne sur le site.");}
-      setTimeout(()=>document.body.classList.remove("de-imprime"),800);};
+      // la classe ne joue qu'à l'impression : on l'enlève après (tablettes : print() n'attend pas la fin)
+      const fin=()=>{document.body.classList.remove("de-imprime");window.removeEventListener("afterprint",fin);};window.addEventListener("afterprint",fin);setTimeout(fin,120000);};
     el.querySelector(".de-tel").onclick=telecharger;
   }
   function msg(t){el.querySelector(".de-msg").textContent=t;}
