@@ -2,7 +2,7 @@
 <html lang="fr">
 <!-- La phrase en désordre : une photo d'enfant dans la vie quotidienne (20 photos libres de droit, licence Unsplash,
      dans /images/phrase-en-desordre/), les mots de la phrase mélangés ; l'élève les remet dans l'ordre.
-     À la fin, impression des phrases trouvées en écriture cursive (Playwrite FR Moderne) sur lignage Seyès, pour les recopier.
+     À la fin, impression des phrases trouvées en écriture cursive (police Marelle, cursive officielle de l'Éducation nationale, licence OFL : majuscules bâtons au CP, cursives ensuite) sur lignage Seyès, pour les recopier.
      Calcul minimal : aucune boucle d'animation, mesure du texte une seule fois au moment d'imprimer. -->
 <head>
 <meta charset="utf-8">
@@ -15,7 +15,7 @@
   --bg:#f3f6fb;--paper:#fff;--ink:#1d3b6e;--soft:#5d7090;--line:#c9d8ef;--margin:#e46a6a;--accent:#2f6fd6;
   --ok:#2f9a5b;--okbg:#e3f5ea;--bad:#d6453d;--badbg:#fbe7e5;--aide:#e08a1e;--aidebg:#fff3df;--tile:#fffdf7;
   --l1:#2f9a5b;--l2:#e08a1e;--l3:#c2413a;
-  --f-display:"Baloo 2","Trebuchet MS",sans-serif;--f-read:"Andika","Comic Sans MS",Verdana,sans-serif;--f-cursive:"Playwrite FR Moderne","Segoe Script",cursive;
+  --f-display:"Baloo 2","Trebuchet MS",sans-serif;--f-read:"Andika","Comic Sans MS",Verdana,sans-serif;--f-cursive:"Marelle","Segoe Script",cursive;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#141b27;--paper:#1c2535;--ink:#e4ecfa;--soft:#9fb0cc;--line:#2d3b54;--margin:#c45a5a;--accent:#7aa7ff;
@@ -203,7 +203,7 @@ function montrer(id){["reglages","jeu","fin"].forEach(s=>$(s).style.display=s===
 
 /* ---------- réglages ---------- */
 function reglages(){
-  $("niveaux").innerHTML=NIV.map((n,i)=>`<button class="lvl" style="--c:${n.c}" data-i="${i}" aria-pressed="${i===R.niv}"><b>${"●".repeat(i+1)} ${n.nom}</b><span>${n.d}</span><span>ex. <span class="cursive" style="font-size:17px;line-height:1.6">${esc(n.ex)}</span></span></button>`).join("");
+  $("niveaux").innerHTML=NIV.map((n,i)=>`<button class="lvl" style="--c:${n.c}" data-i="${i}" aria-pressed="${i===R.niv}"><b>${"●".repeat(i+1)} ${n.nom}</b><span>${n.d}</span><span>ex. <span class="cursive" style="font-size:17px;line-height:1.6;font-family:${i?"Marelle":"MarelleBaton"},Marelle,cursive">${esc(n.ex)}</span></span></button>`).join("");
   $("nombre").innerHTML=NOMBRES.map(n=>`<button class="puce" data-n="${n}" aria-pressed="${n===R.nb}">${n===20?"Les 20 images":n+" images"}</button>`).join("");
 }
 $("niveaux").onclick=e=>{const b=e.target.closest(".lvl");if(b){R.niv=+b.dataset.i;reglages();}};
@@ -212,7 +212,7 @@ reglages();
 
 /* ---------- partie ---------- */
 $("b-jouer").onclick=()=>{
-  P={ordre:shuffle(ITEMS.map((_,i)=>i)).slice(0,R.nb),pos:0,etoiles:0,log:[],niv:R.niv};
+  P={ordre:shuffle(ITEMS.map((_,i)=>i)).slice(0,R.nb),pos:0,etoiles:0,log:[],niv:R.niv};majNiveau(R.niv);
   montrer("jeu");question();
 };
 let Q=null,auto=null;
@@ -294,29 +294,32 @@ function fin(){
 }
 
 /* ---------- impression en cursive sur lignage Seyès ---------- */
-const IMP={i:3,copies:2,prenom:""};
+const IMP={i:3,copies:2,prenom:"",maj:1};
+const POLICE=()=>IMP.maj?"MarelleBaton":"Marelle";
+function majNiveau(n){IMP.maj=n===0?1:0;document.documentElement.style.setProperty("--f-cursive",'"'+POLICE()+'","Marelle",cursive');}
 function optionsImp(){
   return `<div class="ligne"><b>Lignage :</b><span class="choix" data-o="i"><button class="puce" data-v="3" aria-pressed="${IMP.i===3}">Seyès 3 mm (CP)</button><button class="puce" data-v="2.5" aria-pressed="${IMP.i===2.5}">2,5 mm</button><button class="puce" data-v="2" aria-pressed="${IMP.i===2}">2 mm (CE1)</button></span></div>
+  <div class="ligne"><b>Majuscules :</b><span class="choix" data-o="maj"><button class="puce" data-v="1" aria-pressed="${IMP.maj===1}">Bâtons (CP)</button><button class="puce" data-v="0" aria-pressed="${IMP.maj===0}">Cursives (CE1)</button></span></div>
   <div class="ligne"><b>Lignes pour recopier :</b><span class="choix" data-o="copies"><button class="puce" data-v="1" aria-pressed="${IMP.copies===1}">1</button><button class="puce" data-v="2" aria-pressed="${IMP.copies===2}">2</button><button class="puce" data-v="3" aria-pressed="${IMP.copies===3}">3</button></span></div>
   <div class="ligne"><b>Prénom (facultatif) :</b><input id="i-prenom" maxlength="30" value="${esc(IMP.prenom)}" style="font:inherit;padding:6px 10px;border:2px solid var(--line);border-radius:10px;width:200px"></div>`;
 }
 function brancherOptions(){
-  document.querySelectorAll(".imp .choix").forEach(z=>z.onclick=e=>{const b=e.target.closest(".puce");if(!b)return;IMP[z.dataset.o]=+b.dataset.v;
+  document.querySelectorAll(".imp .choix").forEach(z=>z.onclick=e=>{const b=e.target.closest(".puce");if(!b)return;IMP[z.dataset.o]=+b.dataset.v;if(z.dataset.o==="maj")document.documentElement.style.setProperty("--f-cursive",'"'+POLICE()+'","Marelle",cursive');
     z.querySelectorAll(".puce").forEach(x=>x.setAttribute("aria-pressed",x===b));});
   const p=$("i-prenom");if(p)p.oninput=()=>{IMP.prenom=p.value.trim();};
 }
 // Largeur d'un texte en mm pour une police donnée (canvas, une seule mesure par mot).
 let CTX=null;
-function largeur(t,fmm){CTX=CTX||document.createElement("canvas").getContext("2d");CTX.font='100px "Playwrite FR Moderne"';return CTX.measureText(t).width/100*fmm;}
+function largeur(t,fmm){CTX=CTX||document.createElement("canvas").getContext("2d");CTX.font='100px "'+POLICE()+'"';return CTX.measureText(t).width/100*fmm;}
 function couper(phrase,fmm,max){const lignes=[];let cur="";
   phrase.split(" ").forEach(w=>{const t=cur?cur+" "+w:w;if(cur&&largeur(t,fmm)>max){lignes.push(cur);cur=w;}else cur=t;});if(cur)lignes.push(cur);return lignes;}
 // Une bande Seyès : interligne i (mm), une ligne d'écriture tous les 4 interlignes.
 function seyes(modele,nCopies,i,W){
-  const f=2*i,marge=7,lignes=modele.length+nCopies,H=(4*lignes+1)*i;
+  const f=i/.48,marge=7,lignes=modele.length+nCopies,H=(4*lignes+1)*i;
   let s=`<svg class="seyes" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
   for(let m=0;m<=4*lignes+1;m++){const fort=m%4===3;s+=`<line x1="0" x2="${W}" y1="${m*i}" y2="${m*i}" stroke="${fort?"#6f7fc0":"#b4c0e6"}" stroke-width="${fort?.3:.18}"/>`;}
   s+=`<line x1="${marge}" x2="${marge}" y1="0" y2="${H}" stroke="#e46a6a" stroke-width=".35"/>`;
-  modele.forEach((t,k)=>{s+=`<text x="${marge+2.5}" y="${(3+4*k)*i}" font-family="Playwrite FR Moderne, cursive" font-size="${f}" fill="#1d2a5a">${esc(t)}</text>`;});
+  modele.forEach((t,k)=>{s+=`<text x="${marge+2.5}" y="${(3+4*k)*i}" font-family="${POLICE()}, Marelle, cursive" font-size="${f.toFixed(2)}" fill="#1d2a5a">${esc(t)}</text>`;});
   return s+"</svg>";
 }
 // Dans l'article, le jeu est dans un cadre : sur tablette, imprimer un cadre ne marche pas toujours.
@@ -329,7 +332,7 @@ function imprimer(liste,titre){
 }
 function preparer(liste,titre,retour){
   const go=()=>{
-    const i=IMP.i,W=152,f=2*i;
+    const i=IMP.i,W=152,f=i/.48;
     const blocs=liste.map((o,n)=>{const mod=couper(o.phrase,f,W-16);
       return `<div class="i-bloc"><div class="i-num">${n+1}</div><div class="i-img">${image(o.it)}</div>${seyes(mod,IMP.copies*mod.length,i,W)}</div>`;}).join("");
     $("impression").innerHTML=`<div class="i-barre"><button class="btn vert" id="i-imp">🖨 Imprimer</button><button class="btn ghost" id="i-ret">${retour==="onglet"?"✖ Fermer":"↩ Retour au jeu"}</button></div>
@@ -345,11 +348,11 @@ function preparer(liste,titre,retour){
     if(!reste)lance();else imgs.forEach(im=>{if(im.complete){if(!--reste)lance();}else im.onload=im.onerror=()=>{if(!--reste)lance();};});
   };
   // la police cursive doit être chargée avant de mesurer et d'imprimer
-  try{document.fonts.load('20px "Playwrite FR Moderne"').then(go,go);}catch(e){go();}
+  try{document.fonts.load('20px "'+POLICE()+'"').then(go,go);}catch(e){go();}
 }
 if(location.hash==="#imprimer"){try{const d=JSON.parse(localStorage.getItem("pd-impression"));
   if(d&&d.l&&d.l.length){Object.assign(IMP,d.o||{});preparer(d.l.filter(x=>ITEMS[x.i]).map(x=>({it:ITEMS[x.i],phrase:x.p})),d.t||"Mes phrases","onglet");}}catch(e){}}
-$("b-toutes").onclick=()=>{
+$("b-toutes").onclick=()=>{majNiveau(R.niv);
   const z=$("reglages");let box=$("imp-toutes");
   if(!box){box=document.createElement("div");box.id="imp-toutes";box.className="imp";box.style.marginTop="14px";z.appendChild(box);}
   box.innerHTML=`<h2 style="margin:0">🖨 Les 20 phrases « ${NIV[R.niv].nom.toLowerCase()} » en cursive</h2>${optionsImp()}<div class="actions"><button class="btn vert" id="b-imp-toutes">🖨 Imprimer</button></div>`;
