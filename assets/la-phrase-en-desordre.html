@@ -149,7 +149,7 @@ body.imp-cursive #impression{display:block;max-width:210mm;margin:0 auto;backgro
       <div><p class="etiq">Les mots</p><div class="tas" id="tas"></div></div>
       <div class="actions"><button class="btn" id="b-verif" disabled>✔ Vérifier</button><button class="btn ghost" id="b-effacer">↺ Effacer</button></div>
       <p class="msg" id="msg" aria-live="polite"></p>
-      <div class="modele" id="modele"><small>En écriture attachée :</small><div class="cursive" id="modele-txt"></div></div>
+      <div class="modele" id="modele"><small>En écriture cursive :</small><div class="cursive" id="modele-txt"></div></div>
       <div class="actions"><button class="btn vert" id="suivant" hidden>Image suivante</button></div>
     </div>
   </div>
@@ -283,7 +283,7 @@ function fin(){
     <div class="liste">${P.log.map(l=>`<div class="l"><div class="v">${image(ITEMS[l.i])}</div><div class="cursive">${esc(l.phrase)}</div></div>`).join("")}</div>
     ${n?`<div class="imp"><h2 style="margin:0">🖨 Imprimer mes phrases pour les recopier</h2>${optionsImp()}
       <div class="actions"><button class="btn vert" id="b-imprimer">🖨 Imprimer en écriture cursive</button></div>
-      <p class="note" style="margin:0">Chaque phrase est écrite en écriture attachée sur des lignes de cahier (Seyès), avec des lignes vides en dessous pour la recopier.</p></div>`:""}
+      <p class="note" style="margin:0">Chaque phrase est écrite en écriture cursive sur des lignes de cahier (Seyès), avec des lignes vides en dessous pour la recopier.</p></div>`:""}
     <div class="actions" style="margin-top:14px">${n?`<button class="btn ghost" id="b-bilan">📄 Bilan de la partie</button>`:""}<button class="btn ghost" id="b-fiche2">📄 Fiche d'exercices</button></div>
     <div class="actions" style="margin-top:10px"><button class="btn" id="b-rejouer">↻ Rejouer</button><button class="btn ghost" id="b-menu">Changer les réglages</button></div>`;
   if(n){brancherOptions();$("b-imprimer").onclick=()=>imprimer(P.log.map(l=>({it:ITEMS[l.i],phrase:l.phrase})),"Mes phrases");$("b-bilan").onclick=ouvrirBilan;}
@@ -293,12 +293,15 @@ function fin(){
 }
 
 /* ---------- impression en cursive sur lignage Seyès ---------- */
-const IMP={i:3,copies:2,prenom:"",maj:1};
+const IMP={i:3,copies:2,prenom:"",maj:1,ecr:0};
 const POLICE=()=>IMP.maj?"MarelleBaton":"Marelle";
+// police de la feuille imprimée : cursive (Marelle) ou manuscrite en lettres détachées (Andika) ; RAPPORT = hauteur d'x / taille
+const PIMP=()=>IMP.ecr?"Andika":POLICE(),RAPPORT=()=>IMP.ecr?.498:.48;
 function majNiveau(n){IMP.maj=n===0?1:0;document.documentElement.style.setProperty("--f-cursive",'"'+POLICE()+'","Marelle",cursive');}
 function optionsImp(){
   return `<div class="ligne"><b>Lignage :</b><span class="choix" data-o="i"><button class="puce" data-v="3" aria-pressed="${IMP.i===3}">Seyès 3 mm (CP)</button><button class="puce" data-v="2.5" aria-pressed="${IMP.i===2.5}">2,5 mm</button><button class="puce" data-v="2" aria-pressed="${IMP.i===2}">2 mm (CE1)</button></span></div>
-  <div class="ligne"><b>Majuscules :</b><span class="choix" data-o="maj"><button class="puce" data-v="1" aria-pressed="${IMP.maj===1}">Bâtons (CP)</button><button class="puce" data-v="0" aria-pressed="${IMP.maj===0}">Cursives (CE1)</button></span></div>
+  <div class="ligne"><b>Écriture :</b><span class="choix" data-o="ecr"><button class="puce" data-v="0" aria-pressed="${IMP.ecr===0}">Cursive</button><button class="puce" data-v="1" aria-pressed="${IMP.ecr===1}">Manuscrite (lettres détachées)</button></span></div>
+  <div class="ligne"><b>Majuscules (cursive) :</b><span class="choix" data-o="maj"><button class="puce" data-v="1" aria-pressed="${IMP.maj===1}">Bâtons (CP)</button><button class="puce" data-v="0" aria-pressed="${IMP.maj===0}">Cursives (CE1)</button></span></div>
   <div class="ligne"><b>Lignes pour recopier :</b><span class="choix" data-o="copies"><button class="puce" data-v="1" aria-pressed="${IMP.copies===1}">1</button><button class="puce" data-v="2" aria-pressed="${IMP.copies===2}">2</button><button class="puce" data-v="3" aria-pressed="${IMP.copies===3}">3</button></span></div>
   <div class="ligne"><b>Prénom (facultatif) :</b><input id="i-prenom" maxlength="30" value="${esc(IMP.prenom)}" style="font:inherit;padding:6px 10px;border:2px solid var(--line);border-radius:10px;width:200px"></div>`;
 }
@@ -309,16 +312,16 @@ function brancherOptions(){
 }
 // Largeur d'un texte en mm pour une police donnée (canvas, une seule mesure par mot).
 let CTX=null;
-function largeur(t,fmm){CTX=CTX||document.createElement("canvas").getContext("2d");CTX.font='100px "'+POLICE()+'"';return CTX.measureText(t).width/100*fmm;}
+function largeur(t,fmm){CTX=CTX||document.createElement("canvas").getContext("2d");CTX.font='100px "'+PIMP()+'"';return CTX.measureText(t).width/100*fmm;}
 function couper(phrase,fmm,max){const lignes=[];let cur="";
   phrase.split(" ").forEach(w=>{const t=cur?cur+" "+w:w;if(cur&&largeur(t,fmm)>max){lignes.push(cur);cur=w;}else cur=t;});if(cur)lignes.push(cur);return lignes;}
 // Une bande Seyès : interligne i (mm), une ligne d'écriture tous les 4 interlignes.
 function seyes(modele,nCopies,i,W){
-  const f=i/.48,marge=7,lignes=modele.length+nCopies,H=(4*lignes+1)*i;
+  const f=i/RAPPORT(),marge=7,lignes=modele.length+nCopies,H=(4*lignes+1)*i;
   let s=`<svg class="seyes" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
   for(let m=0;m<=4*lignes+1;m++){const fort=m%4===3;s+=`<line x1="0" x2="${W}" y1="${m*i}" y2="${m*i}" stroke="${fort?"#6f7fc0":"#b4c0e6"}" stroke-width="${fort?.3:.18}"/>`;}
   s+=`<line x1="${marge}" x2="${marge}" y1="0" y2="${H}" stroke="#e46a6a" stroke-width=".35"/>`;
-  modele.forEach((t,k)=>{s+=`<text x="${marge+2.5}" y="${(3+4*k)*i}" font-family="${POLICE()}, Marelle, cursive" font-size="${f.toFixed(2)}" fill="#1d2a5a">${esc(t)}</text>`;});
+  modele.forEach((t,k)=>{s+=`<text x="${marge+2.5}" y="${(3+4*k)*i}" font-family="${PIMP()}, Marelle, cursive" font-size="${f.toFixed(2)}"${IMP.ecr?' style="font-variant-ligatures:none"':""} fill="#1d2a5a">${esc(t)}</text>`;});
   return s+"</svg>";
 }
 // Dans l'article, le jeu est dans un cadre : sur tablette, imprimer un cadre ne marche pas toujours.
@@ -331,11 +334,11 @@ function imprimer(liste,titre){
 }
 function preparer(liste,titre,retour){
   const go=()=>{
-    const i=IMP.i,W=152,f=i/.48;
+    const i=IMP.i,W=152,f=i/RAPPORT();
     const blocs=liste.map((o,n)=>{const mod=couper(o.phrase,f,W-16);
       return `<div class="i-bloc"><div class="i-num">${n+1}</div><div class="i-img">${image(o.it)}</div>${seyes(mod,IMP.copies*mod.length,i,W)}</div>`;}).join("");
     $("impression").innerHTML=`<div class="i-barre"><button class="btn vert" id="i-imp">🖨 Imprimer</button><button class="btn ghost" id="i-ret">${retour==="onglet"?"✖ Fermer":"↩ Retour au jeu"}</button></div>
-      <div class="i-tete"><h1>${esc(titre)} — en écriture attachée</h1><div>Prénom : ${IMP.prenom?esc(IMP.prenom):"……………………"} &nbsp; Date : ${new Date().toLocaleDateString("fr-FR")}</div></div>
+      <div class="i-tete"><h1>${esc(titre)} — en écriture ${IMP.ecr?"manuscrite":"cursive"}</h1><div>Prénom : ${IMP.prenom?esc(IMP.prenom):"……………………"} &nbsp; Date : ${new Date().toLocaleDateString("fr-FR")}</div></div>
       <p class="i-consigne">Lis chaque phrase, puis recopie-la sur la ligne en dessous, sans oublier la majuscule et le point.</p>${blocs}
       <div class="i-pied">toujourscap.com — La phrase en désordre — CC BY-NC-SA 4.0 — photos : Unsplash</div>`;
     document.body.classList.add("imp-cursive");window.scrollTo(0,0);
@@ -347,7 +350,7 @@ function preparer(liste,titre,retour){
     if(!reste)lance();else imgs.forEach(im=>{if(im.complete){if(!--reste)lance();}else im.onload=im.onerror=()=>{if(!--reste)lance();};});
   };
   // la police cursive doit être chargée avant de mesurer et d'imprimer
-  try{document.fonts.load('20px "'+POLICE()+'"').then(go,go);}catch(e){go();}
+  try{document.fonts.load('20px "'+PIMP()+'"').then(go,go);}catch(e){go();}
 }
 if(location.hash==="#imprimer"){try{const d=JSON.parse(localStorage.getItem("pd-impression"));
   if(d&&d.l&&d.l.length){Object.assign(IMP,d.o||{});preparer(d.l.filter(x=>ITEMS[x.i]).map(x=>({it:ITEMS[x.i],phrase:x.p})),d.t||"Mes phrases","onglet");}}catch(e){}}
