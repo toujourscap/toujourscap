@@ -296,12 +296,12 @@ function fin(){
 /* ---------- impression en cursive sur lignage Seyès ---------- */
 const IMP={i:3,copies:2,prenom:"",maj:1,ecr:0};
 const POLICE=()=>IMP.maj?"MarelleBaton":"Marelle";
-// police de la feuille imprimée : cursive (Marelle) ou manuscrite en lettres détachées (Andika) ; RAPPORT = hauteur d'x / taille
+// police de la feuille imprimée : cursive (Marelle) ou scripte en lettres détachées (Andika) ; RAPPORT = hauteur d'x / taille
 const PIMP=()=>IMP.ecr?"Andika":POLICE(),RAPPORT=()=>IMP.ecr?.498:.48;
 function majNiveau(n){IMP.maj=n===0?1:0;document.documentElement.style.setProperty("--f-cursive",'"'+POLICE()+'","Marelle",cursive');}
 function optionsImp(){
   return `<div class="ligne"><b>Lignage :</b><span class="choix" data-o="i"><button class="puce" data-v="3" aria-pressed="${IMP.i===3}">Seyès 3 mm (CP)</button><button class="puce" data-v="2.5" aria-pressed="${IMP.i===2.5}">2,5 mm</button><button class="puce" data-v="2" aria-pressed="${IMP.i===2}">2 mm (CE1)</button></span></div>
-  <div class="ligne"><b>Écriture :</b><span class="choix" data-o="ecr"><button class="puce" data-v="0" aria-pressed="${IMP.ecr===0}">Cursive</button><button class="puce" data-v="1" aria-pressed="${IMP.ecr===1}">Manuscrite (lettres détachées)</button></span></div>
+  <div class="ligne"><b>Écriture :</b><span class="choix" data-o="ecr"><button class="puce" data-v="0" aria-pressed="${IMP.ecr===0}">Cursive</button><button class="puce" data-v="1" aria-pressed="${IMP.ecr===1}">Scripte (lettres détachées)</button></span></div>
   <div class="ligne"><b>Majuscules (cursive) :</b><span class="choix" data-o="maj"><button class="puce" data-v="1" aria-pressed="${IMP.maj===1}">Bâtons (CP)</button><button class="puce" data-v="0" aria-pressed="${IMP.maj===0}">Cursives (CE1)</button></span></div>
   <div class="ligne"><b>Lignes pour recopier :</b><span class="choix" data-o="copies"><button class="puce" data-v="1" aria-pressed="${IMP.copies===1}">1</button><button class="puce" data-v="2" aria-pressed="${IMP.copies===2}">2</button><button class="puce" data-v="3" aria-pressed="${IMP.copies===3}">3</button></span></div>
   <div class="ligne"><b>Prénom (facultatif) :</b><input id="i-prenom" maxlength="30" value="${esc(IMP.prenom)}" style="font:inherit;padding:6px 10px;border:2px solid var(--line);border-radius:10px;width:200px"></div>`;
@@ -339,7 +339,7 @@ function preparer(liste,titre,retour){
     const blocs=liste.map((o,n)=>{const mod=couper(o.phrase,f,W-16);
       return `<div class="i-bloc"><div class="i-num">${n+1}</div><div class="i-img">${image(o.it)}</div>${seyes(mod,IMP.copies*mod.length,i,W)}</div>`;}).join("");
     $("impression").innerHTML=`<div class="i-barre"><button class="btn vert" id="i-imp">🖨 Imprimer</button><button class="btn ghost" id="i-ret">${retour==="onglet"?"✖ Fermer":"↩ Retour au jeu"}</button></div>
-      <div class="i-tete"><h1>${esc(titre)} — en écriture ${IMP.ecr?"manuscrite":"cursive"}</h1><div>Prénom : ${IMP.prenom?esc(IMP.prenom):"……………………"} &nbsp; Date : ${new Date().toLocaleDateString("fr-FR")}</div></div>
+      <div class="i-tete"><h1>${esc(titre)} — en écriture ${IMP.ecr?"scripte":"cursive"}</h1><div>Prénom : ${IMP.prenom?esc(IMP.prenom):"……………………"} &nbsp; Date : ${new Date().toLocaleDateString("fr-FR")}</div></div>
       <p class="i-consigne">Lis chaque phrase, puis recopie-la sur la ligne en dessous, sans oublier la majuscule et le point.</p>${blocs}
       <div class="i-pied">toujourscap.com — La phrase en désordre — CC BY-NC-SA 4.0 — photos : Unsplash</div>`;
     document.body.classList.add("imp-cursive");window.scrollTo(0,0);
