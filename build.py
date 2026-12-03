@@ -492,7 +492,7 @@ def page(title, body, active="", desc="", og_image="", og_type="website", jsonld
   <div class="wrap">
 {"" if active == "/boite-aux-lettres/" or noindex else '<div class="bal-bas">' + BAL_ENCART + '</div>'}
     <p><strong>Toujours cap&nbsp;!</strong> — ressources pédagogiques pour les cycles 2 et 3.</p>
-    <p class="muted">© {datetime.now().year} Toujours cap&nbsp;! — Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> : libres pour la classe, avec mention de la source, sans usage commercial.</p>
+    <p class="muted">© {datetime.now().year} Toujours cap&nbsp;! — Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a> : libres pour la classe, avec mention de la source, sans usage commercial (sauf <a href="/confidentialite/#credits">photos, illustrations et polices signalées</a>).</p>
     <p class="muted"><a href="/confidentialite/">Confidentialité et mentions légales</a></p>
   </div>
 </footer>
@@ -1320,7 +1320,15 @@ def main():
   <h2>Éditeur et hébergeur</h2>
   <p>Toujours cap&nbsp;! est un site personnel et non commercial, édité par un enseignant à titre non professionnel. Conformément à l'article 6-III-2 de la loi n°&nbsp;2004-575 du 21 juin 2004 (LCEN), l'éditeur a choisi de rester anonyme&nbsp;: ses coordonnées ont été communiquées à l'hébergeur.</p>
   <p><strong>Hébergeur</strong>&nbsp;: Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis — +1 (650) 319-8930 — cloudflare.com.</p>
-  <p>Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a>.</p>
+  <p>Contenus sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license noopener" target="_blank">CC BY-NC-SA 4.0</a>, sauf les éléments ci-dessous.</p>
+  <h2 id="credits">Crédits des images et des polices</h2>
+  <p>Ces éléments ne sont pas couverts par la licence CC du site : ils restent soumis à leur propre licence.</p>
+  <ul>
+    <li>Photos d'animaux du puzzle magique (<a href="https://unsplash.com/license" rel="noopener" target="_blank">licence Unsplash</a>) : renard Nathan Anderson ; éléphants Photos By Beks ; baleine Todd Cravens ; tigre Srivenkata Subramanian ; caméléon Pierre Bamin ; tortue Oleksandr Sushko.</li>
+    <li>Photos de « La phrase en désordre » (<a href="https://unsplash.com/license" rel="noopener" target="_blank">licence Unsplash</a>) : Vitalii Khodzinskyi, Vantage Point Photographers, Michał Parzuchowski, DOKYUNG KIM, Markus Spiske, Dave Kim, Vika Fleysher, Jerry Wang, WONSUNG JANG, Jonathan Borba, Sergej, Nathan Hanna, Stephen Andrews, Xavi Cabrera, Shalev Cohen, Christian Bowen, MI PHAM, Myles Tan, Aarón Blanco Tejedor.</li>
+    <li>Illustrations marquées « Canva » : réalisées avec Canva, selon les conditions d'utilisation de Canva.</li>
+    <li>Police cursive <a href="https://marelle.forge.apps.education.fr/" rel="noopener" target="_blank">Marelle</a> (Ministère de l'Éducation nationale, L. Bourcellier, J. Fabreguettes, R. Wagner) : <a href="/fonts/Marelle-OFL.txt">SIL Open Font License 1.1</a>.</li>
+  </ul>
 
   <h2>Ce qui n'est jamais fait</h2>
   <ul>
