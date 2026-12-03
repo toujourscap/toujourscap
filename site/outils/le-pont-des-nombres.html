@@ -41,10 +41,17 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 @media(max-width:600px){.int-arc span{font-size:.7rem;padding:0 1px}}
 .pas-info{text-align:center;margin:-4px 0 8px;font-weight:bold;color:var(--orange)}
 /* ---------- le pont ---------- */
-.pont{position:relative;padding:62px 4px 26px;margin:6px 0 4px;border-radius:14px;background:linear-gradient(#fff 0,#fff 55%,#d7e9f5 55%,#b9d6ea 100%)}
-.planches{display:flex;gap:4px;position:relative;z-index:1}
-.planche{flex:1;min-width:0;height:64px;border-radius:8px;background:linear-gradient(var(--bois2),var(--bois));border:2px solid #7a4a1e;box-shadow:0 4px 0 #6b3f17;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.8rem;color:#3b2410;font-family:inherit;padding:0;cursor:default;position:relative;font-variant-numeric:tabular-nums;white-space:nowrap}
-.planche::after{content:"";position:absolute;left:50%;bottom:-24px;width:8px;height:20px;margin-left:-4px;background:#6b3f17;border-radius:0 0 3px 3px}
+/* un vrai pont : tablier continu, garde-corps, arche dans l'eau, rives aux deux bouts */
+.pont{--pt:62px;--ph:64px;position:relative;padding:var(--pt) 42px 30px;margin:6px 0 4px;border-radius:14px;background:linear-gradient(#fff 0,#fff calc(var(--pt) + var(--ph)*.7),#cfe4f3 calc(var(--pt) + var(--ph)*.7),#9fc6e2 100%)}
+.pont::before,.pont::after{content:"";position:absolute;bottom:0;top:calc(var(--pt) + var(--ph)*.55);width:40px;background:linear-gradient(#6aa84f 0 9px,#8b6b3e 9px);z-index:0}
+.pont::before{left:0;border-radius:0 14px 0 0}.pont::after{right:0;border-radius:14px 0 0 0}
+.arche{position:absolute;left:34px;right:34px;top:calc(var(--pt) + var(--ph));bottom:0;border:9px solid #8a5a2b;border-bottom:none;border-radius:50% 50% 0 0/100% 100% 0 0;z-index:0;pointer-events:none;box-shadow:inset 0 3px 0 rgba(0,0,0,.15)}
+.planches::before{content:"";position:absolute;left:-6px;right:-6px;top:-30px;height:6px;border-radius:4px;background:#8a5a2b;z-index:-1;pointer-events:none}
+.planches::after{content:"";position:absolute;left:-8px;right:-8px;bottom:-12px;height:10px;border-radius:0 0 6px 6px;background:#6b3f17;z-index:-1;pointer-events:none}
+.planches{display:flex;gap:2px;position:relative;z-index:1}
+.planche{flex:1;min-width:0;height:var(--ph);border-radius:8px;background:linear-gradient(var(--bois2),var(--bois));border:2px solid #7a4a1e;box-shadow:0 4px 0 #6b3f17;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.8rem;color:#3b2410;font-family:inherit;padding:0;cursor:default;position:relative;font-variant-numeric:tabular-nums;white-space:nowrap}
+.planche::before{content:"";position:absolute;left:-4px;top:-30px;width:5px;height:30px;background:#8a5a2b;pointer-events:none}
+.planche:last-child::after{content:"";position:absolute;right:-4px;top:-30px;width:5px;height:30px;background:#8a5a2b;pointer-events:none}
 .d3 .planche{font-size:1.45rem}.d4 .planche{font-size:1.15rem}.d5 .planche{font-size:1rem}
 .planche.trou{background:repeating-linear-gradient(135deg,#dfe8ef 0 8px,#cddae4 8px 16px);border-style:dashed;border-color:#5b7a91;box-shadow:none;color:var(--bleu)}
 .planche.trou.actif{background:#fff8dc;border:3px solid var(--orange);box-shadow:0 0 0 4px rgba(230,126,34,.25)}
@@ -54,7 +61,7 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .planche.indice{outline:3px solid var(--jaune);outline-offset:2px}
 .tap .planche{cursor:pointer}
 .tap .planche:hover{filter:brightness(1.06)}
-@media(max-width:600px){.planche{height:52px;font-size:1.35rem}.d3 .planche{font-size:1.05rem}.d4 .planche{font-size:.8rem}.d5 .planche{font-size:.72rem}.planches{gap:2px}.pont{padding-top:54px}}
+@media(max-width:600px){.pont{--ph:52px;padding-left:26px;padding-right:26px}.pont::before,.pont::after{width:24px}.arche{left:20px;right:20px;border-width:6px}.planche{font-size:1.35rem}.d3 .planche{font-size:1.05rem}.d4 .planche{font-size:.8rem}.d5 .planche{font-size:.72rem}.pont{--pt:54px}}
 .renard{position:absolute;left:0;top:4px;width:56px;height:56px;margin-left:-28px;z-index:2;transition:transform .38s ease-in-out;pointer-events:none}
 .renard svg{width:100%;height:100%;display:block}
 .renard.hop svg{animation:hop .38s ease-in-out}
@@ -83,10 +90,10 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .etoiles{font-size:2.4rem;margin:10px 0}
 #fin{text-align:center}
 /* rituel projeté */
-#rituel .planche{height:110px;font-size:3rem}
+#rituel .pont{--ph:110px}#rituel .planche{font-size:3rem}
 #rituel .d3 .planche{font-size:2.4rem}#rituel .d4 .planche{font-size:1.9rem}#rituel .d5 .planche{font-size:1.6rem}
-#rituel .pont{padding-top:30px}
-@media(max-width:600px){#rituel .planche{height:70px;font-size:1.6rem}#rituel .d3 .planche{font-size:1.2rem}#rituel .d4 .planche,#rituel .d5 .planche{font-size:.85rem}}
+#rituel .pont{--pt:62px}
+@media(max-width:600px){#rituel .pont{--ph:70px;--pt:54px}#rituel .planche{font-size:1.6rem}#rituel .d3 .planche{font-size:1.2rem}#rituel .d4 .planche,#rituel .d5 .planche{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){.renard,.renard.hop svg{transition:none;animation:none}}
 </style>
 <script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
@@ -276,13 +283,18 @@ function classeChiffres(v){const d=Math.max(...v.map(n=>String(n).length));retur
 function pontHTML(cells,id,tap){
   GEN++;
   return `<div class="pont" id="${id}"><div class="renard" id="${id}-r"><svg viewBox="0 0 100 100"><use href="#renard-svg"/></svg></div>
-    <div class="planches ${tap?"tap":""}">${cells.map((c,i)=>`<button class="planche ${c.c||""}" data-i="${i}" ${tap?"":"tabindex='-1'"}>${c.t}</button>`).join("")}</div></div>`;
+    <div class="arche"></div><div class="planches ${tap?"tap":""}">${cells.map((c,i)=>`<button class="planche ${c.c||""}" data-i="${i}" ${tap?"":"tabindex='-1'"}>${c.t}</button>`).join("")}</div></div>`;
 }
-function plancheX(id,i){const pl=document.querySelectorAll(`#${id} .planche`)[i];return pl?pl.offsetLeft+pl.offsetWidth/2:0;}
+// i = -1 : rive de gauche ; i = nombre de planches : rive d'arrivée (le renard a traversé)
+function plancheX(id,i){const L=document.querySelectorAll(`#${id} .planche`),pl=L[i];if(pl)return pl.parentNode.offsetLeft+pl.offsetLeft+pl.offsetWidth/2;
+  const c=L[0]&&L[0].parentNode,pt=document.getElementById(id);if(!c||!pt)return 0;return i<0?c.offsetLeft/2:(c.offsetLeft+c.offsetWidth+pt.clientWidth)/2;}
 function renardSens(id,gauche){const u=document.querySelector(`#${id}-r use`);if(u){if(gauche)u.setAttribute("transform","translate(100 0) scale(-1 1)");else u.removeAttribute("transform");}}
 function renardSur(id,i,saute){
   const r=document.getElementById(id+"-r");if(!r)return;
-  r.dataset.i=i;r.style.transform=`translateX(${plancheX(id,i)}px)`;
+  // sur une rive, le renard descend se poser sur l'herbe
+  const L=document.querySelectorAll(`#${id} .planche`);let y=0;
+  if(L.length&&(i<0||i>=L.length))y=L[0].parentNode.offsetTop+L[0].offsetHeight*.55-r.offsetTop-r.offsetHeight+3;
+  r.dataset.i=i;r.style.transform=`translate(${plancheX(id,i)}px,${y}px)`;
   if(saute){r.classList.remove("hop");void r.offsetWidth;r.classList.add("hop");}
 }
 // le renard fait des bonds d'une planche à l'autre, puis appelle fin()
@@ -365,7 +377,8 @@ function suite(gain,txt,sansTraversee){
   const a=$("#aide");a.className="aide "+(gain>0?"bravo":"sol");
   a.innerHTML=txt+`<div class="actions"><button class="btn gros" id="b-suite">Suivant ▶</button></div>`;
   $("#b-suite").onclick=()=>{P.i++;question();};
-  if(gain>0&&!sansTraversee){const g=GEN;setTimeout(()=>{if(g===GEN)renardBonds("pj",+($("#pj-r").dataset.i||0),document.querySelectorAll("#pj .planche").length-1);},250);}
+  // à la fin de chaque question, le renard traverse tout le pont et sort sur la rive d'en face
+  {const g=GEN;setTimeout(()=>{if(g===GEN)renardBonds("pj",+($("#pj-r").dataset.i||0),document.querySelectorAll("#pj .planche").length);},sansTraversee?900:250);}
 }
 const MSG_OK=["🎉 <b>Bravo !</b>","🎉 <b>Le pont est réparé !</b>","🎉 <b>Bien joué !</b>","🎉 <b>Super, le renard peut passer !</b>"];
 
@@ -575,7 +588,7 @@ $("#r-montrer").onclick=()=>{const pl=document.querySelectorAll("#pr .planche");
   if(RIT.type==="place")RIT.B.v.forEach((v,i)=>{pl[i].className="planche";pl[i].textContent=fmt(v);});
   RIT.pos.forEach(i=>{pl[i].className="planche ok";pl[i].textContent=fmt(RIT.B.v[i]);});
   if(RIT.type==="intrus")$("#r-consigne").innerHTML+=`<br><small>Le piège : ${PIEGES[RIT.pg.t]} (${fmt(RIT.pg.w)} au lieu de ${fmt(RIT.B.v[RIT.pos[0]])}).</small>`;
-  $("#r-montrer").disabled=true;dire(RIT.B.v[RIT.pos[0]]);renardBonds("pr",0,RIT.type==="place"?RIT.pos[0]:N-1);};
+  $("#r-montrer").disabled=true;dire(RIT.B.v[RIT.pos[0]]);renardBonds("pr",0,RIT.type==="place"?RIT.pos[0]:N);};
 function ritInt(){$("#r-int").textContent=RIT.int?"↔ Cacher l'intervalle":"↔ Montrer l'intervalle";if(RIT.int)intervalles("pr",RIT.p);else sansIntervalles("pr");}
 $("#r-int").onclick=()=>{RIT.int=!RIT.int;ritInt();};
 $("#r-suivant").onclick=()=>{RIT.i++;ritAff();};
