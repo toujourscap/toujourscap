@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- Décor : canopée (images/fonds/canopee.jpg, image du stock). L'écureuil range ses noisettes du plus grand au plus petit nombre
+     et retrouve sa noisette tombée entre deux branches (encadrement). Calcul minimal : aucune boucle d'animation. -->
+<head>
+<meta charset="utf-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les noisettes de l'écureuil</title><link rel="canonical" href="https://toujourscap.com/post/les-noisettes-de-l-ecureuil/"><meta name="description" content="Ranger des nombres du plus grand au plus petit et les encadrer à la dizaine, à la centaine ou au millier : l&#x27;écureuil range ses noisettes pour l&#x27;hiver…">
+<style>
+:root{--bleu:#2f5d8a;--vert:#2e8b57;--rouge:#c0392b;--jaune:#f4c542;--txt:#263238;--violet:#7b4fa0;--orange:#e67e22;--bois:#b5793e;--bois2:#e3b47a;--brun:#6b3f17}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;background:linear-gradient(rgba(20,50,20,.15),rgba(20,50,20,.35)),#5f8f55 url(/images/fonds/canopee.jpg) center/cover no-repeat fixed;color:var(--txt);min-height:100vh}
+header{background:linear-gradient(rgba(20,45,20,.6),rgba(20,45,20,0));color:#fff;padding:18px 16px 26px;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;font-weight:bold}
+main{max-width:960px;margin:0 auto;padding:14px}
+.carte{background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:14px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--bleu);background:#fff;color:var(--bleu);border-radius:12px;padding:10px 14px;font-size:1rem;cursor:pointer;font-family:inherit}
+.btn.on{background:var(--bleu);color:#fff}
+.btn.gros{font-size:1.2rem;padding:14px 22px;background:var(--vert);border-color:var(--vert);color:#fff}
+.btn.violet{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.note{font-size:.85rem;color:#666;margin-top:6px}
+.intro{display:flex;gap:14px;align-items:center}
+.intro svg{flex:0 0 90px}
+@media(max-width:520px){.intro{flex-direction:column;text-align:center}}
+#jeu,#fin,#rituel{display:none}
+.barre-haut{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.progress{flex:1;height:12px;background:#eee;border-radius:8px;overflow:hidden;min-width:120px}
+.progress div{height:100%;background:var(--jaune);transition:width .3s}
+.consigne{font-size:1.2rem;text-align:center;margin:4px 0 10px}
+.consigne b{color:var(--bleu)}
+.pas-info{text-align:center;margin:-4px 0 8px;font-weight:bold;color:var(--orange)}
+/* ---------- noisettes ---------- */
+.tas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:12px 6px;margin:6px 0;border-radius:14px;background:#f6efe3;min-height:120px}
+.noix{position:relative;width:96px;height:104px;border:none;padding:30px 0 0;cursor:default;font-family:inherit;
+  background:radial-gradient(circle at 35% 40%,var(--bois2),var(--bois) 70%);border-radius:50% 50% 48% 48%/42% 42% 58% 58%;
+  box-shadow:inset -6px -8px 0 rgba(0,0,0,.12),0 3px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .2s}
+.noix::before{content:"";position:absolute;left:6px;right:6px;top:0;height:34px;border-radius:50% 50% 30% 30%;background:repeating-linear-gradient(45deg,#7a4a1e 0 4px,#5e3612 4px 8px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.noix::after{content:"";position:absolute;left:50%;top:-10px;width:6px;height:14px;margin-left:-3px;background:var(--brun);border-radius:3px;transform:rotate(12deg)}
+.noix span{background:#fff8e8;border-radius:10px;padding:2px 6px;font-weight:bold;font-size:1.45rem;color:#3b2410;font-variant-numeric:tabular-nums;white-space:nowrap;position:relative;z-index:1}
+.d4 .noix span{font-size:1.2rem}.d5 .noix span{font-size:1.05rem}
+.tap .noix{cursor:pointer}.tap .noix:hover{transform:translateY(-3px)}
+.noix.prise{opacity:.18;pointer-events:none}
+.noix.ko{outline:3px solid var(--rouge);outline-offset:3px}
+.noix.indice{outline:3px solid var(--jaune);outline-offset:3px}
+@media(max-width:600px){.noix{width:74px;height:82px;padding-top:24px}.noix::before{height:27px}.noix span{font-size:1.1rem}.d4 .noix span{font-size:.95rem}.d5 .noix span{font-size:.85rem}.tas{gap:8px}}
+.rangee{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding:10px 4px;border-radius:14px;background:linear-gradient(#fff 0,#fff 70%,#e9dcc4 70%);border-bottom:10px solid var(--brun)}
+.case{min-width:78px;height:54px;border:3px dashed #b69b78;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.45rem;color:#3b2410;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 6px}
+.case.pleine{border:3px solid var(--vert);background:#e8f6ee}
+.case.aidee{border-color:var(--jaune);background:#fff8dc}
+.case.actif{border-color:var(--orange);background:#fff8dc}
+.sup{font-size:1.6rem;font-weight:bold;color:var(--violet);padding:0 2px}
+.etiq{display:flex;justify-content:space-between;font-size:.85rem;color:#666;margin:4px 6px 0}
+@media(max-width:600px){.case{min-width:56px;height:44px;font-size:1.05rem}.sup{font-size:1.2rem}}
+/* encadrement */
+.enc{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:2rem;font-weight:bold;margin:10px 0}
+.enc .case{min-width:110px;height:64px;font-size:1.8rem}
+.enc .x{background:radial-gradient(circle at 35% 40%,var(--bois2),var(--bois) 70%);border-radius:40px;padding:6px 18px;color:#3b2410;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.enc{font-size:1.4rem;gap:4px}.enc .case{min-width:80px;height:50px;font-size:1.3rem}}
+/* droite graduée (après la réponse) */
+.regle{position:relative;height:70px;margin:16px 26px 26px}
+.regle .ligne{position:absolute;left:0;right:0;top:40px;height:4px;background:var(--brun);border-radius:2px}
+.regle .tic{position:absolute;top:32px;width:2px;height:20px;margin-left:-1px;background:var(--brun)}
+.regle .tic.petit{top:36px;height:12px}
+.regle .lab{position:absolute;top:56px;transform:translateX(-50%);font-weight:bold;font-variant-numeric:tabular-nums;white-space:nowrap}
+.regle .pt{position:absolute;top:2px;transform:translateX(-50%);text-align:center;font-weight:bold;color:var(--orange);white-space:nowrap}
+.regle .pt::after{content:"";display:block;width:14px;height:14px;margin:2px auto 0;border-radius:50%;background:var(--orange);border:2px solid #fff}
+/* clavier */
+.clavier{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:470px;margin:12px auto 0}
+.clavier button{font-size:1.5rem;padding:10px 0;border-radius:12px;border:2px solid #d0d7de;background:#fff;cursor:pointer;font-family:inherit;color:var(--txt)}
+.clavier .ef{background:#fdf1e6;border-color:var(--orange)}
+.clavier .va{background:var(--vert);border-color:var(--vert);color:#fff;grid-column:span 2}
+.clavier button:disabled{opacity:.35}
+@media(max-width:420px){.clavier{grid-template-columns:repeat(4,1fr)}.clavier .va{grid-column:span 4}}
+.aide{margin-top:12px;padding:12px;border-radius:12px;display:none;font-size:1.05rem}
+.aide.err{display:block;background:#fff4e0;border-left:6px solid #e69a28}
+.aide.sol{display:block;background:#eaf2fb;border-left:6px solid var(--bleu)}
+.aide.bravo{display:block;background:#e8f6ee;border-left:6px solid var(--vert)}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.etoiles{font-size:2.4rem;margin:10px 0}
+#fin{text-align:center}
+/* rituel projeté */
+#rituel .noix{width:130px;height:140px;padding-top:40px}#rituel .noix::before{height:46px}
+#rituel .noix span{font-size:2.2rem}#rituel .d4 .noix span{font-size:1.8rem}#rituel .d5 .noix span{font-size:1.5rem}
+#rituel .enc{font-size:3rem}#rituel .enc .case{min-width:160px;height:90px;font-size:2.6rem}
+#rituel .case{font-size:2rem;height:70px;min-width:110px}
+@media(max-width:600px){#rituel .noix{width:80px;height:88px;padding-top:26px}#rituel .noix::before{height:28px}#rituel .noix span{font-size:1.15rem}#rituel .d4 .noix span,#rituel .d5 .noix span{font-size:.9rem}#rituel .enc{font-size:1.5rem}#rituel .enc .case{min-width:84px;height:54px;font-size:1.3rem}#rituel .case{font-size:1.1rem;height:46px;min-width:60px}}
+</style>
+<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+</head>
+<body>
+<header>
+  <h1>Les noisettes de l'écureuil</h1>
+  <p>Ranger du plus grand au plus petit et encadrer les nombres · CP · CE1 · CE2</p>
+</header>
+<main>
+
+<section id="reglages">
+  <div class="carte">
+    <div class="intro">
+      <svg viewBox="0 0 100 100" width="90" height="90" aria-hidden="true"><use href="#ecureuil-svg"/></svg>
+      <div>L'écureuil prépare l'hiver : chaque noisette porte un nombre.<br>
+      Aide-le à <b>ranger ses noisettes du plus grand au plus petit</b>, à retrouver la noisette <b>tombée entre deux branches</b> (encadrement) et à cacher une noisette <b>entre deux nombres</b>.</div>
+    </div>
+  </div>
+
+  <div class="carte">
+    <h2>1. La classe</h2>
+    <div class="choix" id="c-classe">
+      <button class="btn on" data-v="cp">CP</button>
+      <button class="btn" data-v="ce1">CE1</button>
+      <button class="btn" data-v="ce2">CE2</button>
+    </div>
+    <div class="choix" id="c-niv" style="margin-top:8px"></div>
+  </div>
+
+  <div class="carte">
+    <h2>2. Le jeu</h2>
+    <div class="choix" id="c-mode">
+      <button class="btn on" data-v="melange">Mélange</button>
+      <button class="btn" data-v="ranger">🌰 Ranger du plus grand au plus petit</button>
+      <button class="btn" data-v="encadrer">🌳 Encadrer</button>
+      <button class="btn" data-v="entre">🎯 Un nombre entre deux</button>
+    </div>
+    <p class="note" id="note-mode"></p>
+  </div>
+
+  <div class="carte">
+    <h2>3. Réglages</h2>
+    <div class="choix" id="c-nb">
+      <button class="btn" data-v="10">10 questions</button>
+      <button class="btn on" data-v="15">15 questions</button>
+      <button class="btn" data-v="20">20 questions</button>
+    </div>
+    <div class="choix" id="c-voix" style="margin-top:8px">
+      <button class="btn on" data-v="1">🔊 Voix activée</button>
+      <button class="btn" data-v="0">🔇 Sans voix</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn gros" id="b-jouer">▶ Jouer</button>
+    <button class="btn violet" id="b-rituel">📽 Rituel collectif (à projeter)</button>
+    <button class="btn" id="b-fiche">📄 Fiche d'exercices</button>
+  </div>
+</section>
+
+<section id="jeu">
+  <div class="carte">
+    <div class="barre-haut">
+      <button class="btn" id="b-quitter">✖ Quitter</button>
+      <div class="progress"><div id="prog" style="width:0"></div></div>
+      <div id="score">0 point</div>
+    </div>
+    <div id="zone"></div>
+  </div>
+</section>
+
+<section id="rituel">
+  <div class="carte">
+    <div class="barre-haut">
+      <button class="btn" id="r-quitter">✖ Quitter</button>
+      <div id="r-compte"></div>
+    </div>
+    <p class="consigne" id="r-consigne"></p>
+    <div id="r-zone"></div>
+    <div class="actions">
+      <button class="btn violet" id="r-montrer">👀 Montrer</button>
+      <button class="btn gros" id="r-suivant">Suivant ▶</button>
+    </div>
+  </div>
+</section>
+
+<section id="fin" class="carte"></section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ecureuil-svg" viewBox="0 0 100 100">
+    <path d="M62 86 Q98 84 94 46 Q92 16 70 14 Q58 14 60 28 Q76 26 78 46 Q80 66 60 74 Z" fill="#c4672a"/>
+    <path d="M70 20 Q84 24 86 44" stroke="#e8a36a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="44" cy="70" rx="20" ry="22" fill="#c4672a"/><ellipse cx="42" cy="74" rx="11" ry="14" fill="#f6dcc0"/>
+    <circle cx="38" cy="40" r="17" fill="#c4672a"/>
+    <path d="M26 30 L24 14 L34 26 Z" fill="#c4672a"/><path d="M44 26 L50 12 L52 28 Z" fill="#c4672a"/>
+    <circle cx="33" cy="38" r="3.2" fill="#263238"/><circle cx="45" cy="38" r="3.2" fill="#263238"/>
+    <ellipse cx="38" cy="46" rx="4" ry="3" fill="#5a2a0e"/>
+    <ellipse cx="40" cy="62" rx="8" ry="9" fill="#b5793e"/><path d="M32 58 Q40 50 48 58 Z" fill="#6b3f17"/>
+    <rect x="30" y="86" width="9" height="8" rx="3" fill="#8a4418"/><rect x="48" y="86" width="9" height="8" rx="3" fill="#8a4418"/>
+  </symbol>
+</svg>
+
+<script>
+/* ---------- Niveaux (attendus Eduscol, programmes de cycle 2) ----------
+   max = plus grand nombre ; n = nombre de noisettes à ranger ; enc = encadrements demandés (10 : dizaine, 100 : centaine, 1000 : millier) ;
+   pas = écarts possibles pour « un nombre entre deux » ; proche = nombres à ranger proches les uns des autres. */
+const NIV={
+  cp1:{c:"cp",nom:"Jusqu'à 20",max:20,n:4,enc:[10],pas:[1]},
+  cp2:{c:"cp",nom:"Jusqu'à 69",max:69,n:5,enc:[10],pas:[1]},
+  cp3:{c:"cp",nom:"Jusqu'à 100",max:100,n:5,enc:[10],pas:[1]},
+  ce1a:{c:"ce1",nom:"Jusqu'à 200",max:200,n:5,enc:[10],pas:[1]},
+  ce1b:{c:"ce1",nom:"Jusqu'à 500",max:500,n:5,enc:[10,100],pas:[1,10]},
+  ce1c:{c:"ce1",nom:"Jusqu'à 1 000",max:1000,n:6,enc:[10,100],pas:[1,10]},
+  ce2a:{c:"ce2",nom:"Jusqu'à 5 000",max:5000,n:5,enc:[10,100,1000],pas:[1,10,100]},
+  ce2b:{c:"ce2",nom:"Jusqu'à 10 000",max:10000,n:6,enc:[10,100,1000],pas:[1,10,100]},
+  ce2c:{c:"ce2",nom:"Jusqu'à 10 000 · nombres très proches",max:10000,n:6,enc:[100,1000],pas:[10,100],proche:true}
+};
+const RANG={10:"dizaine",100:"centaine",1000:"millier"};
+
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const hasard=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const un=a=>a[Math.floor(Math.random()*a.length)];
+const melanger=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const R={classe:"cp",niv:"cp1",mode:"melange",nb:15,voix:true};
+function choix(id,cle,conv){document.querySelectorAll(id+" .btn").forEach(b=>b.onclick=()=>{document.querySelectorAll(id+" .btn").forEach(x=>x.classList.remove("on"));b.classList.add("on");R[cle]=conv(b.dataset.v);if(cle==="classe")majNiv();majNote();});}
+function majNiv(){
+  const ks=Object.keys(NIV).filter(k=>NIV[k].c===R.classe);
+  if(NIV[R.niv].c!==R.classe)R.niv=ks[0];
+  $("#c-niv").innerHTML=ks.map(k=>`<button class="btn${k===R.niv?" on":""}" data-v="${k}">${NIV[k].nom}</button>`).join("");
+  choix("#c-niv","niv",String);
+}
+choix("#c-classe","classe",String);choix("#c-mode","mode",String);choix("#c-nb","nb",Number);choix("#c-voix","voix",v=>v==="1");
+const NOTES={melange:"Les trois jeux se mélangent.",
+  ranger:"L'élève touche les noisettes du plus grand au plus petit nombre. Pièges : mêmes chiffres dans un autre ordre (46 et 64), même dizaine, nombre de chiffres différent.",
+  encadrer:"L'élève écrit la dizaine (puis la centaine, le millier) juste avant et juste après le nombre : 40 < 47 < 50.",
+  entre:"L'élève écrit un nombre plus grand que le premier et plus petit que le second (plusieurs réponses possibles)."};
+function majNote(){$("#note-mode").textContent=NOTES[R.mode];}
+majNiv();majNote();
+function dire(t){if(!R.voix||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function montrer(id){["#reglages","#jeu","#fin","#rituel"].forEach(s=>$(s).style.display=s===id?"block":"none");window.scrollTo(0,0);}
+const taille=v=>{const d=Math.max(...v.map(n=>String(n).length));return d>=5?"d5":d===4?"d4":"";};
+
+/* ---------- fabrication des séries à ranger (avec des pièges) ---------- */
+// Renvoie un tableau de nombres différents, mélangés.
+function serie(niv,nb){
+  const C=NIV[niv],M=C.max,S=new Set(),ok=x=>Number.isInteger(x)&&x>=0&&x<=M;
+  const ajoute=x=>{if(ok(x)&&S.size<nb)S.add(x);};
+  const lo=C.proche?Math.floor(M/10):(C.c==="cp"?0:Math.floor(M/20));
+  // nombres très proches (CE2) : tous dans le même millier
+  const mil=C.proche?1000*hasard(1,Math.floor(M/1000)-1):0;
+  const base=()=>C.proche?mil+hasard(0,999):hasard(lo,M);
+  // piège 1 : mêmes chiffres, ordre différent (46 / 64, 352 / 325)
+  if(M>=20&&Math.random()<.8){for(let e=0;e<30;e++){const x=C.proche?base():hasard(Math.max(12,lo),M),s=String(x);if(s.length<2)continue;
+    const i=s.length-2,r=s.slice(0,i)+s[i+1]+s[i],y=Number(r);if(r[0]!=="0"&&y!==x&&ok(y)){ajoute(x);ajoute(y);break;}}}
+  // piège 2 : même dizaine (ou même centaine) : on compare le chiffre suivant
+  if(S.size<nb){const x=base(),u=M>=1000&&Math.random()<.5?100:10,b=x-x%u,y=b+hasard(0,u-1);if(y!==x){ajoute(x);ajoute(y);}}
+  // piège 3 : un nombre avec moins de chiffres mais un premier chiffre plus fort (9 / 12, 98 / 105, 980 / 1 020)
+  if(S.size<nb&&!C.proche){const L=M>=1000?[1000]:M>=100?[100]:M>=10?[10]:[];if(L.length&&Math.random()<.75){const u=L[0];ajoute(hasard(Math.max(1,Math.ceil(u*.8)),u-1));ajoute(hasard(u,Math.min(M,u+Math.max(5,u/5))));}}
+  let e=0;while(S.size<nb&&e++<200)ajoute(base());
+  return melanger([...S]);
+}
+
+/* ---------- conseils après une erreur de rangement ---------- */
+// t = noisette touchée (trop petite), c = la plus grande qui reste
+function conseilRanger(t,c){
+  const st=String(t),sc=String(c);
+  if(st.length!==sc.length)return {t:"chiffres",m:`${fmt(c)} a ${sc.length} chiffres, ${fmt(t)} n'en a que ${st.length} : le nombre qui a le plus de chiffres est le plus grand.`};
+  const noms=["unités","dizaines","centaines","milliers","dizaines de mille"];
+  for(let i=0;i<sc.length;i++)if(sc[i]!==st[i]){
+    const rg=noms[sc.length-1-i];
+    const inv=st.split("").sort().join("")===sc.split("").sort().join("");
+    return {t:inv?"inversion":(sc.length-1-i===0?"unites":"rang"),m:(inv?`Ce sont les mêmes chiffres, mais pas à la même place ! `:"")+
+      (i===0?`Compare d'abord le premier chiffre, celui des ${rg} : ${fmt(c)} a ${sc[i]} ${rg}, ${fmt(t)} n'en a que ${st[i]}.`
+            :`Le début est pareil. Regarde les ${rg} : ${sc[i]} pour ${fmt(c)}, ${st[i]} pour ${fmt(t)}.`)+` Il y a une noisette plus grande que ${fmt(t)}.`};
+  }
+  return {t:"autre",m:"Il y a une noisette plus grande."};
+}
+
+/* ---------- encadrements ---------- */
+function nbEncadrer(niv,u){
+  const C=NIV[niv];
+  for(let e=0;e<100;e++){
+    let x=u>=100||C.c!=="cp"?hasard(u+1,C.max-1):hasard(1,C.max-1);
+    if(u===10&&C.max>=100&&Math.random()<.25){const c=100*hasard(1,Math.floor(C.max/100)-(C.max%100?0:1));x=c+hasard(1,9);} // 405 : 400 < 405 < 410
+    if(C.proche&&u===100&&Math.random()<.4)x=1000*hasard(1,9)+hasard(1,99); // 3 047 : 3 000 < 3 047 < 3 100
+    if(x%u===0)continue;
+    if(Math.ceil(x/u)*u>C.max)continue;
+    return x;
+  }
+  return u+1;
+}
+function conseilEnc(rep,att,x,u,avant){
+  const r=RANG[u];
+  if(avant&&rep>=x)return {t:"sens",m:`Le premier nombre doit être <b>plus petit</b> que ${fmt(x)}.`};
+  if(!avant&&rep<=x)return {t:"sens",m:`Le second nombre doit être <b>plus grand</b> que ${fmt(x)}.`};
+  if(rep%u!==0)return {t:"rond",m:`Il faut une ${r} entière : un nombre « rond » qui finit par ${u===10?"0":u===100?"00":"000"}.`};
+  return {t:"proche",m:`C'est bien une ${r} entière, mais il y en a une plus proche de ${fmt(x)}. ${avant?`Combien y a-t-il de ${r}s dans ${fmt(x)} ?`:"Cherche la suivante."}`};
+}
+// droite graduée de a à b avec le point x
+function regle(a,b,x,lib,pas){
+  const L=b-a,n=pas&&L/pas<=12?L/pas:L%10===0&&L>=10?10:L<=12?L:0,pc=v=>((v-a)/L*100)+"%";
+  let h=`<div class="regle"><div class="ligne"></div>`;
+  for(let i=0;i<=n;i++)h+=`<div class="tic${i&&i<n&&!(n===10&&i===5)?" petit":""}" style="left:${i/n*100}%"></div>`;
+  if(!n)h+=`<div class="tic" style="left:0"></div><div class="tic" style="left:100%"></div>`;
+  h+=`<div class="lab" style="left:0">${fmt(a)}</div><div class="lab" style="left:100%">${fmt(b)}</div>`;
+  h+=`<div class="pt" style="left:${pc(x)}">${lib||fmt(x)}</div></div>`;
+  return h;
+}
+
+/* ---------- clavier ---------- */
+let saisie="",surValider=null,surTape=null;
+function clavierHTML(){return `<div class="clavier" id="clav">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join("")}<button class="ef" data-d="e">⌫</button><button class="va" data-d="v">✔ Valider</button></div>`;}
+function brancherClavier(){document.querySelectorAll("#clav button").forEach(b=>b.onclick=()=>touche(b.dataset.d));}
+function touche(d){
+  if(!surValider)return;
+  if(d==="e")saisie=saisie.slice(0,-1);
+  else if(d==="v"){if(saisie!=="")surValider(Number(saisie));return;}
+  else if(saisie.length<5)saisie+=d;
+  surTape&&surTape(saisie);
+}
+addEventListener("keydown",e=>{if($("#jeu").style.display!=="block"||!surValider)return;
+  if(/^[0-9]$/.test(e.key))touche(e.key);else if(e.key==="Backspace"){e.preventDefault();touche("e");}else if(e.key==="Enter"){e.preventDefault();touche("v");}});
+function clavierActif(on){document.querySelectorAll("#clav button").forEach(b=>b.disabled=!on);if(!on)surValider=null;}
+
+/* ---------- partie ---------- */
+let P;
+$("#b-jouer").onclick=()=>{
+  const types=["ranger","encadrer","entre","ranger","encadrer"];
+  let t=[];while(t.length<R.nb)t=t.concat(melanger(types));
+  P={i:0,score:0,max:R.nb*2,log:[],types:R.mode==="melange"?t.slice(0,R.nb):Array(R.nb).fill(R.mode)};
+  montrer("#jeu");question();
+};
+$("#b-quitter").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}clavierActif(false);montrer("#reglages");};
+function majBarre(){$("#prog").style.width=(P.i/P.types.length*100)+"%";$("#score").textContent=P.score+(P.score>1?" points":" point");}
+function question(){
+  try{document.activeElement&&document.activeElement.blur();}catch(e){}
+  majBarre();saisie="";surValider=null;surTape=null;
+  if(P.i>=P.types.length)return fin();
+  const t=P.types[P.i];P.log[P.i]={t,err:[],types:[]};
+  ({ranger:qRanger,encadrer:qEncadrer,entre:qEntre})[t]();
+}
+function erreur(c){P.log[P.i].err.push(c.m.replace(/<[^>]+>/g,""));P.log[P.i].types.push(c.t);const a=$("#aide");a.className="aide err";a.innerHTML=c.m;}
+function suite(gain,txt){
+  clavierActif(false);
+  P.log[P.i].res=gain;P.score+=gain;majBarre();
+  const a=$("#aide");a.className="aide "+(gain>0?"bravo":"sol");
+  a.innerHTML=txt+`<div class="actions"><button class="btn gros" id="b-suite">Suivant ▶</button></div>`;
+  $("#b-suite").onclick=()=>{P.i++;question();};
+}
+const MSG_OK=["🎉 <b>Bravo !</b>","🎉 <b>L'écureuil est content !</b>","🎉 <b>Bien joué !</b>","🎉 <b>Super, les noisettes sont à l'abri !</b>"];
+const casesHTML=(n,id)=>`<div class="rangee" id="${id}">${Array.from({length:n},(_,i)=>(i?`<span class="sup">&gt;</span>`:"")+`<span class="case"></span>`).join("")}</div><div class="etiq"><span>le plus grand</span><span>le plus petit</span></div>`;
+const noixHTML=(v,id,tap)=>`<div class="tas ${tap?"tap":""} ${taille(v)}" id="${id}">${v.map((n,i)=>`<button class="noix" data-i="${i}" ${tap?"":"tabindex='-1'"}><span>${fmt(n)}</span></button>`).join("")}</div>`;
+
+/* Jeu 1 : ranger du plus grand au plus petit */
+function qRanger(){
+  const C=NIV[R.niv],V=serie(R.niv,C.n),ordre=V.slice().sort((a,b)=>b-a);
+  P.log[P.i].q=V.map(fmt).join(" ; ");P.log[P.i].rep=ordre.map(fmt).join(" > ");
+  $("#zone").innerHTML=`<p class="consigne">🌰 Range les noisettes <b>du plus grand au plus petit</b> : touche d'abord la plus grande.</p>`+
+    noixHTML(V,"tas",true)+casesHTML(V.length,"rg")+`<div class="aide" id="aide"></div>`;
+  const nx=document.querySelectorAll("#tas .noix"),cs=document.querySelectorAll("#rg .case");
+  let k=0,errT=0,errQ=0,aidee=0;
+  const poser=(i,aide)=>{nx[i].classList.add("prise");nx.forEach(b=>b.classList.remove("ko","indice"));cs[k].textContent=fmt(V[i]);cs[k].className="case pleine"+(aide?" aidee":"");dire(V[i]);k++;errQ=0;
+    if(k===V.length){$("#tas").classList.remove("tap");
+      const g=aidee?0:errT===0?2:errT<=2?1:0;
+      suite(g,(g?un(MSG_OK):"Les noisettes sont rangées, avec de l'aide.")+`<br><b>${ordre.map(fmt).join(" &gt; ")}</b>`);}
+  };
+  nx.forEach(b=>b.onclick=()=>{if(k>=V.length)return;const i=+b.dataset.i;if(b.classList.contains("prise"))return;
+    if(V[i]===ordre[k]){$("#aide").className="aide";poser(i);}
+    else{errT++;errQ++;b.classList.add("ko");
+      const c=conseilRanger(V[i],ordre[k]);
+      if(errQ>=2){aidee++;const j=V.indexOf(ordre[k]);c.m=`La plus grande qui reste était <b>${fmt(ordre[k])}</b>. Continue !`;erreur(c);P.log[P.i].types.pop();poser(j,true);}
+      else erreur(c);}
+  });
+}
+
+/* Jeu 2 : encadrer à la dizaine, à la centaine, au millier */
+function qEncadrer(){
+  const C=NIV[R.niv],u=un(C.enc),x=nbEncadrer(R.niv,u),a=Math.floor(x/u)*u,b=a+u,r=RANG[u];
+  P.log[P.i].q=`… < ${fmt(x)} < … (à la ${r})`;P.log[P.i].rep=`${fmt(a)} < ${fmt(x)} < ${fmt(b)}`;P.log[P.i].u=u;
+  $("#zone").innerHTML=`<p class="consigne">🌳 La noisette <b>${fmt(x)}</b> est tombée entre deux branches.<br>Encadre-la à la <b>${r}</b> : écris la ${r} juste avant et la ${r} juste après.</p>`+
+    `<div class="enc"><span class="case" id="e0">?</span><span>&lt;</span><span class="x">${fmt(x)}</span><span>&lt;</span><span class="case" id="e1">?</span></div>`+
+    `<div id="rg"></div>`+clavierHTML()+`<div class="aide" id="aide"></div>`;
+  brancherClavier();dire(x);
+  const att=[a,b];let k=0,errQ=0,errT=0,aide=false;
+  const cs=[$("#e0"),$("#e1")];
+  const act=()=>{cs[k].classList.add("actif");cs[k].textContent="?";saisie="";errQ=0;};
+  surTape=s=>{cs[k].textContent=s===""?"?":fmt(s);};
+  surValider=v=>{
+    if(v===att[k]){cs[k].className="case pleine";cs[k].textContent=fmt(v);dire(v);k++;$("#aide").className="aide";
+      if(k===2){$("#rg").innerHTML=regle(a,b,x);
+        suite(aide?0:errT===0?2:errT<=2?1:0,(aide?"":un(MSG_OK)+" ")+`<b>${fmt(a)} &lt; ${fmt(x)} &lt; ${fmt(b)}</b> : ${fmt(x)} est entre ${fmt(a)} et ${fmt(b)}.`);return;}
+      act();
+    }else{errQ++;errT++;
+      if(errQ>=2){aide=true;cs[k].className="case pleine aidee";cs[k].textContent=fmt(att[k]);
+        erreur({t:"aide",m:`C'était <b>${fmt(att[k])}</b>.`});P.log[P.i].types.pop();k++;
+        if(k===2){$("#rg").innerHTML=regle(a,b,x);suite(0,`<b>${fmt(a)} &lt; ${fmt(x)} &lt; ${fmt(b)}</b>`);return;}
+        act();
+      }else{erreur(conseilEnc(v,att[k],x,u,k===0));saisie="";cs[k].textContent="?";}
+    }
+  };
+  act();
+}
+
+/* Jeu 3 : un nombre entre deux nombres */
+function bornesEntre(niv){
+  const C=NIV[niv],p=un(C.pas);
+  for(let e=0;e<60;e++){
+    const k=hasard(2,p===1&&C.c==="cp"?6:9);
+    let a=p*hasard(0,Math.floor((C.max-k*p)/p));
+    // souvent à cheval sur une dizaine ou une centaine (38 et 42, 196 et 203)
+    if(Math.random()<.5){const U=p*10,m=U*hasard(1,Math.max(1,Math.floor(C.max/U)-1));a=m-p*hasard(1,k-1);}
+    const b=a+k*p;if(a>=0&&b<=C.max&&b-a>=2)return {a,b,p};
+  }
+  return {a:3,b:8,p:1};
+}
+function qEntre(){
+  const {a,b,p}=bornesEntre(R.niv);
+  P.log[P.i].q=`${fmt(a)} < … < ${fmt(b)}`;P.log[P.i].rep=`entre ${fmt(a+1)} et ${fmt(b-1)}`;
+  $("#zone").innerHTML=`<p class="consigne">🎯 L'écureuil cache une noisette <b>plus grande que ${fmt(a)}</b> et <b>plus petite que ${fmt(b)}</b>.<br>Écris un nombre qui convient.</p>`+
+    `<div class="enc"><span class="x">${fmt(a)}</span><span>&lt;</span><span class="case actif" id="e0">?</span><span>&lt;</span><span class="x">${fmt(b)}</span></div>`+
+    `<div id="rg"></div>`+clavierHTML()+`<div class="aide" id="aide"></div>`;
+  brancherClavier();
+  let errQ=0;const cs=$("#e0");
+  surTape=s=>{cs.textContent=s===""?"?":fmt(s);};
+  surValider=v=>{
+    if(v>a&&v<b){cs.className="case pleine";cs.textContent=fmt(v);dire(v);$("#rg").innerHTML=regle(a,b,v,0,p);
+      const autres=b-a-1>1?` D'autres nombres conviennent aussi, de ${fmt(a+1)} à ${fmt(b-1)}.`:"";
+      P.log[P.i].donne=fmt(v);suite(errQ===0?2:1,un(MSG_OK)+` ${fmt(a)} &lt; <b>${fmt(v)}</b> &lt; ${fmt(b)}.`+autres);}
+    else{errQ++;
+      if(errQ>=3){const m=a+Math.ceil((b-a)/2);cs.className="case pleine aidee";cs.textContent=fmt(m);$("#rg").innerHTML=regle(a,b,m,0,p);suite(0,`Par exemple <b>${fmt(m)}</b> : tous les nombres de ${fmt(a+1)} à ${fmt(b-1)} conviennent.`);}
+      else{erreur(v===a||v===b?{t:"borne",m:`${fmt(v)} ne convient pas : il faut un nombre <b>entre</b> les deux, sans prendre ${fmt(a)} ni ${fmt(b)}.`}
+        :v<a?{t:"sens",m:`${fmt(v)} est plus petit que ${fmt(a)}. Il faut un nombre plus grand que ${fmt(a)}.`}
+        :{t:"sens",m:`${fmt(v)} est plus grand que ${fmt(b)}. Il faut un nombre plus petit que ${fmt(b)}.`});saisie="";cs.textContent="?";}
+    }
+  };
+}
+
+/* ---------- fin ---------- */
+function fin(){
+  const p=P.score/P.max,et=p>=.9?"⭐⭐⭐":p>=.7?"⭐⭐":p>=.4?"⭐":"💪";
+  montrer("#fin");
+  $("#fin").innerHTML=`<h2>Fin de la partie !</h2><div class="etoiles">${et}</div>
+    <p style="font-size:1.3rem">${P.score} / ${P.max} points</p>
+    <p>${p>=.9?"Toutes les noisettes sont rangées pour l'hiver !":p>=.7?"Presque toutes les noisettes sont à l'abri !":"Les noisettes sont difficiles à ranger… rejoue pour aider l'écureuil !"}</p>
+    <div class="actions"><button class="btn gros" id="b-bilan">📄 Bilan de la partie</button><button class="btn" id="b-fiche2">📄 Fiche d'exercices</button></div>
+    <div class="actions"><button class="btn gros" id="b-rejouer">↻ Rejouer</button><button class="btn" id="b-menu">Changer les réglages</button></div>`;
+  $("#b-bilan").onclick=ouvrirBilan;$("#b-fiche2").onclick=ouvrirFiche;
+  $("#b-rejouer").onclick=()=>$("#b-jouer").onclick();
+  $("#b-menu").onclick=()=>montrer("#reglages");
+  const nv=R.classe.toUpperCase()+" "+NIV[R.niv].nom;
+  try{TDC.note({s:P.score,n:P.max,g:p>=.8,niv:"Noisettes "+nv,d:`${P.score} / ${P.max} points (ranger, encadrer : ${nv})`});}catch(e){}
+}
+
+/* ---------- rituel collectif (à projeter) ---------- */
+let RIT;
+$("#b-rituel").onclick=()=>{RIT={i:0};montrer("#rituel");ritAff();};
+function ritAff(){
+  const C=NIV[R.niv],type=["ranger","encadrer","entre"][RIT.i%3];RIT.type=type;
+  $("#r-compte").textContent="N° "+(RIT.i+1);$("#r-montrer").disabled=false;
+  if(type==="ranger"){const V=serie(R.niv,C.n);RIT.V=V;
+    $("#r-consigne").innerHTML="🌰 Rangez ces noisettes <b>du plus grand au plus petit</b>.";
+    $("#r-zone").innerHTML=noixHTML(V,"rt")+casesHTML(V.length,"rr");}
+  else if(type==="encadrer"){const u=un(C.enc),x=nbEncadrer(R.niv,u);RIT.e={u,x,a:Math.floor(x/u)*u};
+    $("#r-consigne").innerHTML=`🌳 Encadrez <b>${fmt(x)}</b> à la <b>${RANG[u]}</b>.`;
+    $("#r-zone").innerHTML=`<div class="enc"><span class="case" id="ra">?</span><span>&lt;</span><span class="x">${fmt(x)}</span><span>&lt;</span><span class="case" id="rb">?</span></div><div id="rl"></div>`;}
+  else{const B=bornesEntre(R.niv);RIT.b=B;
+    $("#r-consigne").innerHTML=`🎯 Trouvez des nombres plus grands que <b>${fmt(B.a)}</b> et plus petits que <b>${fmt(B.b)}</b>.`;
+    $("#r-zone").innerHTML=`<div class="enc"><span class="x">${fmt(B.a)}</span><span>&lt;</span><span class="case" id="ra">?</span><span>&lt;</span><span class="x">${fmt(B.b)}</span></div><div id="rl"></div>`;}
+}
+$("#r-montrer").onclick=()=>{
+  if(RIT.type==="ranger"){const o=RIT.V.slice().sort((a,b)=>b-a);document.querySelectorAll("#rr .case").forEach((c,i)=>{c.className="case pleine";c.textContent=fmt(o[i]);});document.querySelectorAll("#rt .noix").forEach(n=>n.classList.add("prise"));}
+  else if(RIT.type==="encadrer"){const e=RIT.e;$("#ra").className="case pleine";$("#ra").textContent=fmt(e.a);$("#rb").className="case pleine";$("#rb").textContent=fmt(e.a+e.u);$("#rl").innerHTML=regle(e.a,e.a+e.u,e.x);dire(e.a+" et "+(e.a+e.u));}
+  else{const B=RIT.b;$("#ra").className="case pleine";$("#ra").textContent=B.b-B.a===2?fmt(B.a+1):`${fmt(B.a+1)} … ${fmt(B.b-1)}`;$("#rl").innerHTML=regle(B.a,B.b,B.a+Math.ceil((B.b-B.a)/2),"?",B.p);}
+  $("#r-montrer").disabled=true;};
+$("#r-suivant").onclick=()=>{RIT.i++;ritAff();};
+$("#r-quitter").onclick=()=>montrer("#reglages");
+
+/* ---------- Document écrit : fiche d'exercices et bilan de partie ---------- */
+function ouvrirFiche(){
+  const C=NIV[R.niv],nv=R.classe.toUpperCase()+" — "+C.nom;
+  const e1=[0,1,2,3].map(()=>serie(R.niv,C.n));
+  const e2=Array.from({length:6},(_,i)=>{const u=C.enc[i%C.enc.length],x=nbEncadrer(R.niv,u);return {u,x,a:Math.floor(x/u)*u};});
+  const e3=[0,1,2,3].map(()=>bornesEntre(R.niv));
+  const tir=n=>Array(n).fill("……………").join(" &gt; ");
+  DocEcrit.ouvrir({titre:"Fiche d'exercices",jeu:"Les noisettes de l'écureuil",nom:"Fiche noisettes ecureuil",html:()=>`
+  <p>Ranger et encadrer les nombres : ${nv}</p>
+  <h2>1. Range ces nombres du plus grand au plus petit.</h2>${e1.map((v,i)=>`<p>${String.fromCharCode(97+i)}) ${v.map(fmt).join(" ; ")}</p><p>${tir(v.length)}</p>`).join("")}
+  <h2>2. Encadre chaque nombre.</h2>${e2.map(e=>`<p>…………… &lt; <b>${fmt(e.x)}</b> &lt; …………… <i>(à la ${RANG[e.u]})</i></p>`).join("")}
+  <h2>3. Écris un nombre qui convient.</h2>${e3.map(e=>`<p>${fmt(e.a)} &lt; …………… &lt; ${fmt(e.b)}</p>`).join("")}
+  <div class="saut"><h2>Corrigé</h2>
+  <p><b>1.</b></p>${e1.map((v,i)=>`<p>${String.fromCharCode(97+i)}) ${v.slice().sort((a,b)=>b-a).map(fmt).join(" &gt; ")}</p>`).join("")}
+  <p><b>2.</b> ${e2.map(e=>`${fmt(e.a)} &lt; ${fmt(e.x)} &lt; ${fmt(e.a+e.u)}`).join(" ; ")}</p>
+  <p><b>3.</b> ${e3.map(e=>`un nombre de ${fmt(e.a+1)} à ${fmt(e.b-1)}`).join(" ; ")}</p></div>`});
+}
+function ouvrirBilan(){
+  const J=P.log.filter(q=>q&&q.res!==undefined),T={ranger:"Ranger du plus grand au plus petit",encadrer:"Encadrer",entre:"Un nombre entre deux"};
+  const nv=R.classe.toUpperCase()+" — "+NIV[R.niv].nom;
+  const r2=J.filter(q=>q.res===2).length,r1=J.filter(q=>q.res===1).length,r0=J.filter(q=>q.res===0).length;
+  const par=Object.keys(T).map(t=>{const l=J.filter(q=>q.t===t);return l.length?`<tr><td>${T[t]}</td><td>${l.filter(q=>q.res===2).length} / ${l.length}</td></tr>`:"";}).join("");
+  const ty=J.flatMap(q=>q.types||[]),cpt=t=>ty.filter(x=>x===t).length,obs=[];
+  if(cpt("inversion"))obs.push(`Rangement : nombres aux mêmes chiffres dans un autre ordre confondus (46 et 64) : ${cpt("inversion")} fois.`);
+  if(cpt("chiffres"))obs.push(`Rangement : nombre de chiffres non pris en compte : ${cpt("chiffres")} fois.`);
+  if(cpt("rang")||cpt("unites"))obs.push(`Rangement : comparaison chiffre par chiffre à revoir (même début de nombre) : ${cpt("rang")+cpt("unites")} fois.`);
+  [10,100,1000].forEach(u=>{const l=J.filter(q=>q.t==="encadrer"&&q.u===u);if(l.length)obs.push(`Encadrer à la ${RANG[u]} : ${l.filter(q=>q.res===2).length} réussis du premier coup sur ${l.length}.`);});
+  if(cpt("rond"))obs.push(`Encadrement avec un nombre qui n'est pas une dizaine (centaine, millier) entière : ${cpt("rond")} fois.`);
+  if(cpt("proche"))obs.push(`Encadrement avec une dizaine (centaine, millier) qui n'est pas la plus proche : ${cpt("proche")} fois.`);
+  if(cpt("sens"))obs.push(`Réponse du mauvais côté (plus grand au lieu de plus petit, ou l'inverse) : ${cpt("sens")} fois.`);
+  if(cpt("borne"))obs.push(`Un des deux nombres donnés repris comme réponse : ${cpt("borne")} fois.`);
+  DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"Les noisettes de l'écureuil",nom:"Bilan noisettes ecureuil",html:()=>`
+  <p>Ranger et encadrer les nombres : ${nv} — ${J.length} questions</p>
+  <h2>Résultats</h2><p><b>${P.score} points sur ${J.length*2}</b> — réussi du premier coup : ${r2} ; avec une aide : ${r1} ; non réussi : ${r0}.</p>
+  <table><tr><th>Jeu</th><th>Réussi du premier coup</th></tr>${par}</table>
+  <h2>Observations</h2><p>${obs.length?obs.join("<br>"):"Aucune erreur particulière relevée."}</p>
+  <h2>Détail des questions</h2><table><tr><th>Jeu</th><th>Question</th><th>Réponse attendue</th><th>Résultat</th><th>Aide reçue</th></tr>
+  ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${q.q}</td><td>${q.rep}${q.donne?` (donné : ${q.donne})`:""}</td><td>${q.res===2?"✔ du premier coup":q.res===1?"✔ avec une aide":"✘"}</td><td>${q.err.join(" ")||"—"}</td></tr>`).join("")}</table>
+  <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
+}
+$("#b-fiche").onclick=ouvrirFiche;
+</script>
+</body>
+</html>
