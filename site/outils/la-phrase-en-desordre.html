@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- La phrase en désordre : une photo d'enfant dans la vie quotidienne (20 photos libres de droit, licence Unsplash,
+     dans /images/phrase-en-desordre/), les mots de la phrase mélangés ; l'élève les remet dans l'ordre.
+     À la fin, impression des phrases trouvées en écriture cursive (Playwrite FR Moderne) sur lignage Seyès, pour les recopier.
+     Calcul minimal : aucune boucle d'animation, mesure du texte une seule fois au moment d'imprimer. -->
+<head>
+<meta charset="utf-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La phrase en désordre</title><link rel="canonical" href="https://toujourscap.com/post/la-phrase-en-desordre/"><meta name="description" content="Une photo d&#x27;enfant, les mots de la phrase mélangés : l&#x27;élève les remet dans l&#x27;ordre. Trois longueurs de phrases du CP au CE1, puis impression des phrases…">
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+:root{
+  --bg:#f3f6fb;--paper:#fff;--ink:#1d3b6e;--soft:#5d7090;--line:#c9d8ef;--margin:#e46a6a;--accent:#2f6fd6;
+  --ok:#2f9a5b;--okbg:#e3f5ea;--bad:#d6453d;--badbg:#fbe7e5;--aide:#e08a1e;--aidebg:#fff3df;--tile:#fffdf7;
+  --l1:#2f9a5b;--l2:#e08a1e;--l3:#c2413a;
+  --f-display:"Baloo 2","Trebuchet MS",sans-serif;--f-read:"Andika","Comic Sans MS",Verdana,sans-serif;--f-cursive:"Playwrite FR Moderne","Segoe Script",cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141b27;--paper:#1c2535;--ink:#e4ecfa;--soft:#9fb0cc;--line:#2d3b54;--margin:#c45a5a;--accent:#7aa7ff;
+  --ok:#5fcf8d;--okbg:#1b3428;--bad:#ff7b72;--badbg:#3a1f22;--aide:#f0a94a;--aidebg:#3a2c16;--tile:#f4f1e8;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-read);padding:18px max(14px,env(safe-area-inset-left,0px)) 40px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,5vw,42px);line-height:1;margin:0}
+header p{margin:6px 0 0;font-size:18px;color:var(--soft)}
+.carte{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px}
+h2{font-family:var(--f-display);font-size:22px;margin:0 0 10px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
+.lvl{appearance:none;font:inherit;color:var(--ink);cursor:pointer;background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.lvl b{font-family:var(--f-display);font-size:22px;color:var(--c)}
+.lvl span{color:var(--soft);font-size:16px;line-height:1.35}
+.lvl[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.puce{appearance:none;font:inherit;font-size:17px;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+.puce[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.btn{appearance:none;border:0;border-radius:999px;background:var(--accent);color:#fff;font-family:var(--f-display);font-size:19px;padding:9px 22px;cursor:pointer}
+.btn.vert{background:var(--ok)}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:15px;color:var(--soft);margin:8px 0 0;line-height:1.4}
+#jeu,#fin{display:none}
+/* ---------- jeu ---------- */
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pill{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-family:var(--f-display);font-size:18px;font-variant-numeric:tabular-nums}
+.pill.bump{animation:bump .6s ease;border-color:var(--ok);color:var(--ok)}
+@keyframes bump{40%{transform:scale(1.3)}}
+.board{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px;align-items:start}
+@media (max-width:760px){.board{grid-template-columns:minmax(0,1fr)}.pic{max-width:300px;margin:0 auto;width:100%}}
+.pic{position:relative;background:var(--tile);border:3px solid var(--line);border-radius:18px;aspect-ratio:1;overflow:hidden;display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic svg{width:80%;height:auto}
+.pic.win{border-color:var(--ok);box-shadow:0 0 0 5px var(--okbg)}
+.droite{display:flex;flex-direction:column;gap:14px}
+.etiq{font-family:var(--f-display);font-size:17px;color:var(--soft);margin:0 0 4px}
+/* la phrase en construction, sur une bande de cahier */
+.bande{min-height:76px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px 10px 22px;border:2px solid var(--line);border-radius:10px;
+  background:var(--paper) repeating-linear-gradient(to bottom,transparent 0 11px,var(--line) 11px 12px);position:relative}
+.bande::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:2px;background:var(--margin)}
+.bande.vide::after{content:"Touche les mots dans l'ordre…";color:var(--soft);font-size:17px}
+.bande.ok{border-color:var(--ok);box-shadow:0 0 0 4px var(--okbg)}
+.bande.ko{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.mot{appearance:none;font:inherit;font-size:clamp(20px,2.6vw,25px);color:var(--ink);background:var(--tile);border:2px solid #b9c6dd;border-bottom-width:4px;border-radius:12px;padding:6px 12px;cursor:pointer;line-height:1.2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mot{color:#1d3b6e}}
+.mot:active{transform:translateY(2px)}
+.mot.bon{background:var(--okbg);border-color:var(--ok);cursor:default}
+.mot.aide{background:var(--aidebg);border-color:var(--aide);cursor:default}
+.tas{display:flex;flex-wrap:wrap;gap:10px;min-height:64px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--line) 35%,transparent)}
+.msg{font-family:var(--f-display);font-size:22px;min-height:1.4em;margin:0}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}.msg.ai{color:var(--aide)}
+.modele{display:none;background:var(--paper);border:2px dashed var(--ok);border-radius:12px;padding:10px 14px}
+.modele small{display:block;color:var(--soft);font-size:15px;margin-bottom:4px}
+.cursive{font-family:var(--f-cursive);font-size:clamp(20px,2.6vw,26px);line-height:2;color:var(--ink)}
+#suivant.auto{position:relative;overflow:hidden}
+#suivant.auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:0;background:rgba(255,255,255,.85);animation:remplit var(--d,3s) linear forwards}
+@keyframes remplit{to{width:100%}}
+/* ---------- fin ---------- */
+.etoiles{font-size:clamp(26px,5vw,38px);color:#f5b301;letter-spacing:3px;word-break:break-all}
+.etoiles span{color:var(--line)}
+.liste{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.liste .l{display:flex;gap:12px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+.liste .v{flex:0 0 54px;height:54px;border-radius:8px;overflow:hidden;background:var(--tile);display:grid;place-items:center}
+.liste .v img{width:100%;height:100%;object-fit:cover}.liste .v svg{width:85%}
+.imp{background:var(--paper);border:2px dashed var(--accent);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.imp .ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:17px}
+.imp .ligne>b{min-width:190px}
+@media (prefers-reduced-motion:reduce){.bande.ko,.pill.bump,#suivant.auto::after{animation:none}}
+/* ---------- impression en cursive ---------- */
+#impression{display:none}
+@media print{
+  @page{size:A4 portrait;margin:10mm 12mm}
+  body.imp-cursive{background:#fff!important;color:#000!important;padding:0!important}
+  body.imp-cursive>*:not(#impression){display:none!important}
+  body.imp-cursive #impression{display:block}
+}
+#impression{color:#000;font-family:"Andika","Comic Sans MS",Verdana,sans-serif}
+.i-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:.5mm solid #1d3b6e;padding-bottom:2mm;margin-bottom:3mm}
+.i-tete h1{font-family:"Baloo 2",sans-serif;font-size:20pt;margin:0;line-height:1;color:#1d3b6e}
+.i-tete div{font-size:12pt;white-space:nowrap}
+.i-consigne{font-size:12.5pt;margin:0 0 3mm}
+.i-bloc{display:flex;gap:4mm;align-items:flex-start;break-inside:avoid;page-break-inside:avoid;margin-bottom:4mm}
+.i-num{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:13pt;width:6mm;color:#1d3b6e}
+.i-img{flex:0 0 24mm;width:24mm;height:24mm;border:.3mm solid #9fb0cc;border-radius:2mm;overflow:hidden;display:grid;place-items:center}
+.i-img img{width:100%;height:100%;object-fit:cover}.i-img svg{width:85%;height:auto}
+.i-bloc svg.seyes{display:block}
+.i-pied{font-size:8.5pt;color:#666;margin-top:3mm}
+</style>
+<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>La phrase en désordre</h1><p>Regarde l'image. Remets les mots dans l'ordre pour écrire la phrase.</p></header>
+
+<section id="reglages">
+  <div class="carte">
+    <h2>1. Choisis la longueur des phrases</h2>
+    <div class="levels" id="niveaux"></div>
+  </div>
+  <div class="carte" style="margin-top:14px">
+    <h2>2. Combien d'images ?</h2>
+    <div class="choix" id="nombre"></div>
+    <p class="note">Photos libres de droit (Unsplash). La majuscule montre le premier mot, le point montre le dernier. Une étoile quand la phrase est juste du premier coup, sans l'écouter.</p>
+  </div>
+  <div class="actions" style="margin-top:14px">
+    <button class="btn vert" id="b-jouer">▶ Jouer</button>
+    <button class="btn ghost" id="b-fiche">📄 Fiche d'exercices</button>
+    <button class="btn ghost" id="b-toutes">🖨 Toutes les phrases du niveau en cursive</button>
+  </div>
+</section>
+
+<section id="jeu">
+  <div class="barre">
+    <span class="pill" id="compte">Image 1 / 10</span>
+    <span class="pill" id="score">0 ★</span>
+    <div class="actions"><button class="btn ghost" id="b-ecouter">🔊 Écouter la phrase</button><button class="btn ghost" id="b-stop">Terminer</button></div>
+  </div>
+  <div class="board" style="margin-top:14px">
+    <div class="pic" id="pic"></div>
+    <div class="droite">
+      <div><p class="etiq">Ma phrase</p><div class="bande vide" id="bande"></div></div>
+      <div><p class="etiq">Les mots</p><div class="tas" id="tas"></div></div>
+      <div class="actions"><button class="btn" id="b-verif" disabled>✔ Vérifier</button><button class="btn ghost" id="b-effacer">↺ Effacer</button></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="modele" id="modele"><small>En écriture attachée :</small><div class="cursive" id="modele-txt"></div></div>
+      <div class="actions"><button class="btn vert" id="suivant" hidden>Image suivante</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="fin" class="carte"></section>
+</div>
+<div id="impression"></div>
+
+<script>
+const ITEMS=[
+ {img:"dents.webp",ph:["Elle se brosse les dents.", "La petite fille se brosse les dents.", "Dans la salle de bain, la petite fille se brosse les dents."]} /* unsplash photo-1780327065644-399075fb9e9b */,
+ {img:"frere.webp",ph:["Il brosse les dents.", "Le grand garçon brosse les dents de son frère.", "Avec une brosse verte, le grand frère brosse les dents de son petit frère."]} /* unsplash photo-1651146494264-1b3a54f71175 */,
+ {img:"lecture.webp",ph:["Le garçon lit un livre.", "Le garçon suit les mots avec son doigt.", "Allongé sur le ventre, le garçon suit les lignes du livre avec son doigt."]} /* unsplash photo-1599689868384-59cb2b01bb21 */,
+ {img:"bibliotheque.webp",ph:["Elle lit une histoire.", "La fille lit assise sur les marches.", "À la bibliothèque, une fille lit un livre assise sur les marches."]} /* unsplash photo-1762475833699-53a01f26565a */,
+ {img:"velo-bleu.webp",ph:["Il fait du vélo.", "Le garçon roule avec un casque blanc.", "Dans la forêt, le garçon roule sur son vélo bleu avec un casque."]} /* unsplash photo-1566728060299-ad216d6fa3c1 */,
+ {img:"velo-blanc.webp",ph:["Elle fait du vélo.", "La fille roule sur un vélo blanc.", "Avec son pull rose, la fille roule sur un vélo blanc avec un panier."]} /* unsplash photo-1595663823619-c46779b2d840 */,
+ {img:"feutres.webp",ph:["L'enfant dessine.", "L'enfant dessine avec des feutres.", "Sur la grande feuille, l'enfant dessine avec un feutre vert."]} /* unsplash photo-1614712201488-9942af86b87b */,
+ {img:"dessin.webp",ph:["Elle montre son dessin.", "La fille montre son dessin rose.", "La fille au pull orange montre fièrement son dessin rose."]} /* unsplash photo-1544773088-d142e38f5793 */,
+ {img:"cuisinier.webp",ph:["Le bébé cuisine.", "Le petit cuisinier porte une grande toque.", "Avec sa toque blanche, le petit cuisinier tourne la cuillère dans la poêle."]} /* unsplash photo-1678285901330-bb80e5432cd5 */,
+ {img:"tablier.webp",ph:["La fillette cuisine.", "La fillette porte un tablier rose.", "Avec son tablier rose, la fillette a les mains pleines de farine."]} /* unsplash photo-1769720199844-0db615cd1089 */,
+ {img:"promenade.webp",ph:["Elle promène son chien.", "La fille promène son chien dans la rue.", "Avec son manteau noir, la fille promène son petit chien en laisse."]} /* unsplash photo-1775898821424-6a7b697a49d8 */,
+ {img:"calin.webp",ph:["Il aime son chien.", "Le garçon fait un câlin à son chien.", "Dans le parc, le garçon serre son chien doux dans ses bras."]} /* unsplash photo-1528301725143-1ba694832e77 */,
+ {img:"ponton.webp",ph:["Ils regardent le lac.", "Le petit garçon regarde le lac avec son chien.", "Debout sur le ponton, le petit garçon regarde l'eau avec son chien."]} /* unsplash photo-1633537266841-1efbef449625 */,
+ {img:"flaque.webp",ph:["Il marche dans la flaque.", "L'enfant met ses bottes jaunes dans la flaque.", "Avec son ciré et ses bottes jaunes, l'enfant marche dans une flaque."]} /* unsplash photo-1554995783-571a2b4d923a */,
+ {img:"bulles.webp",ph:["Elle fait des bulles.", "La fillette souffle des bulles de savon.", "Devant la maison, la fillette rit en soufflant des bulles de savon."]} /* unsplash photo-1779117864385-204391265829 */,
+ {img:"glace.webp",ph:["Le bébé mange une glace.", "Le bébé mange une glace à la vanille.", "La petite fille aux yeux bleus a de la glace autour de la bouche."]} /* unsplash photo-1588541640647-8c219c169288 */,
+ {img:"bassine.webp",ph:["Le bébé joue avec l'eau.", "Le bébé met sa main dans l'eau.", "Avec son bandeau jaune, le bébé joue avec l'eau de la bassine."]} /* unsplash photo-1555111106-005dd8747962 */,
+ {img:"arrosage.webp",ph:["Le garçon court.", "Le garçon court sous le jet d'eau.", "En été, le garçon rit et court sous les gouttes d'eau du jardin."]} /* unsplash photo-1489710437720-ebb67ec84dd2 */,
+ {img:"balancoire.webp",ph:["Il fait de la balançoire.", "Le garçon se balance très haut.", "Sous le ciel bleu, le garçon se balance très haut sur la balançoire."]} /* unsplash photo-1460788150444-d9dc07fa9dba */,
+ {img:"cordes.webp",ph:["Il grimpe.", "Le garçon grimpe sur les cordes.", "Avec sa casquette, le garçon grimpe sur le filet de cordes du parc."]} /* unsplash photo-1765795023411-fcd5643ad0f4 */
+];
+const NIV=[{nom:"Phrases courtes",c:"var(--l1)",ex:"Je fais du vélo.",d:"2 à 5 mots — CP"},
+           {nom:"Phrases moyennes",c:"var(--l2)",ex:"Le soir, je vais au lit.",d:"5 à 8 mots — CP, CE1"},
+           {nom:"Phrases longues",c:"var(--l3)",ex:"La lune brille et je dors dans mon lit.",d:"8 mots et plus — CE1"}];
+const NOMBRES=[6,10,20];
+const DOSSIER="/images/phrase-en-desordre/";
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const R={niv:0,nb:10};
+let P=null;
+
+function image(it,alt){return it.img?`<img src="${DOSSIER+it.img}" alt="${alt||""}">`:`<svg viewBox="0 0 100 100"${alt?` role="img" aria-label="${alt}"`:""}>${it.svg}</svg>`;}
+function dire(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function chime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=chime.c||(chime.c=new C()),t=a.currentTime;
+  [523.25,659.25,783.99].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(a.destination);
+  g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.18,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.4);o.start(t+i*.09);o.stop(t+i*.09+.45)})}catch(e){}}
+function montrer(id){["reglages","jeu","fin"].forEach(s=>$(s).style.display=s===id?"block":"none");window.scrollTo(0,0);}
+
+/* ---------- réglages ---------- */
+function reglages(){
+  $("niveaux").innerHTML=NIV.map((n,i)=>`<button class="lvl" style="--c:${n.c}" data-i="${i}" aria-pressed="${i===R.niv}"><b>${"●".repeat(i+1)} ${n.nom}</b><span>${n.d}</span><span>ex. <span class="cursive" style="font-size:17px;line-height:1.6">${esc(n.ex)}</span></span></button>`).join("");
+  $("nombre").innerHTML=NOMBRES.map(n=>`<button class="puce" data-n="${n}" aria-pressed="${n===R.nb}">${n===20?"Les 20 images":n+" images"}</button>`).join("");
+}
+$("niveaux").onclick=e=>{const b=e.target.closest(".lvl");if(b){R.niv=+b.dataset.i;reglages();}};
+$("nombre").onclick=e=>{const b=e.target.closest(".puce");if(b){R.nb=+b.dataset.n;reglages();}};
+reglages();
+
+/* ---------- partie ---------- */
+$("b-jouer").onclick=()=>{
+  P={ordre:shuffle(ITEMS.map((_,i)=>i)).slice(0,R.nb),pos:0,etoiles:0,log:[],niv:R.niv};
+  montrer("jeu");question();
+};
+let Q=null,auto=null;
+function question(){
+  clearTimeout(auto);
+  const it=ITEMS[P.ordre[P.pos]],phrase=it.ph[P.niv],mots=phrase.split(" ");
+  let m;do{m=shuffle(mots.map((t,k)=>({t,k})));}while(mots.length>1&&m.map(x=>x.t).join(" ")===phrase);
+  Q={it,phrase,mots,tas:m,pose:[],fixe:0,essais:0,aides:0,ecoute:false,fini:false};
+  $("compte").textContent=`Image ${P.pos+1} / ${P.ordre.length}`;
+  $("pic").className="pic";$("pic").innerHTML=image(it,"Image à décrire");
+  $("msg").textContent="";$("msg").className="msg";$("modele").style.display="none";$("suivant").hidden=true;$("suivant").classList.remove("auto");
+  $("b-ecouter").disabled=false;$("b-effacer").disabled=false;
+  dessiner();
+}
+function dessiner(){
+  const b=$("bande");b.className="bande"+(Q.pose.length?"":" vide")+(Q.fini?" ok":"");
+  b.innerHTML=Q.pose.map((o,i)=>`<button class="mot${i<Q.fixe?(o.aide?" aide":" bon"):""}" data-i="${i}"${i<Q.fixe||Q.fini?" tabindex=\"-1\"":""}>${esc(o.t)}</button>`).join("");
+  $("tas").innerHTML=Q.tas.map((o,i)=>`<button class="mot" data-i="${i}">${esc(o.t)}</button>`).join("");
+  $("b-verif").disabled=Q.fini||Q.tas.length>0;
+}
+$("tas").onclick=e=>{const b=e.target.closest(".mot");if(!b||Q.fini)return;Q.pose.push(Q.tas.splice(+b.dataset.i,1)[0]);dessiner();
+  if(!Q.tas.length)$("b-verif").focus();};
+$("bande").onclick=e=>{const b=e.target.closest(".mot");if(!b||Q.fini)return;const i=+b.dataset.i;if(i<Q.fixe)return;
+  Q.tas.push(Q.pose.splice(i,1)[0]);dessiner();};
+$("b-effacer").onclick=()=>{if(Q.fini)return;Q.tas.push(...Q.pose.splice(Q.fixe));dessiner();};
+$("b-ecouter").onclick=()=>{Q.ecoute=true;dire(Q.phrase);};
+$("b-verif").onclick=()=>{
+  if(Q.fini||Q.tas.length)return;
+  Q.essais++;
+  const rep=Q.pose.map(o=>o.t);
+  if(rep.join(" ")===Q.phrase)return reussi(rep);
+  // garder le début juste, rendre les autres mots
+  let k=0;while(k<rep.length&&rep[k]===Q.mots[k])k++;
+  Q.pose.forEach((o,i)=>{if(i<k&&i>=Q.fixe)o.bon=true;});
+  Q.fixe=Math.max(Q.fixe,k);Q.tas.push(...Q.pose.splice(Q.fixe));Q.tas=shuffle(Q.tas);
+  let txt=k?`Le début est juste (${k} mot${k>1?"s":""}). Cherche la suite.`:"Ce n'est pas encore ça. Quel est le premier mot ? Cherche la majuscule.";
+  if(Q.essais>=2){// aide : le mot suivant est placé
+    const j=Q.tas.findIndex(o=>o.t===Q.mots[Q.fixe]);
+    if(j>=0){const o=Q.tas.splice(j,1)[0];o.aide=true;Q.pose.push(o);Q.fixe++;Q.aides++;txt=`Je t'aide : le mot suivant est « ${Q.mots[Q.fixe-1]} ».`;}
+  }
+  if(!Q.tas.length){reussi(Q.pose.map(o=>o.t));return;}
+  $("msg").textContent=txt;$("msg").className="msg "+(Q.essais>=2?"ai":"no");
+  const b=$("bande");b.classList.remove("ko");void b.offsetWidth;b.classList.add("ko");
+  dessiner();
+};
+function reussi(rep){
+  Q.fini=true;Q.fixe=Q.pose.length;
+  const etoile=Q.essais===1&&!Q.ecoute;
+  if(etoile){P.etoiles++;const s=$("score");s.textContent=P.etoiles+" ★";s.classList.remove("bump");void s.offsetWidth;s.classList.add("bump");}
+  P.log.push({i:P.ordre[P.pos],phrase:Q.phrase,essais:Q.essais,aides:Q.aides,ecoute:Q.ecoute,res:etoile?2:Q.aides?0:1});
+  dessiner();$("pic").classList.add("win");chime();
+  $("msg").textContent=etoile?"Bravo ! Du premier coup ★":"Bravo, la phrase est juste !";$("msg").className="msg ok";
+  $("modele-txt").textContent=Q.phrase;$("modele").style.display="block";
+  $("b-ecouter").disabled=true;$("b-effacer").disabled=true;
+  const nx=$("suivant"),der=P.pos>=P.ordre.length-1;nx.textContent=der?"Voir mes phrases":"Image suivante";nx.hidden=false;nx.focus();
+  nx.style.setProperty("--d","4000ms");nx.classList.add("auto");auto=setTimeout(suivant,4000);
+}
+function suivant(){clearTimeout(auto);if(!P)return;P.pos++;if(P.pos>=P.ordre.length)fin();else question();}
+$("suivant").onclick=suivant;
+$("b-stop").onclick=()=>{clearTimeout(auto);fin();};
+
+/* ---------- fin ---------- */
+function fin(){
+  clearTimeout(auto);montrer("fin");
+  const n=P.log.length,tot=P.ordre.length;
+  $("fin").innerHTML=`<h2>${n?"Mes phrases":"Partie arrêtée"}</h2>
+    <div class="etoiles">${"★".repeat(P.etoiles)}<span>${"★".repeat(Math.max(0,n-P.etoiles))}</span></div>
+    <p style="font-size:19px;margin:4px 0">${n} phrase${n>1?"s":""} remise${n>1?"s":""} dans l'ordre${n<tot?` sur ${tot}`:""} — ${P.etoiles} du premier coup.</p>
+    <div class="liste">${P.log.map(l=>`<div class="l"><div class="v">${image(ITEMS[l.i])}</div><div class="cursive">${esc(l.phrase)}</div></div>`).join("")}</div>
+    ${n?`<div class="imp"><h2 style="margin:0">🖨 Imprimer mes phrases pour les recopier</h2>${optionsImp()}
+      <div class="actions"><button class="btn vert" id="b-imprimer">🖨 Imprimer en écriture cursive</button></div>
+      <p class="note" style="margin:0">Chaque phrase est écrite en écriture attachée sur des lignes de cahier (Seyès), avec des lignes vides en dessous pour la recopier.</p></div>`:""}
+    <div class="actions" style="margin-top:14px">${n?`<button class="btn ghost" id="b-bilan">📄 Bilan de la partie</button>`:""}<button class="btn ghost" id="b-fiche2">📄 Fiche d'exercices</button></div>
+    <div class="actions" style="margin-top:10px"><button class="btn" id="b-rejouer">↻ Rejouer</button><button class="btn ghost" id="b-menu">Changer les réglages</button></div>`;
+  if(n){brancherOptions();$("b-imprimer").onclick=()=>imprimer(P.log.map(l=>({it:ITEMS[l.i],phrase:l.phrase})),"Mes phrases");$("b-bilan").onclick=ouvrirBilan;}
+  $("b-fiche2").onclick=ouvrirFiche;$("b-rejouer").onclick=()=>$("b-jouer").onclick();$("b-menu").onclick=()=>montrer("reglages");
+  const nv=NIV[P.niv].nom.toLowerCase();
+  if(n)try{TDC.note({s:P.etoiles,n,g:P.etoiles>=.8*n,niv:"Phrase en désordre : "+nv,d:`${P.etoiles} / ${n} phrases remises dans l'ordre du premier coup (${nv})`});}catch(e){}
+}
+
+/* ---------- impression en cursive sur lignage Seyès ---------- */
+const IMP={i:3,copies:2,prenom:""};
+function optionsImp(){
+  return `<div class="ligne"><b>Lignage :</b><span class="choix" data-o="i"><button class="puce" data-v="3" aria-pressed="${IMP.i===3}">Seyès 3 mm (CP)</button><button class="puce" data-v="2.5" aria-pressed="${IMP.i===2.5}">2,5 mm</button><button class="puce" data-v="2" aria-pressed="${IMP.i===2}">2 mm (CE1)</button></span></div>
+  <div class="ligne"><b>Lignes pour recopier :</b><span class="choix" data-o="copies"><button class="puce" data-v="1" aria-pressed="${IMP.copies===1}">1</button><button class="puce" data-v="2" aria-pressed="${IMP.copies===2}">2</button><button class="puce" data-v="3" aria-pressed="${IMP.copies===3}">3</button></span></div>
+  <div class="ligne"><b>Prénom (facultatif) :</b><input id="i-prenom" maxlength="30" value="${esc(IMP.prenom)}" style="font:inherit;padding:6px 10px;border:2px solid var(--line);border-radius:10px;width:200px"></div>`;
+}
+function brancherOptions(){
+  document.querySelectorAll(".imp .choix").forEach(z=>z.onclick=e=>{const b=e.target.closest(".puce");if(!b)return;IMP[z.dataset.o]=+b.dataset.v;
+    z.querySelectorAll(".puce").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+  const p=$("i-prenom");if(p)p.oninput=()=>{IMP.prenom=p.value.trim();};
+}
+// Largeur d'un texte en mm pour une police donnée (canvas, une seule mesure par mot).
+let CTX=null;
+function largeur(t,fmm){CTX=CTX||document.createElement("canvas").getContext("2d");CTX.font='100px "Playwrite FR Moderne"';return CTX.measureText(t).width/100*fmm;}
+function couper(phrase,fmm,max){const lignes=[];let cur="";
+  phrase.split(" ").forEach(w=>{const t=cur?cur+" "+w:w;if(cur&&largeur(t,fmm)>max){lignes.push(cur);cur=w;}else cur=t;});if(cur)lignes.push(cur);return lignes;}
+// Une bande Seyès : interligne i (mm), une ligne d'écriture tous les 4 interlignes.
+function seyes(modele,nCopies,i,W){
+  const f=2*i,marge=7,lignes=modele.length+nCopies,H=(4*lignes+1)*i;
+  let s=`<svg class="seyes" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for(let m=0;m<=4*lignes+1;m++){const fort=m%4===3;s+=`<line x1="0" x2="${W}" y1="${m*i}" y2="${m*i}" stroke="${fort?"#6f7fc0":"#b4c0e6"}" stroke-width="${fort?.3:.18}"/>`;}
+  s+=`<line x1="${marge}" x2="${marge}" y1="0" y2="${H}" stroke="#e46a6a" stroke-width=".35"/>`;
+  modele.forEach((t,k)=>{s+=`<text x="${marge+2.5}" y="${(3+4*k)*i}" font-family="Playwrite FR Moderne, cursive" font-size="${f}" fill="#1d2a5a">${esc(t)}</text>`;});
+  return s+"</svg>";
+}
+function imprimer(liste,titre){
+  const go=()=>{
+    const i=IMP.i,W=152,f=2*i;
+    const blocs=liste.map((o,n)=>{const mod=couper(o.phrase,f,W-16);
+      return `<div class="i-bloc"><div class="i-num">${n+1}</div><div class="i-img">${image(o.it)}</div>${seyes(mod,IMP.copies*mod.length,i,W)}</div>`;}).join("");
+    $("impression").innerHTML=`<div class="i-tete"><h1>${esc(titre)} — en écriture attachée</h1><div>Prénom : ${IMP.prenom?esc(IMP.prenom):"……………………"} &nbsp; Date : ${new Date().toLocaleDateString("fr-FR")}</div></div>
+      <p class="i-consigne">Lis chaque phrase, puis recopie-la sur la ligne en dessous, sans oublier la majuscule et le point.</p>${blocs}
+      <div class="i-pied">toujourscap.com — La phrase en désordre — CC BY-NC-SA 4.0 — photos : Unsplash</div>`;
+    const imgs=[...$("impression").querySelectorAll("img")];let reste=imgs.length;
+    let fait=false;const lance=()=>{if(fait)return;fait=true;setTimeout(()=>{document.body.classList.add("imp-cursive");try{window.TCStats&&TCStats.doc("impr");}catch(e){}
+      try{window.print();}catch(e){}setTimeout(()=>document.body.classList.remove("imp-cursive"),800);},150);};
+    if(!reste)lance();else imgs.forEach(im=>{if(im.complete){if(!--reste)lance();}else im.onload=im.onerror=()=>{if(!--reste)lance();};});
+  };
+  // la police cursive doit être chargée avant de mesurer et d'imprimer
+  try{document.fonts.load('20px "Playwrite FR Moderne"').then(go,go);}catch(e){go();}
+}
+$("b-toutes").onclick=()=>{
+  const z=$("reglages");let box=$("imp-toutes");
+  if(!box){box=document.createElement("div");box.id="imp-toutes";box.className="imp";box.style.marginTop="14px";z.appendChild(box);}
+  box.innerHTML=`<h2 style="margin:0">🖨 Les 20 phrases « ${NIV[R.niv].nom.toLowerCase()} » en cursive</h2>${optionsImp()}<div class="actions"><button class="btn vert" id="b-imp-toutes">🖨 Imprimer</button></div>`;
+  brancherOptions();$("b-imp-toutes").onclick=()=>imprimer(ITEMS.map(it=>({it,phrase:it.ph[R.niv]})),NIV[R.niv].nom);
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+
+/* ---------- Document écrit : fiche d'exercices et bilan ---------- */
+function melange(ph){const m=ph.split(" ");let s;do{s=shuffle(m);}while(m.length>1&&s.join(" ")===ph);return s;}
+function ouvrirFiche(){
+  const nv=P?P.niv:R.niv,choix=shuffle(ITEMS).slice(0,nv===2?6:8);
+  const G='font-family:Andika,Arial,sans-serif;';
+  DocEcrit.ouvrir({titre:"Fiche d'exercices",jeu:"La phrase en désordre",nom:"Fiche phrase en desordre",html:()=>`
+  <p style="${G}font-size:16px">${NIV[nv].nom} (${NIV[nv].d})</p>
+  <p style="${G}font-size:22px;font-weight:bold;color:#2f5d8a;margin:14px 0 4px">Remets les mots dans l'ordre et écris la phrase.</p>
+  <p style="${G}font-size:17px;color:#555;margin:0 0 10px">Le mot avec une majuscule est le premier. Le mot avec un point est le dernier.</p>
+  ${choix.map((it,n)=>`<p style="${G}font-size:24px;line-height:1.5;margin:18px 0 4px"><b>${n+1}.</b>&nbsp; ${melange(it.ph[nv]).map(esc).join(" &nbsp;/&nbsp; ")}</p>
+  <p style="border-bottom:1px solid #777;height:40px;margin:0">&nbsp;</p>${it.ph[nv].split(" ").length>7?'<p style="border-bottom:1px solid #777;height:40px;margin:0">&nbsp;</p>':""}`).join("")}
+  <div class="saut" style="page-break-before:always;break-before:page"><h2>Corrigé</h2>${choix.map((it,n)=>`<p style="${G}font-size:18px"><b>${n+1}.</b> ${esc(it.ph[nv])}</p>`).join("")}</div>`});
+}
+function ouvrirBilan(){
+  const L=P.log,nv=NIV[P.niv],a=L.filter(l=>l.res===2).length,ec=L.filter(l=>l.ecoute).length,ai=L.filter(l=>l.aides).length;
+  const longs=L.filter(l=>l.phrase.split(" ").length>=7),lr=longs.filter(l=>l.essais===1).length,obs=[];
+  if(ec)obs.push(`Phrase écoutée avant de la remettre en ordre : ${ec} fois sur ${L.length}.`);
+  if(ai)obs.push(`Mot suivant donné en aide : ${ai} phrase${ai>1?"s":""} sur ${L.length}.`);
+  if(longs.length)obs.push(`Phrases de 7 mots ou plus : ${lr} juste${lr>1?"s":""} du premier coup sur ${longs.length}.`);
+  DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"La phrase en désordre",nom:"Bilan phrase en desordre",html:()=>`
+  <p>${nv.nom} (${nv.d}) — ${L.length} phrase${L.length>1?"s":""}</p>
+  <h2>Résultats</h2><p><b>${a} phrase${a>1?"s":""} sur ${L.length}</b> remise${a>1?"s":""} dans l'ordre du premier coup, sans écoute.</p>
+  <h2>Observations</h2><p>${obs.length?obs.join("<br>"):"Aucune aide utilisée."}</p>
+  <h2>Détail</h2><table><tr><th>Phrase</th><th>Essais</th><th>Écoutée</th><th>Mots donnés</th></tr>
+  ${L.map(l=>`<tr><td>${esc(l.phrase)}</td><td>${l.essais}</td><td>${l.ecoute?"oui":"non"}</td><td>${l.aides||"—"}</td></tr>`).join("")}</table>
+  <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
+}
+$("b-fiche").onclick=ouvrirFiche;
+</script>
+</body>
+</html>
