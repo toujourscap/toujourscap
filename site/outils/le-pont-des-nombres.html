@@ -33,6 +33,12 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .progress div{height:100%;background:var(--jaune);transition:width .3s}
 .consigne{font-size:1.2rem;text-align:center;margin:4px 0 10px}
 .consigne b{color:var(--bleu)}
+.lire{border:2px solid var(--bleu);background:var(--bleu2);color:var(--bleu);border-radius:50%;width:40px;height:40px;font-size:1.2rem;cursor:pointer;vertical-align:middle;margin-right:6px;padding:0;flex:0 0 auto}
+.lire:hover{background:#fff}
+.int-arc{position:absolute;height:18px;border:3px solid var(--orange);border-top:none;border-radius:0 0 50% 50%/0 0 100% 100%;z-index:0;pointer-events:none}
+.int-arc span{position:absolute;bottom:-21px;left:50%;transform:translateX(-50%);color:#b35400;font-weight:bold;font-size:.9rem;background:#fff8ec;border-radius:6px;padding:0 3px;white-space:nowrap}
+.pont.avec-int{padding-bottom:58px}
+@media(max-width:600px){.int-arc span{font-size:.7rem;padding:0 1px}}
 .pas-info{text-align:center;margin:-4px 0 8px;font-weight:bold;color:var(--orange)}
 /* ---------- le pont ---------- */
 .pont{position:relative;padding:62px 4px 26px;margin:6px 0 4px;border-radius:14px;background:linear-gradient(#fff 0,#fff 55%,#d7e9f5 55%,#b9d6ea 100%)}
@@ -135,6 +141,12 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
       <button class="btn on" data-v="1">🔊 Voix activée</button>
       <button class="btn" data-v="0">🔇 Sans voix</button>
     </div>
+    <div class="choix" id="c-int" style="margin-top:8px">
+      <button class="btn on" data-v="debut">↔ Intervalle affiché au début, puis enlevé</button>
+      <button class="btn" data-v="toujours">Toujours affiché</button>
+      <button class="btn" data-v="jamais">Jamais affiché</button>
+    </div>
+    <p class="note">L'intervalle (+1, +10…) s'écrit sous le pont entre les planches. « Au début » : affiché pendant les 5 premières questions, puis l'élève le trouve seul ; il réapparaît en aide après une erreur. Le bouton 🔊 à côté de chaque consigne la fait lire à voix haute (même sans voix).</p>
   </div>
 
   <div class="actions">
@@ -165,6 +177,7 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
     <div id="r-zone"></div>
     <div class="actions">
       <button class="btn violet" id="r-montrer">👀 Montrer</button>
+      <button class="btn" id="r-int">↔ Montrer l'intervalle</button>
       <button class="btn gros" id="r-suivant">Suivant ▶</button>
     </div>
   </div>
@@ -175,15 +188,16 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="renard-svg" viewBox="0 0 100 100">
-    <path d="M70 70 Q96 62 92 36 Q84 56 66 58 Z" fill="#e67e22"/><path d="M92 36 Q90 46 84 50 L88 40 Z" fill="#fff"/>
-    <ellipse cx="50" cy="70" rx="24" ry="18" fill="#e67e22"/><ellipse cx="50" cy="76" rx="12" ry="10" fill="#fff3e0"/>
-    <rect x="34" y="82" width="7" height="14" rx="3" fill="#7a3b10"/><rect x="58" y="82" width="7" height="14" rx="3" fill="#7a3b10"/>
-    <path d="M24 18 L34 42 L18 40 Z" fill="#e67e22"/><path d="M76 18 L66 42 L82 40 Z" fill="#e67e22"/>
-    <path d="M26 24 L32 38 L23 37 Z" fill="#7a3b10"/><path d="M74 24 L68 38 L77 37 Z" fill="#7a3b10"/>
-    <path d="M18 38 Q50 30 82 38 Q74 62 50 66 Q26 62 18 38 Z" fill="#e67e22"/>
-    <path d="M30 50 Q50 70 70 50 Q62 66 50 66 Q38 66 30 50 Z" fill="#fff"/>
-    <circle cx="38" cy="45" r="4" fill="#263238"/><circle cx="62" cy="45" r="4" fill="#263238"/>
-    <circle cx="50" cy="60" r="4" fill="#263238"/>
+    <!-- renard de profil, tourné vers la droite -->
+    <path d="M32 60 Q8 64 3 40 Q14 52 30 50 Z" fill="#e67e22"/><path d="M3 40 Q4 48 10 52 L12 46 Z" fill="#fff"/>
+    <rect x="31" y="66" width="7" height="26" rx="3" fill="#7a3b10"/><rect x="43" y="68" width="7" height="24" rx="3" fill="#7a3b10"/>
+    <rect x="56" y="68" width="7" height="24" rx="3" fill="#7a3b10"/><rect x="66" y="66" width="7" height="26" rx="3" fill="#7a3b10"/>
+    <ellipse cx="50" cy="62" rx="24" ry="13" fill="#e67e22"/><ellipse cx="56" cy="68" rx="14" ry="5" fill="#fff3e0"/>
+    <path d="M62 56 Q66 40 74 36 L80 52 Z" fill="#e67e22"/>
+    <path d="M66 36 L69 16 L79 33 Z" fill="#e67e22"/><path d="M69 32 L70 22 L75 32 Z" fill="#7a3b10"/>
+    <circle cx="75" cy="42" r="11" fill="#e67e22"/>
+    <path d="M80 35 L98 45 L82 52 Z" fill="#e67e22"/><path d="M78 47 L97 46 L84 54 Q76 55 72 50 Z" fill="#fff"/>
+    <circle cx="97" cy="45" r="2.8" fill="#263238"/><circle cx="79" cy="40" r="2.6" fill="#263238"/>
   </symbol>
 </svg>
 
@@ -210,7 +224,8 @@ const hasard=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const un=a=>a[Math.floor(Math.random()*a.length)];
 const melanger=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
-const R={classe:"cp",niv:"cp1",mode:"melange",nb:15,voix:true};
+const R={classe:"cp",niv:"cp1",mode:"melange",nb:15,voix:true,inter:"debut"};
+const AIDE=5; // questions avec l'intervalle affiché quand « au début »
 function choix(id,cle,conv){document.querySelectorAll(id+" .btn").forEach(b=>b.onclick=()=>{document.querySelectorAll(id+" .btn").forEach(x=>x.classList.remove("on"));b.classList.add("on");R[cle]=conv(b.dataset.v);if(cle==="classe")majNiv();majNote();});}
 function majNiv(){
   const ks=Object.keys(NIV).filter(k=>NIV[k].c===R.classe);
@@ -218,11 +233,18 @@ function majNiv(){
   $("#c-niv").innerHTML=ks.map(k=>`<button class="btn${k===R.niv?" on":""}" data-v="${k}">${NIV[k].nom}</button>`).join("");
   choix("#c-niv","niv",String);
 }
-choix("#c-classe","classe",String);choix("#c-mode","mode",String);choix("#c-nb","nb",Number);choix("#c-voix","voix",v=>v==="1");
-const NOTES={melange:"Les cinq jeux se mélangent.",trous:"Des planches sont cassées : l'élève écrit les nombres qui manquent (souvent au changement de dizaine ou de centaine).",voisins:"L'élève écrit le nombre juste avant et le nombre juste après.",intrus:"Une planche porte un nombre faux (chiffres inversés, dizaine oubliée…) : l'élève la trouve et la corrige.",place:"Sur un pont sans repère (seule la première planche est écrite), l'élève montre où se trouve la quantité (points et barres de dix au CP) ou le nombre (CE1, CE2).",bonds:"Le renard avance ou recule de plusieurs bonds : l'élève montre la planche d'arrivée (et, à partir du CE1, écrit le nombre)."};
+choix("#c-classe","classe",String);choix("#c-mode","mode",String);choix("#c-nb","nb",Number);choix("#c-voix","voix",v=>v==="1");choix("#c-int","inter",String);
+const NOTES={melange:"Les cinq jeux se mélangent.",trous:"Des planches sont cassées : l'élève écrit les nombres qui manquent (souvent au changement de dizaine ou de centaine).",voisins:"L'élève écrit le nombre juste avant et le nombre juste après.",intrus:"Une planche porte un nombre faux (chiffres inversés, dizaine oubliée…) : l'élève la trouve et la corrige.",place:"Sur un pont sans repère (seule la première planche est écrite), l'élève montre où se trouve la quantité (points et barres de dix au CP) ou le nombre (CE1, CE2).",bonds:"Le renard avance (➡) ou recule (⬅) de plusieurs bonds ; il regarde dans le sens où il va. L'élève montre la planche d'arrivée (et, à partir du CE1, écrit le nombre)."};
 function majNote(){$("#note-mode").textContent=NOTES[R.mode];}
 majNiv();majNote();
 function dire(t){if(!R.voix||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+const LIRE=`<button class="lire" type="button" title="Écouter la consigne" aria-label="Écouter la consigne">🔊</button>`;
+function aVoix(t){return String(t).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B05}-\u{2B07}\u{FE0F}]/gu," ").replace(/(\d)[\s\u00a0\u202f](?=\d{3}\b)/g,"$1").replace(/−/g," moins ").replace(/\+/g," plus ").replace(/n°/g,"numéro").replace(/\s+/g," ").trim();}
+function parler(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(aVoix(t));u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+// 🔊 : lit la consigne (et l'information « on avance de … en … » qui la suit), à la demande, même sans voix.
+document.addEventListener("click",e=>{const b=e.target.closest(".lire");if(!b)return;const c=b.closest(".consigne");if(!c)return;
+  let t=Array.from(c.childNodes).filter(n=>!(n.nodeType===1&&(n.classList.contains("lire")||n.classList.contains("quantite")))).map(n=>n.textContent).join(" ");
+  const s=c.nextElementSibling;if(s&&s.classList.contains("pas-info"))t+=". "+s.textContent;parler(t);});
 function montrer(id){["#reglages","#jeu","#fin","#rituel"].forEach(s=>$(s).style.display=s===id?"block":"none");window.scrollTo(0,0);}
 
 /* ---------- fabrication des bandes ---------- */
@@ -257,6 +279,7 @@ function pontHTML(cells,id,tap){
     <div class="planches ${tap?"tap":""}">${cells.map((c,i)=>`<button class="planche ${c.c||""}" data-i="${i}" ${tap?"":"tabindex='-1'"}>${c.t}</button>`).join("")}</div></div>`;
 }
 function plancheX(id,i){const pl=document.querySelectorAll(`#${id} .planche`)[i];return pl?pl.offsetLeft+pl.offsetWidth/2:0;}
+function renardSens(id,gauche){const u=document.querySelector(`#${id}-r use`);if(u){if(gauche)u.setAttribute("transform","translate(100 0) scale(-1 1)");else u.removeAttribute("transform");}}
 function renardSur(id,i,saute){
   const r=document.getElementById(id+"-r");if(!r)return;
   r.dataset.i=i;r.style.transform=`translateX(${plancheX(id,i)}px)`;
@@ -265,7 +288,7 @@ function renardSur(id,i,saute){
 // le renard fait des bonds d'une planche à l'autre, puis appelle fin()
 let GEN=0; // change à chaque nouveau pont : arrête les bonds en cours
 function renardBonds(id,de,a,fin){
-  const pas=a>de?1:-1,g=GEN;let i=de;
+  const pas=a>de?1:-1,g=GEN;let i=de;if(a!==de)renardSens(id,a<de);
   const reduit=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(reduit){renardSur(id,a);fin&&fin();return;}
   (function suiv(){if(g!==GEN)return;if(i===a){fin&&setTimeout(()=>{if(g===GEN)fin();},150);return;}i+=pas;renardSur(id,i,true);setTimeout(suiv,420);})();
@@ -275,6 +298,17 @@ function arcs(id,de,a,lib){
   for(let i=de;i!==a;i+=pas){const x1=plancheX(id,i),x2=plancheX(id,i+pas),el=document.createElement("div");
     el.className="arc";el.style.left=Math.min(x1,x2)+"px";el.style.width=Math.abs(x2-x1)+"px";el.innerHTML=`<span>${lib}</span>`;pt.appendChild(el);}
 }
+// L'intervalle (+p) entre chaque planche, écrit sous le pont.
+function intervalles(id,p){
+  const pt=document.getElementById(id);if(!pt||pt.dataset.int)return;pt.dataset.int=p;pt.classList.add("avec-int");
+  const pl=pt.querySelectorAll(".planche"),y=pt.querySelector(".planches").offsetTop+pl[0].offsetHeight+8;
+  for(let i=0;i<pl.length-1;i++){const x1=plancheX(id,i),x2=plancheX(id,i+1),el=document.createElement("div");
+    el.className="int-arc";el.style.left=x1+"px";el.style.width=(x2-x1)+"px";el.style.top=y+"px";el.innerHTML=`<span>+${fmt(p)}</span>`;pt.appendChild(el);}
+}
+function sansIntervalles(id){const pt=document.getElementById(id);if(!pt)return;pt.querySelectorAll(".int-arc").forEach(e=>e.remove());pt.classList.remove("avec-int");delete pt.dataset.int;}
+// au début de la partie (ou toujours / jamais, selon le réglage)
+function aideInt(p){P.p=p;const on=R.inter==="toujours"||(R.inter==="debut"&&P.i<AIDE);P.log[P.i].int=on;if(on)intervalles("pj",p);}
+addEventListener("resize",()=>{document.querySelectorAll(".pont[data-int]").forEach(pt=>{const p=+pt.dataset.int;sansIntervalles(pt.id);intervalles(pt.id,p);});});
 addEventListener("resize",()=>document.querySelectorAll(".renard").forEach(r=>{const id=r.id.slice(0,-2);if(r.dataset.i!==undefined){r.style.transition="none";renardSur(id,+r.dataset.i);void r.offsetWidth;r.style.transition="";}}));
 
 /* ---------- clavier ---------- */
@@ -320,9 +354,11 @@ function question(){
   majBarre();saisie="";surValider=null;surTape=null;
   if(P.i>=P.types.length)return fin();
   const t=P.types[P.i];P.essai=0;P.log[P.i]={t,err:[],passage:false};
-  ({trous:qTrous,voisins:qVoisins,intrus:qIntrus,bonds:qBonds,place:qPlace})[t]();
+  P.p=0;({trous:qTrous,voisins:qVoisins,intrus:qIntrus,bonds:qBonds,place:qPlace})[t]();
+  if(R.inter==="debut"&&P.i===AIDE){const c=$("#zone .consigne");if(c)c.insertAdjacentHTML("afterend",`<p class="pas-info">↔ Maintenant, l'intervalle n'est plus écrit sous le pont : à toi de trouver de combien on avance !</p>`);}
 }
-function erreur(c){P.log[P.i].err.push(c.m);P.log[P.i].types=(P.log[P.i].types||[]).concat(c.t);const a=$("#aide");a.className="aide err";a.innerHTML=c.m;}
+function erreur(c){if(P.p&&R.inter!=="jamais"&&!$("#pj[data-int]")){intervalles("pj",P.p);c={t:c.t,m:c.m+` <br>↔ Regarde sous le pont : d'une planche à l'autre, on avance de <b>${fmt(P.p)}</b>.`};P.log[P.i].intAide=true;}
+  P.log[P.i].err.push(c.m);P.log[P.i].types=(P.log[P.i].types||[]).concat(c.t);const a=$("#aide");a.className="aide err";a.innerHTML=c.m;}
 function suite(gain,txt,sansTraversee){
   clavierActif(false);
   P.log[P.i].res=gain;P.score+=gain;majBarre();
@@ -342,9 +378,9 @@ function qTrous(){
   while(pos.length<nb)pos.push(libres.pop());pos.sort((a,b)=>a-b);
   P.log[P.i].q=B.v.map((v,i)=>pos.includes(i)?"…":fmt(v)).join(" ");P.log[P.i].passage=pos.includes(B.x);
   P.log[P.i].rep=pos.map(i=>B.v[i]).map(fmt).join(", ");
-  $("#zone").innerHTML=`<p class="consigne">🧩 Des planches sont cassées ! Écris les nombres qui manquent.</p>`+
+  $("#zone").innerHTML=`<p class="consigne">${LIRE}🧩 Des planches sont cassées ! Écris les nombres qui manquent.</p>`+
     pontHTML(B.v.map((v,i)=>pos.includes(i)?{t:"?",c:"trou"}:{t:fmt(v)}),"pj")+clavierHTML()+`<div class="aide" id="aide"></div>`;
-  $("#pj .planches").classList.add(classeChiffres(B.v)||"x");brancherClavier();renardSur("pj",0);
+  $("#pj .planches").classList.add(classeChiffres(B.v)||"x");brancherClavier();renardSur("pj",0);aideInt(p);
   let k=0,errTotal=0,errQ=0,donne=false;const pl=document.querySelectorAll("#pj .planche");
   function activer(){pl[pos[k]].classList.add("actif");pl[pos[k]].textContent="?";saisie="";errQ=0;}
   surTape=s=>{pl[pos[k]].textContent=s===""?"?":s;};
@@ -370,10 +406,10 @@ function qVoisins(){
   let c=B.x>=0?(Math.random()<.5?B.x-1:B.x):hasard(2,5);if(c<1)c=1;if(c>N-2)c=N-2;
   const X=B.v[c],cible=[c-1,c+1];
   P.log[P.i].q=`… ${fmt(X)} … (de ${p} en ${p})`;P.log[P.i].passage=B.x===c||B.x===c+1;P.log[P.i].rep=fmt(X-p)+" et "+fmt(X+p);
-  $("#zone").innerHTML=`<p class="consigne">↔ Quels sont les <b>voisins</b> de <b>${fmt(X)}</b> ? Écris le nombre juste <b>avant</b>, puis juste <b>après</b>.</p>`+
+  $("#zone").innerHTML=`<p class="consigne">${LIRE}↔ Quels sont les <b>voisins</b> de <b>${fmt(X)}</b> ? Écris le nombre juste <b>avant</b>, puis juste <b>après</b>.</p>`+
     (p>1?`<p class="pas-info">Sur ce pont, on avance de ${p} en ${p}.</p>`:"")+
     pontHTML(B.v.map((v,i)=>i===c?{t:fmt(v)}:cible.includes(i)?{t:"?",c:"trou"}:{t:"",c:"vide"}),"pj")+clavierHTML()+`<div class="aide" id="aide"></div>`;
-  $("#pj .planches").classList.add(classeChiffres(B.v)||"x");brancherClavier();renardSur("pj",c);dire(X);
+  $("#pj .planches").classList.add(classeChiffres(B.v)||"x");brancherClavier();renardSur("pj",c);aideInt(p);dire(X);
   const pl=document.querySelectorAll("#pj .planche");let k=0,errQ=0,errT=0;
   const act=()=>{pl[cible[k]].classList.add("actif");saisie="";errQ=0;};
   surTape=s=>{pl[cible[k]].textContent=s===""?"?":s;};
@@ -405,9 +441,9 @@ function qIntrus(){
   let i=B.x>=1&&B.x<=N-2&&Math.random()<.6?B.x:hasard(2,N-2);
   const pg=piege(B.v[i],p),aff=B.v.slice();aff[i]=pg.w;
   P.log[P.i].q=aff.map(fmt).join(" ");P.log[P.i].passage=pg.t==="passage";P.log[P.i].rep=`${fmt(pg.w)} → ${fmt(B.v[i])}`;P.log[P.i].piege=pg.t;
-  $("#zone").innerHTML=`<p class="consigne">🪤 Une planche est <b>piégée</b> : elle porte un nombre faux. Touche-la !</p>`+
+  $("#zone").innerHTML=`<p class="consigne">${LIRE}🪤 Une planche est <b>piégée</b> : elle porte un nombre faux. Touche-la !</p>`+
     pontHTML(aff.map(v=>({t:fmt(v)})),"pj",true)+`<div id="corr"></div><div class="aide" id="aide"></div>`;
-  $("#pj .planches").classList.add(classeChiffres(aff)||"x");renardSur("pj",0);
+  $("#pj .planches").classList.add(classeChiffres(aff)||"x");renardSur("pj",0);aideInt(p);
   const pl=document.querySelectorAll("#pj .planche");let errT=0,trouve=false;
   pl.forEach(b=>b.onclick=()=>{if(trouve)return;const j=+b.dataset.i;
     if(j===i){trouve=true;b.className="planche ko";corriger();}
@@ -417,7 +453,7 @@ function qIntrus(){
   });
   function corriger(){
     $("#pj .planches").classList.remove("tap");
-    $("#corr").innerHTML=`<p class="consigne">✏️ Quel nombre faut-il écrire à la place de <s>${fmt(pg.w)}</s> ?</p>`+clavierHTML();brancherClavier();
+    $("#corr").innerHTML=`<p class="consigne">${LIRE}✏️ Quel nombre faut-il écrire à la place de <s>${fmt(pg.w)}</s> ?</p>`+clavierHTML();brancherClavier();
     let errQ=0;
     surTape=s=>{pl[i].className="planche trou actif";pl[i].textContent=s===""?"?":s;};
     surValider=v=>{const att=B.v[i];
@@ -434,13 +470,12 @@ function qBonds(){
   const k=hasard(C.k[0],Math.min(C.k[1],N-1));const recule=C.recule&&Math.random()<.4;
   const de=recule?hasard(k,N-1):hasard(0,N-1-k),a=recule?de-k:de+k,tot=k*p;
   const vis=!!C.vis;
-  const verbe=recule?"recule":"avance";
-  const txt=p===1?`${verbe} de <b>${k}</b>`:`fait <b>${k} bonds de ${p}</b> en ${recule?"reculant":"avançant"}`;
+  const txt=`${recule?"<b>recule</b> ⬅":"<b>avance</b> ➡"} de <b>${k} bond${k>1?"s":""}</b>${p>1?` de <b>${fmt(p)}</b>`:""}`;
   P.log[P.i].q=`${fmt(B.v[de])} ${recule?"−":"+"} ${k} bond${k>1?"s":""} de ${p}`;P.log[P.i].rep=fmt(B.v[a]);
-  $("#zone").innerHTML=`<p class="consigne">🦊 Le renard est sur <b>${fmt(B.v[de])}</b>. Il ${txt}.<br>Touche la planche où il arrive.</p>`+
+  $("#zone").innerHTML=`<p class="consigne">${LIRE}🦊 Le renard est sur <b>${fmt(B.v[de])}</b>. Il ${txt}.<br>Touche la planche où il arrive.</p>`+
     (!vis?`<p class="pas-info">Chaque planche vaut ${p} de plus que la précédente.</p>`:"")+
     pontHTML(B.v.map((v,i)=>vis||i===de?{t:fmt(v)}:{t:"",c:"vide"}),"pj",true)+`<div id="corr"></div><div class="aide" id="aide"></div>`;
-  $("#pj .planches").classList.add(classeChiffres(B.v)||"x");renardSur("pj",de);dire(B.v[de]);
+  $("#pj .planches").classList.add(classeChiffres(B.v)||"x");renardSur("pj",de);renardSens("pj",recule);aideInt(p);dire(B.v[de]);
   const pl=document.querySelectorAll("#pj .planche");let errT=0,fini=false;
   pl.forEach(b=>b.onclick=()=>{if(fini)return;const j=+b.dataset.i;if(j===de)return;
     if(j===a){fini=true;$("#pj .planches").classList.remove("tap");renardBonds("pj",de,a,()=>{arcs("pj",de,a,(recule?"−":"+")+p);vis?gagne():nombre();});}
@@ -450,7 +485,7 @@ function qBonds(){
   });
   function gagne(){pl[a].className="planche ok";dire(B.v[a]);suite(errT===0?2:1,un(MSG_OK)+` ${fmt(B.v[de])} ${recule?"−":"+"} ${fmt(tot)} = ${fmt(B.v[a])}`,true);}
   function nombre(){
-    $("#corr").innerHTML=`<p class="consigne">✏️ Sur quel nombre est-il arrivé ?</p>`+clavierHTML();brancherClavier();
+    $("#corr").innerHTML=`<p class="consigne">${LIRE}✏️ Sur quel nombre est-il arrivé ?</p>`+clavierHTML();brancherClavier();
     pl[a].className="planche trou actif";pl[a].textContent="?";let errQ=0;
     surTape=s=>{pl[a].textContent=s===""?"?":s;};
     surValider=v=>{const att=B.v[a];
@@ -479,10 +514,10 @@ function qPlace(){
   const C=NIV[R.niv],p=C.c==="cp"?un(C.pas.filter(x=>x<=10)):un(C.pas),V=bandePlace(R.niv,p),t=hasard(2,NL-1),X=V[t];
   const qte=C.c==="cp"&&X<=100&&(p===1||p===10);
   P.log[P.i].q=`trouver ${fmt(X)} sur ${fmt(V[0])} … (de ${p} en ${p}, sans repère)`;P.log[P.i].rep=`planche n° ${t+1}`;
-  $("#zone").innerHTML=`<p class="consigne">📍 Le renard veut aller sur la planche ${qte?"de cette quantité":`<b>${fmt(X)}</b>`}. Touche-la !</p>`+
+  $("#zone").innerHTML=`<p class="consigne">${LIRE}📍 Le renard veut aller sur la planche ${qte?"de cette quantité":`<b>${fmt(X)}</b>`}. Touche-la !</p>`+
     (qte?quantiteHTML(X):"")+(p>1?`<p class="pas-info">Sur ce pont, on avance de ${p} en ${p}.</p>`:"")+
     pontHTML(V.map((v,i)=>i===0?{t:fmt(v)}:{t:"",c:"vide"}),"pj",true)+`<div class="aide" id="aide"></div>`;
-  $("#pj .planches").classList.add(classeChiffres(V)||"x");renardSur("pj",0);if(!qte)dire(X);
+  $("#pj .planches").classList.add(classeChiffres(V)||"x");renardSur("pj",0);aideInt(p);if(!qte)dire(X);
   const pl=document.querySelectorAll("#pj .planche");let errT=0,fini=false;
   const montrerTout=()=>V.forEach((v,i)=>{if(pl[i].classList.contains("vide")){pl[i].className="planche";pl[i].textContent=fmt(v);}});
   pl.forEach(b=>b.onclick=()=>{if(fini)return;const j=+b.dataset.i;if(j===0)return;
@@ -492,7 +527,7 @@ function qPlace(){
       if(errT>=2){fini=true;$("#pj .planches").classList.remove("tap");montrerTout();pl[t].className="planche ok indice";
         renardBonds("pj",0,t,()=>suite(0,`${qte?"Cette quantité, c'est":"Le nombre"} <b>${fmt(X)}</b> : il est sur la planche n° ${t+1}.`,true));}
       else{P.log[P.i].types=(P.log[P.i].types||[]).concat(Math.abs(j-t)===1?"un-de-trop":"place");
-        erreur({t:"place",m:`Ici, c'est ${fmt(V[j])}. ${qte?"Ta quantité est":"Ton nombre est"} ${X>V[j]?"plus grand : va plus loin":"plus petit : reviens en arrière"}. Cette planche t'aide maintenant comme repère.`});}}
+        erreur({t:"place",m:`Ici, c'est ${fmt(V[j])}. ${qte?"Ta quantité est":"Ton nombre est"} ${X>V[j]?(qte?"plus grande":"plus grand")+" : va plus loin":(qte?"plus petite":"plus petit")+" : reviens en arrière"}. Cette planche t'aide maintenant comme repère.`});}}
   });
 }
 
@@ -514,24 +549,24 @@ function fin(){
 
 /* ---------- rituel collectif (à projeter) ---------- */
 let RIT;
-$("#b-rituel").onclick=()=>{RIT={i:0};montrer("#rituel");ritAff();};
+$("#b-rituel").onclick=()=>{RIT={i:0,int:false};montrer("#rituel");ritAff();};
 function ritAff(){
   const C=NIV[R.niv],p=un(C.pas),B=bande(R.niv,p,Math.random()<.75),type=["trous","intrus","place"][RIT.i%3];
-  RIT.B=B;RIT.type=type;$("#r-compte").textContent="Pont n° "+(RIT.i+1);$("#r-montrer").disabled=false;
+  RIT.B=B;RIT.type=type;RIT.p=p;setTimeout(ritInt,0);$("#r-compte").textContent="Pont n° "+(RIT.i+1);$("#r-montrer").disabled=false;
   if(type==="place"){
-    const q=C.c==="cp"?un(C.pas.filter(x=>x<=10)):p,V=bandePlace(R.niv,q),t=hasard(2,NL-1);RIT.B={v:V};RIT.pos=[t];
+    const q=C.c==="cp"?un(C.pas.filter(x=>x<=10)):p,V=bandePlace(R.niv,q),t=hasard(2,NL-1);RIT.B={v:V};RIT.pos=[t];RIT.p=q;
     const qte=C.c==="cp"&&(q===1||q===10);
-    $("#r-consigne").innerHTML=`📍 Où se trouve ${qte?"cette quantité":`<b>${fmt(V[t])}</b>`} sur le pont ?`+(qte?quantiteHTML(V[t]):"");
+    $("#r-consigne").innerHTML=LIRE+`📍 Où se trouve ${qte?"cette quantité":`<b>${fmt(V[t])}</b>`} sur le pont ?`+(qte?quantiteHTML(V[t]):"");
     $("#r-zone").innerHTML=pontHTML(V.map((v,i)=>i===0?{t:fmt(v)}:{t:"",c:"vide"}),"pr");
     $("#pr .planches").classList.add(classeChiffres(V)||"x");renardSur("pr",0);return;
   }
   if(type==="trous"){
     let pos=B.x>=0?[B.x]:[];const deb=p===1?1:2;while(pos.length<Math.min(2,C.trous)){const j=hasard(deb,N-1);if(!pos.includes(j))pos.push(j);}
-    RIT.pos=pos;$("#r-consigne").innerHTML="🧩 Quels nombres manquent sur le pont ?";
+    RIT.pos=pos;$("#r-consigne").innerHTML=LIRE+"🧩 Quels nombres manquent sur le pont ?";
     $("#r-zone").innerHTML=pontHTML(B.v.map((v,i)=>pos.includes(i)?{t:"?",c:"trou"}:{t:fmt(v)}),"pr");
   }else{
     const i=B.x>=1&&B.x<=N-2?B.x:hasard(2,N-2),pg=piege(B.v[i],p),aff=B.v.slice();aff[i]=pg.w;RIT.pos=[i];RIT.pg=pg;
-    $("#r-consigne").innerHTML="🪤 Une planche est piégée. Laquelle ? Quel nombre faut-il écrire ?";
+    $("#r-consigne").innerHTML=LIRE+"🪤 Une planche est piégée. Laquelle ? Quel nombre faut-il écrire ?";
     $("#r-zone").innerHTML=pontHTML(aff.map(v=>({t:fmt(v)})),"pr");
   }
   $("#pr .planches").classList.add(classeChiffres(B.v)||"x");renardSur("pr",0);
@@ -541,6 +576,8 @@ $("#r-montrer").onclick=()=>{const pl=document.querySelectorAll("#pr .planche");
   RIT.pos.forEach(i=>{pl[i].className="planche ok";pl[i].textContent=fmt(RIT.B.v[i]);});
   if(RIT.type==="intrus")$("#r-consigne").innerHTML+=`<br><small>Le piège : ${PIEGES[RIT.pg.t]} (${fmt(RIT.pg.w)} au lieu de ${fmt(RIT.B.v[RIT.pos[0]])}).</small>`;
   $("#r-montrer").disabled=true;dire(RIT.B.v[RIT.pos[0]]);renardBonds("pr",0,RIT.type==="place"?RIT.pos[0]:N-1);};
+function ritInt(){$("#r-int").textContent=RIT.int?"↔ Cacher l'intervalle":"↔ Montrer l'intervalle";if(RIT.int)intervalles("pr",RIT.p);else sansIntervalles("pr");}
+$("#r-int").onclick=()=>{RIT.int=!RIT.int;ritInt();};
 $("#r-suivant").onclick=()=>{RIT.i++;ritAff();};
 $("#r-quitter").onclick=()=>montrer("#reglages");
 
@@ -578,6 +615,7 @@ function ouvrirBilan(){
   if(cpt("inversion"))obs.push(`Chiffres inversés dans les réponses : ${cpt("inversion")} fois.`);
   if(cpt("passage"))obs.push(`Changement de dizaine (ou de centaine) non fait : ${cpt("passage")} fois.`);
   const pl5=J.filter(q=>q.t==="place");if(pl5.length)obs.push(`Placer un nombre sur une bande sans repère : ${pl5.filter(q=>q.res===2).length} réussis du premier coup sur ${pl5.length}.`);
+  const ji=J.filter(q=>!q.int);if(R.inter!=="toujours"&&ji.length)obs.push(`Sans l'intervalle écrit sous le pont : ${ji.filter(q=>q.res===2).length} réussis du premier coup sur ${ji.length}.`);
   if(cpt("un-de-trop"))obs.push(`Réponse à un bond près : ${cpt("un-de-trop")} fois.`);
   DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"Le pont des nombres",nom:"Bilan pont des nombres",html:()=>`
   <p>Bandes numériques : ${nv} — ${J.length} questions</p>
@@ -585,7 +623,7 @@ function ouvrirBilan(){
   <table><tr><th>Jeu</th><th>Réussi du premier coup</th></tr>${par}</table>
   <h2>Observations</h2><p>${obs.length?obs.join("<br>"):"Aucune erreur particulière relevée."}</p>
   <h2>Détail des questions</h2><table><tr><th>Jeu</th><th>Bande / question</th><th>Réponse attendue</th><th>Résultat</th><th>Aide reçue</th></tr>
-  ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${q.q}</td><td>${q.rep}</td><td>${q.res===2?"✔ du premier coup":q.res===1?"✔ avec une aide":"✘"}</td><td>${q.err.join(" ")||"—"}</td></tr>`).join("")}</table>
+  ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${q.q}</td><td>${q.rep}</td><td>${q.res===2?"✔ du premier coup":q.res===1?"✔ avec une aide":"✘"}${q.int?" (intervalle affiché)":q.intAide?" (intervalle montré après erreur)":""}</td><td>${q.err.join(" ")||"—"}</td></tr>`).join("")}</table>
   <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
 }
 $("#b-fiche").onclick=ouvrirFiche;
