@@ -250,6 +250,14 @@
     return el("image", { href:`/images/grande-roue/enfant${k+1}.png`, x:-22, y:8, width:44, height:52, preserveAspectRatio:"xMidYMin meet" }, parent);
   }
 
+  // compléments à 100 : un nombre dans la nacelle (en vert, ce qu'on ajoute pour la remplir)
+  function dessinerNombre(parent, base, ajout){
+    el("rect", { x:-24, y:20, width:48, height:22, rx:6, fill:"#fff" }, parent);
+    const t = el("text", { x:0, y:37, "text-anchor":"middle", "font-size":(base && ajout) ? 14 : 18, "font-weight":"bold", fill:"#1d3557" }, parent);
+    if (base) el("tspan", {}, t).textContent = base;
+    if (ajout) el("tspan", { fill:"#2f9e44" }, t).textContent = "+" + ajout;
+  }
+
   function dessinerNacelle(i){
     const c = couleur(i), g = el("g", {}, svg);
     el("line", { x1:0, y1:0, x2:0, y2:14, stroke:"#868e96", "stroke-width":4 }, g);
@@ -296,7 +304,10 @@
   function montrer(i, visible, mode){
     const nc = G.nacelles[i];
     nc.passager.innerHTML = "";
-    if (S.occ[i]) dessinerEnfant(nc.passager, S.gens[i]);
+    if (S.occ[i]){
+      if (U() === 1) dessinerEnfant(nc.passager, S.gens[i]);
+      else dessinerNombre(nc.passager, S.base[i], S.ajout[i]);
+    }
     nc.passager.style.opacity = (S.occ[i] && visible) ? 1 : 0;
     nc.rideau.setAttribute("opacity", mode === "rideau" ? 1 : 0);
     const nuit = mode === "nuit";
@@ -304,8 +315,6 @@
     nc.g.style.opacity = nuit && !S.occ[i] ? .12 : 1;
     nc.g.style.transition = "opacity .6s";
     nc.num.setAttribute("opacity", 0);
-    nc.nbTxt.textContent = S.cnt[i] || "";
-    nc.nbTxt.setAttribute("opacity", (U() > 1 && S.occ[i] && visible) ? 1 : 0);
   }
   function rendre(mode){
     G.nuit.setAttribute("opacity", mode === "nuit" ? .78 : 0);
@@ -397,6 +406,7 @@
     places.slice(0, nbPleines).forEach(i => S.cnt[i] = u);
     if (reste) S.cnt[places[nbPleines]] = reste;
     S.occ = S.cnt.map(c => c > 0);
+    S.base = S.cnt.slice(); S.ajout = Array(N).fill(0);
     S.gens = melangerEnfants();
     rendre(modeNiveau());
     $("question").textContent = texteQuestion();
@@ -444,7 +454,7 @@
     for (let i=0;i<N;i++){
       if (S.cnt[i] >= U()) continue;
       k++;
-      S.cnt[i] = U(); S.occ[i] = true; montrer(i, true, "jour");
+      S.ajout[i] = U() - S.cnt[i]; S.cnt[i] = U(); S.occ[i] = true; montrer(i, true, "jour");
       const p = G.nacelles[i].passager; p.style.transition = "none"; p.style.opacity = 0;
       void p.getBoundingClientRect(); p.style.transition = "opacity .3s"; p.style.opacity = 1;
       bip(500 + k*40, .12);
