@@ -80,6 +80,11 @@ pre{white-space:pre-wrap;font-family:inherit;background:#faf6ee;border-radius:10
 .phrase{font-size:min(7vw,44px);text-align:center;margin-bottom:22px;line-height:1.3}
 .lecture{font-size:clamp(19px,2.5vw,27px);line-height:1.7;margin:0 0 14px;max-width:860px;background:#fffdf6;border-radius:12px;padding:8px 14px}
 .choix.phr button{font-size:min(6vw,28px);padding:8px 18px}
+.choix.scenes{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;margin:0 auto}
+.choix.scenes button{padding:4px;min-width:0;border-radius:14px}
+.scn{position:relative;display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:10px;overflow:hidden}
+.scn img{position:absolute;height:auto}
+.scn svg{width:100%;height:100%}
 .choix.emo button{font-size:min(14vw,78px);padding:2px 14px}
 .f-cur{font-family:"Playwrite FR Trad",cursive}
 .f-cap,.f-scr{font-family:"Andika","Comic Sans MS",Arial,sans-serif}
@@ -202,6 +207,53 @@ const ECR=[['R','cap','scr',['r','n','p','k']],['G','cap','scr',['g','q','p','j'
  ['a','cur','scr',['a','o','d','q']],['s','cur','scr',['s','z','r','c']],['m','cur','scr',['m','n','u','w']]];
 const VF=[["Le soleil brille la nuit.",'Faux'],["Un poisson vit dans l'eau.",'Vrai'],["On met ses chaussures sur la tête.",'Faux'],["La neige est froide.",'Vrai'],["Un chat peut voler comme un oiseau.",'Faux'],["On mange la soupe avec une cuillère.",'Vrai'],["Un bébé est plus grand que son papa.",'Faux'],["Les vaches mangent de l'herbe.",'Vrai']];
 const QZOE=[["Avec qui Zoé va-t-elle à la plage ?","avec son papi",["avec sa mamie","avec son papi","avec son frère"]],["De quelle couleur est le seau ?","rouge",["bleu","rouge","vert"]],["Qu'est-ce qui casse le château ?","une vague",["un chien","papi","une vague"]],["Comment se sent Zoé à la fin ?","joyeuse",["triste","en colère","joyeuse"]],["Quel titre irait bien à cette histoire ?","Le château de sable de Zoé",["Zoé à l'école","Le château de sable de Zoé","Le chien de papi"]]];
+// Phrases entendues (Repères CP-CE1 « comprendre des phrases à l'oral ») : scènes faites avec les images du site.
+// Calque : [image, gauche %, haut %, largeur %, retourné ?] dans un cadre 4:3. Photo seule : chaîne.
+const PH='/images/bilan-lecture/phrases/';
+const G1='enfant2',G2='enfant4',F1='enfant1',F2='enfant3';
+const SCN={
+ 'deux amis qui sourient':'amis','un garçon qui pleure':'pleure','un enfant qui rit dans les balles':'balles','une fille qui crie de joie':'crie',
+ 'une fille qui lève la main':'main','une fille qui saute dans les vagues':'vagues','un garçon avec un pistolet à eau':'pistolet','un garçon qui colorie':'colorie',
+ 'deux filles':[['bonhomme2',14,8,34],['bonhomme4',52,8,34]],'deux garçons':[['bonhomme1',14,8,34],['bonhomme3',52,8,34]],
+ 'une fille':[['bonhomme4',33,8,34]],'un garçon et une fille':[['bonhomme3',14,8,34],['bonhomme2',52,8,34]],
+ 'garçon sans chapeau':[[G1,36,10,28]],'garçon avec chapeau':[[G1,36,10,28],['chapeau',35,0,30]],
+ 'fille avec chapeau':[[F1,36,10,28],['chapeau',35,0,30]],'fille sans chapeau':[[F1,36,10,28]],
+ 'fille avec une fraise':[[F2,30,8,28],['fraise',58,46,14]],'fille avec une pomme':[[F2,30,8,28],['pomme',58,46,14]],
+ 'garçon avec une fraise':[[G2,30,8,28],['fraise',58,46,14]],'garçon avec une pomme':[[G2,30,8,28],['pomme',58,46,14]],
+ 'écureuil sur la maison':[['maison',25,32,50],['ecureuil',40,4,20]],'écureuil devant la maison':[['maison',25,22,50],['ecureuil',38,62,24]],
+ 'écureuil derrière la maison':[['ecureuil',62,40,20],['maison',25,32,50]],'écureuil à côté de la maison':[['maison',12,32,50],['ecureuil',68,62,22]],
+ 'étoile dans le cercle':'<svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="38" fill="none" stroke="#2b6cb0" stroke-width="4"/><path d="M60 25l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#f2b705" stroke="#b7791f" stroke-width="2"/></svg>',
+ 'cercle dans l\'étoile':'<svg viewBox="0 0 120 90"><path d="M60 4l13 28 30 4-22 21 5 30-26-14-26 14 5-30-22-21 30-4z" fill="#f2b705" stroke="#b7791f" stroke-width="2"/><circle cx="60" cy="48" r="13" fill="none" stroke="#2b6cb0" stroke-width="4"/></svg>',
+ 'étoile à côté du cercle':'<svg viewBox="0 0 120 90"><circle cx="38" cy="45" r="26" fill="none" stroke="#2b6cb0" stroke-width="4"/><path d="M90 29l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#f2b705" stroke="#b7791f" stroke-width="2"/></svg>',
+ 'étoile sur le cercle':'<svg viewBox="0 0 120 90"><circle cx="60" cy="58" r="28" fill="none" stroke="#2b6cb0" stroke-width="4"/><path d="M60 3l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#f2b705" stroke="#b7791f" stroke-width="2"/></svg>',
+ 'garçon derrière la fille':[[G1,44,4,23],[F1,30,14,28]],'garçon devant la fille':[[F1,44,4,23],[G1,30,14,28]],
+ 'garçon à côté de la fille':[[G1,22,10,26],[F1,54,10,26]],'fille seule':[[F1,36,10,28]],
+ 'fille entre deux garçons':[[G1,8,12,25],[F1,38,12,25],[G2,68,12,25]],'garçon entre deux filles':[[F1,8,12,25],[G1,38,12,25],[F2,68,12,25]],
+ 'garçon entre une fille et un garçon':[[F1,8,12,25],[G1,38,12,25],[G2,68,12,25]],'deux garçons sans la fille':[[G1,22,12,25],[G2,54,12,25]],
+ 'papa qui porte sa fille sur ses épaules':'epaules','fille qui porte un sac à dos':'sac','fille qui tient des fleurs':'fleurs','fille qui donne le biberon à sa poupée':'poupee','garçon qui construit une tour':'tour',
+ 'Papi seul tire le radis':'radis1','Papi et Mamie tirent le radis':'radis2','Papi, Mamie et la petite fille tirent le radis':'radis3','Papi, Mamie, la petite fille et le chien tirent le radis':'radis4',
+ 'le Chaperon court après le loup':[['chaperon',6,14,24],['loup',44,30,44]],'le loup court après le Chaperon':[['loup',4,30,44],['chaperon',62,14,24]],
+ 'le loup et le Chaperon face à face':[['loup',4,30,44],['chaperon',62,14,24,1]],'le loup seul':[['loup',28,30,44]]};
+const scene=k=>{const v=SCN[k];if(!v)return esc(k);
+ if(typeof v==='string')return v.startsWith('<svg')?`<span class="scn">${v}</span>`:`<span class="scn"><img src="${PH}${v}.webp" alt="" style="left:0;top:0;width:100%;height:100%;object-fit:cover"></span>`;
+ return `<span class="scn">${v.map(([i,x,y,w,f])=>`<img src="${PH}${i}.webp" alt="" style="left:${x}%;top:${y}%;width:${w}%${f?';transform:scaleX(-1)':''}">`).join('')}</span>`};
+// [phrase dite, structure, bonne scène, 4 scènes] — du plus simple au plus difficile.
+const PHRASES_ORALES=[
+ ["Ils sourient.",'pronom (nombre)','deux amis qui sourient',['un garçon qui pleure','deux amis qui sourient','un enfant qui rit dans les balles','une fille qui crie de joie']],
+ ["Elle lève la main.",'pronom (genre)','une fille qui lève la main',['un garçon avec un pistolet à eau','une fille qui saute dans les vagues','une fille qui lève la main','un garçon qui colorie']],
+ ["Elles lèvent les bras.",'pronom (genre et nombre)','deux filles',['deux garçons','une fille','deux filles','un garçon et une fille']],
+ ["Le garçon n'a pas de chapeau.",'négation','garçon sans chapeau',['garçon avec chapeau','fille avec chapeau','fille sans chapeau','garçon sans chapeau']],
+ ["La fille n'a pas de pomme.",'négation','fille avec une fraise',['fille avec une fraise','garçon avec une pomme','fille avec une pomme','garçon avec une fraise']],
+ ["L'écureuil est sur la maison.",'position','écureuil sur la maison',['écureuil devant la maison','écureuil sur la maison','écureuil à côté de la maison','écureuil derrière la maison']],
+ ["L'étoile est dans le cercle.",'position','étoile dans le cercle',["cercle dans l'étoile",'étoile sur le cercle','étoile dans le cercle','étoile à côté du cercle']],
+ ["Le garçon est derrière la fille.",'position','garçon derrière la fille',['garçon devant la fille','garçon à côté de la fille','fille seule','garçon derrière la fille']],
+ ["La fille est entre les deux garçons.",'position','fille entre deux garçons',['garçon entre deux filles','fille entre deux garçons','deux garçons sans la fille','garçon entre une fille et un garçon']],
+ ["Il la porte sur ses épaules.",'pronom complément','papa qui porte sa fille sur ses épaules',['fille qui porte un sac à dos','fille qui tient des fleurs','papa qui porte sa fille sur ses épaules','fille qui donne le biberon à sa poupée']],
+ ["Elle le porte sur son dos.",'pronom complément','fille qui porte un sac à dos',['papa qui porte sa fille sur ses épaules','fille qui porte un sac à dos','garçon qui construit une tour','fille qui tient des fleurs']],
+ ["Elle les tient dans ses mains.",'pronom complément','fille qui tient des fleurs',['fille qui tient des fleurs','fille qui porte un sac à dos','garçon qui construit une tour','papa qui porte sa fille sur ses épaules']],
+ ["Papi, Mamie et la petite fille tirent le radis.",'phrase longue','Papi, Mamie et la petite fille tirent le radis',['Papi et Mamie tirent le radis','Papi, Mamie, la petite fille et le chien tirent le radis','Papi seul tire le radis','Papi, Mamie et la petite fille tirent le radis']],
+ ["Le loup est poursuivi par le Chaperon rouge.",'phrase passive','le Chaperon court après le loup',['le loup court après le Chaperon','le loup seul','le Chaperon court après le loup','le loup et le Chaperon face à face']],
+ ["Le Chaperon rouge est poursuivi par le loup.",'phrase passive','le loup court après le Chaperon',['le Chaperon court après le loup','le loup court après le Chaperon','le loup et le Chaperon face à face','le loup seul']]];
 const MOTS_ORAUX = [['un écureuil','🐿️',['🦔','🦊','🐿️','🐭']],['un sablier','⏳',['⏰','⌚','⏳','🕰️']],['un pinceau','🖌️',['✏️','🖍️','🖌️','🖊️']],['un cadenas','🔒',['🔑','🔒','🚪','📦']],['sourire','🙂',['😂','🙂','😢','😮']],['grimper','🧗',['🧗','🤸','🏊','🚣']],['une loupe','🔍',['👓','🔭','🔍','🔦']],['un cerf','🦌',['🐐','🦌','🐄','🐴']],['une boussole','🧭',['⏰','🧭','🗺️','🔍']],['effrayé','😨',['😡','😨','😴','😊']],['un aimant','🧲',['🔩','🧲','📎','🔧']],['étonné','😮',['😮','😨','😡','😢']],['un bouclier','🛡️',['⚔️','🏹','🛡️','👑']],['s\'agenouiller','🧎',['🧍','🧎','🏃','🚶']],['un tournevis','🪛',['🔨','🔧','🪛','🪚']]];
 const QFILOU=[["Qui a faim dans l'histoire ?",'🐱',['🐶','🐱','🐭']],["Qu'est-ce qui est vide ?",'🥣',['🥣','👟','🎒']],["Qui donne du lait à Filou ?",'👩‍🌾',['🐮','🧒','👩‍🌾']],["Que boit Filou ?",'🥛',['🧃','🥛','💧']],["Que fait Filou à la fin ?",'😴',['🏃','🍽️','😴']]];
 const LETTRES_NOM=['O','A','I','E','U','L','R','S','M','T','N','B','D','P','F','V'];
@@ -226,6 +278,9 @@ const TOUTES=[
  {id:'cmo',groupe:'Compréhension orale',titre:'Mots entendus',type:'choix',sorte:'emoji',
   items:()=>ordre(MOTS_ORAUX).map(([w,b,c])=>({label:w,dire:w,bonne:b,choix:c})),
   consigne:"Dites le mot (maintenez 👁 pour le voir) ou faites-le écouter 🔊. « Montre-moi l'image du mot que j'ai dit. »"},
+ {id:'cpo',groupe:'Compréhension orale',titre:'Phrases entendues',type:'choix',sorte:'scene',
+  items:()=>PHRASES_ORALES.map(([ph,st,b,c])=>({label:ph,dire:ph,bonne:b,choix:c,st})),
+  consigne:"Dites la phrase une fois (maintenez 👁 pour la voir) ou faites-la écouter 🔊. « Montre-moi l'image qui va avec la phrase. » Toutes les images se ressemblent : l'élève doit écouter chaque mot (négation, position, pronoms, phrase passive)."},
  {id:'cto',groupe:'Compréhension orale',titre:'Histoire entendue',type:'choix',sorte:'emoji',histoire:HISTOIRE_FILOU,cleHistoire:'histoire-filou',
   items:()=>QFILOU.map(([q,b,c])=>({label:q,q,dire:q,bonne:b,choix:c})),
   consigne:"Lisez l'histoire à l'élève (ou faites-la écouter 🔊), une seule fois, sans la montrer. Puis posez chaque question : l'élève montre l'image."},
@@ -316,9 +371,9 @@ const PERIODES={debut:'début d\'année',milieu:'milieu d\'année',fin:'fin d\'a
 const periodeAuto=(d=new Date())=>{const m=d.getMonth()+1;return m>=9?'debut':m<=3?'milieu':'fin'};
 // Une évaluation par niveau, d'après les attendus de fin d'année (Éduscol) : en début d'année, on évalue les attendus du niveau précédent.
 const VERSIONS_L={
- gs:{lab:'attendus de fin de GS',ids:['cmo','cto','sy1','sy2','ph1','par','let','vis','ecr','dle','e1','e2']},
- cp:{lab:'attendus de fin de CP',ids:['cmo','cto','sy2','ph1','ph2','aud','par','vis','ecr','vs','vc','ms','mc','ts','cph','ctx','dsy','dmo','dmx','e1','e2','e3']},
- ce1:{lab:'attendus de fin de CE1',ids:['cto','ph2','vc','mc','mi','ts','tc','cph','ctx','cl','dmo','dmx','dph','e2','e3']},
+ gs:{lab:'attendus de fin de GS',ids:['cmo','cpo','cto','sy1','sy2','ph1','par','let','vis','ecr','dle','e1','e2']},
+ cp:{lab:'attendus de fin de CP',ids:['cmo','cpo','cto','sy2','ph1','ph2','aud','par','vis','ecr','vs','vc','ms','mc','ts','cph','ctx','dsy','dmo','dmx','e1','e2','e3']},
+ ce1:{lab:'attendus de fin de CE1',ids:['cpo','cto','ph2','vc','mc','mi','ts','tc','cph','ctx','cl','dmo','dmx','dph','e2','e3']},
  ce2:{lab:'attendus de fin de CE2',ids:['mc','mi','tc','tl','ctx','cl','dmo','dmx','dph','e3']}};
 const versionDeL=(c,p)=>({GS:'gs',CP:p==='debut'?'gs':'cp',CE1:p==='debut'?'cp':'ce1',CE2:p==='debut'?'ce1':'ce2',Autre:'cp'})[c]||'';
 let EPREUVES=TOUTES;
@@ -446,6 +501,7 @@ const CONSIGNES_ELEVE={
  cph:"Lis chaque phrase dans ta tête. Est-ce vrai ou faux ? Touche ta réponse.",
  ctx:"Lis le texte dans ta tête. Ensuite, écoute chaque question et touche la bonne réponse. Le texte reste affiché.",
  cmo:"Écoute le mot, puis touche la bonne image.",
+ cpo:"Écoute bien la phrase, puis touche l'image qui va avec.",
  cto:"Écoute bien l'histoire. Ensuite, pour chaque question, touche la bonne image.",
  dle:"Écoute, puis écris la lettre ou la syllabe avec le clavier. Appuie sur la coche verte pour valider.",
  dsy:"Écoute la syllabe, puis écris-la avec le clavier. Appuie sur la coche verte pour valider.",
@@ -590,7 +646,7 @@ function modal(txt){
 // Fenêtre ouverte par les boutons [data-annexe] (accueil et bilan). Contenu tiré des programmes de français (BO n° 41 du 31/10/2024).
 const NIV_L={gs:'GS',cp:'CP',ce1:'CE1',ce2:'CE2'};
 const ANNEXE=[
- ['Compréhension orale',['cmo','cto'],[['GS',"Comprendre des histoires lues par l'adulte : questions sur ce qui est dit et sur ce qui est sous-entendu (programme du cycle 1)."],['CP',"Comprendre un message entendu de quelques minutes et en retenir les informations importantes."],['CE1',"Rester attentif quelques minutes pour repérer et ordonner les informations."]]],
+ ['Compréhension orale',['cmo','cpo','cto'],[['GS',"Comprendre des histoires lues par l'adulte : questions sur ce qui est dit et sur ce qui est sous-entendu (programme du cycle 1)."],['CP',"Comprendre un message entendu de quelques minutes et en retenir les informations importantes."],['CE1',"Rester attentif quelques minutes pour repérer et ordonner les informations."]]],
  ['Conscience phonologique',['sy1','sy2','ph1','ph2'],[['GS',"Manipuler et isoler les unités sonores d'un mot (syllabe, attaque, rime, phonème) : ajouter, enlever, remplacer, fusionner."],['CP',"Consolidation, surtout pour les élèves fragiles (acquis attendu de la maternelle)."]]],
  ['Lettres',['let','ecr'],[['GS',"Connaître le nom des lettres et le lien entre le nom et le son ; reconnaître les lettres en capitale et en cursive."]]],
  ['Lecture : sons et mots',['vs','vc','ms','mc','mi'],[['CP',"Déchiffrer tous les mots et avoir automatisé la lecture des plus fréquents."],['CE1',"Décoder toutes les correspondances graphèmes-phonèmes, y compris les plus complexes."],['CE2',"Avoir automatisé toutes les correspondances graphèmes-phonèmes."]]],
@@ -721,12 +777,12 @@ function ecranChoix(){
  const so=ep.sorte;
  if(so==='visuel')haut=`<div class="modele">${esc(it.label)}</div>`;
  if(so==='ecritures')haut=`<div class="modele f-${it.mf}">${esc(it.label)}</div>`;
- if(so==='auditif'||so==='pareil')haut=cache(so==='pareil'?it.label:it.dire);
+ if(so==='auditif'||so==='pareil'||so==='scene')haut=cache(so==='pareil'?it.label:it.dire);
  if(so==='emoji')haut=it.q?`<div class="cache noprint"><button class="b" id="dire">🔊 Faire écouter</button>${ep.histoire?`<button class="b" id="hist2">📖 Réécouter l'histoire</button>`:''}</div>${ep.histoire?`<details class="noprint texte-adulte" ${R.txt?'open':''} ontoggle="R.txt=this.open"><summary>Voir le texte de l'histoire (adulte)</summary><p>${esc(ep.histoire)}</p></details>`:''}<div class="question">${esc(it.q)}</div>`:cache(it.dire);
  if(so==='vf')haut=`<div class="phrase">${esc(it.label)}</div>`;
  if(so==='comp')haut=`<div class="lecture">${esc(ep.texte)}</div><div class="question">${esc(it.label)}</div>`;
- const cl={pareil:'mots',vf:'mots',comp:'phr',emoji:'emo'}[so]||'';
- const lib=c=>so==='pareil'?(c==='Pareil'?'= Pareil':'≠ Différent'):so==='vf'?(c==='Vrai'?'✔ Vrai':'✘ Faux'):esc(c);
+ const cl={pareil:'mots',vf:'mots',comp:'phr',emoji:'emo',scene:'scenes'}[so]||'';
+ const lib=c=>so==='scene'?scene(c):so==='pareil'?(c==='Pareil'?'= Pareil':'≠ Différent'):so==='vf'?(c==='Vrai'?'✔ Vrai':'✘ Faux'):esc(c);
  const bout=`<div class="choix ${cl}" id="choix">${it.choix.map((c,i)=>`<button data-c="${esc(c)}" class="${so==='ecritures'?'f-'+it.cf:''}">${lib(c)}<small class="num">${i+1}</small></button>`).join('')}</div>`;
  app.innerHTML=barre()+`<div class="scene" id="scene">${haut}${ep.sorte==='empan'?'':bout}</div>
  <div class="adulte"><span class="lab">Adulte :</span><span>${ep.sorte==='empan'?"Cliquez sur « Montrer » quand l'élève regarde l'écran, puis sur la réponse qu'il montre.":"Cliquez sur la réponse que l'élève montre."} <span class="note">(touches 1 à ${it.choix.length})</span></span>
@@ -736,7 +792,7 @@ function ecranChoix(){
  if(auto()){['#voir','#mot','.texte-adulte'].forEach(x=>{const e=$(x);if(e)e.remove()});if($('#dire'))$('#dire').textContent='🔊 Réécouter';
   $('.adulte').className='adulte eleve-bas';$('.adulte').innerHTML='<button class="b" id="nsp">🤷 Je ne sais pas</button>'}
  if($('#voir'))lierCache(it.dire);else if($('#dire'))$('#dire').onclick=()=>jouer(it.dire);
- const motDit=(so==='auditif'||so==='pareil'||(so==='emoji'&&!it.q))&&!auto();
+ const motDit=(so==='auditif'||so==='pareil'||so==='scene'||(so==='emoji'&&!it.q))&&!auto();
  if(motDit&&R.direSuivant)timers.push(setTimeout(()=>jouer(it.dire),400));R.direSuivant=false;
  if($('#hist2'))$('#hist2').onclick=()=>jouer(ep.histoire,ep.cleHistoire);
  let fini=false;
@@ -1049,7 +1105,7 @@ const JEUX={
  'redis-la-regle':['Apprends les règles d\'orthographe',['CP','CE1','CE2']],
  'la-dictee-a-trous':['La dictée à trous',['CP','CE1','CE2']]};
 // Pour chaque épreuve : les jeux qui la travaillent (du plus simple au plus avancé).
-const JEUX_EP={cmo:['le-cercle-conteur'],cto:['le-cercle-conteur','la-bibliotheque-des-contes'],
+const JEUX_EP={cmo:['le-cercle-conteur'],cpo:['le-chateau-des-detectives'],cto:['le-cercle-conteur','la-bibliotheque-des-contes'],
  sy1:['les-fusees-des-syllabes'],sy2:['les-fusees-des-syllabes'],ph1:['le-kiosque-des-mots'],ph2:['le-kiosque-des-mots'],
  aud:['le-papillon-et-l-abeille','le-kiosque-des-mots'],par:['le-papillon-et-l-abeille','le-kiosque-des-mots'],vis:['la-roue-du-magicien','les-fleches-de-robin'],ecr:['les-fleches-de-robin'],let:['la-roue-du-magicien'],
  e1:['les-fleches-de-robin'],e2:['les-fleches-de-robin'],e3:['les-fleches-de-robin','lecture-rapide-de-mots-tachistoscope'],
