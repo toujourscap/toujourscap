@@ -206,6 +206,10 @@ function droite(debut,pas,n,manque){
   c+=i===manque?`<rect x="${x(i)-26}" y="70" width="52" height="34" rx="6" fill="#fff3c4" stroke="${ROUGE2}" stroke-width="2.5"/><text x="${x(i)}" y="97" font-size="26" text-anchor="middle" fill="${ROUGE2}" font-weight="700">?</text>`
    :`<text x="${x(i)}" y="95" font-size="${n>9?19:22}" text-anchor="middle" fill="${TRAIT}">${debut+i*pas}</text>`}
  return svg(W,112,c)}
+// Droite non graduée (évaluations nationales « placer un nombre ») : seulement 0 et la borne ; l'élève touche l'endroit.
+function ligneVide(max){
+ const W=640;return svg(W,110,`<line x1="30" y1="50" x2="${W-30}" y2="50" stroke="${TRAIT}" stroke-width="4"/><line x1="30" y1="32" x2="30" y2="68" stroke="${TRAIT}" stroke-width="4"/><line x1="${W-30}" y1="32" x2="${W-30}" y2="68" stroke="${TRAIT}" stroke-width="4"/>`
+  +`<text x="30" y="98" font-size="26" text-anchor="middle" fill="${TRAIT}">0</text><text x="${W-30}" y="98" font-size="26" text-anchor="middle" fill="${TRAIT}">${max.toLocaleString('fr-FR')}</text><g class="marque"></g>`)}
 function regle(a,b){
  const u=40,x=v=>20+v*u;let c=`<rect x="8" y="70" width="${12*u+24}" height="70" rx="6" fill="#fdf1c7" stroke="#b9a76a" stroke-width="2"/>`;
  for(let mm=0;mm<=120;mm++){const L=mm%10?(mm%5?10:16):26;c+=`<line x1="${x(mm/10)}" y1="70" x2="${x(mm/10)}" y2="${70+L}" stroke="${TRAIT}" stroke-width="${mm%10?1:2}"/>`}
@@ -304,7 +308,8 @@ function barres(){
  return svg(400,y0+50,c)}
 
 /* ---------- Contenus (programme de mathématiques du cycle 2, BO n°41 du 31/10/2024 : objectifs de fin de CE1) ---------- */
-const V=(q,att,o={})=>Object.assign({q,att},o);               // l'adulte valide
+const V=(q,att,o={})=>Object.assign({q,att},o);
+const P=(n,max)=>C(`Où se trouve ${n.toLocaleString('fr-FR')} ?`,n.toLocaleString('fr-FR'),[],{ligne:max,val:n,fig:ligneVide(max)}); // placer un nombre (juste à ± 10 % de la longueur)               // l'adulte valide
 const C=(q,bonne,choix,o={})=>Object.assign({q,bonne:String(bonne),choix:choix.map(String)},o); // l'élève montre une réponse
 const CMP=['<','>','='];
 function paliers(...ps){return reglages.aleatoire?melange(ps.flat()):ps.flat()}
@@ -351,7 +356,7 @@ const EP_FIN=[
  {id:'n4',groupe:'Nombres jusqu\'à 1 000',titre:'Unités, dizaines, centaines',mode:'choix',
   items:()=>ordre([C('Dans 482, quel est le chiffre des dizaines ?',8,[4,8,2,48]),C('Dans 635, quel est le chiffre des centaines ?',6,[3,5,6,63]),
    C('600 + 30 + 5 = …',635,[653,6305,635,95]),C('4 centaines et 6 unités, c\'est…',406,[46,460,406,4006]),C('Dans 900, combien y a-t-il de centaines ?',9,[9,90,900,0]),
-   C('1 centaine = … dizaines',10,[1,10,100,1000]),C('63 dizaines et 5 unités, c\'est…',635,[365,635,6305,68]),C('2 centaines, 8 dizaines et 17 unités, c\'est…',297,[2817,287,297,307])]),
+   C('1 centaine = … dizaines',10,[1,10,100,1000]),C('63 dizaines et 5 unités, c\'est…',635,[365,635,6305,68]),C('2 centaines, 8 dizaines et 17 unités, c\'est…',297,[2817,287,297,307]),C('5 + 70 + 300 = …',375,[573,375,357,3705]),C('9 unités et 4 centaines, c\'est…',409,[94,490,409,904])]),
   consigne:"Lisez la question à l'élève s'il le faut. « Montre-moi la bonne réponse. » Cliquez sur la réponse qu'il montre."},
  {id:'n5',groupe:'Nombres jusqu\'à 1 000',titre:'Comparer deux nombres',mode:'choix',taille:'l',
   items:()=>ordre([['89','98','<'],['99','101','<'],['243','234','>'],['508','580','<'],['410','401','>'],['700','699','>'],['1 000','999','>'],['365','300 + 60 + 5','=']]).map(([a,b,s])=>C(`${a} … ${b}`,s,CMP,{grand:true})),
@@ -365,6 +370,9 @@ const EP_FIN=[
   items:()=>ordre([C('',91,[90,91,92,100],{fig:droite(85,1,8,6)}),C('',395,[394,395,396,405],{fig:droite(391,1,8,4)}),C('',340,[304,350,340,400],{fig:droite(300,10,7,4)}),
    C('',660,[651,660,670,6510],{fig:droite(650,10,6,1)}),C('',700,[70,600,700,800],{fig:droite(0,100,11,7)})]),
   consigne:"« Quel nombre est caché sous le point d'interrogation ? Montre-le. » Bandes de 1 en 1, de 10 en 10, de 100 en 100."},
+ {id:'n10',groupe:'Nombres jusqu\'à 1 000',titre:'Placer un nombre sur une droite',mode:'choix',
+  items:()=>ordre([P(70,100),P(25,100),P(500,1000),P(100,1000),P(800,1000),P(250,1000)]),
+  consigne:"« Voici une droite. Ici c'est 0, là c'est 100 (puis 1 000). Montre-moi où se trouve le nombre. » Pas de graduations : on observe si l'élève se représente la grandeur des nombres (épreuve des évaluations nationales). Juste si le point est à moins d'un dixième de la longueur de la droite."},
  {id:'n8',groupe:'Nombres jusqu\'à 1 000',titre:'Pair ou impair ?',mode:'choix',taille:'xl',
   items:()=>ordre([48,75,91,120,333,506,769,1000]).map(n=>C(nb(n),n%2?'Impair':'Pair',['Pair','Impair'],{grand:true})),
   consigne:"« Ce nombre est-il pair ou impair ? »"},
@@ -504,7 +512,8 @@ const EP_DEBUT=[
  {id:'a4',groupe:G,titre:'Dizaines et unités',mode:'choix',
   items:()=>ordre([C('1 dizaine = … unités','10',['1','2','10','100']),C('Combien y a-t-il de cubes ?','34',['43','34','7','304'],{fig:dizaines(3,4)}),C('Combien y a-t-il de cubes ?','50',['5','15','50','500'],{fig:dizaines(5,0)}),
    C('Combien y a-t-il de cubes ?','29',['92','11','29','209'],{fig:dizaines(2,9)}),C('Dans 57, quel est le chiffre des dizaines ?','5',['7','5','57','12']),
-   C('4 dizaines et 8 unités, c\'est…','48',['84','12','48','408'])]),
+   C('4 dizaines et 8 unités, c\'est…','48',['84','12','48','408']),
+   C('7 + 30 = …','37',['73','37','10','307'],{grand:true}),C('2 dizaines et 14 unités, c\'est…','34',['214','16','34','24'])]),
   consigne:"« Combien y a-t-il de cubes ? » Une barre = 10 cubes. Regardez si l'élève compte les barres de 10 en 10 ou recompte tous les cubes (à noter dans les observations)."},
  {id:'a5',groupe:G,titre:'Comparer deux nombres',mode:'choix',taille:'l',
   items:()=>ordre([['35','35','='],['49','53','<'],['80','79','>'],['27','72','<'],['61','16','>'],['100','99','>']]).map(([a,b,s])=>C(`${a} … ${b}`,s,CMP,{grand:true})),
@@ -517,6 +526,9 @@ const EP_DEBUT=[
  {id:'a7',groupe:G,titre:'Droite graduée',mode:'choix',question:'Quel nombre est caché sous le point d\'interrogation ?',
   items:()=>ordre([C('','23',['22','23','24','32'],{fig:droite(20,1,8,3)}),C('','68',['67','68','69','86'],{fig:droite(66,1,8,2)}),C('','50',['49','50','51','410'],{fig:droite(45,1,8,5)}),C('','100',['99','100','910','101'],{fig:droite(93,1,8,7)})]),
   consigne:"« Quel nombre est caché sous le point d'interrogation ? Montre-le. » Demi-droite graduée de 1 en 1."},
+ {id:'a21',groupe:G,titre:'Placer un nombre sur une droite',mode:'choix',
+  items:()=>ordre([P(5,10),P(8,10),P(50,100),P(10,100),P(90,100),P(30,100)]),
+  consigne:"« Voici une droite. Ici c'est 0, là c'est 10 (puis 100). Montre-moi où se trouve le nombre. » Pas de graduations : on observe si l'élève se représente la grandeur des nombres (épreuve des évaluations nationales). Juste si le point est à moins d'un dixième de la longueur de la droite."},
  {id:'a8',groupe:G,titre:'Suites et rangs',mode:'choix',
   items:()=>[C('🔴🔵🔴🔵🔴🔵 …','🔴',['🔵','🔴','🟢'],{rang:true,q0:'Qu\'est-ce qui vient ensuite ?'}),C('🍎🍐🍌🍎🍐🍌🍎🍐 …','🍌',['🍎','🍐','🍌'],{rang:true,q0:'Qu\'est-ce qui vient ensuite ?'}),
    C('En partant de la gauche, qui est le 3ᵉ ?','🧑',['👦','👧','🧑','👶'],{fig:'<div class="rang">👦👧🧑🧓👶</div>',emo:true}),
@@ -595,6 +607,12 @@ const EP_GS=[
   items:()=>ordre([C('3 et encore 2, ça fait…','5',['4','5','6','32']),C('4 et encore 4, ça fait…','8',['6','7','8','44']),C('Dans 6, il y a 4 et encore…','2',['1','2','3','10']),
    C('5 et encore 3, ça fait…','8',['7','8','9','53']),C('Pour faire 10, il faut 7 et encore…','3',['2','3','4','17']),C('Dans 9, il y a 5 et encore…','4',['3','4','5','14'])]),
   consigne:"Lisez la question. L'élève peut utiliser ses doigts. « Montre-moi la bonne réponse. »"},
+ {id:'m13',groupe:'Nombres jusqu\'à 30',titre:'Comparer deux nombres écrits',mode:'choix',question:'Quel est le plus grand nombre ?',
+  items:()=>ordre([['3','7'],['9','6'],['5','8'],['10','4'],['2','1']]).map(([a,b])=>C('',Number(a)>Number(b)?a:b,[a,b],{grand:true})),
+  consigne:"« Montre-moi le plus grand nombre. » Les nombres sont écrits en chiffres, sans objets à compter (épreuve des évaluations de début de CP)."},
+ {id:'m14',groupe:'Nombres jusqu\'à 30',titre:'Écrire des nombres dictés',mode:'valider',cache:true,icone:'✏️',question:'Écris le nombre sur ta feuille.',
+  items:()=>ordre([[2,'deux'],[5,'cinq'],[3,'trois'],[8,'huit'],[6,'six'],[10,'dix']]).map(([n,l])=>V(l,String(n),{dire:l})),
+  consigne:"Le nombre est dit automatiquement (🔊 pour répéter). L'élève écrit le nombre en chiffres sur sa feuille ou le tape à l'écran. Épreuve des évaluations de début de CP : en fin de GS, on accepte un chiffre écrit à l'envers (à noter dans les observations)."},
  {id:'m7',groupe:'Problèmes',titre:'Petits problèmes',mode:'valider',taille:'s',
   items:()=>[["Tu as 3 bonbons. On t'en donne 2. Combien en as-tu maintenant ?","5 bonbons","Ajout"],["Il y a 5 oiseaux sur l'arbre. 1 oiseau s'envole. Combien en reste-t-il ?","4 oiseaux","Retrait"],
    ["Léo a 2 billes. Lina a 4 billes. Combien de billes ont-ils tous les deux ?","6 billes","Réunion"],["Dans la boîte, il y a 7 crayons. On en enlève 3. Combien en reste-t-il ?","4 crayons","Retrait"]].map(([q,a,t])=>V(q,a,{dire:q,type:t})),
@@ -647,7 +665,8 @@ const EP_CE2=[
  {id:'k4',groupe:'Nombres jusqu\'à 10 000',titre:'Milliers, centaines, dizaines, unités',mode:'choix',
   items:()=>ordre([C('Dans 4 725, quel est le chiffre des centaines ?','7',['4','7','2','47']),C('Dans 6 318, quel est le chiffre des milliers ?','6',['3','6','8','63']),
    C('3 000 + 400 + 20 + 5 = …','3 425',['3 425','3 452','30 425','9']),C('5 milliers, 2 centaines et 7 unités, c\'est…','5 207',['527','5 270','5 207','50 207']),
-   C('1 millier = … centaines','10',['1','10','100','1 000']),C('Dans 2 600, combien y a-t-il de centaines en tout ?','26',['6','2','26','600'])]),
+   C('1 millier = … centaines','10',['1','10','100','1 000']),C('Dans 2 600, combien y a-t-il de centaines en tout ?','26',['6','2','26','600']),
+   C('40 + 2 000 + 5 + 300 = …','2 345',['4 253','2 345','40 230 053','2 435']),C('8 unités, 6 centaines et 2 milliers, c\'est…','2 608',['862','8 602','2 608','2 680']),C('3 milliers et 15 centaines, c\'est…','4 500',['3 015','31 500','4 500','3 150'])]),
   consigne:"Lisez la question à l'élève s'il le faut. « Montre-moi la bonne réponse. »"},
  {id:'k5',groupe:'Nombres jusqu\'à 10 000',titre:'Comparer deux nombres',mode:'choix',taille:'l',
   items:()=>ordre([['999','1 000','<'],['2 345','2 435','<'],['5 070','5 007','>'],['8 100','8 099','>'],['6 990','7 000','<'],['4 300','4 000 + 300','=']]).map(([a,b,s])=>C(`${a} … ${b}`,s,CMP,{grand:true})),
@@ -655,12 +674,16 @@ const EP_CE2=[
  {id:'k6',groupe:'Nombres jusqu\'à 10 000',titre:'Droite graduée',mode:'choix',question:'Quel nombre est caché sous le point d\'interrogation ?',
   items:()=>ordre([C('','5 000',['4 999','5 000','5 001','4 100'],{fig:droite(4996,1,8,4)}),C('','3 400',['3 040','3 400','3 500','4 000'],{fig:droite(3000,100,8,4)}),C('','7 530',['7 503','7 530','7 540','7 600'],{fig:droite(7500,10,7,3)}),C('','6 000',['600','5 000','6 000','7 000'],{fig:droite(0,1000,11,6)})]),
   consigne:"« Quel nombre est caché sous le point d'interrogation ? » Bandes de 1 en 1, de 10 en 10, de 100 en 100, de 1 000 en 1 000."},
+ {id:'k21',groupe:'Nombres jusqu\'à 10 000',titre:'Placer un nombre sur une droite',mode:'choix',
+  items:()=>ordre([P(500,1000),P(900,1000),P(5000,10000),P(1000,10000),P(7500,10000),P(2500,10000)]),
+  consigne:"« Voici une droite. Ici c'est 0, là c'est 1 000 (puis 10 000). Montre-moi où se trouve le nombre. » Pas de graduations : on observe si l'élève se représente la grandeur des nombres (épreuve des évaluations nationales). Juste si le point est à moins d'un dixième de la longueur de la droite."},
  {id:'k7',groupe:'Fractions',titre:'Fractions',mode:'choix',
   items:()=>ordre([C('Quelle part de la figure est coloriée ?','3/4',['1/4','3/4','4/3','3/3'],{fig:frac(4,3,'disque')}),C('Quelle part de la figure est coloriée ?','5/12',['5/7','7/12','5/12','12/5'],{fig:frac(12,5,'rect')}),
    C('3/10 … 7/10','<',CMP,{grand:true}),C('1/3 … 1/6','>',CMP,{grand:true}),C('2/5 + 3/5 = …','1',['5/10','1','6/5','1/5'],{grand:true}),
    C('1/2 = …','2/4',['1/4','2/4','2/2','4/2'],{grand:true}),C('5/10 = …','1/2',['1/5','1/2','5/5','2/1'],{grand:true}),
-   C('2/3 … 2/5','>',CMP,{grand:true}),C('1/2 + 1/4 = …','3/4',['2/6','2/4','3/4','1/8'],{grand:true}),C('1/3 … 2/6','=',CMP,{grand:true})]),
-  consigne:"« Montre-moi la bonne réponse. » Fractions inférieures ou égales à 1, de dénominateur jusqu'à 12 : lire, comparer (même dénominateur, même numérateur, ou un dénominateur multiple de l'autre), additionner, fractions égales (programme de CE2). On peut faire dessiner."},
+   C('2/3 … 2/5','>',CMP,{grand:true}),C('1/2 + 1/4 = …','3/4',['2/6','2/4','3/4','1/8'],{grand:true}),C('1/3 … 2/6','=',CMP,{grand:true}),
+   C('3/4 … 1','<',CMP,{grand:true}),C('6/6 … 1','=',CMP,{grand:true}),C('Quelle fraction est égale à 1 ?','5/5',['1/5','4/5','5/5','5/10'],{grand:true})]),
+  consigne:"« Montre-moi la bonne réponse. » Fractions inférieures ou égales à 1, de dénominateur jusqu'à 12 : lire, comparer (même dénominateur, même numérateur, ou un dénominateur multiple de l'autre), additionner, fractions égales, comparer à 1 (programme de CE2). On peut faire dessiner."},
  {id:'k8',groupe:'Calcul',titre:'Tables d\'addition',mode:'valider',taille:'l',repere:60,attendu:15,
   items:tablesAdd,consigne:"« Dis-moi le nombre qui manque. » Pas de compte à rebours : 16 calculs du plus facile au plus difficile ; la durée est indiquée dans les résultats. Repère de fin de CE2 : <b>15 égalités justes en 1 minute</b>."},
  {id:'k9',groupe:'Calcul',titre:'Tables de multiplication',mode:'valider',taille:'l',repere:60,attendu:12,
@@ -1018,9 +1041,9 @@ function ecranChoix(){
  const ep=R.ep,it=R.items[R.k];
  const emo=it.emo||it.rang||it.choix.every(c=>/^\p{Extended_Pictographic}/u.test(c));
  const cl=emo?'emo':it.choix.some(c=>c.length>6&&!/\d\/\d/.test(c))?'phr':'';
- const bout=`<div class="choix ${cl}" id="choix">${it.choix.map((c,i)=>`<button data-c="${esc(c)}">${mx(c)}<small class="num">${i+1}</small></button>`).join('')}</div>`;
+ const bout=it.ligne?'':`<div class="choix ${cl}" id="choix">${it.choix.map((c,i)=>`<button data-c="${esc(c)}">${mx(c)}<small class="num">${i+1}</small></button>`).join('')}</div>`;
  app.innerHTML=barre()+`<div class="cache noprint"><button class="b" id="dire">🔊 Lire la question</button></div><div class="scene" id="scene">${enonce(it,ep)}${bout}</div>
- <div class="adulte"><span class="lab">Adulte :</span><span>Cliquez sur la réponse que l'élève montre. <span class="note">(touches 1 à ${it.choix.length})</span></span>
+ <div class="adulte"><span class="lab">Adulte :</span><span>${it.ligne?"L'élève touche la droite là où se trouve le nombre (ou cliquez où il montre).":`Cliquez sur la réponse que l'élève montre. <span class="note">(touches 1 à ${it.choix.length})</span>`}</span>
  <button class="b petit" id="retour">${R.k?'↶ Retour':'↶ Page précédente'}</button></div>`;
  lierBarre();
  const lu=((it.q0?it.q0+' ':'')+(it.q||ep.question||'')).replace(/…/g,'combien');
@@ -1035,6 +1058,11 @@ function ecranChoix(){
   timers.push(setTimeout(()=>{R.k++;suivant()},300));
  };
  $$('#choix button').forEach(b=>b.onclick=()=>repondre(b));
+ if(it.ligne){const sv=$('#scene .fig svg');sv.style.cursor='crosshair';sv.style.touchAction='manipulation';sv.style.maxWidth='100%';sv.style.height='auto';
+  sv.addEventListener('click',e=>{if(fini)return;fini=true;const b=sv.getBoundingClientRect(),x=(e.clientX-b.left)*640/b.width,q=Math.max(0,Math.min(1,(x-30)/580)),v=Math.round(q*it.ligne);
+   sv.querySelector('.marque').innerHTML=`<line x1="${30+q*580}" y1="22" x2="${30+q*580}" y2="78" stroke="${ROUGE2}" stroke-width="5"/>`;
+   R.res.push({item:it.q,v:Math.abs(v-it.val)<=it.ligne/10?'ok':'ko',rep:v.toLocaleString('fr-FR')+' environ',bonne:it.bonne});
+   timers.push(setTimeout(()=>{R.k++;suivant()},450))})}
  onKey=e=>{const n=parseInt(e.key,10);const bs=$$('#choix button');if(n>=1&&n<=bs.length)repondre(bs[n-1]);else if(e.key==='Backspace'){e.preventDefault();$('#retour').click()}};
 }
 
@@ -1218,7 +1246,7 @@ const pctMaths=r=>{if(!r||!r.faits)return null;const j=r.ok+r.hes.length;return 
 // du cycle 2 (annexe 4) et du programme du cycle 1, BO n° 41 du 31/10/2024.
 const NIV_M={gs:'GS',debut:'CP',fin:'CE1',ce2:'CE2'};
 const ANNEXE_M=[
- ['Nombres : lire, écrire, comparer, ranger',['m1','m2','m3','m10','a1','a2','a3','a4','a5','a6','a7','n1','n2','n3','n4','n5','n6','n7','n8','k1','k2','k3','k4','k5','k6'],[
+ ['Nombres : lire, écrire, comparer, ranger',['m1','m2','m3','m10','m13','m14','a1','a2','a3','a4','a5','a6','a7','a21','n1','n2','n3','n4','n5','n6','n7','n8','n10','k1','k2','k3','k4','k5','k6','k21'],[
   ['GS',"Dire la suite des nombres jusqu'à 30, à partir de n'importe quel nombre ; lire les nombres écrits en chiffres jusqu'à 10 ; utiliser le nombre pour désigner un rang."],
   ['CP',"Nombres jusqu'à 100 ; écriture en lettres maîtrisée jusqu'à cinquante ; nombres ordinaux jusqu'à « vingtième »."],
   ['CE1',"Nombres jusqu'à 1 000 : écrire sous la dictée, lire, écrire en lettres, comparer, ranger, encadrer ; parité d'un nombre."],
