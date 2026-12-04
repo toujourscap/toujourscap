@@ -154,7 +154,7 @@ table.dom .moy{font-size:.78rem;color:#8a96a3;margin-top:3px}
 .dgrille div i,.ditem i{position:absolute;top:1mm;left:2mm;font-size:8pt;color:#999;font-style:normal}
 .ditem{border-bottom:1px solid #ddd;padding:2.5mm 0 2.5mm 7mm;position:relative;break-inside:avoid}
 .dq{font-size:15pt;margin-bottom:1.5mm}.dfig{margin:1mm 0}.dfig svg{max-height:45mm;max-width:100%}
-.dch{display:flex;flex-wrap:wrap;gap:4mm}.dch span{border:1.5px solid #bbb;border-radius:3mm;padding:1mm 4mm;font-size:16pt;min-width:12mm;text-align:center}
+.dch{display:flex;flex-wrap:wrap;gap:4mm}.dscn span{width:36mm;padding:1mm;min-width:0}.dscn .scn{border-radius:2mm}.dch span{border:1.5px solid #bbb;border-radius:3mm;padding:1mm 4mm;font-size:16pt;min-width:12mm;text-align:center}
 .dtexte{font-size:17pt;line-height:1.9;margin:2mm 0 5mm}
 .dtexteA{font-size:12pt;line-height:2}.dtexteA sup{font-size:7pt;color:#999;margin-left:1px}
 .dpage table{width:100%;border-collapse:collapse;font-size:10.5pt;margin-bottom:2mm}
@@ -262,7 +262,25 @@ const MOTS_IRR=['sept','album','parfum','femme','chorale','monsieur','oignon','a
 const TEXTE_LONG="Ce matin-là, le vent soufflait si fort que les volets de la vieille maison claquaient sans arrêt. Julien s'est réveillé en sursaut. Il a enfilé son pull, ses chaussettes de laine, puis il est descendu à la cuisine. Sa grand-mère préparait déjà le petit-déjeuner : du pain grillé, de la confiture de framboises et un grand bol de chocolat chaud. « Aujourd'hui, nous n'irons pas au marché, a-t-elle annoncé. La tempête est trop violente. » Julien s'est approché de la fenêtre. Dans le jardin, les branches du cerisier se balançaient dans tous les sens et des feuilles tourbillonnaient jusqu'au ciel. Soudain, un écureuil effrayé a sauté sur le rebord de la fenêtre !";
 const TEXTE_LILA="Chaque soir, Lila laisse une soucoupe de lait au fond du jardin. Le matin, la soucoupe est toujours vide. Qui vient boire ? Le chat de la voisine est trop gros pour passer sous la barrière. Un soir, Lila se cache derrière le grand pot de fleurs avec une lampe de poche. Elle attend longtemps. Tout à coup, elle entend un petit bruit dans les feuilles mortes. Elle allume sa lampe : une boule de piquants avance lentement vers la soucoupe ! Lila sourit. Elle sait maintenant qui est son visiteur. Le lendemain, elle remplace le lait par de l'eau, car son papa lui a expliqué que le lait rend les hérissons malades.";
 const QLILA=[["Où Lila pose-t-elle la soucoupe ?","au fond du jardin",["devant la maison","au fond du jardin","dans la cuisine"]],["Pourquoi le chat ne peut-il pas être le visiteur ?","il est trop gros pour passer",["il n'aime pas le lait","il est trop gros pour passer","il dort la nuit"]],["Pourquoi Lila prend-elle une lampe de poche ?","parce qu'il fait nuit",["pour lire une histoire","parce qu'il fait nuit","pour faire peur au chat"]],["Qui est le visiteur ?","un hérisson",["un écureuil","un hérisson","le chat de la voisine"]],["Pourquoi Lila met-elle de l'eau à la place du lait ?","le lait rend les hérissons malades",["le hérisson n'aime pas le lait","il n'y a plus de lait","le lait rend les hérissons malades"]]];
-const DPHR=["Le chat dort.","Papa lit un livre.","Les enfants jouent dans la cour.","Ma petite sœur mange une pomme rouge.","Demain, nous irons à la piscine avec nos amis."];
+// Phrases dictées par niveau (CP : phrases courtes de mots réguliers ; CE2 : accords sujet-verbe et pluriel du groupe nominal).
+const DPHR={cp:["Le chat dort.","Papa lit un livre.","Léa a une moto rouge."],
+ ce1:["Le chat dort.","Papa lit un livre.","Les enfants jouent dans la cour.","Ma petite sœur mange une pomme rouge.","Demain, nous irons à la piscine avec nos amis."],
+ ce2:["Les petits chats noirs dorment.","Nous mangeons des pommes rouges.","Mes deux amies sont parties à la plage.","Les oiseaux chantaient dans les grands arbres.","Hier, mon frère et moi avons regardé un film."]};
+// Son des lettres (GS / début de CP) : le son est attendu, pas le nom.
+const SONS_L=['a','o','i','u','l','m','r','s','f','v','n','t'];
+// Graphèmes consonantiques complexes et lettres qui changent de son (c, g doux).
+const CONS_C=['ch','gn','ph','qu','ill','gu','ce','ci','ça','ge','gi','ail'];
+// Pseudo-mots : seul test du déchiffrage pur (on ne peut pas les reconnaître de mémoire).
+const PSEUDO={cp:['mipo','tula','ruvo','fipa','lomi','sabu','vupi','toupa','chami','bonta','firon','cloma'],
+ ce1:['choupine','gnatou','plouchon','troivane','glinpa','quivoche','cénopar','girlute','fraumide','pillouna','bruchon','vaindral']};
+const TEXTE_CE1="Le dimanche, Hugo va voir son grand-père à la ferme. Ensemble, ils donnent du grain aux poules et ramassent les œufs dans la paille. Ce matin, une petite chèvre blanche s'est échappée de son enclos. Hugo la cherche partout : derrière la grange, près du puits, sous le vieux pommier. Soudain, il entend un drôle de bruit dans le potager. La chèvre est là, au milieu des choux, et elle mange tranquillement les feuilles de salade ! Grand-père éclate de rire. « Cette coquine adore les légumes, dit-il. Il faudra réparer la barrière avant ce soir. » Hugo prend une corde et ramène doucement la chèvre dans son pré.";
+const TEXTE_CE2="Depuis une semaine, Inès prépare en secret un cadeau pour l'anniversaire de sa mère. Chaque soir, quand tout le monde dort, elle allume sa petite lampe et travaille sous sa couette. Elle découpe, colle et peint avec beaucoup de soin. Mercredi, son frère Malo entre dans sa chambre sans frapper. Inès cache vite son travail sous l'oreiller, mais un morceau de papier doré dépasse. « Qu'est-ce que tu fabriques ? » demande Malo. « Rien du tout ! » répond Inès en rougissant. Malo sourit et sort sans rien dire. Le samedi suivant, toute la famille est réunie autour de la table. Maman ouvre une boîte décorée d'étoiles dorées. À l'intérieur, elle découvre un petit livre : chaque page raconte un souvenir de famille, avec un dessin. Maman a les larmes aux yeux. Malo fait un clin d'œil à sa sœur : il n'a jamais rien dit.";
+const QCE2=[["Pour qui Inès prépare-t-elle un cadeau ?","pour sa mère",["pour son frère","pour sa mère","pour sa grand-mère"]],
+ ["Pourquoi Inès travaille-t-elle le soir, sous sa couette ?","pour que personne ne découvre son secret",["parce qu'elle n'a pas sommeil","pour que personne ne découvre son secret","parce qu'elle a peur du noir"]],
+ ["Pourquoi Inès rougit-elle quand Malo entre ?","elle a peur qu'il découvre le cadeau",["elle a chaud sous la couette","elle a peur qu'il découvre le cadeau","elle est fâchée contre lui"]],
+ ["Qu'y a-t-il dans la boîte ?","un livre de souvenirs",["des étoiles dorées","un livre de souvenirs","un dessin de Malo"]],
+ ["Que veut dire le clin d'œil de Malo ?","il a gardé le secret",["il veut aussi un cadeau","il a gardé le secret","il se moque de sa sœur"]],
+ ["Comment se sent Maman en ouvrant le cadeau ?","émue",["en colère","émue","déçue"]]];
 // Lettres puis syllabes simples dictées (version GS / début de CP) : [écrit attendu, ce qu'on dit].
 const DLS = [['a','a'],['i','i'],['o','o'],['u','u'],['l','l, comme au début de lune'],['la','la'],['mi','mi'],['ro','ro'],['lu','lu'],['pa','pa']];
 const DSYL = ['la','mi','ro','tu','fé','cha','jo','pon','tri','bla'];
@@ -362,8 +380,23 @@ const TOUTES=[
   items:()=>QLILA.map(([q,b,c])=>({label:q,bonne:b,choix:c})),
   consigne:"L'élève lit le texte seul, dans sa tête. Puis lisez-lui chaque question et les réponses ; il montre la bonne. Le texte reste affiché. Questions de prélèvement puis d'inférence (comprendre ce qui n'est pas écrit)."},
  {id:'dph',groupe:'Écriture',titre:'Phrases dictées',type:'oral',icone:'✏️',question:"Écris la phrase sur ta feuille.",
-  items:()=>DPHR.map(w=>({w,att:w})),
+  items:()=>DPHR[niv3()].map(w=>({w,att:w})),
   consigne:"Dictez la phrase (maintenez 👁 pour la voir, ou 🔊) deux fois, lentement. Comptez juste une phrase où tous les mots sont écrits correctement (majuscule et point compris) ; notez les erreurs dans la case."}
+,
+ {id:'sl',groupe:'Lettres',titre:'Son des lettres',type:'lire',taille:'xl',
+  items:()=>ordre(SONS_L),
+  consigne:"Montrez l'écran : « Quel son fait cette lettre ? » Le son est attendu, pas le nom (m = [mmm], pas « èm » ; s = [sss]). Si l'élève donne le nom, demandez « Et quel son fait-elle ? »."},
+ {id:'cx',groupe:'Lecture',titre:'Consonnes complexes et c, g doux',type:'lire',taille:'xl',
+  items:()=>ordre(CONS_C),
+  consigne:"« Dis-moi le son que font ces lettres ensemble. » Attendus : ch [ch], gn [gn], ph [f], qu [k], ill [ill], gu [g], ce/ci/ça [s] (« se, si, sa »), ge/gi [j] (« je, ji »), ail [aille]."},
+ {id:'pm',groupe:'Lecture',titre:'Pseudo-mots',type:'lire',taille:'l',
+  items:()=>PSEUDO[niv3()==='cp'?'cp':'ce1'],
+  consigne:"« Ces mots n'existent pas : lis-les comme tu peux. » Seul test du déchiffrage pur : l'élève ne peut pas les reconnaître de mémoire. Toute lecture conforme aux lettres est juste (cénopar : « cé-no-par »). Notez une lecture syllabée lente en « Hésitant »."},
+ {id:'tm',groupe:'Lecture',titre:'Texte de fin de CE1',type:'texte',texte:TEXTE_CE1,
+  consigne:"Même passation que les autres textes. Texte d'environ 110 mots, assez long pour mesurer le repère de fin de CE1 (70 mots correctement lus par minute) sans que l'élève finisse avant la minute."},
+ {id:'cc2',groupe:"Compréhension de l'écrit",titre:'Comprendre un texte de CE2',type:'choix',sorte:'comp',texte:TEXTE_CE2,
+  items:()=>QCE2.map(([q,b,c])=>({label:q,bonne:b,choix:c})),
+  consigne:"L'élève lit le texte seul, dans sa tête. Puis lisez-lui chaque question et les réponses ; il montre la bonne. Le texte reste affiché. Une question de prélèvement, puis surtout des inférences (intentions, sentiments, sous-entendus)."}
 ];
 
 const AVERT="Cette évaluation s'appuie sur les programmes officiels de l'école en France (Éducation nationale, programmes 2025), mais elle n'a aucune valeur officielle ni mesurable : c'est un simple outil d'observation proposé par le site Toujours cap ! (toujourscap.com).";
@@ -372,18 +405,18 @@ const PERIODES={debut:'début d\'année',milieu:'milieu d\'année',fin:'fin d\'a
 const periodeAuto=(d=new Date())=>{const m=d.getMonth()+1;return m>=9?'debut':m<=3?'milieu':'fin'};
 // Une évaluation par niveau, d'après les attendus de fin d'année (Éduscol) : en début d'année, on évalue les attendus du niveau précédent.
 const VERSIONS_L={
- gs:{lab:'attendus de fin de GS',ids:['cmo','cpo','cto','sy1','sy2','ph1','par','let','vis','ecr','dle','e1','e2']},
- cp:{lab:'attendus de fin de CP',ids:['cmo','cpo','cto','sy2','ph1','ph2','aud','par','vis','ecr','vs','vc','ms','mc','ts','cph','ctx','dsy','dmo','dmx','e1','e2','e3']},
- ce1:{lab:'attendus de fin de CE1',ids:['cpo','cto','ph2','vc','mc','mi','ts','tc','cph','ctx','cl','dmo','dmx','dph','e2','e3']},
- ce2:{lab:'attendus de fin de CE2',ids:['mc','mi','tc','tl','ctx','cl','dmo','dmx','dph','e3']}};
+ gs:{lab:'attendus de fin de GS',ids:['cmo','cpo','cto','sy1','sy2','ph1','par','let','sl','vis','ecr','dle','e1','e2']},
+ cp:{lab:'attendus de fin de CP',ids:['cmo','cpo','cto','sy2','ph1','ph2','aud','par','vis','ecr','vs','vc','cx','ms','mc','pm','ts','cph','ctx','dsy','dmo','dmx','dph','e1','e2','e3']},
+ ce1:{lab:'attendus de fin de CE1',ids:['cpo','cto','ph2','vc','cx','mc','pm','mi','tc','tm','cph','ctx','cl','dmo','dmx','dph','e2','e3']},
+ ce2:{lab:'attendus de fin de CE2',ids:['mc','mi','tc','tl','cc2','dmo','dmx','dph','e3']}};
 const versionDeL=(c,p)=>({GS:'gs',CP:p==='debut'?'gs':'cp',CE1:p==='debut'?'cp':'ce1',CE2:p==='debut'?'ce1':'ce2',Autre:'cp'})[c]||'';
 let EPREUVES=TOUTES;
 function choisirVersion(){const v=versionDeL(reglages.classe,reglages.periode);reglages.version=v;EPREUVES=v?VERSIONS_L[v].ids.map(id=>TOUTES.find(e=>e.id===id)):TOUTES;reglages.choisies=EPREUVES.map(e=>e.id)}
 let reglages={mode:'adulte',prenom:'',classe:'',periode:periodeAuto(),date:new Date().toISOString().slice(0,10),aleatoire:false,duree:500,uneMinute:true,texteDabord:true,choisies:EPREUVES.map(e=>e.id)};
 // Texte d'abord (dès le milieu du CP) : l'élève lit d'abord un texte adapté au niveau ; selon sa lecture, la suite de l'évaluation est proposée (inutile de repasser par la phonologie ou les mots s'il lit déjà les sons complexes).
 const texteDabordPossible=()=>(reglages.classe==='CP'&&reglages.periode!=='debut')||reglages.classe==='CE1'||reglages.classe==='CE2';
-const texteOrient=()=>reglages.classe==='CP'?(reglages.periode==='milieu'?'ts':'tc'):reglages.classe==='CE2'&&reglages.periode!=='debut'?'tl':'tc';
-const TEXTE_SUIVANT={ts:'tc',tc:'tl'};
+const texteOrient=()=>reglages.classe==='CP'?(reglages.periode==='milieu'?'ts':'tc'):reglages.classe==='CE2'?(reglages.periode==='debut'?'tm':'tl'):reglages.periode==='debut'?'tc':'tm';
+const TEXTE_SUIVANT={ts:'tc',tc:'tl',tm:'tl'};
 let R=null, resultats={}, timers=[], onKey=null, bilanEnregistre=false, envoye=false, passation='';
 
 function ordre(a){return reglages.aleatoire?melange(a):a.slice()}
@@ -491,7 +524,7 @@ function blocMode(dispo){
 
 
 /* Autonomie (lecture) : les sons isolés et la phonologie demandent une oreille d'adulte. */
-const SANS_AUTO=['sy2','ph1','ph2','vs','vc','let','dph'],AU_MICRO=['ms','mc','mi','ts','tc','tl'];
+const SANS_AUTO=['sy2','ph1','ph2','vs','vc','let','dph','sl','cx','pm'],AU_MICRO=['ms','mc','mi','ts','tc','tl','tm'];
 const dispoAuto=ep=>!SANS_AUTO.includes(ep.id)&&(!AU_MICRO.includes(ep.id)||!!RECO);
 const CONSIGNES_ELEVE={
  sy1:"Écoute le mot. Combien de syllabes entends-tu ? Tu peux frapper dans tes mains. Touche le bon nombre.",
@@ -649,10 +682,10 @@ const NIV_L={gs:'GS',cp:'CP',ce1:'CE1',ce2:'CE2'};
 const ANNEXE=[
  ['Compréhension orale',['cmo','cpo','cto'],[['GS',"Comprendre des histoires lues par l'adulte : questions sur ce qui est dit et sur ce qui est sous-entendu (programme du cycle 1)."],['CP',"Comprendre un message entendu de quelques minutes et en retenir les informations importantes."],['CE1',"Rester attentif quelques minutes pour repérer et ordonner les informations."]]],
  ['Conscience phonologique',['sy1','sy2','ph1','ph2'],[['GS',"Manipuler et isoler les unités sonores d'un mot (syllabe, attaque, rime, phonème) : ajouter, enlever, remplacer, fusionner."],['CP',"Consolidation, surtout pour les élèves fragiles (acquis attendu de la maternelle)."]]],
- ['Lettres',['let','ecr'],[['GS',"Connaître le nom des lettres et le lien entre le nom et le son ; reconnaître les lettres en capitale et en cursive."]]],
- ['Lecture : sons et mots',['vs','vc','ms','mc','mi'],[['CP',"Déchiffrer tous les mots et avoir automatisé la lecture des plus fréquents."],['CE1',"Décoder toutes les correspondances graphèmes-phonèmes, y compris les plus complexes."],['CE2',"Avoir automatisé toutes les correspondances graphèmes-phonèmes."]]],
- ['Lecture à voix haute (fluence)',['ts','tc','tl'],[['CP',"Au moins 30 mots par minute en fin d'année sur un texte découvert, 50 après préparation (en cours d'année : 15 à 30)."],['CE1',"Lire un texte adapté à son niveau à 70 mots par minute."],['CE2',"Lire un texte adapté à son niveau à 90 mots par minute."]],"Score calculé comme aux évaluations nationales : mots correctement lus en une minute."],
- ['Compréhension de l\'écrit',['cph','ctx','cl'],[['CP',"Comprendre seul un texte d'une dizaine de lignes et faire une inférence simple."],['CE1',"Comprendre seul un texte d'une quinzaine de lignes, y compris l'implicite dans des cas simples."],['CE2',"Comprendre seul un texte d'une vingtaine de lignes ; inférences à partir d'indices du texte et de ses connaissances."]],"Les textes de l'évaluation sont plus courts que ceux du programme : ils donnent une indication, pas une mesure complète."],
+ ['Lettres',['let','sl','ecr'],[['GS',"Connaître le nom des lettres et le lien entre le nom et le son ; reconnaître les lettres en capitale et en cursive."]]],
+ ['Lecture : sons et mots',['vs','vc','cx','ms','mc','pm','mi'],[['CP',"Déchiffrer tous les mots et avoir automatisé la lecture des plus fréquents."],['CE1',"Décoder toutes les correspondances graphèmes-phonèmes, y compris les plus complexes."],['CE2',"Avoir automatisé toutes les correspondances graphèmes-phonèmes."]]],
+ ['Lecture à voix haute (fluence)',['ts','tc','tm','tl'],[['CP',"Au moins 30 mots par minute en fin d'année sur un texte découvert, 50 après préparation (en cours d'année : 15 à 30)."],['CE1',"Lire un texte adapté à son niveau à 70 mots par minute."],['CE2',"Lire un texte adapté à son niveau à 90 mots par minute."]],"Score calculé comme aux évaluations nationales : mots correctement lus en une minute."],
+ ['Compréhension de l\'écrit',['cph','ctx','cl','cc2'],[['CP',"Comprendre seul un texte d'une dizaine de lignes et faire une inférence simple."],['CE1',"Comprendre seul un texte d'une quinzaine de lignes, y compris l'implicite dans des cas simples."],['CE2',"Comprendre seul un texte d'une vingtaine de lignes ; inférences à partir d'indices du texte et de ses connaissances."]],"Les textes de l'évaluation sont plus courts que ceux du programme : ils donnent une indication, pas une mesure complète."],
  ['Écriture sous la dictée',['dle','dsy','dmo','dmx','dph'],[['GS',"Encoder des syllabes et des mots transparents (sans double consonne ni lettre muette)."],['CP',"Écrire sous la dictée des mots et des phrases ; mémoriser l'orthographe des mots réguliers fréquents."],['CE1',"Écrire sous la dictée des syllabes et des pseudo-mots ; orthographier correctement les mots fréquents, réguliers puis irréguliers ; mémoriser des mots invariables."],['CE2',"Orthographier les mots fréquents, réguliers et irréguliers, et des phrases selon les accords étudiés."]]]];
 const ANNEXE_PLUS=[['Discrimination auditive',['aud','par'],"Distinguer des sons proches à l'oreille ([b]/[p], [d]…) : prépare la conscience phonologique."],
  ['Discrimination visuelle',['vis'],"Distinguer les lettres proches b, d, p, q."],
@@ -891,13 +924,13 @@ function proposer(r,tid){
  const lent=r.mclm<rep*.7;
  let sauter=[],ajout=[],msg;
  if(niv==='aise'){
-  sauter=['cmo','sy1','sy2','ph1','ph2','aud','par','vis','ecr','let','vs','ms','dsy','dle','e1','e2'];
-  if(complexe){sauter.push('vc','ts');if(!lent)sauter.push('mc')}
+  sauter=['cmo','sy1','sy2','ph1','ph2','aud','par','vis','ecr','let','sl','vs','ms','dsy','dle','e1','e2'];
+  if(complexe){sauter.push('vc','cx','ts');if(!lent)sauter.push('mc')}
   if(TEXTE_SUIVANT[tid]&&!(tid==='tc'&&reglages.classe==='CP'))ajout.push(TEXTE_SUIVANT[tid]);
   if(tid==='ts'&&!complexe)ajout.push('mc');
   msg=`texte lu avec aisance (${prec} % de mots justes)`+(complexe?' : les sons complexes sont lus, inutile de repasser par la phonologie, les sons et les mots simples':' : les sons simples sont lus ; on vérifie les sons complexes')+(lent?' ; lecture encore lente, la fluence est à travailler':'');
  }else if(niv==='moyen'){
-  sauter=['cmo','sy1','sy2','ph1','let','vs','dle','e1'];if(complexe)sauter.push('ms');
+  sauter=['cmo','sy1','sy2','ph1','let','sl','vs','dle','e1'];if(complexe)sauter.push('ms');
   msg=`texte lu avec quelques erreurs (${prec} % de mots justes) : on vérifie les sons et les mots, sans repasser par toute la phonologie`;
  }else msg=`lecture du texte encore difficile (${prec} % de mots justes${assez?'':`, ${r.lus} mots lus`}) : toute l'évaluation est proposée, en commençant par les bases`;
  return {niv,prec,msg,sauter,ajout}}
@@ -1013,7 +1046,7 @@ async function envoyer(ids){
   if(!envoye&&!auto()&&Object.keys(r).length){envoye=true;await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:passation,classe:reglages.classe,periode:per,r})})}
   const m=await (await fetch(`${API}?classe=${encodeURIComponent(reglages.classe)}&periode=${per}`)).json();
   const C={},A={};(m.classe||[]).forEach(x=>C[x.epreuve]=x);(m.periode||[]).forEach(x=>A[x.epreuve]=x);
-  const f=(x,id)=>!x?'—':(id==='ts'||id==='tc'||id==='tl'?`${x.mclm} MCLM`:`${x.pct} %`)+` <span class="note">(${x.n})</span>`;
+  const f=(x,id)=>!x?'—':(id==='ts'||id==='tc'||id==='tl'||id==='tm'?`${x.mclm} MCLM`:`${x.pct} %`)+` <span class="note">(${x.n})</span>`;
   $$('.moy[data-e]').forEach(el=>{const id=el.dataset.e;el.innerHTML=MOY_TXT(per,f(A[id],id),f(C[id],id))});
  }catch(e){$$('.moy[data-e]').forEach(el=>el.textContent='Moyenne du site : indisponible dans cet aperçu')}
 }
@@ -1067,6 +1100,7 @@ function docPlanche(d){
  if(so==='auditif')return tete+`<div class="dch" style="justify-content:space-around">${items[0].choix.map(c=>`<span style="font-size:60pt;border:0">${esc(c)}</span>`).join('')}</div>`;
  if(so==='pareil')return tete+`<div class="dch" style="justify-content:space-around"><span style="font-size:40pt">=</span><span style="font-size:40pt">≠</span></div>`;
  if(so==='visuel'||so==='ecritures')return tete+items.map((it,i)=>`<div class="ditem"><i>${i+1}</i><div class="dch"><span class="${so==='ecritures'?'f-'+it.mf:''}" style="background:#fff3c4;border-color:#24527a">${esc(it.label)}</span>${it.choix.map(c=>`<span class="${so==='ecritures'?'f-'+it.cf:''}">${esc(c)}</span>`).join('')}</div></div>`).join('');
+ if(so==='scene')return tete+items.map((it,i)=>`<div class="ditem"><i>${i+1}</i><div class="dch dscn">${it.choix.map(c=>`<span>${scene(c)}</span>`).join('')}</div></div>`).join('');
  // mots entendus, histoire, empan : l'élève ne voit que les réponses possibles
  return tete+items.map((it,i)=>`<div class="ditem"><i>${i+1}</i><div class="dch">${it.choix.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div>`).join('');
 }
