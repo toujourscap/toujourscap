@@ -797,7 +797,7 @@ SEO_TITRES = {
     "/post/la-bibliotheque-des-contes/": "Bibliothèque des contes : lecture-compréhension CP-CE2",
     "/post/la-machine-a-conjuguer/": "La machine à conjuguer : jeu de conjugaison du CE1 au CM2",
     "/post/la-fiole-de-la-grenouille/": "La fiole de la grenouille : lecture de mots en coopération",
-    "/post/la-grande-roue-des-complements/": "La grande roue des compléments à 10, CP-CE1",
+    "/post/la-grande-roue-des-complements/": "La grande roue des compléments à 10 et à 100, CP-CE2",
     "/post/les-jumeaux-des-doubles/": "Les jumeaux des doubles : jeu sur les doubles au CP",
     "/post/le-crocodile-glouton/": "Le crocodile glouton : la bouche du crocodile < > en maths",
     "/post/l-atelier-des-barres/": "L'atelier des barres : additions et soustractions 10 et 100",

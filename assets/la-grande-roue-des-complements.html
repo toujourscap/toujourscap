@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>La grande roue des compléments à 10</title>
+<title>La grande roue des compléments à 10 et à 100</title>
 <!-- Décor et enfants : images Canva (style papier découpé / feutrine) ; décor MAHaf5UC1Do, enfants MAHaf2h6iU4, MAHaf_3gFJM, MAHaf8cXMAU, MAHaf-FYFVM, MAHafysOG3E, MAHaf5z6U9E. La roue et les nacelles sont dessinées en SVG. -->
 <style>
   *{box-sizing:border-box}
@@ -59,11 +59,20 @@
 
   <!-- ===== Réglages ===== -->
   <div id="reglages">
-    <h1>🎡 La grande roue des compléments à 10</h1>
+    <h1>🎡 La grande roue des compléments à 10 et à 100</h1>
     <p class="intro">La grande roue a 10 nacelles. Des enfants sont déjà montés : combien de places reste-t-il ? Chaque bonne réponse fait monter de nouveaux passagers… et la roue tourne !</p>
 
     <div class="groupe">
-      <h2>1. Choisis le niveau</h2>
+      <h2>1. Compléments à…</h2>
+      <div class="choix" id="choixCible">
+        <button data-v="1" aria-pressed="true">🔟 à 10<small>1 place par nacelle : 7 + ? = 10</small></button>
+        <button data-v="2" aria-pressed="false">💯 à 100 – dizaines<small>10 places par nacelle : 30 + ? = 100</small></button>
+        <button data-v="3" aria-pressed="false">💯 à 100 – tous les nombres<small>37 + ? = 100</small></button>
+      </div>
+    </div>
+
+    <div class="groupe">
+      <h2>2. Choisis le niveau</h2>
       <div class="choix" id="choixNiveau">
         <button data-v="1" aria-pressed="true">☀️ Niveau 1<small>Je vois les nacelles vides</small></button>
         <button data-v="2" aria-pressed="false">🌙 Niveau 2<small>La nuit : seules les nacelles occupées sont éclairées</small></button>
@@ -72,7 +81,7 @@
     </div>
 
     <div class="groupe">
-      <h2>2. Combien de tours de roue ?</h2>
+      <h2>3. Combien de tours de roue ?</h2>
       <div class="choix" id="choixTours">
         <button data-v="5" aria-pressed="false">5</button>
         <button data-v="10" aria-pressed="true">10</button>
@@ -81,7 +90,7 @@
     </div>
 
     <div class="groupe">
-      <h2>3. Options</h2>
+      <h2>4. Options</h2>
       <label class="opt"><input type="checkbox" id="optCouleurs" checked> Nacelles 5 rouges + 5 bleues</label>
       <label class="opt"><input type="checkbox" id="optOrdre" checked> Passagers montés dans l'ordre (d'abord les rouges)</label>
       <label class="opt"><input type="checkbox" id="optEgalite" checked> Afficher l'égalité (7 + ? = 10)</label>
@@ -129,7 +138,9 @@
   const N = 10, CX = 500, CY = 238, R = 186, ECH = 1.32, NB_ENFANTS = 6;
   const ARC = ["#e63946","#f4a261","#e9c46a","#2a9d8f","#1d6fd8","#7b4fd6","#e76fa8","#43aa8b","#f3722c","#577590"];
 
-  const R_ = { niveau:1, tours:10 };
+  const R_ = { cible:1, niveau:1, tours:10 };
+  const U = () => R_.cible === 1 ? 1 : 10;   // places par nacelle
+  const TOT = () => U() * N;                 // 10 ou 100
   let S = null;       // état de la partie
   let theta = -90;    // angle de la roue (degrés) ; nacelle 0 en haut
   let anim = null;
@@ -143,12 +154,13 @@
       R_[cle] = +b.dataset.v;
     }));
   }
+  boutonsChoix("choixCible", "cible");
   boutonsChoix("choixNiveau", "niveau");
   boutonsChoix("choixTours", "tours");
   try{
     const m = JSON.parse(localStorage.getItem("grande-roue-reglages") || "null");
     if (m){
-      ["niveau","tours"].forEach(k => { if (m[k]){ R_[k]=m[k]; const id = k==="niveau"?"choixNiveau":"choixTours"; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.v===m[k])); } });
+      ["cible","niveau","tours"].forEach(k => { if (m[k]){ R_[k]=m[k]; const id = {cible:"choixCible",niveau:"choixNiveau",tours:"choixTours"}[k]; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.v===m[k])); } });
       ["optCouleurs","optOrdre","optEgalite","optVoix"].forEach(k => { if (k in m) $(k).checked = m[k]; });
     }
   }catch(e){}
@@ -250,10 +262,11 @@
     el("text", { x:0, y:40, "text-anchor":"middle", "font-size":16, "font-weight":"bold", fill:"#b5302b" }, rideau).textContent = "?";
     el("rect", { x:-27, y:40, width:54, height:20, rx:7, fill:c }, g);
     el("rect", { x:-27, y:40, width:54, height:4, fill:fonce(c,.8) }, g);
+    const nbTxt = el("text", { x:0, y:57, "text-anchor":"middle", "font-size":15, "font-weight":"bold", fill:"#fff", opacity:0 }, g);
     const num = el("g", { opacity:0 }, g);
     el("circle", { cx:0, cy:76, r:15, fill:"#fff", stroke:"#2f9e44", "stroke-width":3 }, num);
     const numTxt = el("text", { x:0, y:82, "text-anchor":"middle", "font-size":17, "font-weight":"bold", fill:"#2f9e44" }, num);
-    return { g, fond, lumiere, passager, rideau, num, numTxt };
+    return { g, fond, lumiere, passager, rideau, num, numTxt, nbTxt };
   }
 
   function placer(){
@@ -290,6 +303,8 @@
     nc.g.style.opacity = nuit && !S.occ[i] ? .12 : 1;
     nc.g.style.transition = "opacity .6s";
     nc.num.setAttribute("opacity", 0);
+    nc.nbTxt.textContent = S.cnt[i] || "";
+    nc.nbTxt.setAttribute("opacity", (U() > 1 && S.occ[i] && visible) ? 1 : 0);
   }
   function rendre(mode){
     G.nuit.setAttribute("opacity", mode === "nuit" ? .78 : 0);
@@ -316,17 +331,25 @@
   }
 
   function demarrer(){
-    try{ localStorage.setItem("grande-roue-reglages", JSON.stringify({ niveau:R_.niveau, tours:R_.tours,
+    try{ localStorage.setItem("grande-roue-reglages", JSON.stringify({ cible:R_.cible, niveau:R_.niveau, tours:R_.tours,
       optCouleurs:$("optCouleurs").checked, optOrdre:$("optOrdre").checked, optEgalite:$("optEgalite").checked, optVoix:$("optVoix").checked })); }catch(e){}
-    S = { tour:0, score:0, dernier:-1, deja:{min:0}, occ:[], gens:[], n:0, attente:false, resultats:[] };
+    S = { tour:0, score:0, dernier:-1, deja:{min:0}, occ:[], cnt:[], gens:[], n:0, saisie:"", attente:false, resultats:[] };
     $("reglages").classList.add("cache"); $("fin").classList.add("cache"); $("partie").classList.remove("cache");
     $("ecouter").classList.toggle("cache", !$("optVoix").checked);
     theta = -90;
     dessinerDecor();
     const p = $("pave"); p.innerHTML = "";
-    for (let v=0; v<=10; v++){
-      const b = document.createElement("button"); b.textContent = v; b.dataset.v = v;
-      b.addEventListener("click", () => repondre(v, b)); p.appendChild(b);
+    const ajouter = (txt, fn, v) => {
+      const b = document.createElement("button"); b.textContent = txt; if (v !== undefined) b.dataset.v = v;
+      if (String(txt).length > 2){ b.style.width = "auto"; b.style.padding = "0 14px"; }
+      b.addEventListener("click", () => fn(b)); p.appendChild(b); return b;
+    };
+    if (R_.cible === 1) for (let v=0; v<=10; v++) ajouter(v, b => repondre(v, b), v);
+    else if (R_.cible === 2) for (let v=0; v<=100; v+=10) ajouter(v, b => repondre(v, b), v);
+    else {
+      for (let v=0; v<=9; v++) ajouter(v, () => taper(String(v)), v);
+      ajouter("⌫", () => taper("del"));
+      S.ok = ajouter("OK ✔", b => { if (S.saisie !== "") repondre(+S.saisie, b); });
     }
     majTickets();
     tourSuivant();
@@ -339,25 +362,44 @@
   }
 
   function texteQuestion(){
-    return R_.niveau === 3 ? `${S.n} enfant${S.n>1?"s sont montés":" est monté"}. Combien de places libres ?`
-         : R_.niveau === 2 ? "Combien faut-il rajouter de nacelles pour qu'il y en ait 10 ?"
-         : "Combien de nacelles sont vides ?";
+    if (R_.cible === 1)
+      return R_.niveau === 3 ? `${S.n} enfant${S.n>1?"s sont montés":" est monté"}. Combien de places libres ?`
+           : R_.niveau === 2 ? "Combien faut-il rajouter de nacelles pour qu'il y en ait 10 ?"
+           : "Combien de nacelles sont vides ?";
+    return R_.niveau === 3 ? `${S.n} enfant${S.n>1?"s sont montés":" est monté"}. Il y a 100 places. Combien de places libres ?`
+         : R_.niveau === 2 ? "Combien faut-il de passagers en plus pour arriver à 100 ?"
+         : "Chaque nacelle a 10 places. Combien de places sont libres ?";
+  }
+
+  function majEgalite(val){
+    const trou = val !== undefined ? val : (S.saisie || "?");
+    $("egalite").innerHTML = ($("optEgalite").checked || R_.cible === 3) ? `${S.n} + <span class="trou">${trou}</span> = ${TOT()}` : "";
+  }
+  function taper(t){
+    if (!S || !S.attente) return;
+    if (t === "del") S.saisie = S.saisie.slice(0, -1);
+    else if (S.saisie.length < 2) S.saisie = (S.saisie === "0" ? "" : S.saisie) + t;
+    majEgalite();
   }
 
   async function tourSuivant(){
     S.tour++;
     if (S.tour > R_.tours) return finir();
     majTickets();
-    const n = tirerN(); S.n = n;
+    const k = tirerN();
+    const n = R_.cible === 1 ? k : R_.cible === 2 ? 10*k : 10*Math.floor(Math.random()*10) + k;
+    S.n = n; S.saisie = "";
+    const u = U(), nbPleines = Math.floor(n / u), reste = n % u;
     const places = [...Array(N).keys()];
-    let pleines;
-    if ($("optOrdre").checked) pleines = places.slice(0, n);
-    else { for (let i=N-1;i>0;i--){ const j = Math.random()*(i+1)|0; [places[i],places[j]] = [places[j],places[i]]; } pleines = places.slice(0, n); }
-    S.occ = [...Array(N).keys()].map(i => pleines.includes(i));
+    if (!$("optOrdre").checked){ for (let i=N-1;i>0;i--){ const j = Math.random()*(i+1)|0; [places[i],places[j]] = [places[j],places[i]]; } }
+    S.cnt = Array(N).fill(0);
+    places.slice(0, nbPleines).forEach(i => S.cnt[i] = u);
+    if (reste) S.cnt[places[nbPleines]] = reste;
+    S.occ = S.cnt.map(c => c > 0);
     S.gens = melangerEnfants();
     rendre(modeNiveau());
     $("question").textContent = texteQuestion();
-    $("egalite").innerHTML = $("optEgalite").checked ? `${n} + <span class="trou">?</span> = 10` : "";
+    majEgalite();
     $("msg").textContent = ""; $("msg").className = "";
     $("continuer").classList.add("cache");
     $("pave").querySelectorAll("button").forEach(b => { b.disabled = false; b.className = ""; });
@@ -368,16 +410,16 @@
   async function repondre(v, bouton){
     if (!S || !S.attente) return;
     S.attente = false;
-    const juste = 10 - S.n;
+    const juste = TOT() - S.n;
     $("pave").querySelectorAll("button").forEach(b => b.disabled = true);
     if (v === juste){
       bouton.className = "bon";
       S.score++; majTickets();
       S.resultats.push(true);
-      $("egalite").innerHTML = $("optEgalite").checked ? `${S.n} + <span class="trou">${juste}</span> = 10` : "";
+      majEgalite(juste);
       $("msg").textContent = "Bravo ! De nouveaux passagers montent…"; $("msg").className = "ok";
       bip(660,.15); setTimeout(() => bip(880,.25), 140);
-      dire(`Oui ! ${S.n} plus ${juste}, 10 !`);
+      dire(`Oui ! ${S.n} plus ${juste}, ${TOT()} !`);
       await embarquer();
       await tourner(360, 2600);
       await attendre(300);
@@ -399,9 +441,9 @@
     await attendre(250);
     let k = S.n;
     for (let i=0;i<N;i++){
-      if (S.occ[i]) continue;
+      if (S.cnt[i] >= U()) continue;
       k++;
-      S.occ[i] = true; montrer(i, true, "jour");
+      S.cnt[i] = U(); S.occ[i] = true; montrer(i, true, "jour");
       const p = G.nacelles[i].passager; p.style.transition = "none"; p.style.opacity = 0;
       void p.getBoundingClientRect(); p.style.transition = "opacity .3s"; p.style.opacity = 1;
       bip(500 + k*40, .12);
@@ -414,18 +456,19 @@
     await attendre(500);
     let k = 0;
     const vides = [];
-    for (let i=0;i<N;i++) if (!S.occ[i]) vides.push(i);
+    for (let i=0;i<N;i++) if (S.cnt[i] < U()) vides.push(i);
+    vides.sort((a,b) => (S.cnt[b] > 0) - (S.cnt[a] > 0));   // la nacelle à moitié pleine d'abord
     for (const i of vides){
-      k++;
+      k += U() - S.cnt[i];
       const nc = G.nacelles[i];
       nc.numTxt.textContent = k; nc.num.setAttribute("opacity", 1);
       bip(520 + k*30, .12);
       await attendre(650);
     }
-    const j = 10 - S.n;
-    $("egalite").innerHTML = `${S.n} + <span class="trou">${j}</span> = 10`;
-    $("msg").textContent = `Il y a ${S.n} passager${S.n>1?"s":""} et ${j} place${j>1?"s":""} libre${j>1?"s":""} : ${S.n} + ${j} = 10.`;
-    dire(`${j} place${j>1?"s":""} libre${j>1?"s":""}. ${S.n} plus ${j}, 10.`);
+    const T = TOT(), j = T - S.n;
+    $("egalite").innerHTML = `${S.n} + <span class="trou">${j}</span> = ${T}`;
+    $("msg").textContent = `Il y a ${S.n} passager${S.n>1?"s":""} et ${j} place${j>1?"s":""} libre${j>1?"s":""} : ${S.n} + ${j} = ${T}.`;
+    dire(`${j} place${j>1?"s":""} libre${j>1?"s":""}. ${S.n} plus ${j}, ${T}.`);
   }
 
   $("continuer").addEventListener("click", async () => {
@@ -443,9 +486,9 @@
     $("finTickets").textContent = S.score ? "🎟️".repeat(Math.min(S.score, 15)) : "";
     $("fin").querySelector(".grand").textContent = S.score >= t*.8 ? "🎉 Bravo !" : S.score >= t/2 ? "👍 Bien joué !" : "💪 On recommence ?";
     $("fin").classList.remove("cache");
-    dire(S.score >= t*.8 ? "Bravo ! Tu connais bien les compléments à 10 !" : "Bien joué ! On peut rejouer pour s'entraîner.");
+    dire(S.score >= t*.8 ? `Bravo ! Tu connais bien les compléments à ${TOT()} !` : "Bien joué ! On peut rejouer pour s'entraîner.");
     if (S.score >= t*.8) confettis();
-    try{ TDC.note({ s:S.score, n:t, g:S.score >= t*.8, niv:"Niveau " + R_.niveau, d:`${S.score} / ${t} compléments à 10 du premier coup (niveau ${R_.niveau})` }); }catch(e){}
+    try{ TDC.note({ s:S.score, n:t, g:S.score >= t*.8, niv:"Niveau " + R_.niveau, d:`${S.score} / ${t} compléments à ${TOT()} du premier coup (niveau ${R_.niveau})` }); }catch(e){}
   }
 
   function confettis(){
@@ -464,8 +507,16 @@
   $("arreter").addEventListener("click", () => { try{ speechSynthesis.cancel(); }catch(e){} cancelAnimationFrame(anim); S = null; $("partie").classList.add("cache"); $("reglages").classList.remove("cache"); });
   $("ecouter").addEventListener("click", () => { if (S) dire(texteQuestion()); });
   document.addEventListener("keydown", e => {
-    if (!S || !S.attente || !/^[0-9]$/.test(e.key)) return;
-    const b = $("pave").querySelector(`button[data-v="${e.key}"]`); if (b) b.click();
+    if (!S || !S.attente) return;
+    if (R_.cible === 3){
+      if (/^[0-9]$/.test(e.key)) taper(e.key);
+      else if (e.key === "Backspace") taper("del");
+      else if (e.key === "Enter" && S.ok) S.ok.click();
+      return;
+    }
+    if (!/^[0-9]$/.test(e.key)) return;
+    const v = R_.cible === 2 ? +e.key * 10 : +e.key;
+    const b = $("pave").querySelector(`button[data-v="${v}"]`); if (b) b.click();
   });
 })();
 </script>
