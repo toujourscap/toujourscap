@@ -240,9 +240,9 @@ const scene=k=>{const v=SCN[k];if(!v)return esc(k);
  return `<span class="scn">${v.map(([i,x,y,w,f])=>`<img src="${PH}${i}.webp" alt="" style="left:${x}%;top:${y}%;width:${w}%${f?';transform:scaleX(-1)':''}">`).join('')}</span>`};
 // [phrase dite, structure, bonne scène, 4 scènes] — du plus simple au plus difficile.
 const PHRASES_ORALES=[
- ["Ils sourient.",'pronom (nombre)','deux amis qui sourient',['un garçon qui pleure','deux amis qui sourient','un enfant qui rit dans les balles','une fille qui crie de joie']],
+ 
  ["Elle lève la main.",'pronom (genre)','une fille qui lève la main',['un garçon avec un pistolet à eau','une fille qui saute dans les vagues','une fille qui lève la main','un garçon qui colorie']],
- ["Elles lèvent les bras.",'pronom (genre et nombre)','deux filles',['deux garçons','une fille','deux filles','un garçon et une fille']],
+ ["Les filles lèvent les bras.",'déterminant (genre et nombre)','deux filles',['deux garçons','une fille','deux filles','un garçon et une fille']],
  ["Le garçon n'a pas de chapeau.",'négation','garçon sans chapeau',['garçon avec chapeau','fille avec chapeau','fille sans chapeau','garçon sans chapeau']],
  ["La fille n'a pas de pomme.",'négation','fille avec une fraise',['fille avec une fraise','garçon avec une pomme','fille avec une pomme','garçon avec une fraise']],
  ["L'écureuil est sur la maison.",'position','écureuil sur la maison',['écureuil devant la maison','écureuil sur la maison','écureuil à côté de la maison','écureuil derrière la maison']],
