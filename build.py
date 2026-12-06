@@ -449,7 +449,7 @@ def page(title, body, active="", desc="", og_image="", og_type="website", jsonld
     fond = FONDS.get(active, "canopee")
     nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == active else ""}>{l}</a>' for h, l in NAV)
     full_title = f"{title} | Toujours cap !" if title != "Toujours cap !" else "Toujours cap ! Jeux et outils pédagogiques, cycles 2 et 3"
-    desc = meta_desc(desc) or "Jeux et outils pédagogiques gratuits, sans publicité, pour les cycles 2 et 3 (GS, CP, CE1, CE2…), en classe ou à la maison : lecture, contes, numération, calcul."
+    desc = meta_desc(desc) or "Jeux et outils pédagogiques gratuits, sans publicité, pour les cycles 2 et 3 (GS au CM2), en classe ou à la maison : lecture, contes, numération, calcul."
     og_image = og_image or DEFAULT_IMAGE
     if og_image.startswith("/"):
         og_image = SITE + og_image
@@ -786,7 +786,7 @@ SEO_TITRES = {
     "/post/le-papillon-et-l-abeille/": "Le papillon et l'abeille : f ou v, p ou b, ch ou j GS-CE1",
     "/post/la-tour-de-controle/": "La tour de contrôle : suivre les résultats de chaque élève",
     "/post/les-fleches-de-robin/": "Les flèches de Robin : discrimination et empan visuel",
-    "/post/bilan-de-lecture/": "Évaluation de lecture cycle 2 : test de lecture GS-CP-CE1-CE2",
+    "/post/bilan-de-lecture/": "Évaluation de lecture cycle 2 : test GS, CP, CE1, CE2",
     "/post/bilan-de-maths/": "Évaluation de maths du cycle 2 : une épreuve par niveau",
     "/post/bilan-approfondi-numeration-calcul/": "Évaluation approfondie en numération et calcul CP-CE2",
     "/post/bilan-de-phonologie/": "Évaluation de phonologie GS-CP",
@@ -817,7 +817,7 @@ SEO_TITRES = {
     "/maths/calcul/": "Calcul mental cycle 2 : jeux en ligne gratuits CP-CE1",
     "/post/le-mistigri-des-attitudes/": "Le Mistigri des attitudes : métacognition à projeter",
     "/post/apprendre-a-apprendre-diaporama-memoire/": "Apprendre ! Diaporama sur la mémoire et l'erreur, CE1-CE2",
-    "/post/le-chemin-de-la-lecture-dans-le-cerveau/": "Le chemin de la lecture dans le cerveau : diaporama GS-CP-CE1",
+    "/post/le-chemin-de-la-lecture-dans-le-cerveau/": "Le chemin de la lecture dans le cerveau : diaporama GS-CE1",
     "/post/a-quoi-sert-un-maitre/": "À quoi sert une maîtresse ou un maître ? Diaporama CP-CE2",
     "/divers/metacognition/": "Métacognition au cycle 2 : jeux pour apprendre à apprendre",
     "/post/les-explorateurs-du-cerveau/": "Explorateurs du cerveau : apprendre à apprendre CE1-CE2",
@@ -834,7 +834,7 @@ SEO_TITRES = {
     "/boite-aux-lettres/": "La boîte aux lettres : donnez votre avis sur le site",
     "/parents/": "Devoirs à la maison : jeux de lecture et de maths, CP au CM2",
     "/divers/evaluations/": "Évaluations cycle 2 : lecture, phonologie et maths",
-    "/francais/evaluations/": "Évaluations de lecture et de phonologie cycle 2 : GS, CP, CE1, CE2",
+    "/francais/evaluations/": "Évaluations de lecture et phonologie : GS, CP, CE1, CE2",
     "/maths/evaluations/": "Évaluations de maths cycle 2 : GS, CP, CE1, CE2",
     "/divers/maitre-e/": "Maître E : enseignant spécialisé à dominante pédagogique",
     "/divers/methode/": "Méthodes pour apprendre : modes d'emploi pour les élèves",
@@ -844,7 +844,7 @@ SEO_TITRES = {
     "/post/la-dictee-a-trous/": "Dictée à trous en ligne et à imprimer, du CP au CM",
     "/post/la-dictee-de-la-feuille-pliee/": "Prépare ta dictée ! Jeu de la feuille pliée, CP-CE2",
     "/post/redis-la-regle/": "Redis la règle : mémoriser les règles d'orthographe CP-CM2",
-    "/post/la-phrase-en-desordre/": "La phrase en désordre : remettre les mots dans l'ordre CP-CE1",
+    "/post/la-phrase-en-desordre/": "La phrase en désordre : remettre les mots en ordre CP-CE1",
     "/post/images-du-quotidien/": "Quelle phrase pour cette image ? Compréhension CP-CE1",
     "/post/la-tour-des-nombres/": "La tour des nombres : lecture rapide de nombres GS-CE1",
     "/post/le-puzzle-magique-des-additions/": "Puzzle magique des additions : jeu coopératif CP-CE1",
@@ -860,6 +860,31 @@ SEO_DESCS = {
 
 
 _DIMS = {}
+
+
+def vignettes_webp(content):
+    """Vignettes des listes (class="card-img") : WebP 800 px au lieu du JPG pleine taille (pages plus légères sur mobile).
+    Le WebP est gardé dans assets/images/vignettes/ et refait seulement si l'image source a changé ; og:image et sitemap gardent le JPG."""
+    from PIL import Image
+    def f(m):
+        rel = m.group(2)
+        src = os.path.join(ROOT, "assets", "images", rel)
+        cible = os.path.join("vignettes", os.path.splitext(rel)[0] + ".webp")
+        cache = os.path.join(ROOT, "assets", "images", cible)
+        if not os.path.exists(src):
+            return m.group(0)
+        if not os.path.exists(cache) or os.path.getmtime(cache) < os.path.getmtime(src):
+            os.makedirs(os.path.dirname(cache), exist_ok=True)
+            im = Image.open(src).convert("RGB")
+            if im.width > 800:
+                im = im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS)
+            im.save(cache, "WEBP", quality=76, method=6)
+        out = os.path.join(OUT, "images", cible)
+        if not os.path.exists(out):
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            shutil.copy2(cache, out)
+        return m.group(1) + "/images/" + cible.replace(os.sep, "/") + '"'
+    return re.sub(r'(class="card-img">\s*<img src=")/images/([^"]+\.(?:jpe?g|png))"', f, content)
 
 
 def dimensions(content):
@@ -992,6 +1017,7 @@ def write(path, content, canonical=None, lastmod=None, sitemap=True):
     content = ld_collection(path, content)
     # Jeux en iframe : adresse finale sans .html (Cloudflare redirige sinon → « Page avec redirection » dans la Search Console)
     content = re.sub(r'((?:src|href)="/outils/[^"?#]+)\.html(?=[?#"])', r"\1", content)
+    content = vignettes_webp(content)
     content = dimensions(content)
     full = os.path.join(OUT, path.strip("/"), "index.html") if not path.endswith(".html") else os.path.join(OUT, path.strip("/"))
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -1396,7 +1422,7 @@ def main():
       <p><a class="btn" href="/outils-pedagogiques/">Explorer nos ressources</a></p>
     </div>
     <figure class="hero-cadre">
-      <img class="hero-img" src="/images/accueil/saut-toujours-cap-titre.jpg" alt="Toujours cap ! Un enfant saute d'un ponton dans la mer, bras et jambes écartés" width="1170" height="780">
+      <img class="hero-img" fetchpriority="high" src="/images/accueil/saut-toujours-cap-titre.jpg" alt="Toujours cap ! Un enfant saute d'un ponton dans la mer, bras et jambes écartés" width="1170" height="780">
     </figure>
   </div>
 </section>
@@ -1450,7 +1476,10 @@ def main():
                   "/images/mistigri/ /post/le-mistigri-des-attitudes/ 301",
                   "/images/kiosque/mots/ /post/le-kiosque-des-mots/ 301"]
     with open(os.path.join(OUT, "_headers"), "w") as f:  # jeux : toujours la dernière version
-        f.write("/outils/*\n  Cache-Control: no-cache\n")
+        f.write("/outils/*\n  Cache-Control: no-cache\n"
+                # polices : ne changent jamais ; images : revérifiées au plus une fois par semaine (moins de requêtes, pages plus rapides)
+                "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+                "/images/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n")
     with open(os.path.join(OUT, "_redirects"), "w") as f:
         f.write("\n".join(redirects) + "\n")
     with open(os.path.join(OUT, "titres.json"), "w") as f:  # titres des pages, pour /admin/stats
