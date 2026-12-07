@@ -83,7 +83,7 @@
     O.panneau.innerHTML =
       '<div class="tce-boites">' +
       '<div class="tce-boite"><b>👩‍🏫 Écran de l\'enseignant : créer la course</b>' +
-      '<span class="petit">Avec les réglages 1 à 3 ci-dessus. Un code s\'affiche : les tablettes le tapent. Cet écran montre la progression des équipes.</span>' +
+      '<span class="petit">Avec les réglages ci-dessus. Un code s\'affiche : les tablettes le tapent. Cet écran montre la progression des équipes.</span>' +
       '<label>Durée : <select id="tceDuree">' + DUREES.map(function (d) { return '<option value="' + d + '"' + (d === 5 ? " selected" : "") + ">" + d + " minutes</option>"; }).join("") + "</select></label>" +
       '<button class="tce-bt" id="tceCreer">Créer la course</button></div>' +
       '<div class="tce-boite"><b>📱 Tablette d\'une équipe : rejoindre</b>' +
