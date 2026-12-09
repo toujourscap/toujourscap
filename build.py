@@ -760,6 +760,7 @@ SEO_TITRES = {
     "/post/ecouter-un-eleve-lire-grille-analyse/": "Écouter un élève lire : grille d'analyse des erreurs",
     "/post/synthese-comparative-internationale-aide-specialisee/": "Aide spécialisée : synthèse internationale de la réussite",
     "/post/intelligence-ordinaire-culture-peu-scolaire-maitre-e/": "Intelligence ordinaire et culture peu scolaire : maître E",
+    "/post/memoriser-pour-apprendre-eleves-en-difficulte/": "Mémoriser pour apprendre : élèves en difficulté et ESADP",
     "/post/le-chateau-des-nombres/": "Le château des nombres : lire les nombres de 0 à 99, CP-CE1",
     "/post/le-puzzle-du-chateau-des-nombres/": "Puzzle du tableau des nombres 0-99 à imprimer, CP-CE1",
     "/post/le-cercle-conteur/": "Le cercle conteur (Suzy Platiel) : déroulé et règles GS-CP",
