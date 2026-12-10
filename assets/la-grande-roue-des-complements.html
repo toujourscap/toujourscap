@@ -53,7 +53,7 @@
   @keyframes secoue{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   @media (max-width:600px){ #pave button{width:50px;height:50px;font-size:1.3rem} }
 </style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="document-ecrit.js"></script></head>
 <body>
 <div id="roue-jeu">
 
@@ -98,6 +98,7 @@
     </div>
 
     <button class="go" id="jouer">🎡 Jouer</button>
+    <button class="go second" id="fiche">📄 Fiche à imprimer</button>
   </div>
 
   <!-- ===== Partie ===== -->
@@ -514,6 +515,60 @@
       cont.appendChild(c); setTimeout(() => c.remove(), 5000);
     }
   }
+
+  /* ---------- Fiche à imprimer (suit les réglages choisis) ---------- */
+  function melange(t){ for (let i=t.length-1;i>0;i--){ const j = Math.random()*(i+1)|0; [t[i],t[j]] = [t[j],t[i]]; } return t; }
+  function tirageFiche(k){   // k nombres de passagers, chaque chiffre 1 à 9 avant de recommencer
+    const a = [];
+    while (a.length < k){ for (const c of melange([1,2,3,4,5,6,7,8,9])){ if (a.length < k && c !== a[a.length-1]) a.push(c); } }
+    return a.map(c => R_.cible === 1 ? c : R_.cible === 2 ? 10*c : 10*Math.floor(Math.random()*10) + c);
+  }
+  // petite roue en SVG : niveau 1 avec rayons et nacelles vides, niveau 2 un simple cercle et seulement les nacelles occupées
+  function roueFiche(n){
+    const u = U(), nuit = R_.niveau === 2, cnt = Array(N).fill(0), pl = [...Array(N).keys()];
+    if (!$("optOrdre").checked) melange(pl);
+    pl.slice(0, Math.floor(n/u)).forEach(i => cnt[i] = u);
+    if (n % u) cnt[pl[Math.floor(n/u)]] = n % u;
+    let g = `<circle cx="80" cy="80" r="56" fill="none" stroke="#555" stroke-width="3"/>`;
+    for (let i=0;i<N;i++){
+      const a = (-90 + i*36) * Math.PI/180, x = 80 + 56*Math.cos(a), y = 80 + 56*Math.sin(a);
+      if (!nuit) g += `<line x1="80" y1="80" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#999" stroke-width="1.5"/>`;
+      if (!cnt[i] && nuit) continue;
+      const c = $("optCouleurs").checked ? (i < 5 ? "#e63946" : "#1d6fd8") : "#444";
+      g += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y+5).toFixed(1)}" stroke="#555" stroke-width="2"/>`
+        + `<rect x="${(x-13).toFixed(1)}" y="${(y+5).toFixed(1)}" width="26" height="20" rx="5" fill="${cnt[i] ? c : "#fff"}" stroke="${c}" stroke-width="2"/>`;
+      if (cnt[i]) g += u === 1 ? `<circle cx="${x.toFixed(1)}" cy="${(y+14).toFixed(1)}" r="5" fill="#fff"/>`
+        : `<text x="${x.toFixed(1)}" y="${(y+20).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff" font-family="Arial">${cnt[i]}</text>`;
+    }
+    g += `<circle cx="80" cy="80" r="6" fill="#f2b705" stroke="#555" stroke-width="1.5"/>`;
+    return `<svg width="130" height="138" viewBox="0 0 160 170" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+  }
+  function ouvrirFiche(){
+    const T = TOT(), egal = $("optEgalite").checked || R_.cible === 3;
+    const CASE = 'display:inline-block;width:52px;height:36px;border:2px solid #b5302b;border-radius:8px;vertical-align:middle;margin:0 6px';
+    const NB = 'font-size:22px;font-weight:bold;font-family:Arial,sans-serif;white-space:nowrap';
+    const cibles = ["", "compléments à 10 (1 place par nacelle)", "compléments à 100, dizaines (10 places par nacelle)", "compléments à 100, tous les nombres (10 places par nacelle)"];
+    const niveaux = ["", "niveau 1, je vois les nacelles vides", "niveau 2, seules les nacelles occupées sont dessinées", "niveau 3, je lis le nombre de passagers"];
+    const ex1 = tirageFiche(8), ex2 = tirageFiche(12);
+    const NBp = NB.replace("22px","18px"), CASEp = CASE.replace("52px","42px").replace("36px","30px");
+    const sousRoue = n => egal ? `<div style="${NBp}">${n} + <span style="${CASEp}"></span> = ${T}</div>` : `<div style="font-size:15px">Places libres : <span style="${CASEp}"></span></div>`;
+    const consigne1 = R_.niveau === 1 ? `Chaque nacelle a ${U()} place${U()>1?"s":""}. Combien de places sont libres ?`
+      : R_.niveau === 2 ? `Seules les nacelles occupées sont dessinées. La roue a 10 nacelles de ${U()} place${U()>1?"s":""}. Combien de places sont libres ?`
+      : `Le panneau indique le nombre de passagers. Il y a ${T} places. Combien de places sont libres ?`;
+    const case1 = n => R_.niveau === 3
+      ? `<div style="display:inline-block;white-space:nowrap;border:3px solid #b5302b;border-radius:10px;padding:6px 10px;margin:10px 0;font-size:16px;font-weight:bold;color:#b5302b">${n} passager${n>1?"s":""}</div>${sousRoue(n)}`
+      : `${roueFiche(n)}${sousRoue(n)}`;
+    DocEcrit.ouvrir({ titre:"Fiche à imprimer", jeu:"La grande roue des compléments", nom:"Fiche grande roue", prenom:true, html:() => `
+      <p>${cibles[R_.cible]} — ${niveaux[R_.niveau]}</p>
+      <h2>1. ${consigne1}</h2>
+      <table style="border:none;width:100%;table-layout:fixed">${[0,4].map(d => `<tr style="page-break-inside:avoid;break-inside:avoid">${ex1.slice(d,d+4).map(n => `<td style="border:none;text-align:center;vertical-align:bottom;padding:4px 2px 14px">${case1(n)}</td>`).join("")}</tr>`).join("")}</table>
+      <h2>2. Complète les égalités.</h2>
+      <table style="border:none">${[0,3,6,9].map(d => `<tr>${ex2.slice(d,d+3).map(n => `<td style="border:none;padding:10px 30px 10px 0;${NB}">${n} + <span style="${CASE}"></span> = ${T}</td>`).join("")}</tr>`).join("")}</table>
+      <div class="saut"><h2>Corrigé</h2>
+      <p><b>1.</b> ${ex1.map((n,i) => `${i+1}) ${n} + ${T-n} = ${T}`).join(" ; ")}</p>
+      <p><b>2.</b> ${ex2.map((n,i) => `${i+1}) ${n} + ${T-n} = ${T}`).join(" ; ")}</p></div>`});
+  }
+  $("fiche").addEventListener("click", () => window.DocEcrit && ouvrirFiche());
 
   $("jouer").addEventListener("click", demarrer);
   $("rejouer").addEventListener("click", demarrer);

@@ -3589,7 +3589,8 @@
     "joueurs": "1 joueur ou la classe",
     "supports": [
      "ecran",
-     "projetable"
+     "projetable",
+     "imprimable"
     ]
    },
    "richContent": {
@@ -3850,6 +3851,33 @@
           ]
          }
         ]
+       }
+      ]
+     },
+     {
+      "type": "HEADING",
+      "headingData": {
+       "level": 2
+      },
+      "nodes": [
+       {
+        "type": "TEXT",
+        "textData": {
+         "text": "Document à imprimer",
+         "decorations": []
+        }
+       }
+      ]
+     },
+     {
+      "type": "PARAGRAPH",
+      "nodes": [
+       {
+        "type": "TEXT",
+        "textData": {
+         "text": "Dans les réglages, le bouton « Fiche à imprimer » prépare une fiche papier qui suit les réglages choisis (compléments à 10 ou à 100, niveau, couleurs des nacelles, ordre des passagers, égalité) : 8 grandes roues à compléter (au niveau 2, seules les nacelles occupées sont dessinées ; au niveau 3, on lit le nombre de passagers sur le panneau), puis 12 égalités « 7 + ? = 10 ». Le corrigé est sur une page à part. Une nouvelle fiche est tirée au hasard à chaque fois ; on peut l'imprimer ou la télécharger (Word).",
+         "decorations": []
+        }
        }
       ]
      },
