@@ -21,7 +21,7 @@ button:focus-visible{outline:4px solid #4FC1B6;outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="scene"><img id="diapo" src="/images/diaporamas/le-chemin-de-la-lecture/01.jpg?v=3" alt="Diapositive 1"></div>
+<div class="scene"><img id="diapo" src="/images/diaporamas/le-chemin-de-la-lecture/01.jpg?v=4" alt="Diapositive 1"></div>
 <div class="zone g" id="zg" aria-hidden="true"></div><div class="zone d" id="zd" aria-hidden="true"></div>
 <div class="barre">
   <button id="prec" aria-label="Diapositive précédente">◀</button>
@@ -31,7 +31,7 @@ button:focus-visible{outline:4px solid #4FC1B6;outline-offset:2px}
 </div>
 <script>
 (function(){
-  var V='3',N=11,i=1,img=document.getElementById('diapo'),num=document.getElementById('num');
+  var V='4',N=11,i=1,img=document.getElementById('diapo'),num=document.getElementById('num');
   var alts=['Le chemin de la lecture dans mon cerveau','Mon cerveau est plein de petits chemins','Étape 1 : lettre par lettre','Étape 2 : syllabe par syllabe','Étape 3 : le mot en un coup d’œil','Chacun trace son chemin à sa vitesse','Devant un mot, je me pose des questions','Pour les adultes : ce que dit la recherche','Quatre nuances à garder en tête','En classe et à la maison','Chaque fois que je lis, mon chemin devient plus facile'];
   function src(k){return '/images/diaporamas/le-chemin-de-la-lecture/'+(k<10?'0':'')+k+'.jpg?v='+V}
   function aller(k){
