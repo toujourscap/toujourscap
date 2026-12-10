@@ -16928,7 +16928,7 @@
   {
    "title": "Quelle phrase pour cette image ?",
    "slug": "images-du-quotidien",
-   "excerpt": "Une image, quatre phrases : l'élève lit et choisit la phrase qui décrit l'image. Trois niveaux, des pièges de plus en plus proches, pour travailler la compréhension de phrases au CP et au CE1.",
+   "excerpt": "Une image, quatre phrases : l'élève lit et choisit la phrase qui décrit l'image. Six niveaux : des pièges de plus en plus proches, puis les mots de lieu, les nombres et les déductions, pour travailler la compréhension de phrases au CP et au CE1.",
    "date": "2026-10-26T21:30:00.000Z",
    "cat": "lecture",
    "aussi": ["comprehension"],
@@ -17037,7 +17037,7 @@
            {
             "type": "TEXT",
             "textData": {
-             "text": "Une étoile est gagnée quand la bonne phrase est trouvée du premier coup. Le score s'affiche après les 24 images.",
+             "text": "Une étoile est gagnée quand la bonne phrase est trouvée du premier coup. Le score s'affiche à la fin (24 images aux niveaux 1 à 3, 8 photos aux niveaux 4 à 6).",
              "decorations": []
             }
            }
@@ -17056,7 +17056,7 @@
        {
         "type": "TEXT",
         "textData": {
-         "text": "Les trois niveaux",
+         "text": "Les six niveaux",
          "decorations": []
         }
        }
@@ -17115,6 +17115,57 @@
           ]
          }
         ]
+       },
+       {
+        "type": "LIST_ITEM",
+        "nodes": [
+         {
+          "type": "PARAGRAPH",
+          "nodes": [
+           {
+            "type": "TEXT",
+            "textData": {
+             "text": "Niveau 4 « Où est-il ? » : les mots de lieu (sur, sous, dans, devant, derrière, à côté). « Le chat est assis sous la table. » / « Le chat est assis sur la table. »",
+             "decorations": []
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "LIST_ITEM",
+        "nodes": [
+         {
+          "type": "PARAGRAPH",
+          "nodes": [
+           {
+            "type": "TEXT",
+            "textData": {
+             "text": "Niveau 5 « Combien ? Qui ? » : il faut compter et regarder qui agit. « Quatre chatons sont dans un panier. » / « Deux chatons sont dans un panier. »",
+             "decorations": []
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "LIST_ITEM",
+        "nodes": [
+         {
+          "type": "PARAGRAPH",
+          "nodes": [
+           {
+            "type": "TEXT",
+            "textData": {
+             "text": "Niveau 6 « Je devine » : l'image ne montre pas tout, l'élève déduit (bougies sur le gâteau, chaussures laissées au bord de la flaque…). « Il fait froid : l'enfant va faire de la luge. »",
+             "decorations": []
+            }
+           }
+          ]
+         }
+        ]
        }
       ]
      },
@@ -17124,14 +17175,14 @@
        {
         "type": "TEXT",
         "textData": {
-         "text": "Le jeu mêle dessins et photos d'enfants dans leur vie de tous les jours : la classe, la maison, la plage, le jardin.",
+         "text": "Le jeu mêle dessins et photos d'enfants dans leur vie de tous les jours : la classe, la maison, la plage, le jardin. Les niveaux 4 à 6 ont leurs propres photos (Unsplash, licence Unsplash).",
          "decorations": []
         }
        }
       ]
      },
      {"type": "HEADING", "headingData": {"level": 2}, "nodes": [{"type": "TEXT", "textData": {"text": "La version papier", "decorations": []}}]},
-     {"type": "PARAGRAPH", "nodes": [{"type": "TEXT", "textData": {"text": "Sous les niveaux, le cadre « Version papier » imprime les 24 images sur 6 fiches (4 images par page) : pour chaque image, l'élève coche la seule phrase qui va avec. On choisit le niveau ; un corrigé d'une page peut être ajouté. L'ordre des images et des phrases change à chaque impression.", "decorations": []}}]},
+     {"type": "PARAGRAPH", "nodes": [{"type": "TEXT", "textData": {"text": "Sous les niveaux, le cadre « Version papier » imprime les images du niveau choisi, 4 par page (6 fiches aux niveaux 1 à 3, 2 fiches aux niveaux 4 à 6) : pour chaque image, l'élève coche la seule phrase qui va avec. On choisit le niveau ; un corrigé d'une page peut être ajouté. L'ordre des images et des phrases change à chaque impression.", "decorations": []}}]},
      {
       "type": "HTML",
       "htmlData": {
