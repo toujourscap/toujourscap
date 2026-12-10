@@ -632,6 +632,13 @@ def niveaux_de(p):
     return n
 
 
+def ordre_niveaux(lst):
+    """Rubriques : articles du plus petit niveau (GS) au plus grand (CM2), puis « Enseignants ».
+    Épinglés toujours en tête ; à niveaux égaux, l'ordre précédent est gardé (tri stable)."""
+    rang = lambda q: sorted(NIVEAUX_ARBRE.index(n) if n in NIVEAUX_ARBRE else 99 for n in niveaux_de(q))
+    return sorted(lst, key=lambda q: (not q.get("epingle"), rang(q)))
+
+
 SUPPORTS_AUTO = {"plusieurs-ecrans": ("/api/salle",), "micro": ("getUserMedia", "SpeechRecognition")}
 
 
@@ -668,7 +675,7 @@ def arbre(posts):
         for k, v in CATS.items():
             if domaine and v["domain"] != domaine:
                 continue
-            q = sorted([p for p in lst if p["cat"] == k or k in p.get("aussi", [])], key=lambda p: p["title"].lower())
+            q = ordre_niveaux(sorted([p for p in lst if p["cat"] == k or k in p.get("aussi", [])], key=lambda p: p["title"].lower()))
             if q:
                 h += branche(esc(v["name"]), len(q), "".join(feuille(p, badges) for p in q))
         return h
@@ -1192,7 +1199,7 @@ def main():
   <p class="lead">{d}</p>
   {NOTE_CC if k == "cercle-conteur" else NOTE_LECTURE if k == "lecture" else ""}
   {filtres}
-  {grid(lst)}
+  {grid(ordre_niveaux(lst))}
 </section>""", "/francais/", d))
     msubs = [(k, CATS[k]["name"], CATS[k]["desc"], epingles_d_abord([p for p in posts if p["cat"] == k])) for k in ("numeration", "calcul", "problemes")]
     # Rubrique « Évaluations » de Maths : les évaluations de maths (aussi rangées dans Divers › Évaluations)
@@ -1226,7 +1233,7 @@ def main():
   <h1>{t}</h1>
   <p class="lead">{d}</p>
   {filtres}
-  {grid(lst) if lst else '<div class="empty">Les premières ressources arrivent bientôt.</div>'}
+  {grid(ordre_niveaux(lst)) if lst else '<div class="empty">Les premières ressources arrivent bientôt.</div>'}
 </section>""", "/maths/", d))
     dsubs = [(k, CATS[k]["name"], CATS[k]["desc"], epingles_d_abord([p for p in posts if p["cat"] == k or k in p["aussi"]])) for k in ("maitre-e", "evaluations", "metacognition", "memorisation", "methode")]
     DVIGNETTES = {"maitre-e": "/images/domaines/divers.jpg", "evaluations": "/images/jeux/bilan-de-lecture.jpg", "metacognition": "/images/domaines/metacognition.jpg", "memorisation": "/images/domaines/memorisation-2.jpg", "methode": "/images/domaines/methode.jpg"}
@@ -1244,14 +1251,14 @@ def main():
   <nav class="crumbs"><a href="/divers/">Divers</a> › {esc(t)}</nav>
   <h1>{esc(t)}</h1>
   <p class="lead">{d}</p>
-  {grid(lst)}
+  {grid(ordre_niveaux(lst))}
 </section>""", "/divers/", d))
 
     evals = epingles_d_abord([p for p in posts if p["cat"] == "evaluations" or "evaluations" in p["aussi"]])
     write("/evaluations/", page("Évaluations", f"""<section class="wrap">
   <h1>Évaluations</h1>
   <p class="lead">Des évaluations de lecture, de phonologie et de maths, de la GS au CE2, à faire passer à un élève avec l'enseignant ou en autonomie. Une évaluation différente par niveau, appuyée sur les attendus officiels, avec un compte rendu écrit et un document à imprimer à la fin.</p>
-  {grid(evals) if evals else '<div class="empty">Les premières évaluations arrivent bientôt.</div>'}
+  {grid(ordre_niveaux(evals)) if evals else '<div class="empty">Les premières évaluations arrivent bientôt.</div>'}
   <div class="prose">
     <h2>Comment ça marche&nbsp;?</h2>
     <ul>
