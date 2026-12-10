@@ -3738,7 +3738,7 @@
            {
             "type": "TEXT",
             "textData": {
-             "text": "🌙 Niveau 2 : il fait nuit, seules les nacelles occupées sont éclairées. Il faut compter les passagers, puis calculer.",
+             "text": "🌙 Niveau 2 : il fait nuit, seules les nacelles occupées sont éclairées et la roue n'a plus ni rayons ni ampoules : impossible de compter les places vides. Il faut compter les passagers, puis calculer.",
              "decorations": []
             }
            }
@@ -3843,7 +3843,7 @@
            {
             "type": "TEXT",
             "textData": {
-             "text": "Lecture de la question à voix haute.",
+             "text": "Lecture de la question à voix haute, avec l'égalité dite en entier (« 7 plus combien égale 10 ? »).",
              "decorations": []
             }
            }

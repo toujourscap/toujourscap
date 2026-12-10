@@ -75,7 +75,7 @@
       <h2>2. Choisis le niveau</h2>
       <div class="choix" id="choixNiveau">
         <button data-v="1" aria-pressed="true">☀️ Niveau 1<small>Je vois les nacelles vides</small></button>
-        <button data-v="2" aria-pressed="false">🌙 Niveau 2<small>La nuit : seules les nacelles occupées sont éclairées</small></button>
+        <button data-v="2" aria-pressed="false">🌙 Niveau 2<small>La nuit : seules les nacelles occupées sont éclairées, la roue n'a plus de repères</small></button>
         <button data-v="3" aria-pressed="false">🎟️ Niveau 3<small>Les rideaux sont fermés : je lis le nombre de passagers</small></button>
       </div>
     </div>
@@ -222,8 +222,9 @@
     G.panneauTxt = el("text", { x:880, y:128, "text-anchor":"middle", "font-size":28, "font-weight":"bold", fill:"#b5302b", "font-family":"inherit" }, G.panneau);
 
     // roue (tourne)
+    // la nuit (niveau 2), on ne garde que le cercle : sans rayons ni ampoules, aucun repère pour compter les places vides
     G.roue = el("g", {}, svg);
-    el("circle", { cx:CX, cy:CY, r:R, fill:"none", stroke:"#f1f3f5", "stroke-width":10 }, G.roue);
+    el("circle", { cx:CX, cy:CY, r:R, fill:"none", stroke:"#f1f3f5", "stroke-width":10 }, svg);
     el("circle", { cx:CX, cy:CY, r:R-28, fill:"none", stroke:"#dee2e6", "stroke-width":4 }, G.roue);
     for (let i=0;i<N;i++){
       const a = i*36*Math.PI/180;
@@ -231,10 +232,9 @@
       const b = (i*36+18)*Math.PI/180;
       el("line", { x1:CX+(R-28)*Math.cos(a), y1:CY+(R-28)*Math.sin(a), x2:CX+R*Math.cos(b), y2:CY+R*Math.sin(b), stroke:"#dee2e6", "stroke-width":3 }, G.roue);
     }
-    G.ampoules = [];
     for (let i=0;i<20;i++){
       const a = i*18*Math.PI/180;
-      G.ampoules.push(el("circle", { cx:CX+R*Math.cos(a), cy:CY+R*Math.sin(a), r:5, fill:"#ffe066", stroke:"#f08c00", "stroke-width":1.5 }, G.roue));
+      el("circle", { cx:CX+R*Math.cos(a), cy:CY+R*Math.sin(a), r:5, fill:"#ffe066", stroke:"#f08c00", "stroke-width":1.5 }, G.roue);
     }
     el("circle", { cx:CX, cy:CY, r:22, fill:"#ffd43b", stroke:"#e67700", "stroke-width":4 }, svg);
     el("circle", { cx:CX, cy:CY, r:7, fill:"#e67700" }, svg);
@@ -311,13 +311,13 @@
     nc.rideau.setAttribute("opacity", mode === "rideau" ? 1 : 0);
     const nuit = mode === "nuit";
     nc.lumiere.setAttribute("opacity", nuit && S.occ[i] ? .9 : 0);
-    nc.g.style.opacity = nuit && !S.occ[i] ? .12 : 1;
-    nc.g.style.transition = "opacity .6s";
+    nc.g.style.transition = nuit ? "none" : "opacity .6s";   // la nuit tombe d'un coup : pas le temps de compter
+    nc.g.style.opacity = nuit && !S.occ[i] ? 0 : 1;
     nc.num.setAttribute("opacity", 0);
   }
   function rendre(mode){
     G.nuit.setAttribute("opacity", mode === "nuit" ? .78 : 0);
-    G.ampoules.forEach((a, k) => a.setAttribute("opacity", mode === "nuit" ? (k%2 ? 1 : .55) : 1));
+    G.roue.style.opacity = mode === "nuit" ? 0 : 1;
     for (let i=0;i<N;i++) montrer(i, mode !== "rideau", mode);
     G.panneauTxt.textContent = `${S.n} passager${S.n>1?"s":""}`;
     G.panneau.setAttribute("opacity", mode === "rideau" ? 1 : 0);
@@ -380,6 +380,10 @@
          : "Chaque nacelle a 10 places. Combien de places sont libres ?";
   }
 
+  // ce que lit la voix : la question, puis l'égalité dite en entier (« 7 plus combien égale 10 ? »)
+  function texteOral(){
+    return texteQuestion() + (($("optEgalite").checked || R_.cible === 3) ? ` ${S.n} plus combien égale ${TOT()} ?` : "");
+  }
   function majEgalite(val){
     const trou = val !== undefined ? val : (S.saisie || "?");
     $("egalite").innerHTML = ($("optEgalite").checked || R_.cible === 3) ? `${S.n} + <span class="trou">${trou}</span> = ${TOT()}` : "";
@@ -414,7 +418,7 @@
     $("continuer").classList.add("cache");
     $("pave").querySelectorAll("button").forEach(b => { b.disabled = false; b.className = ""; });
     S.attente = true;
-    dire(texteQuestion());
+    dire(texteOral());
   }
 
   async function repondre(v, bouton){
@@ -429,7 +433,7 @@
       majEgalite(juste);
       $("msg").textContent = "Bravo ! De nouveaux passagers montent…"; $("msg").className = "ok";
       bip(660,.15); setTimeout(() => bip(880,.25), 140);
-      dire(`Oui ! ${S.n} plus ${juste}, ${TOT()} !`);
+      dire(`Oui ! ${S.n} plus ${juste} égale ${TOT()} !`);
       await embarquer();
       await tourner(360, 2600);
       await attendre(300);
@@ -478,7 +482,7 @@
     const T = TOT(), j = T - S.n;
     $("egalite").innerHTML = `${S.n} + <span class="trou">${j}</span> = ${T}`;
     $("msg").textContent = `Il y a ${S.n} passager${S.n>1?"s":""} et ${j} place${j>1?"s":""} libre${j>1?"s":""} : ${S.n} + ${j} = ${T}.`;
-    dire(`${j} place${j>1?"s":""} libre${j>1?"s":""}. ${S.n} plus ${j}, ${T}.`);
+    dire(`${j} place${j>1?"s":""} libre${j>1?"s":""}. ${S.n} plus ${j} égale ${T}.`);
   }
 
   $("continuer").addEventListener("click", async () => {
@@ -515,7 +519,7 @@
   $("rejouer").addEventListener("click", demarrer);
   $("changer").addEventListener("click", () => { $("fin").classList.add("cache"); $("partie").classList.add("cache"); $("reglages").classList.remove("cache"); });
   $("arreter").addEventListener("click", () => { try{ speechSynthesis.cancel(); }catch(e){} cancelAnimationFrame(anim); S = null; $("partie").classList.add("cache"); $("reglages").classList.remove("cache"); });
-  $("ecouter").addEventListener("click", () => { if (S) dire(texteQuestion()); });
+  $("ecouter").addEventListener("click", () => { if (S) dire(texteOral()); });
   document.addEventListener("keydown", e => {
     if (!S || !S.attente) return;
     if (R_.cible === 3){
