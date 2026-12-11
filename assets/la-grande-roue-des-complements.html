@@ -473,16 +473,23 @@
     const vides = [];
     for (let i=0;i<N;i++) if (S.cnt[i] < U()) vides.push(i);
     vides.sort((a,b) => (S.cnt[b] > 0) - (S.cnt[a] > 0));   // la nacelle à moitié pleine d'abord
+    const parts = [];
     for (const i of vides){
-      k += U() - S.cnt[i];
-      const nc = G.nacelles[i];
-      nc.numTxt.textContent = k; nc.num.setAttribute("opacity", 1);
+      const libres = U() - S.cnt[i], nc = G.nacelles[i];
+      k += libres;
+      if (U() === 1){ nc.numTxt.textContent = k; nc.num.setAttribute("opacity", 1); }   // à 10 : on compte les nacelles vides 1, 2, 3…
+      else {
+        // à 100 : chaque nacelle montre SES places libres en vert (4+6, +10…), la somme s'écrit à part
+        nc.passager.innerHTML = ""; dessinerNombre(nc.passager, S.cnt[i], libres); nc.passager.style.opacity = 1;
+        parts.push(libres); $("msg").textContent = `Places libres : ${parts.join(" + ")}${parts.length > 1 ? " = " + k : ""}`;
+      }
       bip(520 + k*30, .12);
       await attendre(650);
     }
     const T = TOT(), j = T - S.n;
     $("egalite").innerHTML = `${S.n} + <span class="trou">${j}</span> = ${T}`;
-    $("msg").textContent = `Il y a ${S.n} passager${S.n>1?"s":""} et ${j} place${j>1?"s":""} libre${j>1?"s":""} : ${S.n} + ${j} = ${T}.`;
+    $("msg").textContent = (parts.length > 1 ? `Places libres : ${parts.join(" + ")} = ${j}. ` : "")
+      + `Il y a ${S.n} passager${S.n>1?"s":""} et ${j} place${j>1?"s":""} libre${j>1?"s":""} : ${S.n} + ${j} = ${T}.`;
     dire(`${j} place${j>1?"s":""} libre${j>1?"s":""}. ${S.n} plus ${j} égale ${T}.`);
   }
 
