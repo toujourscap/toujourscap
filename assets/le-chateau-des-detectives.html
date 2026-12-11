@@ -216,6 +216,7 @@ mark{background:transparent;color:inherit;border-radius:4px;transition:backgroun
     <div class="actions" style="justify-content:center">
       <button class="btn ghost" id="backHome">Retour</button>
       <button class="btn" id="startBtn">Entrer dans le château</button>
+      <button class="btn ghost" id="ficheBtn">📄 Fiche à imprimer</button>
     </div>
   </section>
 
@@ -340,6 +341,29 @@ document.getElementById("audioOn").onclick = () => setAudio(true);
 document.getElementById("audioOff").onclick = () => setAudio(false);
 document.getElementById("toIntro").onclick = () => show("intro");
 document.getElementById("backHome").onclick = () => show("home");
+// ---- Fiche à imprimer : 10 messages des familles cochées, réponses à cocher, mots-indices à souligner, corrigé à part
+function ouvrirFiche(){
+  const fams = ORDER.filter(f => chosen.has(f));
+  let cats = []; while(cats.length < 10) cats = cats.concat(shuffle(fams));
+  const fd = {}, cartes = cats.slice(0,10).map(c => { if(!fd[c]||!fd[c].length) fd[c] = shuffle(DATA.cartes.filter(x=>x.cat===c)); return fd[c].pop(); });
+  const vus = new Set(), uniq = cartes.filter(c => !vus.has(c.id) && vus.add(c.id));   // jamais deux fois le même message
+  const opts = uniq.map(c => shuffle(c.rep.map((t,k)=>({t, ok:k===0}))));
+  const CASE = 'display:inline-block;width:16px;height:16px;border:2px solid #444;border-radius:3px;vertical-align:-2px;margin-right:8px';
+  DocEcrit.ouvrir({ titre:"Fiche à imprimer", jeu:"Le Château des Détectives", nom:"Fiche château des détectives", prenom:true, html:() => `
+    <p>Lis chaque message. Coche la bonne réponse. Puis <b>souligne dans le message les mots qui t'ont aidé</b>.</p>
+    ${uniq.map((c,i) => `<div style="page-break-inside:avoid;break-inside:avoid;border:2px solid #d9c391;border-radius:10px;padding:8px 14px;margin:10px 0">
+      <div style="font-size:13px;color:#7a6a4a"><b>Porte ${i+1}</b> · ${esc(CAT[c.cat].nom)}</div>
+      <p style="font-size:20px;line-height:1.6;margin:4px 0">${esc(c.texte)}</p>
+      <p style="font-size:17px;font-weight:bold;margin:4px 0">${esc(c.q)}</p>
+      <p style="font-size:17px;margin:4px 0">${opts[i].map(o => `<span style="white-space:nowrap;margin-right:26px"><span style="${CASE}"></span>${esc(o.t)}</span>`).join(" ")}</p></div>`).join("")}
+    <div class="saut"><h2>Corrigé</h2>
+    <ol>${uniq.map(c => `<li><b>${esc(c.rep[0])}</b> — mots-indices : ${c.indice.map(m=>"« "+esc(m)+" »").join(", ")}</li>`).join("")}</ol></div>`});
+}
+document.getElementById("ficheBtn").onclick = () => {
+  if(!chosen.size){ document.getElementById("famWarn").hidden = false; return; }
+  if(window.DocEcrit) return ouvrirFiche();
+  const sc = document.createElement("script"); sc.src = "document-ecrit.js"; sc.onload = ouvrirFiche; document.head.appendChild(sc);   // chargé seulement si on demande la fiche
+};
 document.getElementById("startBtn").onclick = () => { if(!chosen.size){ document.getElementById("famWarn").hidden = false; return; } start(); };
 
 // ---- Partie

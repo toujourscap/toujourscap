@@ -17945,6 +17945,18 @@
         "target": "BLANK"
        }
       }
+     },
+     {
+      "type": "PARAGRAPH",
+      "nodes": [
+       {
+        "type": "TEXT",
+        "textData": {
+         "text": "Fiche d'exercices à imprimer : sur la page des 5 sortes de messages, le bouton « Fiche à imprimer » prépare 10 messages des familles cochées. L'élève coche la bonne réponse et souligne les mots qui l'ont aidé ; le corrigé est sur une page à part. Une nouvelle fiche à chaque clic.",
+         "decorations": []
+        }
+       }
+      ]
      }
     ]
    },
