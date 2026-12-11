@@ -584,9 +584,19 @@
       else if (e.key === "Enter" && S.ok) S.ok.click();
       return;
     }
+    if (R_.cible === 2){
+      // compléments à 100 par dizaines : on tape le nombre en entier (8 puis 0 pour 80) ; 8 seul reste 8
+      const valider = () => { const v = +S.saisie, bt = $("pave").querySelector(`button[data-v="${v}"]`); repondre(v, bt || {}); };
+      if (/^[0-9]$/.test(e.key) && S.saisie.length < 3){
+        S.saisie = (S.saisie === "0" ? "" : S.saisie) + e.key; majEgalite();
+        if ((S.saisie.length === 2 && S.saisie !== "10") || S.saisie.length === 3) valider();
+      }
+      else if (e.key === "Backspace"){ S.saisie = S.saisie.slice(0, -1); majEgalite(); }
+      else if (e.key === "Enter" && S.saisie !== "") valider();
+      return;
+    }
     if (!/^[0-9]$/.test(e.key)) return;
-    const v = R_.cible === 2 ? +e.key * 10 : +e.key;
-    const b = $("pave").querySelector(`button[data-v="${v}"]`); if (b) b.click();
+    const b = $("pave").querySelector(`button[data-v="${e.key}"]`); if (b) b.click();
   });
 })();
 </script>
