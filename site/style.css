@@ -236,6 +236,10 @@ article:has(.embed-large) .embed-large { width: auto; left: 0; transform: none; 
 body main > section.wrap.related { max-width: 760px; }
 body main:has(> article .embed-large) > section.wrap.comments,
 body main:has(> article .embed-large) > section.wrap.related { max-width: 1240px; }
+/* Article de texte « large » (tableaux) : cadre un peu plus large, mêmes largeurs pour commentaires et « À lire aussi » */
+body main > article.wrap.narrow:has(.texte-large),
+body main:has(> article .texte-large) > section.wrap.comments,
+body main:has(> article .texte-large) > section.wrap.related { max-width: 960px; }
 main:has(> article .embed-large) > .comments > * { max-width: 680px; margin-left: auto; margin-right: auto; }
 article:has(.embed-large) > :not(.prose),
 article:has(.embed-large) .prose > :not(.embed):not(script):not(style) { max-width: 680px; margin-left: auto; margin-right: auto; }
