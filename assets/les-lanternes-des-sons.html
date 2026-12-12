@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les lanternes des sons</title>
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+  :root{--nuit1:#1b2552;--nuit2:#3a2c6b;--encre:#23304a;--carte:#fffaf0;--ok:#22a957;--ko:#e8663d;--or:#ffc83d;--bleu:#3a86ff;--violet:#8a5cf6}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Andika",system-ui,sans-serif;color:var(--encre);min-height:100vh;overflow-x:hidden;
+    background:radial-gradient(1px 1px at 12% 20%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 30% 12%,#fff 50%,transparent),
+      radial-gradient(1px 1px at 55% 25%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 70% 18%,#fff 50%,transparent),
+      radial-gradient(1px 1px at 90% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 42% 6%,#fff 50%,transparent),
+      linear-gradient(var(--nuit1),var(--nuit2) 70%,#24624a 70%,#1d4f3c)}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/images/lanternes-des-sons/decor.jpg) center 30%/cover no-repeat}
+  h1{margin:.35em 0 .1em;text-align:center;font-size:clamp(1.6rem,4vw,2.4rem);color:#fff;text-shadow:0 2px 8px #0006}
+  .sous-titre{text-align:center;margin:0 0 10px;color:#ffe9a8}
+  .ecran{display:none;padding:10px 14px 24px;max-width:1000px;margin:0 auto}
+  .ecran.actif{display:block}
+  .bloc{background:var(--carte);border-radius:22px;padding:12px 16px;margin:10px auto;max-width:880px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .bloc h2{font-size:1.12rem;margin:0 0 10px}
+  .choix2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{font:inherit;text-align:left;display:flex;gap:12px;align-items:center;background:#f3f0e8;border:3px solid transparent;border-radius:16px;padding:10px 12px;cursor:pointer;color:inherit}
+  .opt[aria-pressed=true]{border-color:var(--violet);background:#f1ecff}
+  .opt .ico{font-size:1.9rem}
+  .opt b{display:block;font-size:1.05rem}
+  .opt small{display:block;opacity:.75;font-size:.86rem;line-height:1.25}
+  .opt:disabled{opacity:.45;cursor:not-allowed}
+  .etapes{display:grid;gap:8px;margin-top:10px}
+  .etape{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f3f0e8;border-radius:14px;padding:8px 12px;border:3px solid transparent}
+  .etape.encours{border-color:var(--or);background:#fff4cf}
+  .etape .t{min-width:190px;font-size:.92rem}
+  .etape .t b{display:block;font-size:1rem}
+  .puce-son{font:inherit;font-size:1.25rem;font-weight:700;min-width:54px;padding:3px 10px 1px;border-radius:12px;border:2px solid #d8d0bd;background:#fff;cursor:pointer;color:inherit;position:relative}
+  .puce-son[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:#fff}
+  .puce-son .pts{display:block;font-size:.55rem;letter-spacing:1px;line-height:1;height:.7rem;color:#c49a00}
+  .puce-son[aria-pressed=true] .pts{color:#ffe17a}
+  .mode-choix .puce-son{cursor:pointer}
+  .mode-prog .puce-son{cursor:default}
+  .options{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:10px}
+  .options label{display:flex;align-items:center;gap:7px;cursor:pointer}
+  .options input[type=checkbox]{width:20px;height:20px}
+  select{font:inherit;padding:3px 8px;border-radius:8px;border:2px solid #d8d0bd;background:#fff}
+  .info{font-size:.86rem;opacity:.8;margin:8px 0 0;line-height:1.3}
+  .btn{font:inherit;font-weight:700;font-size:1.2rem;border:none;border-radius:16px;padding:11px 24px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);color:#fff}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .btn-go{background:#ff6b3d;display:block;margin:14px auto 4px;font-size:1.45rem;padding:14px 40px}
+  .btn-ok{background:var(--ok)} .btn-ko{background:var(--ko)} .btn-bleu{background:var(--bleu)}
+  .btn-gris{background:#e8e3d6;color:var(--encre);font-size:1rem;padding:8px 16px}
+  .ligne-btn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  /* Jeu */
+  .guirlande{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 6px;max-width:900px;margin:4px auto 0;padding-top:6px}
+  .lant{width:26px;height:34px;border-radius:9px 9px 12px 12px;background:#4a4470;position:relative;border:2px solid #2c2850;transition:background .3s,box-shadow .3s}
+  .lant::before{content:"";position:absolute;left:8px;top:-7px;width:6px;height:6px;border-radius:2px;background:#2c2850}
+  .lant.on{background:radial-gradient(circle at 50% 45%,#fff7c2,var(--or) 60%,#f39c12);box-shadow:0 0 14px 4px #ffc83d99}
+  .lant.on.vite::after{content:"⚡";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+  .lant.rate{background:#6b5a7a}
+  .lant.ici{outline:3px dashed #fff8;outline-offset:2px}
+  .barre{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:880px;margin:10px auto 0;color:#fff;font-weight:700}
+  .barre .pill{background:#ffffff22;border-radius:999px;padding:5px 14px}
+  .scene{position:relative;max-width:880px;margin:12px auto 0;height:min(44vh,330px);display:flex;align-items:center;justify-content:center}
+  .carte{position:absolute;width:min(92%,600px);height:100%;background:var(--carte);border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 40px #ffc83d55,0 10px 30px rgba(0,0,0,.3);border:6px solid #ffe08a}
+  .carte .gr{font-size:clamp(5.5rem,22vw,12rem);font-weight:700;line-height:1;letter-spacing:.02em}
+  .carte.entre{animation:entre .25s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes entre{from{transform:translateY(24px) scale(.85);opacity:0}}
+  .carte.bon{border-color:var(--ok)} .carte.pasbon{border-color:var(--ko)}
+  .aide{display:none;text-align:center;font-size:clamp(1.2rem,3.6vw,1.8rem);margin-top:6px}
+  .aide.actif{display:block}
+  .aide .mot{font-size:1.25em;font-weight:700}
+  .aide .mot i{font-style:normal;color:#c0392b;text-decoration:underline}
+  .aide .emo{font-size:1.6em;vertical-align:middle}
+  .chrono{position:absolute;right:14px;top:10px;font-size:1rem;opacity:.65}
+  .ecoute{min-height:1.6em;text-align:center;font-size:1.08rem;font-weight:700;margin:10px 0 4px;color:#ffe9a8}
+  .ecoute .m{display:inline-block;animation:pouls .7s infinite alternate}
+  @keyframes pouls{to{transform:scale(1.15)}}
+  .boutons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .boutons .btn{font-size:1.5rem;padding:14px 34px}
+  .clavier{text-align:center;font-size:.84rem;color:#fff;opacity:.6;margin-top:8px}
+  .bas{display:flex;justify-content:center;gap:10px;margin-top:14px}
+
+  /* Fin */
+  .resultat{background:var(--carte);border-radius:26px;max-width:780px;margin:12px auto;padding:18px 22px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+  .resultat h2{margin:.1em 0;font-size:1.6rem}
+  .gros{font-size:clamp(3rem,11vw,5rem);font-weight:700;line-height:1;color:#e39b00}
+  .gros small{display:block;font-size:1.05rem;color:var(--encre);font-weight:400;margin-top:4px}
+  .message{font-weight:700;font-size:1.12rem;margin:10px 0;color:var(--violet)}
+  table.res{border-collapse:collapse;margin:10px auto;font-size:1.05rem}
+  table.res td,table.res th{padding:4px 10px;border-bottom:1px solid #e6dfcf}
+  table.res td:first-child{font-weight:700;font-size:1.3rem}
+  .actions-fin{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  @media (max-width:600px){.choix2{grid-template-columns:1fr}.etape .t{min-width:0;width:100%}.scene{height:34vh}}
+</style>
+<script src="tour-de-controle.js"></script>
+<script src="voix.js"></script>
+<script src="document-ecrit.js"></script>
+</head>
+<body>
+
+<!-- ============ Réglages ============ -->
+<div class="ecran actif" id="ecranReglages">
+  <h1>🏮 Les lanternes des sons</h1>
+  <p class="sous-titre">Un son apparaît : dis-le à voix haute, le plus vite possible !</p>
+
+  <div class="bloc">
+    <h2>1. Quels sons ?</h2>
+    <div class="choix2">
+      <button class="opt" data-mode="prog" aria-pressed="true"><span class="ico">🌱</span><span><b>Ma progression</b><small>Le jeu choisit : les sons de l'étape en cours, et les anciens sons qui reviennent de temps en temps.</small></span></button>
+      <button class="opt" data-mode="choix" aria-pressed="false"><span class="ico">✋</span><span><b>Je choisis les sons</b><small>L'adulte touche les sons à travailler (ou une étape entière).</small></span></button>
+    </div>
+    <div class="options">
+      <label>Carnet de progression
+        <select id="carnet"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select>
+      </label>
+      <span class="info" style="margin:0">Une lettre par enfant (aucun prénom). La progression reste sur cet appareil.</span>
+    </div>
+    <div class="etapes" id="etapes"></div>
+    <p class="info">Les points sous chaque son : ●●●● = lu vite plusieurs fois de suite. Un son est « su » à partir de ●●, il revient alors de plus en plus rarement.</p>
+  </div>
+
+  <div class="bloc">
+    <h2>2. Qui valide ?</h2>
+    <div class="choix2">
+      <button class="opt" data-val="adulte" aria-pressed="true"><span class="ico">🧑‍🏫</span><span><b>Un adulte</b><small>Il écoute et touche « Bon » ou « Pas bon ». Le plus fiable.</small></span></button>
+      <button class="opt" data-val="micro" id="valMicro" aria-pressed="false"><span class="ico">🎤</span><span><b>Le micro, et l'adulte</b><small>L'ordinateur essaie de reconnaître le son ; l'adulte valide quand il n'y arrive pas.</small></span></button>
+    </div>
+    <p class="info" id="infoMicro"></p>
+    <div class="options">
+      <label>Nombre de sons <select id="nb"><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label>
+      <label>Réponse rapide en moins de <select id="seuil"><option value="1000">1 seconde</option><option value="2000" selected>2 secondes</option><option value="3000">3 secondes</option></select></label>
+      <label><input type="checkbox" id="optVoix" checked> Aide avec la voix après une erreur</label>
+      <label><input type="checkbox" id="optBips" checked> Petits sons</label>
+    </div>
+  </div>
+
+  <button class="btn btn-go" id="btnGo">🏮 Allumer les lanternes</button>
+  <div class="ligne-btn"><button class="btn btn-gris" id="btnFiche">🖨 Fiche à imprimer : tableau des sons</button><button class="btn btn-gris" id="btnZero">↺ Effacer ce carnet</button></div>
+</div>
+
+<!-- ============ Jeu ============ -->
+<div class="ecran" id="ecranJeu">
+  <div class="guirlande" id="guirlande"></div>
+  <div class="barre"><span class="pill" id="pos"></span><span class="pill" id="etapeJeu"></span></div>
+  <div class="scene"><div class="carte" id="carte"><span class="chrono" id="chrono"></span><span class="gr" id="gr"></span>
+    <div class="aide" id="aide"></div></div></div>
+  <div class="ecoute" id="ecoute" aria-live="polite"></div>
+  <div class="boutons" id="boutonsJuge">
+    <button class="btn btn-ko" id="btnPasBon">✗ Pas bon</button>
+    <button class="btn btn-ok" id="btnBon">✓ Bon</button>
+  </div>
+  <div class="boutons" id="boutonsAide" hidden>
+    <button class="btn btn-bleu" id="btnEcouter">🔊 Écouter</button>
+    <button class="btn btn-ok" id="btnSuite">Continuer ➜</button>
+  </div>
+  <p class="clavier">Clavier : flèche droite ou espace = Bon · flèche gauche = Pas bon · Entrée = Continuer</p>
+  <div class="bas"><button class="btn btn-gris" id="btnStop">■ Arrêter</button></div>
+</div>
+
+<!-- ============ Fin ============ -->
+<div class="ecran" id="ecranFin">
+  <div class="resultat">
+    <h2>🏮 La guirlande est finie !</h2>
+    <div class="gros"><span id="scoreFin">0</span><small id="phraseFin"></small></div>
+    <p class="message" id="message"></p>
+    <table class="res" id="tableFin"></table>
+    <div class="actions-fin">
+      <button class="btn btn-go" id="b-rejouer" style="margin:0">🔁 Rejouer</button>
+      <button class="btn btn-bleu" id="btnBilan">📄 Bilan</button>
+      <button class="btn btn-gris" id="btnReglages">⚙️ Réglages</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  /* ================= Les sons =================
+     g = graphème affiché · ph = son (code de la phonétique simplifiée) · mot = exemple, le son entre crochets */
+  const SONS = {
+    ou:{ph:"u", mot:"l[ou]p", e:"🐺"},      on:{ph:"O", mot:"ball[on]", e:"🎈"},   ch:{ph:"S", mot:"[ch]at", e:"🐱"},
+    an:{ph:"A", mot:"or[an]ge", e:"🍊"},    oi:{ph:"wa", mot:"r[oi]", e:"🤴"},     in:{ph:"I", mot:"lap[in]", e:"🐰"},
+    au:{ph:"o", mot:"[au]to", e:"🚙"},      ai:{ph:"e", mot:"l[ai]t", e:"🥛"},     eu:{ph:"E", mot:"f[eu]", e:"🔥"},
+    en:{ph:"A", mot:"d[en]t", e:"🦷"},      ei:{ph:"e", mot:"n[ei]ge", e:"❄️"},   gn:{ph:"N", mot:"cy[gn]e", e:"🦢"},
+    ph:{ph:"f", mot:"[ph]oque", e:"🦭"},    om:{ph:"O", mot:"p[om]pier", e:"🧑‍🚒"}, am:{ph:"A", mot:"l[am]pe", e:"🪔"},
+    em:{ph:"A", mot:"t[em]pête", e:"🌪️"},  im:{ph:"I", mot:"t[im]bre", e:"✉️"},  er:{ph:"e", mot:"pani[er]", e:"🧺"},
+    eau:{ph:"o", mot:"bat[eau]", e:"⛵"},   ain:{ph:"I", mot:"m[ain]", e:"✋"},    ein:{ph:"I", mot:"p[ein]ture", e:"🎨"},
+    oin:{ph:"wI", mot:"p[oin]g", e:"👊"},   ien:{ph:"jI", mot:"ch[ien]", e:"🐕"},  ill:{ph:"j", mot:"f[ill]e", e:"👧"},
+    "œu":{ph:"E", mot:"c[œu]r", e:"❤️"},   ail:{ph:"aj", mot:"[ail]", e:"🧄"},    eil:{ph:"ej", mot:"sol[eil]", e:"☀️"},
+    euil:{ph:"Ej", mot:"faut[euil]", e:"🛋️"}, ouil:{ph:"uj", mot:"gren[ouil]le", e:"🐸"}, aim:{ph:"I", mot:"f[aim]", e:"😋"},
+    un:{ph:"I", mot:"l[un]di", e:"📅"}
+  };
+  /* Progression : d'abord les sons de 2 lettres les plus fréquents, puis les autres, puis 3 lettres et plus. */
+  const ETAPES = [
+    {nom:"Étape 1", titre:"2 lettres, les plus fréquents", sons:["ou","on","ch","an","oi"]},
+    {nom:"Étape 2", titre:"2 lettres", sons:["in","au","ai","eu","en"]},
+    {nom:"Étape 3", titre:"2 lettres, plus rares", sons:["ei","gn","ph","er","om","am","em","im"]},
+    {nom:"Étape 4", titre:"3 lettres", sons:["eau","ain","ein","oin","ien","ill"]},
+    {nom:"Étape 5", titre:"3 et 4 lettres, plus rares", sons:["œu","ail","eil","euil","ouil","aim","un"]}
+  ];
+  const TOUS = ETAPES.flatMap(e => e.sons);
+  const motHtml = m => m.replace(/\[(.+?)\]/, "<i>$1</i>");
+  const motTexte = m => m.replace(/[\[\]]/g, "");
+  // Ce que dit la voix après une erreur. Enregistrable dans le studio (« ou, comme dans loup ») ;
+  // sans enregistrement, la voix de l'ordinateur dit seulement « comme dans loup » (elle lit mal un son seul).
+  const phraseAide = g => g + ", comme dans " + motTexte(SONS[g].mot);
+
+  /* ================= Mémoire ================= */
+  const lire = (k, d) => { try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
+  const ecrire = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  const R = lire("lanternes-reglages", {mode:"prog", val:"adulte", nb:15, seuil:2000, voix:true, bips:true, carnet:"A", choix:ETAPES[0].sons});
+  let prog;
+  const chargerCarnet = () => { prog = lire("lanternes-carnet-" + R.carnet, {sess:0, s:{}}); };
+  const boite = g => (prog.s[g] && prog.s[g].b) || 0;
+  const su = g => boite(g) >= 2;
+  const etapeEnCours = () => { const i = ETAPES.findIndex(e => !e.sons.every(su)); return i < 0 ? ETAPES.length - 1 : i; };
+  const INTERVALLE = [0, 1, 2, 4, 8];   // un son « su » revient après 2, 4 puis 8 parties
+
+  /* ================= Petits sons ================= */
+  let ctx = null;
+  const audio = () => ctx || (ctx = new (window.AudioContext || window.webkitAudioContext)());
+  function bip(f, d, type = "sine", delai = 0, vol = .1){
+    if(!R.bips) return;
+    try{ const a = audio(), t = a.currentTime + delai, o = a.createOscillator(), gn = a.createGain();
+      o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(gn).connect(a.destination); o.start(t); o.stop(t + d + .02); }catch(e){}
+  }
+
+  /* ================= Réglages ================= */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  $("infoMicro").textContent = SR
+    ? "🎤 Chrome ou Edge, avec internet. Un son tout seul est souvent mal reconnu : les boutons « Bon » et « Pas bon » restent toujours là."
+    : "🎤 Micro non disponible sur ce navigateur (essayez Chrome ou Edge) : l'adulte valide.";
+  if(!SR){ $("valMicro").disabled = true; R.val = "adulte"; }
+
+  const pts = g => { const b = boite(g); return b ? "●".repeat(b) + "○".repeat(4 - b) : ""; };
+  function dessinerEtapes(){
+    const ec = etapeEnCours();
+    const box = $("etapes"); box.className = "etapes mode-" + R.mode;
+    box.innerHTML = ETAPES.map((e, i) => `<div class="etape ${R.mode === "prog" && i === ec ? "encours" : ""}">
+      <span class="t"><b>${e.nom}${R.mode === "prog" && i === ec ? " · en cours" : ""}</b>${e.titre}${R.mode === "choix" ? ` · <a href="#" data-et="${i}">toute l'étape</a>` : ""}</span>
+      ${e.sons.map(g => `<button class="puce-son" data-g="${g}" aria-pressed="${R.mode === "choix" ? R.choix.includes(g) : (i <= ec)}">${g}<span class="pts">${pts(g)}</span></button>`).join("")}
+    </div>`).join("");
+    if(R.mode === "choix"){
+      box.querySelectorAll(".puce-son").forEach(b => b.onclick = () => {
+        const g = b.dataset.g; R.choix = R.choix.includes(g) ? R.choix.filter(x => x !== g) : [...R.choix, g];
+        ecrire("lanternes-reglages", R); dessinerEtapes(); });
+      box.querySelectorAll("a[data-et]").forEach(a => a.onclick = ev => { ev.preventDefault();
+        const s = ETAPES[+a.dataset.et].sons, tous = s.every(g => R.choix.includes(g));
+        R.choix = tous ? R.choix.filter(g => !s.includes(g)) : [...new Set([...R.choix, ...s])];
+        ecrire("lanternes-reglages", R); dessinerEtapes(); });
+    }
+  }
+  function appliquerReglages(){
+    document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === R.mode));
+    document.querySelectorAll("[data-val]").forEach(b => b.setAttribute("aria-pressed", b.dataset.val === R.val));
+    $("nb").value = R.nb; $("seuil").value = R.seuil; $("optVoix").checked = R.voix; $("optBips").checked = R.bips; $("carnet").value = R.carnet;
+    chargerCarnet(); dessinerEtapes();
+  }
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { R.mode = b.dataset.mode; ecrire("lanternes-reglages", R); appliquerReglages(); });
+  document.querySelectorAll("[data-val]").forEach(b => b.onclick = () => { R.val = b.dataset.val; ecrire("lanternes-reglages", R); appliquerReglages(); });
+  $("carnet").onchange = () => { R.carnet = $("carnet").value; ecrire("lanternes-reglages", R); appliquerReglages(); };
+  ["nb","seuil"].forEach(id => $(id).onchange = () => { R[id] = +$(id).value; ecrire("lanternes-reglages", R); });
+  $("optVoix").onchange = () => { R.voix = $("optVoix").checked; ecrire("lanternes-reglages", R); };
+  $("optBips").onchange = () => { R.bips = $("optBips").checked; ecrire("lanternes-reglages", R); };
+  $("btnZero").onclick = () => {
+    if($("btnZero").dataset.sur){ prog = {sess:0, s:{}}; ecrire("lanternes-carnet-" + R.carnet, prog); delete $("btnZero").dataset.sur;
+      $("btnZero").textContent = "↺ Effacer ce carnet"; dessinerEtapes(); return; }
+    $("btnZero").dataset.sur = 1; $("btnZero").textContent = "Sûr ? Toucher encore pour effacer le carnet " + R.carnet;
+    setTimeout(() => { delete $("btnZero").dataset.sur; $("btnZero").textContent = "↺ Effacer ce carnet"; }, 4000);
+  };
+  appliquerReglages();
+
+  const montrer = id => document.querySelectorAll(".ecran").forEach(e => e.classList.toggle("actif", e.id === id));
+  const melanger = t => { t = t.slice(); for(let i = t.length - 1; i > 0; i--){ const j = Math.random()*(i+1)|0; [t[i], t[j]] = [t[j], t[i]]; } return t; };
+
+  /* ================= Choix des sons d'une partie ================= */
+  function composer(n){
+    let base, revoir = [];
+    if(R.mode === "choix"){
+      base = R.choix.length ? R.choix.slice() : ETAPES[0].sons.slice();
+    } else {
+      const ec = etapeEnCours();
+      base = ETAPES[ec].sons.slice();
+      // Révision espacée : les sons des étapes passées reviennent quand leur tour est venu.
+      revoir = ETAPES.slice(0, ec).flatMap(e => e.sons).filter(g => prog.sess - ((prog.s[g] && prog.s[g].d) || 0) >= INTERVALLE[boite(g)]);
+      revoir = melanger(revoir).slice(0, Math.ceil(n / 3));
+      if(!revoir.length && ec > 0) revoir = melanger(ETAPES.slice(0, ec).flatMap(e => e.sons)).slice(0, 2);
+    }
+    // Les sons pas encore sus passent plus souvent.
+    const poids = g => R.mode === "prog" ? (su(g) ? 1 : 2) : 1;
+    let liste = [...revoir];
+    let pile = [];
+    while(liste.length < n){
+      if(!pile.length) pile = melanger(base.flatMap(g => Array(poids(g)).fill(g)));
+      liste.push(pile.pop());
+    }
+    liste = melanger(liste.slice(0, n));
+    for(let i = 1; i < liste.length; i++) if(liste[i] === liste[i-1]){   // jamais deux fois de suite
+      const j = liste.findIndex((x, k) => k > i && x !== liste[i] && x !== liste[i-1]);
+      if(j > 0) [liste[i], liste[j]] = [liste[j], liste[i]];
+    }
+    return liste;
+  }
+
+  /* ================= Partie ================= */
+  const P = {};
+  function lancer(){
+    chargerCarnet();
+    const ec = etapeEnCours();
+    Object.assign(P, {liste: composer(R.nb), i: 0, res: [], reprise: new Set(), joue: true, attente: false, g: "", t0: 0, etapeAvant: ec, nonSus: TOUS.filter(g => !su(g))});
+    $("etapeJeu").textContent = R.mode === "prog" ? ETAPES[ec].nom + " · carnet " + R.carnet : "Sons choisis";
+    $("guirlande").innerHTML = P.liste.map(() => '<span class="lant"></span>').join("");
+    montrer("ecranJeu");
+    try{ audio().resume?.(); }catch(e){}
+    if(R.val === "micro") demarrerEcoute();
+    setTimeout(suivant, 400);
+  }
+  function suivant(){
+    if(!P.joue) return;
+    if(P.i >= P.liste.length) return terminer();
+    P.g = P.liste[P.i]; P.attente = true;
+    const c = $("carte"); c.className = "carte"; void c.offsetWidth; c.classList.add("entre");
+    $("gr").textContent = P.g; $("aide").className = "aide"; $("aide").innerHTML = ""; $("chrono").textContent = "";
+    $("boutonsJuge").hidden = false; $("boutonsAide").hidden = true;
+    $("pos").textContent = (P.i + 1) + " / " + P.liste.length;
+    document.querySelectorAll(".lant").forEach((l, k) => l.classList.toggle("ici", k === P.i));
+    if(R.val === "micro" && P.ecoute) indicateur('<span class="m">🎤</span> J\'écoute…');
+    else indicateur("");
+    P.t0 = performance.now();
+    clearTimeout(P.tAide);
+    if(R.val === "micro") P.tAide = setTimeout(() => { if(P.attente) indicateur("🎤 Le micro n'a pas reconnu : l'adulte valide."); }, 5000);
+  }
+  function juger(bon, entendu){
+    if(!P.joue || !P.attente) return;
+    P.attente = false; clearTimeout(P.tAide);
+    const t = performance.now() - P.t0, vite = bon && t <= R.seuil;
+    P.res.push({g: P.g, bon, t, vite, rep: P.reprise.has(P.i)});
+    const l = document.querySelectorAll(".lant")[P.i];
+    $("chrono").textContent = (t / 1000).toFixed(1).replace(".", ",") + " s" + (vite ? " ⚡" : "");
+    if(bon){
+      l.classList.add("on"); if(vite) l.classList.add("vite");
+      $("carte").classList.add("bon");
+      if(vite){ bip(660, .1, "triangle"); bip(990, .16, "triangle", .08); } else bip(620, .14, "triangle");
+      indicateur(entendu ? `✓ J'ai entendu : « ${echapper(entendu)} »` : "");
+      P.i++; setTimeout(suivant, vite ? 450 : 650);
+    } else {
+      l.classList.add("rate");
+      $("carte").classList.add("pasbon"); bip(260, .18, "sine", 0, .08);
+      // Le son raté revient 3 sons plus tard (une seule fois).
+      if(!P.reprise.has(P.i)){
+        const k = Math.min(P.i + 4, P.liste.length);
+        P.reprise = new Set([...P.reprise].map(x => x >= k ? x + 1 : x));
+        P.reprise.add(k);
+        P.liste.splice(k, 0, P.g);
+        $("guirlande").insertAdjacentHTML("beforeend", '<span class="lant"></span>');
+      }
+      montrerAide();
+    }
+  }
+  function montrerAide(){
+    const s = SONS[P.g];
+    $("aide").innerHTML = `comme dans <span class="mot">${motHtml(s.mot)}</span> <span class="emo">${s.e}</span>`;
+    $("aide").classList.add("actif");
+    $("boutonsJuge").hidden = true; $("boutonsAide").hidden = false;
+    indicateur("");
+    if(R.voix) dire(P.g);
+  }
+  function dire(g){
+    if(!("speechSynthesis" in window)) return;
+    const V = window.VoixSite, texte = phraseAide(g);
+    const enregistre = V && V.manifeste && V.decouper(texte, V.manifeste).cles;
+    const u = new SpeechSynthesisUtterance(enregistre ? texte : "comme dans " + motTexte(SONS[g].mot));
+    u.lang = "fr-FR"; u.rate = .85;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  function continuer(){
+    if(!P.joue || P.attente || $("boutonsAide").hidden) return;
+    P.i++; suivant();
+  }
+  const echapper = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const indicateur = h => { $("ecoute").innerHTML = h; };
+  function arreter(){ P.joue = false; clearTimeout(P.tAide); arreterEcoute(); try{ speechSynthesis.cancel(); }catch(e){} }
+
+  /* ================= Fin de partie ================= */
+  function bilanSons(){
+    const par = {};
+    P.res.forEach(r => { const x = par[r.g] || (par[r.g] = {g: r.g, n: 0, bon: 0, vite: 0, t: 0, nb: 0, rate: false});
+      x.n++; if(r.bon){ x.bon++; x.t += r.t; x.nb++; if(r.vite) x.vite++; } else x.rate = true; });
+    return Object.values(par).sort((a, b) => TOUS.indexOf(a.g) - TOUS.indexOf(b.g));
+  }
+  function terminer(){
+    arreter();
+    const sons = bilanSons();
+    // Mise à jour du carnet : lu vite → la boîte monte ; raté → retour au début ; lu lentement → la boîte ne monte pas.
+    prog.sess++;
+    sons.forEach(x => {
+      const e = prog.s[x.g] || (prog.s[x.g] = {b: 0, d: 0});
+      if(x.rate) e.b = 0;
+      else if(x.vite === x.n) e.b = Math.min(4, e.b + 1);
+      else e.b = Math.max(e.b, 1);
+      e.d = prog.sess;
+    });
+    ecrire("lanternes-carnet-" + R.carnet, prog);
+    const allumees = P.res.filter(r => r.bon).length, vites = P.res.filter(r => r.vite).length;
+    $("scoreFin").textContent = allumees + " / " + P.res.length;
+    $("phraseFin").textContent = `lanternes allumées · ${vites} réponse${vites > 1 ? "s" : ""} rapide${vites > 1 ? "s" : ""} ⚡`;
+    const nouveaux = P.nonSus.filter(su);
+    const ec = etapeEnCours();
+    let msg = "";
+    if(R.mode === "prog" && ec > P.etapeAvant) msg = `🎉 ${ETAPES[P.etapeAvant].nom} réussie ! Prochaine partie : ${ETAPES[ec].nom} (${ETAPES[ec].sons.join(", ")}).`;
+    else if(nouveaux.length) msg = `⭐ Sons sus : ${nouveaux.join(", ")}`;
+    else if(vites === P.res.length) msg = "⚡ Tout lu rapidement, bravo !";
+    else msg = "Les sons à revoir reviendront à la prochaine partie.";
+    $("message").textContent = msg;
+    const sec = x => x.nb ? (x.t / x.nb / 1000).toFixed(1).replace(".", ",") + " s" : "–";
+    $("tableFin").innerHTML = "<tr><th>Son</th><th>Réussi</th><th>Rapide ⚡</th><th>Temps moyen</th><th>Carnet</th></tr>" +
+      sons.map(x => `<tr><td>${x.g}</td><td>${x.bon} / ${x.n}${x.rate ? " ✗" : ""}</td><td>${x.vite}</td><td>${sec(x)}</td><td style="color:#c49a00">${pts(x.g) || "○○○○"}</td></tr>`).join("");
+    P.sons = sons;
+    if(vites === P.res.length) [523,659,784,1047].forEach((f,i) => bip(f, .2, "square", i*.12, .06));
+    else [784,659,523].forEach((f,i) => bip(f, .2, "triangle", i*.12, .07));
+    try{ TDC.note({s: allumees, n: P.res.length, g: allumees === P.res.length, niv: R.mode === "prog" ? ETAPES[P.etapeAvant].nom : "Sons choisis",
+      d: `${allumees} / ${P.res.length} sons lus, ${vites} rapides (${sons.map(x => x.g).join(", ")})`}); }catch(e){}
+    montrer("ecranFin");
+  }
+
+  /* ================= Documents ================= */
+  $("btnBilan").onclick = () => {
+    const sons = P.sons || [], sec = x => x.nb ? (x.t / x.nb / 1000).toFixed(1).replace(".", ",") + " s" : "–";
+    DocEcrit.ouvrir({titre: "Bilan", jeu: "Les lanternes des sons", nom: "Bilan lanternes des sons", prenom: true,
+      html: prenom => `<h2>Lecture des sons complexes</h2>
+        <p>${prenom ? "Élève : <b>" + prenom + "</b> · " : ""}${R.mode === "prog" ? ETAPES[P.etapeAvant].nom : "Sons choisis"} · réponse rapide : moins de ${R.seuil / 1000} s · validé par ${R.val === "micro" ? "le micro et l'adulte" : "l'adulte"}</p>
+        <table><tr><th>Son</th><th>Exemple</th><th>Réussi</th><th>Rapide</th><th>Temps moyen</th></tr>
+        ${sons.map(x => `<tr><td style="font-size:20px"><b>${x.g}</b></td><td>${motTexte(SONS[x.g].mot)}</td><td>${x.bon} / ${x.n}</td><td>${x.vite}</td><td>${sec(x)}</td></tr>`).join("")}</table>
+        <p>À revoir : ${sons.filter(x => x.rate).map(x => "<b>" + x.g + "</b>").join(", ") || "aucun son raté"}.
+        Lus correctement mais lentement : ${sons.filter(x => !x.rate && x.vite < x.n).map(x => "<b>" + x.g + "</b>").join(", ") || "aucun"}.</p>
+        <p style="font-size:13px;color:#555">Le temps est mesuré de l'apparition du son jusqu'à la validation. Le but est d'arriver à une réponse rapide et sans effort, signe que le son est automatisé.</p>`});
+  };
+  $("btnFiche").onclick = () => {
+    let sons;
+    if(R.mode === "choix") sons = R.choix.length ? R.choix : ETAPES[0].sons;
+    else { const ec = etapeEnCours(); sons = ETAPES.slice(0, ec + 1).flatMap(e => e.sons); }
+    const grille = [];
+    let pile = [];
+    while(grille.length < 30){ if(!pile.length) pile = melanger(sons); const g = pile.pop(); if(g !== grille.at(-1) || sons.length < 2) grille.push(g); }
+    const tab = (taille, h) => `<table style="border-collapse:collapse;width:100%">${[0,1,2,3,4,5].map(r => "<tr>" + grille.slice(r*5, r*5+5).map(g =>
+      `<td style="border:1px solid #888;text-align:center;font-size:${taille}px;font-weight:bold;height:${h}px;width:20%">${g}</td>`).join("") + "</tr>").join("")}</table>`;
+    DocEcrit.ouvrir({titre: "Fiche", jeu: "Les lanternes des sons", nom: "Tableau des sons", prenom: true,
+      html: prenom => `<h2>Je lis les sons${prenom ? " — " + prenom : ""}</h2>
+        <p>Lis chaque son à voix haute, ligne par ligne, le plus vite possible.</p>${tab(40, 74)}
+        <div class="saut"></div><h2>Pour l'adulte</h2>
+        <p>Chronométrez la lecture du tableau et entourez les sons ratés. Refaites le même tableau plusieurs fois dans la semaine : le temps doit baisser. Objectif : chaque son lu en moins d'une seconde, sans hésiter.</p>
+        ${tab(18, 30)}
+        <table style="border-collapse:collapse;width:100%;margin-top:14px"><tr><th>Date</th><th>Temps</th><th>Sons ratés</th></tr>
+        ${[1,2,3,4,5].map(() => '<tr><td style="height:34px;width:22%"></td><td style="width:18%"></td><td></td></tr>').join("")}</table>
+        <p>Sons du tableau, avec un mot pour s'en souvenir : ${sons.map(g => "<b>" + g + "</b> (" + motTexte(SONS[g].mot) + ")").join(", ")}.</p>`});
+  };
+
+  /* ================= Micro ================= */
+  const VOY = "aeiouyàâäéèêëîïôöùûüœ";
+  const estV = c => !!c && VOY.includes(c);
+  const DOUX = "eiyéèêë";
+  const LETTRES = {a:"a",b:"be",c:"se",d:"de",e:"E",f:"ef",g:"Je",h:"aS",i:"i",j:"Ji",k:"ka",l:"el",m:"em",n:"en",o:"o",
+    p:"pe",q:"ky",r:"er",s:"es",t:"te",u:"y",v:"ve",w:"dublEve",x:"iks",y:"igrek",z:"zed"};
+  const CHIFFRES = {"0":"zéro","1":"un","2":"deux","3":"trois","4":"quatre","5":"cinq","6":"six","7":"sept","8":"huit","9":"neuf",
+    "10":"dix","11":"onze","12":"douze","13":"treize","14":"quatorze","15":"quinze","16":"seize","20":"vingt","30":"trente","100":"cent","1000":"mille"};
+
+  function phon(mot, syllabe){
+    let w = mot.toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"e").replace(/[^a-zàâäéèêëîïôöùûüç]/g,"");
+    if(!w) return "";
+    if(!syllabe){
+      if(w.length === 1 && LETTRES[w]) return LETTRES[w];
+      if(["les","des","mes","tes","ses","ces","est","et","ai","es"].includes(w)) return w.length === 2 && w !== "es" ? "e" : w[0] === "e" ? "e" : phon(w[0], true) + "e";
+      if(w.length > 3 && w.endsWith("er")) w = w.slice(0,-2) + "é";
+      if(w.length > 2 && w.endsWith("ez")) w = w.slice(0,-2) + "é";
+      for(let k = 0; k < 2 && w.length > 1 && "stdxzpg".includes(w.at(-1)); k++) w = w.slice(0,-1);
+      if(w.length > 2 && w.endsWith("e") && !estV(w.at(-2))) w = w.slice(0,-1);
+      else if(w.length > 1 && w.endsWith("e") && "iuéy".includes(w.at(-2))) w = w.slice(0,-1);   // pie, rue, fée
+      else if(w.length > 2 && w.endsWith("e") && w.at(-2) === "u" && "gq".includes(w.at(-3))) w = w.slice(0,-1);
+    }
+    let o = "", i = 0;
+    const nasalOk = j => !estV(w[j]) && w[j] !== "n" && w[j] !== "m";   // voyelle + n/m nasale ?
+    while(i < w.length){
+      const r = w.slice(i), c = w[i], n1 = w[i+1];
+      const t = (motif, sortie, cond = true) => { if(cond && r.startsWith(motif)){ o += sortie; i += motif.length; return true; } return false; };
+      if(t("tion","sjO", nasalOk(i+4))) continue;
+      if(t("eau","o")) continue;
+      if(t("aon","A", nasalOk(i+3))) continue;
+      if(t("ouill","uj") || t("ouil","uj")) continue;
+      if(t("euill","Ej") || t("euil","Ej") || t("oeil","Ej")) continue;
+      if(t("aill","aj") || t("ail","aj", !estV(w[i+3]))) continue;
+      if(t("eill","ej") || t("eil","ej", !estV(w[i+3]))) continue;
+      if(t("ill","ij", i > 0 && !estV(w[i-1]))) continue;
+      if(t("oin","wI", nasalOk(i+3))) continue;
+      if(t("ien","jI", nasalOk(i+3))) continue;
+      if(t("ain","I", nasalOk(i+3)) || t("aim","I", nasalOk(i+3)) || t("ein","I", nasalOk(i+3))) continue;
+      if(t("oi","wa") || t("oî","wa")) continue;
+      if(t("ou","u") || t("où","u") || t("oû","u")) continue;
+      if(t("au","o")) continue;
+      if(t("oeu","E") || t("eu","E") || t("oe","E")) continue;
+      if(t("ai","e") || t("ei","e") || t("aî","e")) continue;
+      if(t("an","A", nasalOk(i+2)) || t("am","A", nasalOk(i+2)) || t("en","A", nasalOk(i+2)) || t("em","A", nasalOk(i+2))) continue;
+      if(t("on","O", nasalOk(i+2)) || t("om","O", nasalOk(i+2))) continue;
+      if(t("in","I", nasalOk(i+2)) || t("im","I", nasalOk(i+2)) || t("yn","I", nasalOk(i+2)) || t("ym","I", nasalOk(i+2))) continue;
+      if(t("un","I", nasalOk(i+2)) || t("um","I", nasalOk(i+2) && i + 2 < w.length)) continue;
+      if(t("ch","S") || t("ph","f") || t("gn","N") || t("qu","k") || t("ck","k") || t("th","t") || t("sch","S")) continue;
+      if(t("gu","g", DOUX.includes(w[i+2] || "x"))) continue;
+      if(t("ge","J", "aouâô".includes(w[i+2] || "x"))) continue;
+      if(t("sc","s", DOUX.includes(w[i+2] || "x"))) continue;
+      if(c === n1 && !estV(c)){ i++; continue; }              // consonne doublée
+      if(c === "c"){ o += DOUX.includes(n1 || "x") ? "s" : "k"; i++; continue; }
+      if(c === "g"){ o += DOUX.includes(n1 || "x") ? "J" : "g"; i++; continue; }
+      if(c === "s"){ o += (i > 0 && estV(w[i-1]) && estV(n1)) ? "z" : "s"; i++; continue; }
+      if(c === "x"){ o += "ks"; i++; continue; }
+      if(c === "h"){ i++; continue; }
+      if(c === "j"){ o += "J"; i++; continue; }
+      if(c === "ç"){ o += "s"; i++; continue; }
+      if(c === "y"){ o += (estV(w[i-1]) && estV(n1)) ? "j" : "i"; i++; continue; }
+      if(c === "i" || c === "î" || c === "ï"){ o += estV(n1) && i > 0 ? "j" : "i"; i++; continue; }
+      if(c === "u" || c === "û" || c === "ù" || c === "ü"){ o += "y"; i++; continue; }
+      if("aàâä".includes(c)){ o += "a"; i++; continue; }
+      if("oôö".includes(c)){ o += "o"; i++; continue; }
+      if("éèêë".includes(c)){ o += "e"; i++; continue; }
+      if(c === "e"){                                      // e ouvert devant 2 consonnes ou consonne finale
+        const a = w[i+1], b = w[i+2];
+        o += (a && !estV(a) && (!b || !estV(b))) ? "e" : "E"; i++; continue;
+      }
+      o += c; i++;
+    }
+    return o.replace(/nj/g,"N");
+  }
+  // Le son est-il dans ce que la reconnaissance a compris ? (« où », « hou » pour ou ; « chut » pour ch…)
+  function entendOk(transcript, cible){
+    const mots = transcript.toLowerCase().replace(/['’-]/g, " ").split(/\s+/).filter(Boolean);
+    const cand = new Set(mots.map(m => phon(m, false)));
+    cand.add(phon(mots.join(""), false));
+    const consonne = !"aeiouyEAOI".includes(cible.at(-1));
+    for(const c of cand){
+      if(c === cible || c === cible + cible) return true;
+      if(consonne && c.length === cible.length + 1 && c.startsWith(cible) && "aeiouyEAOI".includes(c.at(-1))) return true;
+    }
+    return false;
+  }
+  function demarrerEcoute(){ if(!SR) return; P.ecoute = true; nouvelleReco(); }
+  function nouvelleReco(){
+    if(!P.ecoute) return;
+    const r = new SR();
+    r.lang = "fr-FR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
+    P.reco = r; P.vu = -1;
+    r.onresult = e => {
+      if(!P.joue || !P.attente) return;
+      for(let i = Math.max(e.resultIndex, P.vu + 1); i < e.results.length; i++){
+        const res = e.results[i];
+        for(let j = 0; j < res.length; j++){
+          const t = res[j].transcript.trim();
+          if(t && entendOk(t, SONS[P.g].ph)){ P.vu = i; juger(true, t); return; }
+        }
+        if(res[0].transcript.trim()) indicateur(`🎤 J'entends : « ${echapper(res[0].transcript.trim().split(/\s+/).slice(-3).join(" "))} »`);
+        if(res.isFinal) P.vu = i;
+      }
+    };
+    r.onerror = e => {
+      if(["not-allowed","service-not-allowed","network","audio-capture"].includes(e.error)){
+        P.ecoute = false;
+        indicateur("🎤 Micro indisponible (" + ({ "not-allowed":"refusé", "service-not-allowed":"refusé", network:"pas de connexion", "audio-capture":"aucun micro" })[e.error] + ") : l'adulte valide.");
+      }
+    };
+    r.onend = () => { if(P.reco === r && P.ecoute) setTimeout(nouvelleReco, 60); };
+    try{ r.start(); }catch(e){ setTimeout(nouvelleReco, 300); }
+  }
+  function arreterEcoute(){ P.ecoute = false; const r = P.reco; P.reco = null; if(r){ try{ r.abort(); }catch(e){} } }
+
+  /* ================= Boutons et clavier ================= */
+  $("btnGo").onclick = lancer;
+  $("b-rejouer").onclick = lancer;
+  $("btnBon").onclick = () => juger(true);
+  $("btnPasBon").onclick = () => juger(false);
+  $("btnSuite").onclick = continuer;
+  $("btnEcouter").onclick = () => dire(P.g);
+  $("btnStop").onclick = () => { arreter(); appliquerReglages(); montrer("ecranReglages"); };
+  $("btnReglages").onclick = () => { appliquerReglages(); montrer("ecranReglages"); };
+  document.addEventListener("keydown", e => {
+    if(!$("ecranJeu").classList.contains("actif") || $("docEcrit")?.style.display === "flex") return;
+    if(e.key === "ArrowRight" || e.code === "Space"){ e.preventDefault(); if(P.attente) juger(true); else continuer(); }
+    else if(e.key === "ArrowLeft"){ e.preventDefault(); juger(false); }
+    else if(e.key === "Enter"){ e.preventDefault(); continuer(); }
+    else if(e.key === "Escape"){ arreter(); appliquerReglages(); montrer("ecranReglages"); }
+  });
+  window.__lanternes = { phon, entendOk, SONS, ETAPES, composer, P };
+})();
+</script>
+</body>
+</html>

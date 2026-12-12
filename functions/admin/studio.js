@@ -179,6 +179,11 @@ const LISTES = [
       { titre:"Pièges entendus dans « Pareil ou pas pareil » : consonne oubliée (pa, la pour pla)", mots:true, items:phrases(sans) },
     ];
   }},
+  { id:"lanternes", titre:"Lecture – Les lanternes des sons (aide après une erreur)", charger: async () => {
+    const SONS = await donnees("les-lanternes-des-sons", "SONS", "\n  };");
+    return [{ titre:"Dis le son, puis le mot : « ou, comme dans loup » (le son tenu, sans épeler les lettres)", mots:true,
+      items:phrases(Object.keys(SONS).map((g) => g + ", comme dans " + SONS[g].mot.replace(/[\[\]]/g, ""))) }];
+  }},
   { id:"papillon", titre:"Lecture – Le papillon et l'abeille (f/v, p/b, t/d, c/g, ch/j, s/z)", charger: async () => {
     const PAIRES = await donnees("le-papillon-et-l-abeille", "PAIRES", "\\n};");
     const mot = (e) => e.split("|")[0].replace(/[\\[\\]]/g, "");
