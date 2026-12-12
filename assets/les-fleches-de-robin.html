@@ -108,6 +108,7 @@ legend{font-family:var(--f-titre);font-weight:600;padding:0 6px;color:var(--vert
   background:#fffdf6;border:.35cqw solid #6b4320;border-radius:1cqw;padding:.1cqw .9cqw .3cqw;white-space:nowrap;
   font-size:4.1cqw;line-height:1.15;letter-spacing:.08em;color:var(--encre);box-shadow:0 .35cqw 0 rgba(0,0,0,.3)}
 .cible.long .plaque{font-size:3.5cqw}
+.cible.tres-long .plaque{font-size:2.7cqw;letter-spacing:.05em}
 .cible .num{position:absolute;left:4%;top:-2%;font-family:var(--f-titre);font-size:1.5cqw;color:#fff;background:rgba(0,0,0,.45);border-radius:999px;padding:0 .7cqw}
 .cible:hover:not(:disabled){transform:scale(1.05)}
 .cible:disabled{cursor:default}
@@ -186,6 +187,7 @@ table.conf td.l{font-size:24px;letter-spacing:.08em}
     <label class="niv"><input type="radio" name="niveau" value="3"><span><b>Niveau 3</b><small>Trois lettres : <i>dom</i> → <i>bom don dmo</i></small></span></label>
     <label class="niv"><input type="radio" name="niveau" value="4"><span><b>Niveau 4</b><small>Quatre lettres, pour les plus forts : <i>pafu</i> → <i>qafu paft</i></small></span></label>
     <label class="niv"><input type="radio" name="niveau" value="5"><span><b>Niveau 5</b><small>Petits mots courants : <i>dans</i> → <i>bans dnas</i></small></span></label>
+    <label class="niv"><input type="radio" name="niveau" value="6"><span><b>Niveau 6</b><small>Mots longs, piège au milieu : <i>pendant</i> → <i>pednant penbant penant</i></small></span></label>
   </div>
 
   <div class="grille">
@@ -198,7 +200,7 @@ table.conf td.l{font-size:24px;letter-spacing:.08em}
         <label class="chip famille"><input type="checkbox" name="famille" value="ftlij"><span>f t l i j</span></label>
         <label class="chip famille"><input type="checkbox" name="famille" value="aoec"><span>a o e c</span></label>
       </div>
-      <div class="etiq">Suites de lettres (niveaux 2 à 4 ; le niveau 5 prend de vrais petits mots)</div>
+      <div class="etiq">Suites de lettres (niveaux 2 à 4 ; les niveaux 5 et 6 prennent de vrais mots)</div>
       <div class="choix">
         <label class="chip"><input type="radio" name="suite" value="syll" checked><span>Syllabes à lire</span></label>
         <label class="chip"><input type="radio" name="suite" value="hasard"><span>Lettres au hasard</span></label>
@@ -306,6 +308,12 @@ const VOYELLES = "aeiou";
 /* Niveau 5 : petits mots fréquents (mots-outils du CP), riches en lettres qui se ressemblent. */
 const MOTS = ["le","la","les","un","une","il","elle","et","est","de","des","du","dans","sur","avec","pour","par","pas",
   "mais","on","ou","au","qui","que","mon","ma","ton","son","bon","bien","deux","papa","maman","lune","dodo","pomme","moto","lapin","poule","petit"];
+/* Niveau 6 : mots plus longs (5 à 8 lettres, CP-CE1), pleins de b d p q m n u. Le piège est au milieu du mot :
+   la première et la dernière lettre ne suffisent plus, il faut regarder le mot en entier. */
+const MOTS6 = ["quand","depuis","pendant","dedans","devant","dimanche","bonbon","banane","bouton","mouton","poupon","pantalon",
+  "bonhomme","bambou","bandeau","pinceau","pompier","domino","dindon","prendre","pardon","bonjour","toujours","beaucoup",
+  "pourquoi","demain","hibou","bidon","dauphin","pingouin","panda","poudre","prune","bonnet","bobine","donner","perdu","bulle","pendule","pantoufle"];
+const estMot = () => ["5","6"].includes(val("niveau"));
 
 const rnd = n => Math.floor(Math.random()*n);
 const pick = a => a[rnd(a.length)];
@@ -319,6 +327,7 @@ const lettresJeu = () => [...new Set(familles().join(""))];
 /* Fabrique un modèle de n lettres. */
 function fabriqueModele(n, suite){
   if(n === 5) return pick(MOTS);
+  if(n === 6) return pick(MOTS6);
   const L = lettresJeu();
   if(n === 1) return pick(L);
   if(suite === "syll"){
@@ -338,7 +347,28 @@ function fabriqueModele(n, suite){
 }
 
 /* Suites qui ressemblent au modèle : une lettre remplacée par une lettre proche, deux lettres inversées. */
+/* Niveau 6 : leurres « fins », la différence est à l'intérieur du mot :
+   deux lettres voisines inversées, une lettre oubliée, une lettre remplacée par une lettre qui lui ressemble. */
 function leurres(m, k){
+  if(val("niveau") !== "6" || m.length < 5) return leurresBase(m, k);
+  const dedans = [...m].map((c,i)=>i).slice(1, -1);
+  const inv = [], oub = [], sub = [], bord = [];
+  dedans.forEach(i => {
+    if(i < m.length-2 && m[i] !== m[i+1]) inv.push(m.slice(0,i)+m[i+1]+m[i]+m.slice(i+2));
+    oub.push(m.slice(0,i)+m.slice(i+1));
+    for(const x of (SIM[m[i]]||"")) sub.push(m.slice(0,i)+x+m.slice(i+1));
+  });
+  [0, m.length-1].forEach(i => { for(const x of (SIM[m[i]]||"")) bord.push(m.slice(0,i)+x+m.slice(i+1)); });
+  const vus = new Set([m]), res = [];
+  const ajoute = s => { if(!vus.has(s) && res.length<k){ vus.add(s); res.push(s); } };
+  const I = melange(inv), O = melange(oub), S = melange(sub);
+  if(I.length) ajoute(I[0]);
+  if(k >= 3 && O.length) ajoute(O[0]);
+  S.forEach(ajoute); I.forEach(ajoute); melange(bord).forEach(ajoute);
+  if(res.length < k) leurresBase(m, k).forEach(ajoute);
+  return res;
+}
+function leurresBase(m, k){
   const sub = [], inv = [];
   [...m].forEach((c,i)=>{ for(const x of (SIM[c]||"")) sub.push(m.slice(0,i)+x+m.slice(i+1)); });
   for(let i=0;i<m.length-1;i++) if(m[i]!==m[i+1]) inv.push(m.slice(0,i)+m[i+1]+m[i]+m.slice(i+2));
@@ -360,7 +390,7 @@ function leurres(m, k){
 }
 
 function majApercu(){
-  const L = lettresJeu(), mots = val("niveau") === "5";
+  const L = lettresJeu(), mots = estMot();
   $("jouer").disabled = $("b-fiche").disabled = !L.length && !mots;
   $("msg-reglages").textContent = L.length || mots ? "" : "Coche au moins une famille de lettres.";
   if(!L.length && !mots){ $("apercu").innerHTML = ""; return; }
@@ -400,7 +430,7 @@ function stopMinuteries(){ minuterie.forEach(clearTimeout); minuterie = []; }
 
 function demarrer(){
   const niv = +val("niveau"), nb = +val("nb"), suite = val("suite");
-  if(!lettresJeu().length && niv !== 5) return;
+  if(!lettresJeu().length && niv < 5) return;
   partie = [];
   const deja = new Set();
   for(let k=0; partie.length<nb && k<nb*20; k++){
@@ -410,7 +440,7 @@ function demarrer(){
   }
   idx = 0;
   stats = { premier:0, rates:[], tirs:0 };
-  $("titre-jeu").textContent = niv === 5 ? "Niveau 5 · petits mots" : `Niveau ${niv} · ${niv} lettre${niv>1?"s":""}`;
+  $("titre-jeu").textContent = niv === 5 ? "Niveau 5 · petits mots" : niv === 6 ? "Niveau 6 · mots longs" : `Niveau ${niv} · ${niv} lettre${niv>1?"s":""}`;
   $("progres").innerHTML = partie.map(()=>"<i></i>").join("");
   $("ecran-reglages").hidden = true; $("ecran-fin").hidden = true; $("ecran-jeu").hidden = false;
   $("robin").src = DOSSIER + perso().img; $("robin").alt = perso().nom;
@@ -437,7 +467,7 @@ function tourSuivant(){
   [...$("progres").children].forEach((p,k)=>p.classList.toggle("encours", k===idx));
   const choix = melange([m, ...leurres(m, n-1)]);
   const places = PLACES[choix.length] || PLACES[4];
-  $("zone-cibles").innerHTML = choix.map((s,k)=>`<button class="cible${s.length>3?" long":""}" data-s="${s}" style="left:${places[k][0]}%;top:${places[k][1]}%" aria-label="Cible ${k+1} : ${[...s].join(" ")}">
+  $("zone-cibles").innerHTML = choix.map((s,k)=>`<button class="cible${s.length>5?" tres-long":s.length>3?" long":""}" data-s="${s}" style="left:${places[k][0]}%;top:${places[k][1]}%" aria-label="Cible ${k+1} : ${[...s].join(" ")}">
       <img src="${CIBLE}" alt=""><span class="plaque">${s}</span><span class="num">${k+1}</span></button>`).join("");
   document.querySelectorAll(".cible").forEach(b => b.onclick = () => tirer(b));
   bulle("");
@@ -529,6 +559,7 @@ function impact(cible){
 
 function typeErreur(m, s){
   if(m.length === s.length && [...m].sort().join("") === [...s].sort().join("")) return "ordre";
+  if(s.length === m.length-1) return "oubli";
   return "lettre";
 }
 
@@ -551,16 +582,19 @@ function finPartie(){
   $("titre-fin").textContent = p === N ? "Dans le mille à chaque fois !" : p >= N*.7 ? "Bravo, fin archer !" : "Bel entraînement, archer !";
   $("resume-fin").textContent = `${p} cible${p>1?"s":""} sur ${N} touchée${p>1?"s":""} du premier coup.`;
   try{TDC.note({s:p,n:N,d:$("resume-fin").textContent})}catch(e){}
-  const nl = stats.rates.filter(r=>r.type==="lettre").length, no = stats.rates.filter(r=>r.type==="ordre").length;
-  $("barres").innerHTML = `<div><b>${p}/${N}</b><small>du premier coup</small></div><div><b>${nl}</b><small>lettre confondue</small></div>${+val("niveau")>1?`<div><b>${no}</b><small>lettres dans le désordre</small></div>`:""}`;
+  const nl = stats.rates.filter(r=>r.type==="lettre").length, no = stats.rates.filter(r=>r.type==="ordre").length, nu = stats.rates.filter(r=>r.type==="oubli").length;
+  $("barres").innerHTML = `<div><b>${p}/${N}</b><small>du premier coup</small></div><div><b>${nl}</b><small>lettre confondue</small></div>${+val("niveau")>1?`<div><b>${no}</b><small>lettres dans le désordre</small></div>`:""}${+val("niveau")===6?`<div><b>${nu}</b><small>lettre oubliée</small></div>`:""}`;
   $("bilan-conf").innerHTML = stats.rates.length
-    ? `<p class="note" style="font-size:15px">Pour l'enseignant : les tirs ratés.</p><table class="conf"><tr><th>Modèle</th><th>Cible visée</th><th>Erreur</th></tr>${stats.rates.map(r=>`<tr><td class="l">${r.m}</td><td class="l">${marque(r.m,r.s)}</td><td>${r.type==="ordre"?"ordre des lettres":"lettre ressemblante"}</td></tr>`).join("")}</table>`
+    ? `<p class="note" style="font-size:15px">Pour l'enseignant : les tirs ratés.</p><table class="conf"><tr><th>Modèle</th><th>Cible visée</th><th>Erreur</th></tr>${stats.rates.map(r=>`<tr><td class="l">${r.m}</td><td class="l">${marque(r.m,r.s)}</td><td>${ERRNOM[r.type]}</td></tr>`).join("")}</table>`
     : `<p class="note" style="font-size:15px">Aucun tir raté pendant cette partie.</p>`;
 }
-function marque(m, s){ return [...s].map((c,i)=> c!==m[i] ? `<b style="color:var(--err)">${c}</b>` : c).join(""); }
+const ERRNOM = {ordre:"ordre des lettres", lettre:"lettre ressemblante", oubli:"lettre oubliée"};
+function marque(m, s){
+  if(s.length === m.length-1){ let i = 0; while(i < s.length && s[i] === m[i]) i++; return s.slice(0,i)+'<b style="color:var(--err)">‸</b>'+s.slice(i); }
+  return [...s].map((c,i)=> c!==m[i] ? `<b style="color:var(--err)">${c}</b>` : c).join(""); }
 
 /* ---------- Document écrit : fiche à imprimer et bilan de partie ---------- */
-const NIVNOM = {1:"Niveau 1 · une lettre", 2:"Niveau 2 · deux lettres", 3:"Niveau 3 · trois lettres", 4:"Niveau 4 · quatre lettres", 5:"Niveau 5 · petits mots courants"};
+const NIVNOM = {1:"Niveau 1 · une lettre", 2:"Niveau 2 · deux lettres", 3:"Niveau 3 · trois lettres", 4:"Niveau 4 · quatre lettres", 5:"Niveau 5 · petits mots courants", 6:"Niveau 6 · mots longs, piège au milieu"};
 const LET = 'font-family:Andika,Arial,sans-serif;font-size:26px;letter-spacing:.08em';
 function reglagesTexte(){
   const niv = +val("niveau");
@@ -571,7 +605,8 @@ function reglagesTexte(){
 }
 function ouvrirFiche(){
   const niv = +val("niveau"), suite = val("suite"), n = +val("cibles"), nb = Math.min(+val("nb"), 8);
-  if(!lettresJeu().length && niv !== 5) return;
+  const LT = niv === 6 ? LET.replace("26px","17px").replace(".08em",".02em") : LET; // mots longs : tout tient sur la ligne A4
+  if(!lettresJeu().length && niv < 5) return;
   const modeles = (k) => { const a = [], vus = new Set();
     for(let t=0; a.length<k && t<k*30; t++){ const m = fabriqueModele(niv, suite); if(vus.has(m) && t<k*15) continue; vus.add(m); a.push(m); } return a; };
   // Exercice 1 : une ligne = un modèle et ses cibles
@@ -579,17 +614,17 @@ function ouvrirFiche(){
   // Exercice 2 : la chasse — une ligne de 12 suites, le modèle caché 3 ou 4 fois
   const ex2 = modeles(3).map(m => { const k = 3 + rnd(2), l = leurres(m, 6); const a = [];
     for(let i=0;i<k;i++) a.push(m); while(a.length<12) a.push(pick(l.length ? l : [m])); return { m, a: melange(a) }; });
-  const cible = (s, k) => `<td style="border:2px solid #7a4a24;border-radius:50%;width:78px;height:62px;text-align:center;vertical-align:middle;${LET}"><span style="display:block;font-size:11px;color:#888;letter-spacing:0;font-family:Arial">${k+1}</span>${s}</td>`;
-  const parch = m => `<td style="border:2px solid #a8783a;border-right:3px dashed #888;background:#fbf1d6;text-align:center;padding:4px 14px;${LET};font-weight:700">${m}</td>`;
+  const cible = (s, k) => `<td style="border:2px solid #7a4a24;border-radius:50%;${niv===6?"padding:0 6px":"width:78px"};height:62px;text-align:center;vertical-align:middle;${LT}"><span style="display:block;font-size:11px;color:#888;letter-spacing:0;font-family:Arial">${k+1}</span>${s}</td>`;
+  const parch = m => `<td style="border:2px solid #a8783a;border-right:3px dashed #888;background:#fbf1d6;text-align:center;padding:4px ${niv===6?8:14}px;${LT};font-weight:700">${m}</td>`;
   const vide = '<td style="border:none;width:10px"></td>';
-  const chasse = (a, f) => `<table style="border-collapse:collapse;margin:2px 0 6px">${[0,6].map(d=>`<tr>${a.slice(d,d+6).map(s=>`<td style="border:none;width:92px;padding:4px 6px;${LET}">${f(s)}</td>`).join("")}</tr>`).join("")}</table>`;
+  const chasse = (a, f) => `<table style="border-collapse:collapse;margin:2px 0 6px">${[0,6].map(d=>`<tr>${a.slice(d,d+6).map(s=>`<td style="border:none;width:92px;padding:4px 6px;${LT}">${f(s)}</td>`).join("")}</tr>`).join("")}</table>`;
   DocEcrit.ouvrir({ titre:"Fiche à imprimer", jeu:"Les flèches de Robin", nom:"Fiche flèches de Robin", prenom:true, html:() => `
   <p>${reglagesTexte()}</p>
   <h2>1. Aide Robin : entoure la cible qui porte exactement le modèle.</h2>
   <p style="font-size:13px;color:#555">Variante pour l'empan visuel : l'adulte montre le modèle quelques secondes, puis le cache (bande de papier, ou feuille pliée sur les pointillés) avant que l'élève cherche la cible.</p>
   <table style="border-collapse:separate;border-spacing:0 10px">${ex1.map(e=>`<tr style="page-break-inside:avoid;break-inside:avoid">${parch(e.m)}${vide}${e.c.map(cible).join(vide)}</tr>`).join("")}</table>
   <h2>2. La chasse de Marion : entoure le modèle chaque fois que tu le vois.</h2>
-  ${ex2.map((e,i)=>`<p style="margin:14px 0 4px">${String.fromCharCode(97+i)}) Modèle : <b style="${LET};background:#fbf1d6;border:2px solid #a8783a;padding:0 10px">${e.m}</b></p>
+  ${ex2.map((e,i)=>`<p style="margin:14px 0 4px">${String.fromCharCode(97+i)}) Modèle : <b style="${LT};background:#fbf1d6;border:2px solid #a8783a;padding:0 10px">${e.m}</b></p>
   ${chasse(e.a, s=>s)}`).join("")}
   <div class="saut"><h2>Corrigé</h2>
   <p><b>1.</b> ${ex1.map((e,i)=>`${i+1}) ${e.m} : cible ${e.bon+1}`).join(" ; ")}</p>
@@ -600,7 +635,7 @@ function ouvrirFiche(){
 function ouvrirBilan(){
   if(!stats) return;
   const N = partie.length, p = stats.premier;
-  const nl = stats.rates.filter(r=>r.type==="lettre").length, no = stats.rates.filter(r=>r.type==="ordre").length;
+  const nl = stats.rates.filter(r=>r.type==="lettre").length, no = stats.rates.filter(r=>r.type==="ordre").length, nu = stats.rates.filter(r=>r.type==="oubli").length;
   const conf = {};
   stats.rates.filter(r=>r.type==="lettre" && r.m.length===r.s.length).forEach(r=>[...r.m].forEach((c,i)=>{ if(c!==r.s[i]){ const k=c+" / "+r.s[i]; conf[k]=(conf[k]||0)+1; } }));
   const ck = Object.keys(conf).sort((a,b)=>conf[b]-conf[a]);
@@ -609,7 +644,7 @@ function ouvrirBilan(){
     return `<tr><td style="${LET};font-size:20px">${m}</td><td>${!r.length?"✔ du premier coup":r.length===1?"✔ au 2e essai":"✔ avec l'aide (cible qui brille)"}</td><td style="${LET};font-size:20px">${r.map(x=>marque(m,x.s).replace(/var\(--err\)/g,"#c8501b")).join(" , ")||"—"}</td></tr>`; };
   DocEcrit.ouvrir({ titre:"Bilan de la partie", jeu:"Les flèches de Robin", nom:"Bilan flèches de Robin", prenom:true, html:() => `
   <p>${reglagesTexte()} — ${+val("cibles")} cibles — ${duree}</p>
-  <h2>Résultats</h2><p><b>${p} cible${p>1?"s":""} sur ${N}</b> touchée${p>1?"s":""} du premier coup. Erreurs : lettre ressemblante ${nl}${+val("niveau")>1?` ; lettres dans le désordre ${no}`:""}.</p>
+  <h2>Résultats</h2><p><b>${p} cible${p>1?"s":""} sur ${N}</b> touchée${p>1?"s":""} du premier coup. Erreurs : lettre ressemblante ${nl}${+val("niveau")>1?` ; lettres dans le désordre ${no}`:""}${+val("niveau")===6?` ; lettre oubliée ${nu}`:""}.</p>
   <h2>Confusions à retravailler</h2><p>${ck.length ? ck.map(k=>`<b style="${LET};font-size:20px">${k}</b> (${conf[k]})`).join(" ; ") : no ? "Pas de lettre confondue, mais attention à l'ordre des lettres." : "Aucune : bravo !"}</p>
   <h2>Détail des tirs</h2><table><tr><th>Modèle</th><th>Résultat</th><th>Cibles ratées</th></tr>${partie.map(ligne).join("")}</table>
   <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});

@@ -6059,7 +6059,7 @@
   {
    "title": "Les flèches de Robin",
    "slug": "les-fleches-de-robin",
-   "excerpt": "Dans la forêt de Robin des Bois, des lettres apparaissent sur un parchemin. L'élève fait tirer Robin ou Marion dans la cible qui porte exactement les mêmes lettres, parmi des lettres qui se ressemblent. Un jeu de discrimination visuelle qui travaille aussi l'empan visuel, de 1 à 4 lettres.",
+   "excerpt": "Dans la forêt de Robin des Bois, des lettres apparaissent sur un parchemin. L'élève fait tirer Robin ou Marion dans la cible qui porte exactement les mêmes lettres, parmi des lettres qui se ressemblent. Un jeu de discrimination visuelle qui travaille aussi l'empan visuel, de la lettre seule au mot long.",
    "date": "2026-11-04T20:45:00.000Z",
    "categoryIds": [],
    "media": {
@@ -6208,7 +6208,7 @@
        {
         "type": "TEXT",
         "textData": {
-         "text": "Les 5 niveaux",
+         "text": "Les 6 niveaux",
          "decorations": []
         }
        }
@@ -6295,6 +6295,23 @@
             "type": "TEXT",
             "textData": {
              "text": "Niveau 5 : de petits mots courants à lire (le, un, dans, pour, mais…), parmi des mots qui leur ressemblent (dnas, bans).",
+             "decorations": []
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "LIST_ITEM",
+        "nodes": [
+         {
+          "type": "PARAGRAPH",
+          "nodes": [
+           {
+            "type": "TEXT",
+            "textData": {
+             "text": "Niveau 6 (CE1, ou CP en fin d'année) : des mots plus longs (pendant, dimanche, pourquoi, bonhomme…). Le piège est caché au milieu du mot : deux lettres inversées (pednant), une lettre oubliée (penant) ou une lettre qui se ressemble (penbant). La première et la dernière lettre ne suffisent plus : il faut regarder tout le mot.",
              "decorations": []
             }
            }
