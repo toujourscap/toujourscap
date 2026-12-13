@@ -767,6 +767,7 @@ SEO_TITRES = {
     "/post/ecouter-un-eleve-lire-grille-analyse/": "Écouter un élève lire : grille d'analyse des erreurs",
     "/post/synthese-comparative-internationale-aide-specialisee/": "Aide spécialisée : synthèse internationale de la réussite",
     "/post/intelligence-ordinaire-culture-peu-scolaire-maitre-e/": "Intelligence ordinaire et culture peu scolaire : maître E",
+    "/post/dix-seances-lecture-enfant-dyslexique/": "Enfant dyslexique : 10 séances de lecture avec les textes",
     "/post/temps-de-latence-enfant-dyslexique/": "Temps de latence de l'enfant dyslexique devant un mot",
     "/post/memoriser-pour-apprendre-eleves-en-difficulte/": "Mémoriser pour apprendre : élèves en difficulté et ESADP",
     "/post/le-chateau-des-nombres/": "Le château des nombres : lire les nombres de 0 à 99, CP-CE1",
