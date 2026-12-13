@@ -767,7 +767,7 @@ SEO_TITRES = {
     "/post/ecouter-un-eleve-lire-grille-analyse/": "Écouter un élève lire : grille d'analyse des erreurs",
     "/post/synthese-comparative-internationale-aide-specialisee/": "Aide spécialisée : synthèse internationale de la réussite",
     "/post/intelligence-ordinaire-culture-peu-scolaire-maitre-e/": "Intelligence ordinaire et culture peu scolaire : maître E",
-    "/post/dix-seances-lecture-enfant-dyslexique/": "Enfant dyslexique : 10 séances de lecture avec les textes",
+    "/post/seances-lecture-enfant-dyslexique/": "Enfant dyslexique : 24 séances de lecture avec les textes",
     "/post/temps-de-latence-enfant-dyslexique/": "Temps de latence de l'enfant dyslexique devant un mot",
     "/post/memoriser-pour-apprendre-eleves-en-difficulte/": "Mémoriser pour apprendre : élèves en difficulté et ESADP",
     "/post/le-chateau-des-nombres/": "Le château des nombres : lire les nombres de 0 à 99, CP-CE1",
@@ -1484,6 +1484,7 @@ def main():
                   "/francais/lecture/teleprompteur-de-lecture/ /post/teleprompteur-de-lecture/ 301",
                   "/francais/lecture/teleprompteur-a-l-ecoute/ /post/teleprompteur-a-l-ecoute/ 301"]
     # ancien blog : la liste de toutes les ressources est sur /outils-pedagogiques/, les catégories dans leurs onglets
+    redirects += ["/post/dix-seances-lecture-enfant-dyslexique/ /post/seances-lecture-enfant-dyslexique/ 301"]  # article passé de 10 à 24 séances
     redirects += ["/blog/ /outils-pedagogiques/ 301", "/blog /outils-pedagogiques/ 301"]
     redirects += [f"/blog/{k}/ /{v['domain']}/{k}/ 301" for k, v in CATS.items()]
     # dossiers d'images repérés par Google dans le code des jeux (ce ne sont pas des pages) : vers l'article du jeu
