@@ -64,5 +64,16 @@
   }
   window.DocEcrit={ouvrir(o){prepare();try{window.TCStats&&TCStats.doc("doc");}catch(e){}opts=Object.assign({prenom:true,nom:o.titre},o);
     el.querySelector(".de-prenom").style.display=opts.prenom?"":"none";msg("Le prénom sert seulement au document : rien n'est enregistré.");
-    rendu();el.style.display="flex";el.scrollTop=0;}};
+    rendu();el.style.display="flex";el.scrollTop=0;},
+  /* Jeu de cartes : 8 cartes par page (2 × 4). Chaque carte : {coul, tete, num, haut, bas}.
+     « bas » est écrit à l'envers, pour le joueur assis en face (réponse ou phrase à lire). */
+  cartes(o){
+    const c=(e)=>!e?'<td style="width:50%;border:none"></td>':`<td style="width:50%;height:250px;border:2px dashed #999;vertical-align:top;padding:0">
+      <div style="background:${e.coul};color:#fff;font-weight:bold;padding:4px 10px">${e.tete}<span style="float:right">${e.num||""}</span></div>
+      <div style="text-align:center;padding:6px 8px 10px;min-height:${e.bas?165:205}px">${e.haut}</div>
+      ${e.bas?`<div style="transform:rotate(180deg);border-top:1px dotted #aaa;margin:0 10px;padding:4px 2px;font-size:13px;color:#333;text-align:center">${e.bas}</div>`:""}</td>`;
+    let p="";
+    for(let k=0;k<o.cartes.length;k+=8){const l=o.cartes.slice(k,k+8);
+      p+=`<div class="saut"></div><table style="border-collapse:collapse;width:100%;table-layout:fixed">${[0,2,4,6].filter(r=>l[r]).map(r=>`<tr style="break-inside:avoid;page-break-inside:avoid">${c(l[r])}${c(l[r+1])}</tr>`).join("")}</table>`;}
+    this.ouvrir({titre:"Jeu de cartes",jeu:o.jeu,nom:o.nom,prenom:false,html:()=>`${o.intro}<h2>Règle du jeu (${o.joueurs||"2 à 4 joueurs"})</h2>${o.regle}${p}`});}};
 })();

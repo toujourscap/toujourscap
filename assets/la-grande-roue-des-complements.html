@@ -99,6 +99,7 @@
 
     <button class="go" id="jouer">🎡 Jouer</button>
     <button class="go second" id="fiche">📄 Fiche à imprimer</button>
+    <button class="go second" id="cartes">🃏 Jeu de cartes à imprimer</button>
   </div>
 
   <!-- ===== Partie ===== -->
@@ -576,6 +577,25 @@
       <p><b>2.</b> ${ex2.map((n,i) => `${i+1}) ${n} + ${T-n} = ${T}`).join(" ; ")}</p></div>`});
   }
   $("fiche").addEventListener("click", () => window.DocEcrit && ouvrirFiche());
+  /* Jeu de cartes : la roue (ou le panneau) en haut, la réponse à l'envers en bas pour le joueur en face */
+  function ouvrirCartes(){
+    const T = TOT(), egal = $("optEgalite").checked || R_.cible === 3, COUL = ["", "#e63946", "#1d6fd8", "#7b4fa0"];
+    const cibles = ["", "compléments à 10", "compléments à 100 (dizaines)", "compléments à 100 (tous les nombres)"];
+    const cartes = tirageFiche(16).map((n, i) => ({coul: COUL[R_.cible], tete: "🎡 " + cibles[R_.cible], num: "Niv. " + R_.niveau + " · " + (i+1),
+      haut: (R_.niveau === 3 ? `<div style="display:inline-block;border:3px solid #b5302b;border-radius:10px;padding:8px 14px;margin:26px 0 14px;font-size:24px;font-weight:bold;color:#b5302b">${n} passager${n>1?"s":""}</div>` : roueFiche(n))
+        + `<div style="font-size:19px;font-weight:bold;font-family:Arial,sans-serif">${egal ? `${n} + ? = ${T}` : "Combien de places libres ?"}</div>`,
+      bas: `Réponse : <b>${T-n}</b> places libres (${n} + ${T-n} = ${T})`}));
+    DocEcrit.cartes({jeu: "La grande roue des compléments", nom: "Cartes grande roue",
+      intro: `<h2>Le jeu de cartes de la grande roue</h2><p>${cibles[R_.cible]}, niveau ${R_.niveau}. 16 cartes à imprimer et découper. La roue a 10 nacelles de ${U()} place${U()>1?"s":""} : ${T} places en tout.</p>`,
+      regle: `<ol><li>Mélangez les cartes et posez la pioche face cachée.</li>
+        <li>Le joueur dont c'est le tour prend une carte et la pose sur la table, la roue tournée vers lui. Il dit combien de places sont libres.</li>
+        <li>Le joueur assis en face lit la réponse, écrite à l'envers en bas de la carte, et dit si c'est juste.</li>
+        <li>Juste du premier coup : il garde la carte. Sinon, on compte ensemble les places libres et la carte repart sous la pioche.</li>
+        <li>On passe au joueur suivant. À la fin, celui qui a le plus de cartes a gagné.</li></ol>
+        <p>Variantes : en course, on retourne une carte au milieu de la table et le premier qui dit la bonne réponse la gagne ; ou avec un sablier, combien de cartes en une minute ?</p>`,
+      cartes});
+  }
+  $("cartes").addEventListener("click", () => window.DocEcrit && ouvrirCartes());
 
   $("jouer").addEventListener("click", demarrer);
   $("rejouer").addEventListener("click", demarrer);

@@ -184,6 +184,15 @@ const LISTES = [
     return [{ titre:"Dis le son, puis le mot : « ou, comme dans loup » (le son tenu, sans épeler les lettres)", mots:true,
       items:phrases(Object.keys(SONS).map((g) => g + ", comme dans " + SONS[g].mot.replace(/[\[\]]/g, ""))) }];
   }},
+  { id:"fabrique", titre:"Lecture – La fabrique des mots (consignes, puis les mots)", charger: async () => {
+    const MOTS = await donnees("la-fabrique-des-mots", "MOTS", "\n  };");
+    return [
+      { titre:"Morceaux de consignes (le jeu les assemble : « Tu as » + « sac » + « Change le premier son pour faire » + « lac »)", mots:true,
+        items:phrases(["Tu as", "Change le premier son pour faire", "Change le dernier son pour faire", "Change un son pour faire",
+          "Enlève le premier son pour faire", "Échange deux sons pour faire", "Enlève le dernier son pour faire", "Enlève un son pour faire",
+          "Rapproche les lettres, lis le mot, puis touche la bonne image.", "Coupe le mot entre chaque son."]) },
+      { titre:"Les mots du jeu (un mot par case)", mots:true, items:phrases(Object.keys(MOTS)) }];
+  }},
   { id:"papillon", titre:"Lecture – Le papillon et l'abeille (f/v, p/b, t/d, c/g, ch/j, s/z)", charger: async () => {
     const PAIRES = await donnees("le-papillon-et-l-abeille", "PAIRES", "\\n};");
     const mot = (e) => e.split("|")[0].replace(/[\\[\\]]/g, "");

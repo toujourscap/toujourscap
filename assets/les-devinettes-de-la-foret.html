@@ -129,7 +129,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   #print .sol{margin-top:16pt;font-size:11pt;color:#444;break-before:avoid}
 }
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
 <body>
 <div class="bg" aria-hidden="true"></div>
 
@@ -172,6 +172,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     </div>
     <div class="actions center">
       <button class="btn ghost" id="printBtn">🖨️ Imprimer 10 devinettes</button>
+      <button class="btn ghost" id="cartesBtn">🃏 Jeu de cartes à imprimer</button>
       <button class="btn" id="startBtn">Entrer dans la classe 🌳</button>
     </div>
   </section>
@@ -298,6 +299,27 @@ document.getElementById("printBtn").onclick = () => {
       ${mode==="etiq" ? `<div class="etiq">${etiquettes(x, niv==="cp"?3:4).map(y=>`<span>${esc(avecDet(y))}</span>`).join("")}</div>` : `<span class="ligne"></span>`}</li>`).join("")}</ol>
     <p class="sol">Réponses : ${liste.map((x,i) => (i+1)+". "+esc(avecDet(x))).join(" · ")}</p>`;
   window.print();
+};
+
+/* Jeu de cartes : la devinette en haut (pour celui qui lit), la réponse à l'envers en bas (pour le joueur en face) */
+document.getElementById("cartesBtn").onclick = () => {
+  const th = themesChoisis(); if(!th.length){ document.getElementById("themeWarn").hidden = false; return; }
+  const niv = val("niveau"), etiq = val("mode") === "etiq", COUL = {ani:"#E0873A", obj:"#4F86C6", met:"#B05FC6", fru:"#D4483F", tra:"#2E9C8F"};
+  const liste = shuffle(DEV.filter(x => th.includes(x.t))).slice(0, 16);
+  const taille = {cp:22, ce1:19, ce2:17}[niv];
+  const cartes = liste.map((x, i) => ({coul: COUL[x.t], tete: "🌳 " + esc(THEMES.find(t => t.id === x.t).nom), num: NIV[niv] + " · " + (i+1),
+    haut: `<div style="font-size:${taille}px;line-height:1.4;margin-top:6px">${esc(x[niv])}</div><div style="font-size:${taille}px;font-weight:bold;margin-top:4px">Qui suis-je ?</div>`
+      + (etiq ? `<div style="margin-top:8px">${etiquettes(x, niv === "cp" ? 3 : 4).map(y => `<span style="display:inline-block;border:1.5px solid #333;border-radius:6px;padding:1px 7px;margin:2px;font-size:15px">${esc(avecDet(y))}</span>`).join("")}</div>` : ""),
+    bas: `Réponse : <b>${esc(avecDet(x))}</b> <span style="font-size:20px">${x.e}</span>`}));
+  DocEcrit.cartes({jeu: "Les devinettes de la forêt", nom: "Cartes devinettes de la forêt",
+    intro: `<h2>Le jeu de cartes des devinettes</h2><p>Niveau ${NIV[niv]}. ${cartes.length} devinettes${etiq ? " avec des étiquettes" : ""}, à imprimer et découper. Couleurs : ${th.map(t => `<b style="color:${COUL[t]}">${esc(THEMES.find(x => x.id === t).nom)}</b>`).join(" · ")}.</p>`,
+    regle: `<ol><li>Mélangez les cartes et posez la pioche face cachée.</li>
+      <li>Le joueur dont c'est le tour prend une carte et la pose sur la table, la devinette tournée vers lui. Il la lit (à voix haute ou dans sa tête), puis il dit sa réponse.</li>
+      <li>Le joueur assis en face lit la réponse, écrite à l'envers en bas de la carte, et dit si c'est juste.</li>
+      <li>Trouvé du premier coup : il garde la carte. Sinon, on relit la devinette ensemble et la carte repart sous la pioche.</li>
+      <li>On passe au joueur suivant. À la fin, celui qui a le plus de cartes a gagné.</li></ol>
+      <p>Variantes : en classe, l'enseignant lit la devinette et le premier qui trouve gagne la carte ; ou bien chaque élève invente sa propre devinette sur une carte blanche.</p>`,
+    cartes});
 };
 
 // ---- Partie
