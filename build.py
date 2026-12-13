@@ -661,6 +661,7 @@ def supports_auto(nodes):
 # Tableau « Outils à imprimer » (/outils-a-imprimer/) : ce que chaque article permet d'imprimer est repéré
 # tout seul dans le code de ses jeux et dans ses fichiers PDF. Un nouvel outil y apparaît donc sans rien faire.
 # Pour corriger une étiquette à la main : "imprimer": ["Jeu de cartes", …] dans le champ "jeu" de posts.json.
+# Compétences travaillées : "competences": "…" dans l'article de posts.json (à remplir pour chaque nouvel outil).
 A_IMPRIMER = [  # (mots repérés dans le code du jeu, étiquette affichée) — dans l'ordre d'affichage
     (("DocEcrit.cartes", "Cartes à imprimer", "Jeu de cartes à imprimer"), "Jeu de cartes"),
     (("Fiche d'exercices", "Fiche à imprimer", "fiches à imprimer", "Fiche des virelangues", "Imprimer la fiche", "Imprimer mes phrases"), "Fiche d'exercices"),
@@ -712,13 +713,15 @@ def tableau_imprimer(posts):
             for p in ordre_niveaux(sorted([q for q in posts if q["cat"] == k and q.get("imprimer")], key=lambda q: q["title"].lower())):
                 quoi = "<br>".join(f'<a href="{esc(h)}">{esc(t)}</a>' if h else esc(t) for t, h in p["imprimer"])
                 niv = " ".join(f'<span class="niv">{esc(n)}</span>' for n in niveaux_de(p))
-                lignes += (f'<tr><th scope="row"><a href="/post/{p["slug"]}/">{esc(p["title"])}</a></th>'
-                           f'<td class="reperes">{niv}</td><td>{esc(v["name"])}</td><td>{quoi}</td></tr>')
+                # compétences : "competences" dans posts.json, sinon les compétences du jeu, sinon la rubrique
+                comp = p["competences"] or " · ".join(COMPETENCES[c] for c in comps(p)) or v["name"]
+                lignes += (f'<tr><th scope="row"><a href="/post/{p["slug"]}/">{esc(p["title"])}</a><br><span class="muted small">{esc(v["name"])}</span></th>'
+                           f'<td class="reperes">{niv}</td><td>{esc(comp)}</td><td>{quoi}</td></tr>')
                 total += 1
         if lignes:
             blocs += f"""<h2>{dn}</h2>
 <div class="table-wrap"><table class="comparatif imprimer">
-<thead><tr><th scope="col">Outil</th><th scope="col">Niveaux</th><th scope="col">Rubrique</th><th scope="col">À imprimer</th></tr></thead>
+<thead><tr><th scope="col">Outil</th><th scope="col">Niveaux</th><th scope="col">Compétences travaillées</th><th scope="col">À imprimer</th></tr></thead>
 <tbody>{lignes}</tbody></table></div>"""
     return blocs, total
 
@@ -1146,7 +1149,7 @@ def main():
                 jeu = dict(jeu, supports=jeu.get("supports", []) + plus)
         q = {"slug": slug, "title": p["title"][:1].upper() + p["title"][1:], "excerpt": p.get("excerpt", ""), "date": p["date"],
              "date_fr": fr_date(p["date"]), "cat": cat, "nodes": nodes, "cover": cover, "jeu": jeu,
-             "epingle": p.get("epingle", False), "aussi": p.get("aussi", [])}
+             "epingle": p.get("epingle", False), "aussi": p.get("aussi", []), "competences": p.get("competences", "")}
         q["imprimer"] = imprimables(q)
         if q["imprimer"] and jeu and "imprimable" not in jeu.get("supports", []):
             q["jeu"] = dict(jeu, supports=jeu.get("supports", []) + ["imprimable"])  # vignette : 🖨️ À imprimer
