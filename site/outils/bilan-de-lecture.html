@@ -760,7 +760,7 @@ function finEpreuve(versBilan){
  const ep=R.ep;
  if(ep.type!=='texte'&&R.res.length){
   const r={titre:ep.titre,groupe:ep.groupe,type:ep.type,prevus:R.items.length,faits:R.res.length,anticipe:!!R.anticipe,arret:!!R.arret,
-   ok:R.res.filter(x=>x.v==='ok').length,hes:R.res.filter(x=>x.v==='hes'),err:R.res.filter(x=>x.v==='ko'),sec:(Date.now()-R.tEp)/1000};
+   ok:R.res.filter(x=>x.v==='ok').length,okItems:R.res.filter(x=>x.v==='ok').map(x=>x.item),hes:R.res.filter(x=>x.v==='hes'),err:R.res.filter(x=>x.v==='ko'),sec:(Date.now()-R.tEp)/1000};
   if(ep.id==='dmx'){const n=t=>R.res.filter(x=>x.v==='ko'&&x.t===t).length;r.typesD=[['se lit juste (orthographe pas mémorisée)',n('mem')],['ne se lit pas juste (encodage)',n('enc')]].filter(x=>x[1])}
   resultats[ep.id]=r;
  }
@@ -993,6 +993,7 @@ function bilan(){
  const tot=(Date.now()-(R?R.t0:Date.now()))/1000;
  const SY=rapport(items,pctLecture,attL(),LIENS_L,reglages.version?VERSIONS_L[reglages.version].lab.replace(/^attendus de /,''):reglages.classe);texteL.push('',...SY.lignes,...SYp);
  const JX=propositionJeux(ids);texteL.push('',...JX.lignes);
+ const SQ=propositionSeances(ids);texteL.push('',...SQ.lignes);
  app.innerHTML=`<div class="carte"><h2>${esc(titre)}</h2>
  ${SY.html}
  ${nonP.length?`<p class="avert">📖 <b>Texte d'abord</b> — ${esc(R.orientMsg)}. Épreuves non proposées : ${esc(nonP.join(', '))}.</p>`:''}
@@ -1001,6 +1002,7 @@ function bilan(){
  <p class="note" style="color:#a35a00"><b>⚠️ ${AVERT}</b> <button class="b petit noprint" data-annexe>📜 Annexe : correspondance avec les programmes officiels</button></p>
  <p class="note">⚠️ Moyenne du site (sous chaque épreuve) : simple curiosité, sans aucune valeur statistique (peu de passations, conditions de passation non contrôlées). Elle ne permet pas de situer un élève.</p>
  ${JX.html}
+ ${SQ.html}
  <h3>Prénom de l'élève (pour le document)</h3>
  <input type="text" id="prenomFin" value="${esc(reglages.prenom)}" placeholder="facultatif, jamais enregistré sur le site" style="width:100%;max-width:320px">
  <h3>Observations de l'adulte</h3>
@@ -1029,6 +1031,7 @@ ${auto()?'<p>Passation en autonomie (correction automatique, à vérifier).</p>'
 ${rapportWord()}
 ${nonP.length?`<p>Texte d'abord — ${esc(R.orientMsg)}. Épreuves non proposées : ${esc(nonP.join(', '))}.</p>`:''}
 ${$('#jeux')?$('#jeux').outerHTML.replace(/ href="\//g,' href="https://toujourscap.com/'):''}
+${$('#seances')?$('#seances').outerHTML.replace(/ href="\//g,' href="https://toujourscap.com/'):''}
 <h2 style="font-size:13pt">Observations</h2><p>${obs?esc(obs).replace(/\n/g,'<br>'):'&nbsp;'}</p>
 <p style="font-size:9pt;color:#666">Niveaux : acquis ≥ 80 %, en cours 50–79 %, non acquis &lt; 50 %.</p><p style="font-size:9pt;color:#a35a00"><b>${AVERT}</b></p></body></html>`;
   const nom=('Évaluation de lecture '+(pr||reglages.classe)+' '+(reglages.date||'')).replace(/[\\/:*?"<>|]/g,'').trim()+'.doc';
@@ -1168,6 +1171,31 @@ function propositionJeux(ids){
  const html=`<div class="synth" id="jeux"><h3>🎮 Jeux du site en lien avec les épreuves${plus?' (niveau supérieur)':''}</h3><ul>${liste.map(([s,x])=>`<li><a href="/post/${s}/" target="_blank" rel="noopener"><b>${esc(JEUX[s][0])}</b></a> — ${esc(x.r.join(' ; '))}</li>`).join('')}</ul>
  <p class="note">Liste automatique d'après les épreuves les moins réussies et le niveau choisi.</p></div>`;
  return {html,lignes:['JEUX DU SITE EN LIEN AVEC LES ÉPREUVES'+(plus?' (NIVEAU SUPÉRIEUR)':'')].concat(liste.map(([s,x])=>`- ${JEUX[s][0]} (${x.r.join(' ; ')}) : https://toujourscap.com/post/${s}/`))};
+}
+
+/* ---------- Séances de la progression « 24 séances » à reprendre d'après l'évaluation ---------- */
+const SEANCES={2:'ou',3:'on, om',4:'an, en',5:'in, ain, ein, un',7:'oi',8:'sons qui se ressemblent (ch/j, f/v, p/b, t/d)',9:'è, ê, ai, ei, et',10:'au, eau',11:'é, er, ez',13:'eu, œu',15:'gn',16:'ill, ail, eil, euil',17:'c et g doux (ce, ci, ç, ge, gi)',20:'oin, ien',21:'qu, gu, ph',23:'lettres muettes'};
+// Graphème ou mot de l'évaluation → séances qui le travaillent
+const SEANCE_DE={ou:[2],on:[3],an:[4],en:[4],in:[5],ain:[5],ein:[5],un:[5],oi:[7],ai:[9],ei:[9],'è':[9],'ê':[9],'é':[11],au:[10],eau:[10],eu:[13],'œu':[13],oin:[20],
+ ch:[8],gn:[15],ph:[21],qu:[21],gu:[21],ill:[16],ail:[16],ce:[17],ci:[17],'ça':[17],ge:[17],gi:[17],
+ loup:[2],roi:[7],coin:[20],poule:[2],lapin:[5],bonbon:[3],moulin:[2,5],lundi:[5],bateau:[10],maison:[9],raisin:[9,5],jardin:[5],chapeau:[10],oiseau:[7,10],peinture:[9,5],feuille:[16]};
+function propositionSeances(ids){
+ const S=new Map(),aj=(n,raison)=>{const x=S.get(n)||[];if(!x.includes(raison))x.push(raison);S.set(n,x)};
+ ids.forEach(id=>{const r=resultats[id];if(!r)return;
+  if(['vs','vc','mc','cx'].includes(id)){
+   const vus=[...(r.err||[]),...(r.hes||[])].map(x=>x.item);
+   let aTravailler=vus.slice();
+   // Arrêt après 3 erreurs de suite : les items non présentés sont aussi à travailler
+   if(r.arret){const ep=TOUTES.find(e=>e.id===id);if(ep&&ep.items)aTravailler=aTravailler.concat(ep.items().filter(it=>!vus.includes(it)&&!(r.okItems||[]).includes(it)))}
+   aTravailler.forEach(it=>(SEANCE_DE[it]||[]).forEach(n=>aj(n,it)));
+  }else if((id==='aud'||id==='par')&&r.err&&r.err.length)aj(8,'discrimination auditive');
+  else if(r.type==='texte')(r.types||[]).forEach(([l])=>{const t=TYPES_ERR.find(x=>x[1]===l);if(!t)return;if(t[0]==='sons')aj(8,'confusions dans le texte');if(t[0]==='muettes')aj(23,'lettres muettes dans le texte')});
+ });
+ if(!S.size)return {html:'',lignes:[]};
+ const L=[...S.entries()].sort((a,b)=>a[0]-b[0]),url='/post/seances-lecture-enfant-dyslexique/';
+ const html=`<div class="synth" id="seances"><h3>📚 Séances à reprendre dans la progression « 24 séances »</h3><ul>${L.map(([n,r])=>`<li><b>Séance ${n}</b> : ${esc(SEANCES[n])} <span class="note">(${esc(r.join(', '))})</span></li>`).join('')}</ul>
+ <p class="note">Liste automatique d'après les sons non lus ou hésitants. <a href="${url}" target="_blank" rel="noopener">Voir les 24 séances et leurs textes</a>. C'est une simple indication : l'orthophoniste reste le professionnel le plus compétent pour le suivi.</p></div>`;
+ return {html,lignes:['SÉANCES À REPRENDRE (progression « 24 séances », https://toujourscap.com'+url+')'].concat(L.map(([n,r])=>`- Séance ${n} : ${SEANCES[n]} (${r.join(', ')})`))};
 }
 
 /* ---------- Rapport par domaine : attendu officiel ↔ ce qu'a réalisé l'élève ---------- */
