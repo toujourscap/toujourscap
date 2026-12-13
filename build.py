@@ -658,6 +658,71 @@ def supports_auto(nodes):
     return trouves
 
 
+# Tableau « Outils à imprimer » (/outils-a-imprimer/) : ce que chaque article permet d'imprimer est repéré
+# tout seul dans le code de ses jeux et dans ses fichiers PDF. Un nouvel outil y apparaît donc sans rien faire.
+# Pour corriger une étiquette à la main : "imprimer": ["Jeu de cartes", …] dans le champ "jeu" de posts.json.
+A_IMPRIMER = [  # (mots repérés dans le code du jeu, étiquette affichée) — dans l'ordre d'affichage
+    (("DocEcrit.cartes", "Cartes à imprimer", "Jeu de cartes à imprimer"), "Jeu de cartes"),
+    (("Fiche d'exercices", "Fiche à imprimer", "fiches à imprimer", "Fiche des virelangues", "Imprimer la fiche", "Imprimer mes phrases"), "Fiche d'exercices"),
+    (("Imprimer texte + questions",), "Texte et questions"),
+    (("Imprimer un puzzle",), "Puzzle à découper"),
+    (("-a-imprimer",), "Version papier"),
+    (("Document à imprimer", "Document de passation papier", "Documents papier"), "Document d'évaluation"),
+    (('titre:"Bilan', "Bilan à imprimer"), "Bilan de la partie"),
+]
+PDF_NOMS = [("cartes", "Jeu de cartes"), ("diaporama", "Diaporama"), ("version-papier", "Version papier"), ("grille", "Grille")]
+
+
+def imprimables(p):
+    """Ce qu'on peut imprimer dans un article : [(étiquette, lien du PDF ou "")]."""
+    codes, pdfs = [], []
+    for n in p["nodes"]:
+        u = (n.get("htmlData") or {}).get("url", "")
+        if u.startswith("/outils/"):
+            b = os.path.basename(u)
+            b = COPIES.get(b, b)
+            f = os.path.join(ROOT, "assets", b if b.endswith(".html") else b + ".html")
+            if os.path.exists(f):
+                codes.append(open(f, encoding="utf-8").read())
+        elif n.get("type") == "RAW_HTML":
+            f = os.path.join(ROOT, "assets", "articles", n["file"])
+            if os.path.exists(f):
+                pdfs += re.findall(r'href="(/fichiers/[^"?]+\.pdf)', open(f, encoding="utf-8").read())
+    pdfs += re.findall(r'(/fichiers/[^"?\\ ]+\.pdf)', json.dumps(p["nodes"]))
+    code = re.sub(r"titre\s*:\s*", "titre:", "".join(codes))
+    manuel = (p.get("jeu") or {}).get("imprimer")
+    res = [(t, "") for t in manuel] if manuel else [(t, "") for mots, t in A_IMPRIMER if any(m in code for m in mots)]
+    for f in dict.fromkeys(pdfs):
+        if os.path.exists(os.path.join(ROOT, "assets", f.lstrip("/"))):
+            res.append((next((t for k, t in PDF_NOMS if k in f), "Document") + " (PDF)", f))
+    if not res and "imprimable" in (p.get("jeu") or {}).get("supports", []):
+        res.append(("Document à imprimer", ""))
+    return res
+
+
+def tableau_imprimer(posts):
+    """Page /outils-a-imprimer/ : un tableau par onglet (Français, Maths, Divers), rangé par rubrique puis niveau.
+    Tout est calculé au moment de la construction du site : la page est du HTML simple, sans script."""
+    blocs, total = "", 0
+    for d, dn in DOMAINES:
+        lignes = ""
+        for k, v in CATS.items():
+            if v["domain"] != d:
+                continue
+            for p in ordre_niveaux(sorted([q for q in posts if q["cat"] == k and q.get("imprimer")], key=lambda q: q["title"].lower())):
+                quoi = "<br>".join(f'<a href="{esc(h)}">{esc(t)}</a>' if h else esc(t) for t, h in p["imprimer"])
+                niv = " ".join(f'<span class="niv">{esc(n)}</span>' for n in niveaux_de(p))
+                lignes += (f'<tr><th scope="row"><a href="/post/{p["slug"]}/">{esc(p["title"])}</a></th>'
+                           f'<td class="reperes">{niv}</td><td>{esc(v["name"])}</td><td>{quoi}</td></tr>')
+                total += 1
+        if lignes:
+            blocs += f"""<h2>{dn}</h2>
+<div class="table-wrap"><table class="comparatif imprimer">
+<thead><tr><th scope="col">Outil</th><th scope="col">Niveaux</th><th scope="col">Rubrique</th><th scope="col">À imprimer</th></tr></thead>
+<tbody>{lignes}</tbody></table></div>"""
+    return blocs, total
+
+
 def arbre(posts):
     """Carte mentale : racine → niveaux (ou domaines) → catégories → articles (liens). Un clic ouvre une branche."""
     COULEURS = ["#2f9b4f", "#3a6fb0", "#e07a2e", "#8e44ad", "#d2503c", "#16a3a8", "#c99400"]
@@ -1079,9 +1144,13 @@ def main():
             plus = [k for k in supports_auto(nodes) if k not in jeu.get("supports", [])]
             if plus:
                 jeu = dict(jeu, supports=jeu.get("supports", []) + plus)
-        posts.append({"slug": slug, "title": p["title"][:1].upper() + p["title"][1:], "excerpt": p.get("excerpt", ""), "date": p["date"],
-                      "date_fr": fr_date(p["date"]), "cat": cat, "nodes": nodes, "cover": cover, "jeu": jeu,
-                      "epingle": p.get("epingle", False), "aussi": p.get("aussi", [])})
+        q = {"slug": slug, "title": p["title"][:1].upper() + p["title"][1:], "excerpt": p.get("excerpt", ""), "date": p["date"],
+             "date_fr": fr_date(p["date"]), "cat": cat, "nodes": nodes, "cover": cover, "jeu": jeu,
+             "epingle": p.get("epingle", False), "aussi": p.get("aussi", [])}
+        q["imprimer"] = imprimables(q)
+        if q["imprimer"] and jeu and "imprimable" not in jeu.get("supports", []):
+            q["jeu"] = dict(jeu, supports=jeu.get("supports", []) + ["imprimable"])  # vignette : 🖨️ À imprimer
+        posts.append(q)
     posts.sort(key=lambda x: x["date"], reverse=True)
     # Articles épinglés ("epingle": true dans posts.json) : toujours en tête de leur rubrique
     epingles_d_abord = lambda lst: sorted(lst, key=lambda q: not q["epingle"])
@@ -1420,9 +1489,18 @@ def main():
   <div class="card-img"><img src="{img}" alt="{esc(t)}" loading="lazy"></div>
   <div class="card-body"><span class="chip">{tag}</span><h3>{t}</h3><p>{d}</p><span class="link">Découvrir →</span></div>
 </a>""" for h, tag, t, d, img in domains) + "</div>"
+    timp, nimp = tableau_imprimer(posts)
+    write("/outils-a-imprimer/", page("Outils à imprimer", f"""<section class="wrap">
+  <nav class="crumbs"><a href="/outils-pedagogiques/">Outils pédagogiques</a> › Outils à imprimer</nav>
+  <h1>Tous les outils à imprimer</h1>
+  <p class="lead">{nimp} outils du site proposent une version papier&nbsp;: jeux de cartes, fiches d'exercices, bilans de partie, documents d'évaluation… Le document se prépare dans l'outil (bouton 🖨️), puis s'imprime ou se télécharge. Ce tableau se met à jour tout seul à chaque nouvel outil.</p>
+  {timp}
+</section>""", "/outils-pedagogiques/", f"{nimp} outils pédagogiques gratuits à imprimer pour le cycle 2 : jeux de cartes, fiches d'exercices avec corrigé, bilans et documents d'évaluation, de la GS au CE2."))
+
     write("/outils-pedagogiques/", page("Outils pédagogiques", f"""<section class="wrap sur-fond">
   <h1>Notre catalogue d'outils</h1>
   <p class="lead">Des ressources prêtes à l'emploi pour votre classe, à destination de tous mais particulièrement des élèves à besoin éducatif particulier.</p>
+  <p><a class="btn" href="/outils-a-imprimer/">🖨️ Tous les outils à imprimer, en un tableau</a></p>
   {arbre(posts)}
   {dcards}
 </section>""", "/outils-pedagogiques/", "Catalogue d'outils pédagogiques gratuits pour le cycle 2 et l'enseignement spécialisé : lecture, contes, numération, prêts à utiliser en classe."))
