@@ -331,13 +331,13 @@ const TOUTES=[
   consigne:"Montrez l'écran à l'élève : « Dis-moi le son de cette lettre. » Validez chaque réponse. Le son est attendu (ex. y = [i]) ; si l'élève donne le nom de la lettre, demandez « Et quel son fait-elle ? »."},
  {id:'vc',groupe:'Lecture',titre:'Voyelles complexes',type:'lire',taille:'xl',
   items:()=>ordre(['ou','on','an','oi','au','in','eau','ai','en','eu','un','ain','oin','ei','œu','ein']),
-  consigne:"« Dis-moi le son que font ces lettres ensemble. » Accepter toute lecture juste (en = [an] ou [in] ; eu / œu = [eu] ouvert ou fermé). Seule une lecture instantanée est validée : notez « Hésitant » toute lecture lente ou syllabée (elle sera reprise dans le parcours de remédiation)."},
+  consigne:"« Dis-moi le son que font ces lettres ensemble. » Accepter toute lecture juste (en = [an] ou [in] ; eu / œu = [eu] ouvert ou fermé). Seule une lecture instantanée est validée : notez « Hésitant » toute lecture lente ou syllabée (acquis, pas encore automatisé : entraînement court dans le parcours)."},
  {id:'ms',groupe:'Lecture',titre:'Mots simples',type:'lire',taille:'l',
   items:()=>ordre(['ami','lune','moto','vélo','rame','pile','mule','sofa','robe','tomate','salade','domino','farine','cabane','malade','numéro']),
   consigne:"« Lis ce mot. » Mots réguliers aux syllabes simples. Notez une lecture syllabée lente en « Hésitant »."},
  {id:'mc',groupe:'Lecture',titre:'Mots avec voyelles complexes',type:'lire',taille:'l',
   items:()=>ordre(['loup','roi','coin','poule','lapin','bonbon','moulin','lundi','bateau','maison','raisin','jardin','chapeau','oiseau','peinture','feuille']),
-  consigne:"« Lis ce mot. » Chaque mot contient au moins un graphème complexe (ou, oi, on, in, ai, eau, ein…). Seule une lecture instantanée est validée : notez « Hésitant » toute lecture lente ou syllabée (elle sera reprise dans le parcours de remédiation)."},
+  consigne:"« Lis ce mot. » Chaque mot contient au moins un graphème complexe (ou, oi, on, in, ai, eau, ein…). Seule une lecture instantanée est validée : notez « Hésitant » toute lecture lente ou syllabée (acquis, pas encore automatisé : entraînement court dans le parcours)."},
  {id:'ts',groupe:'Lecture',titre:'Texte simple',type:'texte',texte:TEXTE_SIMPLE,
   consigne:"« Lis ce texte à voix haute, le mieux possible. » Lancez le chrono quand l'élève commence. Touchez les mots mal lus (ils passent en rouge ; un mot autocorrigé n'est pas une erreur). Méthode des évaluations nationales : mots correctement lus par minute."},
  {id:'tc',groupe:'Lecture',titre:'Texte avec sons complexes',type:'texte',texte:TEXTE_COMPLEXE,
@@ -387,7 +387,7 @@ const TOUTES=[
   consigne:"Montrez l'écran : « Quel son fait cette lettre ? » Le son est attendu, pas le nom (m = [mmm], pas « èm » ; s = [sss]). Si l'élève donne le nom, demandez « Et quel son fait-elle ? »."},
  {id:'cx',groupe:'Lecture',titre:'Consonnes complexes et c, g doux',type:'lire',taille:'xl',
   items:()=>ordre(CONS_C),
-  consigne:"« Dis-moi le son que font ces lettres ensemble. » Attendus : ch [ch], gn [gn], ph [f], qu [k], ill [ill], gu [g], ce/ci/ça [s] (« se, si, sa »), ge/gi [j] (« je, ji »), ail [aille]. Seule une lecture instantanée est validée : notez « Hésitant » toute lecture lente ou syllabée (elle sera reprise dans le parcours de remédiation)."},
+  consigne:"« Dis-moi le son que font ces lettres ensemble. » Attendus : ch [ch], gn [gn], ph [f], qu [k], ill [ill], gu [g], ce/ci/ça [s] (« se, si, sa »), ge/gi [j] (« je, ji »), ail [aille]. Seule une lecture instantanée est validée : notez « Hésitant » toute lecture lente ou syllabée (acquis, pas encore automatisé : entraînement court dans le parcours)."},
  {id:'pm',groupe:'Lecture',titre:'Pseudo-mots',type:'lire',taille:'l',
   items:()=>PSEUDO[niv3()==='cp'?'cp':'ce1'],
   consigne:"« Ces mots n'existent pas : lis-les comme tu peux. » Seul test du déchiffrage pur : l'élève ne peut pas les reconnaître de mémoire. Toute lecture conforme aux lettres est juste (cénopar : « cé-no-par »). Notez une lecture syllabée lente en « Hésitant »."},
@@ -983,8 +983,9 @@ function bilan(){
    const juste=r.ok+r.hes.length,sur=r.arret?r.prevus:r.faits,p=Math.round(juste/sur*100),[nv,cl]=niveau(p);
    const errTxt=r.err.map(x=>x.rep&&x.rep!==x.item?`${x.item} (→ ${x.rep})`:x.item).join(', ');
    const hesTxt=r.hes.map(x=>x.item).join(', ');
+   const autoTxt=r.type==='lire'?` — dont ${r.ok} automatisé${r.ok>1?'s':''} (lu${r.ok>1?'s':''} instantanément)${r.hes.length?`, ${r.hes.length} acquis non automatisé${r.hes.length>1?'s':''} (hésitant${r.hes.length>1?'s':''})`:''}`:'';
    const det=[r.arret?`⛔ Arrêtée après 3 erreurs de suite (item ${r.faits} sur ${r.prevus}) : les items suivants, plus difficiles, sont comptés non réussis.`:r.anticipe?`⏩ Acquis rapidement : ${r.faits} premiers items réussis sur ${r.prevus}, épreuve écourtée.`:r.faits<r.prevus?`Arrêtée après ${r.faits} items sur ${r.prevus}.`:'',errTxt?`Erreurs : ${esc(errTxt)}`:'Aucune erreur.',hesTxt?`Hésitations : ${esc(hesTxt)}`:'',r.typesD&&r.typesD.length?`Types d'erreurs : ${esc(r.typesD.map(([l,n])=>l+' × '+n).join(' ; '))}`:'',r.type==='lire'?`<span class="note">Durée : ${duree(r.sec)}</span>`:''].filter(Boolean).join('<br>');
-   items.push({id,groupe:r.groupe,titre:r.titre,score:`${juste} réussi${juste>1?'s':''} sur ${sur} (${p} %)`,nv,cl,det,detTxt:(r.arret?`Arrêtée après 3 erreurs de suite (items suivants comptés non réussis).`:r.anticipe?`Acquis rapidement (${r.faits} premiers items réussis, épreuve écourtée).`:r.faits<r.prevus?`Arrêtée après ${r.faits}/${r.prevus}.`:'')+(errTxt?` Erreurs : ${errTxt}.`:' Aucune erreur.')+(hesTxt?` Hésitations : ${hesTxt}.`:'')+(r.typesD&&r.typesD.length?` Types d'erreurs : ${r.typesD.map(([l,n])=>l+' × '+n).join(' ; ')}.`:'')});
+   items.push({id,groupe:r.groupe,titre:r.titre,score:`${juste} réussi${juste>1?'s':''} sur ${sur} (${p} %)${autoTxt}`,nv,cl,det,detTxt:(r.arret?`Arrêtée après 3 erreurs de suite (items suivants comptés non réussis).`:r.anticipe?`Acquis rapidement (${r.faits} premiers items réussis, épreuve écourtée).`:r.faits<r.prevus?`Arrêtée après ${r.faits}/${r.prevus}.`:'')+(errTxt?` Erreurs : ${errTxt}.`:' Aucune erreur.')+(hesTxt?` Hésitations : ${hesTxt}.`:'')+(r.typesD&&r.typesD.length?` Types d'erreurs : ${r.typesD.map(([l,n])=>l+' × '+n).join(' ; ')}.`:'')});
   }
  });
  const nonP=R&&R.nonProposees&&R.nonProposees.length?R.nonProposees.map(id=>TOUTES.find(e=>e.id===id).titre):[];
@@ -1179,25 +1180,34 @@ const SEANCE_DE={ou:[2],on:[3],an:[4],en:[4],in:[5],ain:[5],ein:[5],un:[5],oi:[7
  ch:[8],gn:[15],ph:[21],qu:[21],gu:[21],ill:[16],ail:[16],ce:[17],ci:[17],'ça':[17],ge:[17],gi:[17],
  loup:[2],roi:[7],coin:[20],poule:[2],lapin:[5],bonbon:[3],moulin:[2,5],lundi:[5],bateau:[10],maison:[9],raisin:[9,5],jardin:[5],chapeau:[10],oiseau:[7,10],peinture:[9,5],feuille:[16]};
 function propositionSeances(ids){
- const S=new Map(),aj=(n,raison)=>{const x=S.get(n)||[];if(!x.includes(raison))x.push(raison);S.set(n,x)};
+ const S=new Map(),H=new Map(),aj=(n,raison,M)=>{M=M||S;const x=M.get(n)||[];if(!x.includes(raison))x.push(raison);M.set(n,x)};
  ids.forEach(id=>{const r=resultats[id];if(!r)return;
   if(['vs','vc','mc','cx'].includes(id)){
+   // Non acquis (faux, non lu) → séance complète ; acquis non automatisé (juste mais hésitant) → entraînement court
    const vus=[...(r.err||[]),...(r.hes||[])].map(x=>x.item);
-   let aTravailler=vus.slice();
+   (r.hes||[]).forEach(x=>(SEANCE_DE[x.item]||[]).forEach(n=>aj(n,x.item,H)));
+   let aTravailler=(r.err||[]).map(x=>x.item);
    // Arrêt après 3 erreurs de suite : les items non présentés sont aussi à travailler
    if(r.arret){const ep=TOUTES.find(e=>e.id===id);if(ep&&ep.items)aTravailler=aTravailler.concat(ep.items().filter(it=>!vus.includes(it)&&!(r.okItems||[]).includes(it)))}
    aTravailler.forEach(it=>(SEANCE_DE[it]||[]).forEach(n=>aj(n,it)));
   }else if((id==='aud'||id==='par')&&r.err&&r.err.length)aj(8,'discrimination auditive');
   else if(r.type==='texte')(r.types||[]).forEach(([l])=>{const t=TYPES_ERR.find(x=>x[1]===l);if(!t)return;if(t[0]==='sons')aj(8,'confusions dans le texte');if(t[0]==='muettes')aj(23,'lettres muettes dans le texte')});
  });
- if(!S.size)return {html:'',lignes:[]};
- const url='/post/seances-lecture-enfant-dyslexique/',R=parcoursSeances(S);
+ S.forEach((v,n)=>H.delete(n));// un son déjà repris en séance complète n'a pas besoin d'entraînement court
+ if(!S.size&&!H.size)return {html:'',lignes:[]};
+ const url='/post/seances-lecture-enfant-dyslexique/',R=S.size?parcoursSeances(S):[],HL=[...H.entries()].sort((a,b)=>a[0]-b[0]);
+ const hHtml=HL.length?`<h4>🔁 Acquis, pas encore automatisé : entraînement court</h4><p class="note">Le son est connu mais lu avec hésitation : pas besoin de refaire la séance. 5 minutes au début des séances, jusqu'à une lecture instantanée : lecture flash des mots de la séance indiquée avec <a href="/post/lecture-rapide-de-mots-tachistoscope/" target="_blank" rel="noopener">Lecture rapide de mots</a>, puis relecture de son texte.</p><ul>${HL.map(([n,r])=>`<li><b>Séance ${n}</b> (mots et texte) : ${esc(SEANCES[n]||SEANCES_TOUT[n])} <span class="note">(${esc(r.join(', '))})</span></li>`).join('')}</ul>`:'';
+ const hLignes=HL.length?['','ACQUIS, PAS ENCORE AUTOMATISÉ : ENTRAÎNEMENT COURT (5 min en début de séance, lecture flash des mots et relecture du texte)'].concat(HL.map(([n,r])=>`- Séance ${n} : ${SEANCES[n]||SEANCES_TOUT[n]} (${r.join(', ')})`)):[];
  const ligne=(e,i)=>`<tr><td>${i+1}</td><td><b>Séance ${e.n}</b></td><td>${esc(e.t)}${e.r?` <span class="note">(${esc(e.r)})</span>`:''}</td><td class="pc-case"></td><td class="pc-case"></td><td class="pc-case">☐</td></tr>`;
- const html=`<div class="synth" id="seances"><h3>📚 Parcours de remédiation proposé (${R.length} séances, environ ${Math.ceil(R.length/3)} semaine${Math.ceil(R.length/3)>1?'s':''} à 3 séances par semaine)</h3>
- <p class="note"><b>Un son ou un mot n'est validé que si l'enfant le lit instantanément</b> : une lecture lente, syllabée ou hésitante est à retravailler. Dans l'ordre de la progression « 24 séances » : seulement les sons non lus ou hésitants, une révision toutes les 4 séances, un point à mi-parcours et un bilan. Chaque séance dure 30 minutes et a son texte.</p>
- <table class="pc"><tr><th>N°</th><th>Séance</th><th>Contenu</th><th>Date</th><th>MCLM</th><th>Fait</th></tr>${R.map(ligne).join('')}</table>
+ const tab=R.length?`<h3>📚 Parcours de remédiation proposé (${R.length} séances, environ ${Math.ceil(R.length/3)} semaine${Math.ceil(R.length/3)>1?'s':''} à 3 séances par semaine)</h3>
+ <p class="note">Dans l'ordre de la progression « 24 séances » : seulement les sons <b>non acquis</b> (faux ou non lus), une révision toutes les 4 séances, un point à mi-parcours et un bilan. Chaque séance dure 30 minutes et a son texte.</p>
+ <table class="pc"><tr><th>N°</th><th>Séance</th><th>Contenu</th><th>Date</th><th>MCLM</th><th>Fait</th></tr>${R.map(ligne).join('')}</table>`:'<h3>📚 Parcours de remédiation</h3><p class="note">Aucun son non acquis : pas de séance complète à reprendre.</p>';
+ const html=`<div class="synth" id="seances">${tab}
+ <p class="note"><b>Trois niveaux par son</b> : <b>automatisé</b> (lu instantanément, rien à reprendre), <b>acquis, pas encore automatisé</b> (juste mais hésitant : entraînement court), <b>non acquis</b> (faux ou non lu : séance complète).</p>
+ ${hHtml}
  <p class="note"><a href="${url}" target="_blank" rel="noopener">Voir les 24 séances et leurs textes</a>. Ce parcours est une simple indication, à ajuster selon l'enfant : l'orthophoniste reste le professionnel le plus compétent pour le suivi.</p></div>`;
- return {html,lignes:[`PARCOURS DE REMÉDIATION PROPOSÉ : ${R.length} séances, environ ${Math.ceil(R.length/3)} semaine${Math.ceil(R.length/3)>1?'s':''} (progression « 24 séances », https://toujourscap.com${url})`].concat(R.map((e,i)=>`${i+1}. Séance ${e.n} : ${e.t}${e.r?' ('+e.r+')':''}`))};
+ const lp=R.length?[`PARCOURS DE REMÉDIATION PROPOSÉ (sons non acquis) : ${R.length} séances, environ ${Math.ceil(R.length/3)} semaine${Math.ceil(R.length/3)>1?'s':''} (progression « 24 séances », https://toujourscap.com${url})`].concat(R.map((e,i)=>`${i+1}. Séance ${e.n} : ${e.t}${e.r?' ('+e.r+')':''}`)):['PARCOURS DE REMÉDIATION : aucun son non acquis.'];
+ return {html,lignes:lp.concat(hLignes)};
 }
 // Parcours ordonné : séance 1 (texte repère), séances utiles dans l'ordre, révision toutes les 4, mi-parcours, bilan.
 // Si plus de 12 sons sont à reprendre, toute la progression est proposée.
