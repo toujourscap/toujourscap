@@ -122,7 +122,7 @@ table.num th.m{background:#8e44ad;border-color:#8e44ad}table.num th.c{background
       <button class="btn" data-q="10">10</button><button class="btn" data-q="15">15</button><button class="btn" data-q="20">20</button>
     </div>
   </div>
-  <div class="actions"><button class="btn gros" id="go">Entrer dans le bal ▶</button><button class="btn" id="ficheR">📄 Fiche d'exercices à imprimer</button></div>
+  <div class="actions"><button class="btn gros" id="go">Entrer dans le bal ▶</button><button class="btn" id="ficheR">📄 Fiche d'exercices à imprimer</button><button class="btn" id="cartesR">🃏 Jeu de cartes à imprimer</button></div>
 </section>
 
 <section id="jeu">
@@ -424,6 +424,24 @@ function bilanHtml(){
   ${J.map(q=>`<tr><td>${fmt(q.n)}</td><td>${jeu[q.mode]}</td><td>${NOMF[q.A]} → ${q.mode==="qcm"?NOMF[q.B]:q.mode==="chiffres"?"En chiffres":"En lettres"}</td><td>${q.res===2?"✔ du premier coup":q.res===1?"✔ au 2e essai":"✘ (réponse : "+(q.mode==="lettres"?lettres(q.n):fmt(q.n))+")"}</td></tr>`).join("")}</table>
   <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`;
 }
+/* Jeu de cartes : un jeu des familles, chaque famille = un nombre et ses 4 costumes. */
+function ouvrirCartes(){lireReglages();
+  const C=[["chiffres","En chiffres","#7b4fa0"],["lettres","En lettres","#2f7fd8"],["additive","Décomposition","#1f9a50"],["unites","Unités de numération","#e8663d"]];
+  const v=new Set();let g=0;while(v.size<8&&g++<800){const n=alea(Math.max(R.min,11),Math.max(R.max,20));if(Math.random()<.5||piege(n))v.add(n);}
+  const ns=[...v],cartes=[];
+  ns.forEach(n=>C.forEach(([f,nom,coul])=>{const t=f==="unites"?unitesTxt(n,R.nc&&Math.random()<.4):texteForme(n,f);
+    cartes.push({coul,tete:"🎭 "+nom,num:R.niv,haut:`<div style="font-size:${f==="chiffres"?54:f==="lettres"?24:26}px;font-weight:bold;margin-top:30px;line-height:1.3">${t}</div>`,bas:`Vérifier : c'est le nombre ${fmt(n)}`});}));
+  for(let i=cartes.length-1;i>0;i--){const j=alea(0,i);[cartes[i],cartes[j]]=[cartes[j],cartes[i]];}
+  DocEcrit.cartes({jeu:"Le bal masqué des nombres",nom:"Cartes bal masqué des nombres",
+    intro:`<h2>Le jeu des familles du bal masqué</h2><p>Niveau ${R.niv}, nombres de ${fmt(R.min)} à ${fmt(R.max)}. ${ns.length} familles de 4 cartes : chaque famille est un nombre déguisé de 4 façons (<b style="color:#7b4fa0">en chiffres</b>, <b style="color:#2f7fd8">en lettres</b>, <b style="color:#1f9a50">décomposition</b>, <b style="color:#e8663d">unités de numération</b>). À imprimer et découper.</p><p>Les familles de cette partie : ${ns.map(fmt).join(", ")}.</p>`,
+    regle:`<ol><li>Mélangez les cartes. Distribuez 5 cartes à chaque joueur (6 cartes à deux joueurs). Le reste forme la pioche, face cachée.</li>
+      <li>À ton tour, demande une carte à un joueur, pour un nombre que tu as déjà dans ta main : « Dans la famille 347, je voudrais la carte en lettres. »</li>
+      <li>S'il l'a, il te la donne et tu rejoues. Sinon, il répond « Va au bal ! » : tu pioches une carte et c'est au joueur suivant.</li>
+      <li>Quand tu as les 4 costumes d'un nombre, pose la famille devant toi et lis-la à voix haute. On vérifie avec la petite phrase à l'envers en bas des cartes.</li>
+      <li>Quand toutes les familles sont posées, celui qui en a le plus a gagné.</li></ol>
+      <p>Variantes : un mémory (cartes en chiffres et en lettres face cachée, on retourne deux cartes du même nombre) ; ou une course : étaler toutes les cartes et reconstituer les familles le plus vite possible.</p>`,
+    cartes});}
+$("cartesR").onclick=ouvrirCartes;
 $("ficheR").onclick=ouvrirFiche;$("ficheF").onclick=ouvrirFiche;
 $("bilanF").onclick=()=>DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"Le bal masqué des nombres",nom:"Bilan bal masqué des nombres",html:bilanHtml});
 </script>
