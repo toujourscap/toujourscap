@@ -117,7 +117,7 @@ label.indispo{opacity:.45}
 .acquis-msg{background:#e3f4ea;color:#1d6b40;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-weight:600}
 
 .synth{border:2px solid #24527a;border-radius:12px;padding:10px 14px;margin:14px 0}
-.synth h3{margin:.2em 0 .5em}.synth table{width:100%;border-collapse:collapse}.synth td,.synth th{border-bottom:1px solid #dde3ea;padding:6px;text-align:left;vertical-align:top}
+.synth h3{margin:.2em 0 .5em}.pc th,.pc td{font-size:.92em}.pc-case{min-width:4.5em}.synth table{width:100%;border-collapse:collapse}.synth td,.synth th{border-bottom:1px solid #dde3ea;padding:6px;text-align:left;vertical-align:top}
 .st-a{color:#1d6b40;font-weight:700}.st-e{color:#a35a00;font-weight:700}.st-n{color:#b3261e;font-weight:700}
 /* ---------- Rapport par domaine ---------- */
 .enbref{background:#eef4fb;border:2px solid #24527a;border-radius:12px;padding:10px 14px;margin:12px 0 16px}
@@ -332,13 +332,13 @@ const TOUTES=[
   consigne:"Montrez l'écran à l'élève : « Dis-moi le son de cette lettre. » Validez chaque réponse. Le son est attendu (ex. y = [i]) ; si l'élève donne le nom de la lettre, demandez « Et quel son fait-elle ? »."},
  {id:'vc',groupe:'Lecture',titre:'Voyelles complexes',type:'lire',taille:'xl',
   items:()=>ordre(['ou','on','an','oi','au','in','eau','ai','en','eu','un','ain','oin','ei','œu','ein']),
-  consigne:"« Dis-moi le son que font ces lettres ensemble. » Accepter toute lecture juste (en = [an] ou [in] ; eu / œu = [eu] ouvert ou fermé)."},
+  consigne:"« Dis-moi le son que font ces lettres ensemble. » Accepter toute lecture juste (en = [an] ou [in] ; eu / œu = [eu] ouvert ou fermé). Seule une lecture instantanée est validée : notez « Hésitant » toute lecture lente ou syllabée (elle sera reprise dans le parcours de remédiation)."},
  {id:'ms',groupe:'Lecture',titre:'Mots simples',type:'lire',taille:'l',
   items:()=>ordre(['ami','lune','moto','vélo','rame','pile','mule','sofa','robe','tomate','salade','domino','farine','cabane','malade','numéro']),
   consigne:"« Lis ce mot. » Mots réguliers aux syllabes simples. Notez une lecture syllabée lente en « Hésitant »."},
  {id:'mc',groupe:'Lecture',titre:'Mots avec voyelles complexes',type:'lire',taille:'l',
   items:()=>ordre(['loup','roi','coin','poule','lapin','bonbon','moulin','lundi','bateau','maison','raisin','jardin','chapeau','oiseau','peinture','feuille']),
-  consigne:"« Lis ce mot. » Chaque mot contient au moins un graphème complexe (ou, oi, on, in, ai, eau, ein…)."},
+  consigne:"« Lis ce mot. » Chaque mot contient au moins un graphème complexe (ou, oi, on, in, ai, eau, ein…). Seule une lecture instantanée est validée : notez « Hésitant » toute lecture lente ou syllabée (elle sera reprise dans le parcours de remédiation)."},
  {id:'ts',groupe:'Lecture',titre:'Texte simple',type:'texte',texte:TEXTE_SIMPLE,
   consigne:"« Lis ce texte à voix haute, le mieux possible. » Lancez le chrono quand l'élève commence. Touchez les mots mal lus (ils passent en rouge ; un mot autocorrigé n'est pas une erreur). Méthode des évaluations nationales : mots correctement lus par minute."},
  {id:'tc',groupe:'Lecture',titre:'Texte avec sons complexes',type:'texte',texte:TEXTE_COMPLEXE,
@@ -388,7 +388,7 @@ const TOUTES=[
   consigne:"Montrez l'écran : « Quel son fait cette lettre ? » Le son est attendu, pas le nom (m = [mmm], pas « èm » ; s = [sss]). Si l'élève donne le nom, demandez « Et quel son fait-elle ? »."},
  {id:'cx',groupe:'Lecture',titre:'Consonnes complexes et c, g doux',type:'lire',taille:'xl',
   items:()=>ordre(CONS_C),
-  consigne:"« Dis-moi le son que font ces lettres ensemble. » Attendus : ch [ch], gn [gn], ph [f], qu [k], ill [ill], gu [g], ce/ci/ça [s] (« se, si, sa »), ge/gi [j] (« je, ji »), ail [aille]."},
+  consigne:"« Dis-moi le son que font ces lettres ensemble. » Attendus : ch [ch], gn [gn], ph [f], qu [k], ill [ill], gu [g], ce/ci/ça [s] (« se, si, sa »), ge/gi [j] (« je, ji »), ail [aille]. Seule une lecture instantanée est validée : notez « Hésitant » toute lecture lente ou syllabée (elle sera reprise dans le parcours de remédiation)."},
  {id:'pm',groupe:'Lecture',titre:'Pseudo-mots',type:'lire',taille:'l',
   items:()=>PSEUDO[niv3()==='cp'?'cp':'ce1'],
   consigne:"« Ces mots n'existent pas : lis-les comme tu peux. » Seul test du déchiffrage pur : l'élève ne peut pas les reconnaître de mémoire. Toute lecture conforme aux lettres est juste (cénopar : « cé-no-par »). Notez une lecture syllabée lente en « Hésitant »."},
@@ -1192,11 +1192,32 @@ function propositionSeances(ids){
   else if(r.type==='texte')(r.types||[]).forEach(([l])=>{const t=TYPES_ERR.find(x=>x[1]===l);if(!t)return;if(t[0]==='sons')aj(8,'confusions dans le texte');if(t[0]==='muettes')aj(23,'lettres muettes dans le texte')});
  });
  if(!S.size)return {html:'',lignes:[]};
- const L=[...S.entries()].sort((a,b)=>a[0]-b[0]),url='/post/seances-lecture-enfant-dyslexique/';
- const html=`<div class="synth" id="seances"><h3>📚 Séances à reprendre dans la progression « 24 séances »</h3><ul>${L.map(([n,r])=>`<li><b>Séance ${n}</b> : ${esc(SEANCES[n])} <span class="note">(${esc(r.join(', '))})</span></li>`).join('')}</ul>
- <p class="note">Liste automatique d'après les sons non lus ou hésitants. <a href="${url}" target="_blank" rel="noopener">Voir les 24 séances et leurs textes</a>. C'est une simple indication : l'orthophoniste reste le professionnel le plus compétent pour le suivi.</p></div>`;
- return {html,lignes:['SÉANCES À REPRENDRE (progression « 24 séances », https://toujourscap.com'+url+')'].concat(L.map(([n,r])=>`- Séance ${n} : ${SEANCES[n]} (${r.join(', ')})`))};
+ const url='/post/seances-lecture-enfant-dyslexique/',R=parcoursSeances(S);
+ const ligne=(e,i)=>`<tr><td>${i+1}</td><td><b>Séance ${e.n}</b></td><td>${esc(e.t)}${e.r?` <span class="note">(${esc(e.r)})</span>`:''}</td><td class="pc-case"></td><td class="pc-case"></td><td class="pc-case">☐</td></tr>`;
+ const html=`<div class="synth" id="seances"><h3>📚 Parcours de remédiation proposé (${R.length} séances, environ ${Math.ceil(R.length/3)} semaine${Math.ceil(R.length/3)>1?'s':''} à 3 séances par semaine)</h3>
+ <p class="note"><b>Un son ou un mot n'est validé que si l'enfant le lit instantanément</b> : une lecture lente, syllabée ou hésitante est à retravailler. Dans l'ordre de la progression « 24 séances » : seulement les sons non lus ou hésitants, une révision toutes les 4 séances, un point à mi-parcours et un bilan. Chaque séance dure 30 minutes et a son texte.</p>
+ <table class="pc"><tr><th>N°</th><th>Séance</th><th>Contenu</th><th>Date</th><th>MCLM</th><th>Fait</th></tr>${R.map(ligne).join('')}</table>
+ <p class="note"><a href="${url}" target="_blank" rel="noopener">Voir les 24 séances et leurs textes</a>. Ce parcours est une simple indication, à ajuster selon l'enfant : l'orthophoniste reste le professionnel le plus compétent pour le suivi.</p></div>`;
+ return {html,lignes:[`PARCOURS DE REMÉDIATION PROPOSÉ : ${R.length} séances, environ ${Math.ceil(R.length/3)} semaine${Math.ceil(R.length/3)>1?'s':''} (progression « 24 séances », https://toujourscap.com${url})`].concat(R.map((e,i)=>`${i+1}. Séance ${e.n} : ${e.t}${e.r?' ('+e.r+')':''}`))};
 }
+// Parcours ordonné : séance 1 (texte repère), séances utiles dans l'ordre, révision toutes les 4, mi-parcours, bilan.
+// Si plus de 12 sons sont à reprendre, toute la progression est proposée.
+function parcoursSeances(S){
+ const REV={6:'révision ou, on, an, in',12:'révision et mi-parcours',18:'révision eu, groupes de consonnes, gn, ill, c et g',23:'révision et lettres muettes'};
+ const revDe=n=>n<=5?6:n<=11?12:n<=17?18:23;
+ let utiles=[...S.keys()].sort((a,b)=>a-b);
+ if(utiles.length>12)utiles=[2,3,4,5,7,8,9,10,11,13,14,15,16,17,19,20,21,22];
+ const P=[{n:1,t:'texte repère Le vélo de Lola, chronométré, et présentation du projet à l\'enfant'}];
+ utiles.forEach((n,i)=>{P.push({n,t:SEANCES[n]||SEANCES_TOUT[n],r:(S.get(n)||[]).join(', ')});
+  if((i+1)%4===0&&i<utiles.length-1){const r=revDe(n);P.push({n:r,t:'révision des séances '+utiles.slice(i-3,i+1).join(', ')+' (texte de révision de la séance '+r+')'})}});
+ // Mi-parcours : relire le texte repère au milieu du parcours
+ const mp='mi-parcours : relire Le vélo de Lola chronométré, comparer au début',mil=P.length/2;
+ const revs=P.map((e,i)=>[e,i]).filter(([e,i])=>i>0&&REV[e.n]).sort((x,y)=>Math.abs(x[1]-mil)-Math.abs(y[1]-mil));
+ if(revs.length)revs[0][0].t+=' + '+mp;else if(P.length>=5)P.splice(Math.ceil(mil),0,{n:12,t:mp});
+ P.push({n:24,t:'bilan : textes repères, texte bilan, dictée, nouvelle évaluation'});
+ return P;
+}
+const SEANCES_TOUT={14:'groupes de consonnes (pl, br, tr…)',19:'s, ss, z',22:'e devant deux consonnes (elle, mer, ferme)'};
 
 /* ---------- Rapport par domaine : attendu officiel ↔ ce qu'a réalisé l'élève ---------- */
 function rapport(items,pctDe,att,liens,lab){
