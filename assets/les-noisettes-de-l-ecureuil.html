@@ -68,6 +68,9 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .regle .lab{position:absolute;top:56px;transform:translateX(-50%);font-weight:bold;font-variant-numeric:tabular-nums;white-space:nowrap}
 .regle .pt{position:absolute;top:2px;transform:translateX(-50%);text-align:center;font-weight:bold;color:var(--orange);white-space:nowrap}
 .regle .pt::after{content:"";display:block;width:14px;height:14px;margin:2px auto 0;border-radius:50%;background:var(--orange);border:2px solid #fff}
+/* ligne numérique 0 à 100 de 10 en 10 (option) */
+.l100{max-width:640px;margin:4px auto 8px}.l100 svg{display:block;width:100%;height:auto}
+#rituel .l100{max-width:900px}
 /* clavier */
 .clavier{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:470px;margin:12px auto 0}
 .clavier button{font-size:1.5rem;padding:10px 0;border-radius:12px;border:2px solid #d0d7de;background:#fff;cursor:pointer;font-family:inherit;color:var(--txt)}
@@ -78,6 +81,8 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .aide{margin-top:12px;padding:12px;border-radius:12px;display:none;font-size:1.05rem}
 .aide.err{display:block;background:#fff4e0;border-left:6px solid #e69a28}
 .aide.sol{display:block;background:#eaf2fb;border-left:6px solid var(--bleu)}
+.aide.indice{display:block;background:#fff8dc;border-left:6px solid var(--jaune)}
+.chf{color:var(--bleu);text-decoration:underline}
 .aide.bravo{display:block;background:#e8f6ee;border-left:6px solid var(--vert)}
 .actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .etoiles{font-size:2.4rem;margin:10px 0}
@@ -139,6 +144,11 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
       <button class="btn on" data-v="1">🔊 Voix activée</button>
       <button class="btn" data-v="0">🔇 Sans voix</button>
     </div>
+    <div class="choix" id="c-ligne" style="margin-top:8px">
+      <button class="btn" data-v="1">📏 Ligne numérique de 0 à 100 (de 10 en 10)</button>
+      <button class="btn on" data-v="0">Sans ligne</button>
+    </div>
+    <p class="note" id="note-ligne">La ligne reste affichée pendant le jeu, le rituel et sur la fiche ; après chaque réponse, le nombre y est placé.</p>
   </div>
 
   <div class="actions">
@@ -214,21 +224,24 @@ const hasard=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const un=a=>a[Math.floor(Math.random()*a.length)];
 const melanger=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
-const R={classe:"cp",niv:"cp1",mode:"melange",nb:15,voix:true};
-function choix(id,cle,conv){document.querySelectorAll(id+" .btn").forEach(b=>b.onclick=()=>{document.querySelectorAll(id+" .btn").forEach(x=>x.classList.remove("on"));b.classList.add("on");R[cle]=conv(b.dataset.v);if(cle==="classe")majNiv();majNote();});}
+const R={classe:"cp",niv:"cp1",mode:"melange",nb:15,voix:true,ligne:false};
+function choix(id,cle,conv){document.querySelectorAll(id+" .btn").forEach(b=>b.onclick=()=>{document.querySelectorAll(id+" .btn").forEach(x=>x.classList.remove("on"));b.classList.add("on");R[cle]=conv(b.dataset.v);if(cle==="classe")majNiv();majNote();majLigne();});}
 function majNiv(){
   const ks=Object.keys(NIV).filter(k=>NIV[k].c===R.classe);
   if(NIV[R.niv].c!==R.classe)R.niv=ks[0];
   $("#c-niv").innerHTML=ks.map(k=>`<button class="btn${k===R.niv?" on":""}" data-v="${k}">${NIV[k].nom}</button>`).join("");
   choix("#c-niv","niv",String);
 }
-choix("#c-classe","classe",String);choix("#c-mode","mode",String);choix("#c-nb","nb",Number);choix("#c-voix","voix",v=>v==="1");
+choix("#c-classe","classe",String);choix("#c-mode","mode",String);choix("#c-nb","nb",Number);choix("#c-voix","voix",v=>v==="1");choix("#c-ligne","ligne",v=>v==="1");
 const NOTES={melange:"Les trois jeux se mélangent.",
   ranger:"L'élève touche les noisettes du plus grand au plus petit nombre. Pièges : mêmes chiffres dans un autre ordre (46 et 64), même dizaine, nombre de chiffres différent.",
-  encadrer:"L'élève écrit la dizaine (puis la centaine, le millier) juste avant et juste après le nombre : 40 < 47 < 50.",
+  encadrer:"L'élève écrit la dizaine (puis la centaine, le millier) juste avant et juste après le nombre : 40 < 47 < 50. Un bouton « Aide » guide en deux temps vers la dizaine inférieure puis supérieure.",
   entre:"L'élève écrit un nombre plus grand que le premier et plus petit que le second (plusieurs réponses possibles)."};
 function majNote(){$("#note-mode").textContent=NOTES[R.mode];}
-majNiv();majNote();
+majNiv();majNote();majLigne();
+// la ligne de 0 à 100 n'est proposée que pour les niveaux jusqu'à 100 (CP)
+function majLigne(){const ok=NIV[R.niv].max<=100;$("#c-ligne").style.display=$("#note-ligne").style.display=ok?"":"none";}
+function avecLigne(){return R.ligne&&NIV[R.niv].max<=100;}
 function dire(t){if(!R.voix||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
 function montrer(id){["#reglages","#jeu","#fin","#rituel"].forEach(s=>$(s).style.display=s===id?"block":"none");window.scrollTo(0,0);}
 const taille=v=>{const d=Math.max(...v.map(n=>String(n).length));return d>=5?"d5":d===4?"d4":"";};
@@ -289,6 +302,15 @@ function conseilEnc(rep,att,x,u,avant){
   if(rep%u!==0)return {t:"rond",m:`Il faut une ${r} entière : un nombre « rond » qui finit par ${u===10?"0":u===100?"00":"000"}.`};
   return {t:"proche",m:`C'est bien une ${r} entière, mais il y en a une plus proche de ${fmt(x)}. ${avant?`Combien y a-t-il de ${r}s dans ${fmt(x)} ?`:"Cherche la suivante."}`};
 }
+// aide à l'encadrement, en deux temps (n = 1 puis 2) ; k = 0 : dizaine (centaine, millier) inférieure, k = 1 : supérieure
+function texteAideEnc(x,u,k,n){
+  const r=RANG[u],q=Math.floor(x/u),s=String(x),z=String(u).length-1,a=q*u,
+        dec=`<span class="chf">${s.slice(0,s.length-z)}</span>${s.slice(s.length-z)}`,nb=q+" "+r+(q>1?"s":"");
+  if(k===0)return n===1?`💡 Regarde le nombre <b>${dec}</b> : combien y a-t-il de ${r}s ? Les chiffres soulignés te le disent.`
+    :`💡 Dans ${fmt(x)}, il y a <b>${nb}</b>. La ${r} juste avant garde ces ${nb} et remplace le reste par des 0.`;
+  return n===1?`💡 La ${r} juste après est celle qui vient après ${fmt(a)} quand on compte de ${u} en ${u}.`
+    :`💡 Ajoute une ${r} à ${fmt(a)} : ${fmt(a)} + ${fmt(u)} = ?`;
+}
 // droite graduée de a à b avec le point x
 function regle(a,b,x,lib,pas){
   const L=b-a,n=pas&&L/pas<=12?L/pas:L%10===0&&L>=10?10:L<=12?L:0,pc=v=>((v-a)/L*100)+"%";
@@ -298,6 +320,28 @@ function regle(a,b,x,lib,pas){
   h+=`<div class="lab" style="left:0">${fmt(a)}</div><div class="lab" style="left:100%">${fmt(b)}</div>`;
   h+=`<div class="pt" style="left:${pc(x)}">${lib||fmt(x)}</div></div>`;
   return h;
+}
+
+// ligne numérique de 0 à 100 graduée de 10 en 10 (SVG fixe, aucun calcul continu) ; pts = nombres à placer, seg = [a,b] à surligner
+function ligne100(pts,seg){
+  const X=v=>20+v*4.8;let h=`<svg viewBox="0 0 520 78" role="img" aria-label="Ligne numérique de 0 à 100, de 10 en 10">`;
+  if(seg)h+=`<rect x="${X(seg[0])}" y="44" width="${X(seg[1])-X(seg[0])}" height="10" rx="3" fill="#f4c542"/>`;
+  h+=`<line x1="20" y1="49" x2="500" y2="49" stroke="#6b3f17" stroke-width="3"/>`;
+  for(let v=0;v<=100;v+=10)h+=`<line x1="${X(v)}" y1="40" x2="${X(v)}" y2="58" stroke="#6b3f17" stroke-width="2"/><text x="${X(v)}" y="73" text-anchor="middle" font-size="13" font-weight="bold" fill="#263238">${v}</text>`;
+  (pts||[]).slice().sort((a,b)=>a-b).forEach((v,i,t)=>{const y=i&&v-t[i-1]<5&&i%2?14:28;
+    h+=`<circle cx="${X(v)}" cy="49" r="6" fill="#e67e22" stroke="#fff" stroke-width="2"/><text x="${X(v)}" y="${y}" text-anchor="middle" font-size="14" font-weight="bold" fill="#e67e22">${v}</text>`;});
+  return h+`</svg>`;
+}
+const ligneHTML=id=>avecLigne()?`<div class="l100" id="${id}">${ligne100()}</div>`:"";
+const placer=(id,pts,seg)=>{const z=$("#"+id);if(z)z.innerHTML=ligne100(pts,seg);};
+// version tableau pour la fiche (lisible aussi dans Word, qui n'affiche pas le SVG)
+function ligneFiche(){
+  const b="border-bottom:3px solid #6b3f17;border-left:2px solid #6b3f17;height:14px";
+  let h=`<table style="border-collapse:collapse;table-layout:fixed;width:100%;margin:6px 0 10px"><colgroup>${"<col style='width:4.545%'>".repeat(22)}</colgroup><tr><td style="border:none"></td>`;
+  for(let i=0;i<10;i++)h+=`<td colspan="2" style="border:none;${b}${i===9?";border-right:2px solid #6b3f17":""}"></td>`;
+  h+=`<td style="border:none"></td></tr><tr>`;
+  for(let v=0;v<=100;v+=10)h+=`<td colspan="2" style="border:none;text-align:center;font-weight:bold;padding:2px 0">${v}</td>`;
+  return h+`</tr></table>`;
 }
 
 /* ---------- clavier ---------- */
@@ -349,11 +393,11 @@ function qRanger(){
   const C=NIV[R.niv],V=serie(R.niv,C.n),ordre=V.slice().sort((a,b)=>b-a);
   P.log[P.i].q=V.map(fmt).join(" ; ");P.log[P.i].rep=ordre.map(fmt).join(" > ");
   $("#zone").innerHTML=`<p class="consigne">🌰 Range les noisettes <b>du plus grand au plus petit</b> : touche d'abord la plus grande.</p>`+
-    noixHTML(V,"tas",true)+casesHTML(V.length,"rg")+`<div class="aide" id="aide"></div>`;
+    noixHTML(V,"tas",true)+casesHTML(V.length,"rg")+ligneHTML("lj")+`<div class="aide" id="aide"></div>`;
   const nx=document.querySelectorAll("#tas .noix"),cs=document.querySelectorAll("#rg .case");
   let k=0,errT=0,errQ=0,aidee=0;
   const poser=(i,aide)=>{nx[i].classList.add("prise");nx.forEach(b=>b.classList.remove("ko","indice"));cs[k].textContent=fmt(V[i]);cs[k].className="case pleine"+(aide?" aidee":"");dire(V[i]);k++;errQ=0;
-    if(k===V.length){$("#tas").classList.remove("tap");
+    if(k===V.length){$("#tas").classList.remove("tap");placer("lj",V);
       const g=aidee?0:errT===0?2:errT<=2?1:0;
       suite(g,(g?un(MSG_OK):"Les noisettes sont rangées, avec de l'aide.")+`<br><b>${ordre.map(fmt).join(" &gt; ")}</b>`);}
   };
@@ -372,21 +416,25 @@ function qEncadrer(){
   P.log[P.i].q=`… < ${fmt(x)} < … (à la ${r})`;P.log[P.i].rep=`${fmt(a)} < ${fmt(x)} < ${fmt(b)}`;P.log[P.i].u=u;
   $("#zone").innerHTML=`<p class="consigne">🌳 La noisette <b>${fmt(x)}</b> est tombée entre deux branches.<br>Encadre-la à la <b>${r}</b> : écris la ${r} juste avant et la ${r} juste après.</p>`+
     `<div class="enc"><span class="case" id="e0">?</span><span>&lt;</span><span class="x">${fmt(x)}</span><span>&lt;</span><span class="case" id="e1">?</span></div>`+
-    `<div id="rg"></div>`+clavierHTML()+`<div class="aide" id="aide"></div>`;
+    ligneHTML("lj")+`<div class="actions"><button class="btn" id="b-aide">💡 Aide</button></div><div class="aide" id="ai-enc"></div><div id="rg"></div>`+clavierHTML()+`<div class="aide" id="aide"></div>`;
   brancherClavier();dire(x);
-  const att=[a,b];let k=0,errQ=0,errT=0,aide=false;
+  const att=[a,b];let k=0,errQ=0,errT=0,aide=false,demande=false,na=0;
+  $("#b-aide").onclick=()=>{if(k>1||na>=2)return;na++;demande=true;P.log[P.i].demande=(P.log[P.i].demande||0)+1;
+    const z=$("#ai-enc");z.className="aide indice";z.innerHTML=texteAideEnc(x,u,k,na);
+    $("#b-aide").textContent=na<2?"💡 Encore de l'aide":"💡 Aide";$("#b-aide").disabled=na>=2;};
   const cs=[$("#e0"),$("#e1")];
-  const act=()=>{cs[k].classList.add("actif");cs[k].textContent="?";saisie="";errQ=0;};
+  const act=()=>{cs[k].classList.add("actif");cs[k].textContent="?";saisie="";errQ=0;na=0;$("#ai-enc").className="aide";$("#b-aide").disabled=false;$("#b-aide").textContent="💡 Aide";};
+  const fini=()=>{$("#b-aide").disabled=true;$("#ai-enc").className="aide";};
   surTape=s=>{cs[k].textContent=s===""?"?":fmt(s);};
   surValider=v=>{
     if(v===att[k]){cs[k].className="case pleine";cs[k].textContent=fmt(v);dire(v);k++;$("#aide").className="aide";
-      if(k===2){$("#rg").innerHTML=regle(a,b,x);
-        suite(aide?0:errT===0?2:errT<=2?1:0,(aide?"":un(MSG_OK)+" ")+`<b>${fmt(a)} &lt; ${fmt(x)} &lt; ${fmt(b)}</b> : ${fmt(x)} est entre ${fmt(a)} et ${fmt(b)}.`);return;}
+      if(k===2){if(avecLigne())placer("lj",[x],[a,b]);else $("#rg").innerHTML=regle(a,b,x);
+        fini();suite(aide?0:demande?(errT<=1?1:0):errT===0?2:errT<=2?1:0,(aide?"":un(MSG_OK)+" ")+`<b>${fmt(a)} &lt; ${fmt(x)} &lt; ${fmt(b)}</b> : ${fmt(x)} est entre ${fmt(a)} et ${fmt(b)}.`);return;}
       act();
     }else{errQ++;errT++;
       if(errQ>=2){aide=true;cs[k].className="case pleine aidee";cs[k].textContent=fmt(att[k]);
         erreur({t:"aide",m:`C'était <b>${fmt(att[k])}</b>.`});P.log[P.i].types.pop();k++;
-        if(k===2){$("#rg").innerHTML=regle(a,b,x);suite(0,`<b>${fmt(a)} &lt; ${fmt(x)} &lt; ${fmt(b)}</b>`);return;}
+        if(k===2){if(avecLigne())placer("lj",[x],[a,b]);else $("#rg").innerHTML=regle(a,b,x);fini();suite(0,`<b>${fmt(a)} &lt; ${fmt(x)} &lt; ${fmt(b)}</b>`);return;}
         act();
       }else{erreur(conseilEnc(v,att[k],x,u,k===0));saisie="";cs[k].textContent="?";}
     }
@@ -411,16 +459,16 @@ function qEntre(){
   P.log[P.i].q=`${fmt(a)} < … < ${fmt(b)}`;P.log[P.i].rep=`entre ${fmt(a+1)} et ${fmt(b-1)}`;
   $("#zone").innerHTML=`<p class="consigne">🎯 L'écureuil cache une noisette <b>plus grande que ${fmt(a)}</b> et <b>plus petite que ${fmt(b)}</b>.<br>Écris un nombre qui convient.</p>`+
     `<div class="enc"><span class="x">${fmt(a)}</span><span>&lt;</span><span class="case actif" id="e0">?</span><span>&lt;</span><span class="x">${fmt(b)}</span></div>`+
-    `<div id="rg"></div>`+clavierHTML()+`<div class="aide" id="aide"></div>`;
+    ligneHTML("lj")+`<div id="rg"></div>`+clavierHTML()+`<div class="aide" id="aide"></div>`;
   brancherClavier();
   let errQ=0;const cs=$("#e0");
   surTape=s=>{cs.textContent=s===""?"?":fmt(s);};
   surValider=v=>{
-    if(v>a&&v<b){cs.className="case pleine";cs.textContent=fmt(v);dire(v);$("#rg").innerHTML=regle(a,b,v,0,p);
+    if(v>a&&v<b){cs.className="case pleine";cs.textContent=fmt(v);dire(v);if(avecLigne())placer("lj",[v],[a,b]);else $("#rg").innerHTML=regle(a,b,v,0,p);
       const autres=b-a-1>1?` D'autres nombres conviennent aussi, de ${fmt(a+1)} à ${fmt(b-1)}.`:"";
       P.log[P.i].donne=fmt(v);suite(errQ===0?2:1,un(MSG_OK)+` ${fmt(a)} &lt; <b>${fmt(v)}</b> &lt; ${fmt(b)}.`+autres);}
     else{errQ++;
-      if(errQ>=3){const m=a+Math.ceil((b-a)/2);cs.className="case pleine aidee";cs.textContent=fmt(m);$("#rg").innerHTML=regle(a,b,m,0,p);suite(0,`Par exemple <b>${fmt(m)}</b> : tous les nombres de ${fmt(a+1)} à ${fmt(b-1)} conviennent.`);}
+      if(errQ>=3){const m=a+Math.ceil((b-a)/2);cs.className="case pleine aidee";cs.textContent=fmt(m);if(avecLigne())placer("lj",[m],[a,b]);else $("#rg").innerHTML=regle(a,b,m,0,p);suite(0,`Par exemple <b>${fmt(m)}</b> : tous les nombres de ${fmt(a+1)} à ${fmt(b-1)} conviennent.`);}
       else{erreur(v===a||v===b?{t:"borne",m:`${fmt(v)} ne convient pas : il faut un nombre <b>entre</b> les deux, sans prendre ${fmt(a)} ni ${fmt(b)}.`}
         :v<a?{t:"sens",m:`${fmt(v)} est plus petit que ${fmt(a)}. Il faut un nombre plus grand que ${fmt(a)}.`}
         :{t:"sens",m:`${fmt(v)} est plus grand que ${fmt(b)}. Il faut un nombre plus petit que ${fmt(b)}.`});saisie="";cs.textContent="?";}
@@ -441,7 +489,7 @@ function fin(){
   $("#b-rejouer").onclick=()=>$("#b-jouer").onclick();
   $("#b-menu").onclick=()=>montrer("#reglages");
   const nv=R.classe.toUpperCase()+" "+NIV[R.niv].nom;
-  try{TDC.note({s:P.score,n:P.max,g:p>=.8,niv:"Noisettes "+nv,d:`${P.score} / ${P.max} points (ranger, encadrer : ${nv})`});}catch(e){}
+  try{TDC.note({s:P.score,n:P.max,g:p>=.8,niv:"Noisettes "+nv+(avecLigne()?" + ligne":""),d:`${P.score} / ${P.max} points (ranger, encadrer : ${nv})`});}catch(e){}
 }
 
 /* ---------- rituel collectif (à projeter) ---------- */
@@ -452,18 +500,18 @@ function ritAff(){
   $("#r-compte").textContent="N° "+(RIT.i+1);$("#r-montrer").disabled=false;
   if(type==="ranger"){const V=serie(R.niv,C.n);RIT.V=V;
     $("#r-consigne").innerHTML="🌰 Rangez ces noisettes <b>du plus grand au plus petit</b>.";
-    $("#r-zone").innerHTML=noixHTML(V,"rt")+casesHTML(V.length,"rr");}
+    $("#r-zone").innerHTML=noixHTML(V,"rt")+casesHTML(V.length,"rr")+ligneHTML("lr");}
   else if(type==="encadrer"){const u=un(C.enc),x=nbEncadrer(R.niv,u);RIT.e={u,x,a:Math.floor(x/u)*u};
     $("#r-consigne").innerHTML=`🌳 Encadrez <b>${fmt(x)}</b> à la <b>${RANG[u]}</b>.`;
-    $("#r-zone").innerHTML=`<div class="enc"><span class="case" id="ra">?</span><span>&lt;</span><span class="x">${fmt(x)}</span><span>&lt;</span><span class="case" id="rb">?</span></div><div id="rl"></div>`;}
+    $("#r-zone").innerHTML=`<div class="enc"><span class="case" id="ra">?</span><span>&lt;</span><span class="x">${fmt(x)}</span><span>&lt;</span><span class="case" id="rb">?</span></div>`+ligneHTML("lr")+`<div id="rl"></div>`;}
   else{const B=bornesEntre(R.niv);RIT.b=B;
     $("#r-consigne").innerHTML=`🎯 Trouvez des nombres plus grands que <b>${fmt(B.a)}</b> et plus petits que <b>${fmt(B.b)}</b>.`;
-    $("#r-zone").innerHTML=`<div class="enc"><span class="x">${fmt(B.a)}</span><span>&lt;</span><span class="case" id="ra">?</span><span>&lt;</span><span class="x">${fmt(B.b)}</span></div><div id="rl"></div>`;}
+    $("#r-zone").innerHTML=`<div class="enc"><span class="x">${fmt(B.a)}</span><span>&lt;</span><span class="case" id="ra">?</span><span>&lt;</span><span class="x">${fmt(B.b)}</span></div>`+ligneHTML("lr")+`<div id="rl"></div>`;}
 }
 $("#r-montrer").onclick=()=>{
-  if(RIT.type==="ranger"){const o=RIT.V.slice().sort((a,b)=>b-a);document.querySelectorAll("#rr .case").forEach((c,i)=>{c.className="case pleine";c.textContent=fmt(o[i]);});document.querySelectorAll("#rt .noix").forEach(n=>n.classList.add("prise"));}
-  else if(RIT.type==="encadrer"){const e=RIT.e;$("#ra").className="case pleine";$("#ra").textContent=fmt(e.a);$("#rb").className="case pleine";$("#rb").textContent=fmt(e.a+e.u);$("#rl").innerHTML=regle(e.a,e.a+e.u,e.x);dire(e.a+" et "+(e.a+e.u));}
-  else{const B=RIT.b;$("#ra").className="case pleine";$("#ra").textContent=B.b-B.a===2?fmt(B.a+1):`${fmt(B.a+1)} … ${fmt(B.b-1)}`;$("#rl").innerHTML=regle(B.a,B.b,B.a+Math.ceil((B.b-B.a)/2),"?",B.p);}
+  if(RIT.type==="ranger"){const o=RIT.V.slice().sort((a,b)=>b-a);document.querySelectorAll("#rr .case").forEach((c,i)=>{c.className="case pleine";c.textContent=fmt(o[i]);});document.querySelectorAll("#rt .noix").forEach(n=>n.classList.add("prise"));if(avecLigne())placer("lr",RIT.V);}
+  else if(RIT.type==="encadrer"){const e=RIT.e;$("#ra").className="case pleine";$("#ra").textContent=fmt(e.a);$("#rb").className="case pleine";$("#rb").textContent=fmt(e.a+e.u);if(avecLigne())placer("lr",[e.x],[e.a,e.a+e.u]);else $("#rl").innerHTML=regle(e.a,e.a+e.u,e.x);dire(e.a+" et "+(e.a+e.u));}
+  else{const B=RIT.b;$("#ra").className="case pleine";$("#ra").textContent=B.b-B.a===2?fmt(B.a+1):`${fmt(B.a+1)} … ${fmt(B.b-1)}`;if(avecLigne())placer("lr",[],[B.a,B.b]);else $("#rl").innerHTML=regle(B.a,B.b,B.a+Math.ceil((B.b-B.a)/2),"?",B.p);}
   $("#r-montrer").disabled=true;};
 $("#r-suivant").onclick=()=>{RIT.i++;ritAff();};
 $("#r-quitter").onclick=()=>montrer("#reglages");
@@ -476,9 +524,9 @@ function ouvrirFiche(){
   const e3=[0,1,2,3].map(()=>bornesEntre(R.niv));
   const tir=n=>Array(n).fill("……………").join(" &gt; ");
   DocEcrit.ouvrir({titre:"Fiche d'exercices",jeu:"Les noisettes de l'écureuil",nom:"Fiche noisettes ecureuil",html:()=>`
-  <p>Ranger et encadrer les nombres : ${nv}</p>
+  <p>Ranger et encadrer les nombres : ${nv}</p>${avecLigne()?`<p>Tu peux t'aider de la ligne numérique.</p>`+ligneFiche():""}
   <h2>1. Range ces nombres du plus grand au plus petit.</h2>${e1.map((v,i)=>`<p>${String.fromCharCode(97+i)}) ${v.map(fmt).join(" ; ")}</p><p>${tir(v.length)}</p>`).join("")}
-  <h2>2. Encadre chaque nombre.</h2>${e2.map(e=>`<p>…………… &lt; <b>${fmt(e.x)}</b> &lt; …………… <i>(à la ${RANG[e.u]})</i></p>`).join("")}
+  <h2>2. Encadre chaque nombre.</h2><p style="font-size:13px"><i>Aide : la ${RANG[C.enc[0]]} juste avant garde le nombre de ${RANG[C.enc[0]]}s et remplace le reste par des 0 ; la ${RANG[C.enc[0]]} juste après en a une de plus.</i></p>${e2.map(e=>`<p>…………… &lt; <b>${fmt(e.x)}</b> &lt; …………… <i>(à la ${RANG[e.u]})</i></p>`).join("")}
   <h2>3. Écris un nombre qui convient.</h2>${e3.map(e=>`<p>${fmt(e.a)} &lt; …………… &lt; ${fmt(e.b)}</p>`).join("")}
   <div class="saut"><h2>Corrigé</h2>
   <p><b>1.</b></p>${e1.map((v,i)=>`<p>${String.fromCharCode(97+i)}) ${v.slice().sort((a,b)=>b-a).map(fmt).join(" &gt; ")}</p>`).join("")}
@@ -495,17 +543,18 @@ function ouvrirBilan(){
   if(cpt("chiffres"))obs.push(`Rangement : nombre de chiffres non pris en compte : ${cpt("chiffres")} fois.`);
   if(cpt("rang")||cpt("unites"))obs.push(`Rangement : comparaison chiffre par chiffre à revoir (même début de nombre) : ${cpt("rang")+cpt("unites")} fois.`);
   [10,100,1000].forEach(u=>{const l=J.filter(q=>q.t==="encadrer"&&q.u===u);if(l.length)obs.push(`Encadrer à la ${RANG[u]} : ${l.filter(q=>q.res===2).length} réussis du premier coup sur ${l.length}.`);});
+  const dem=J.filter(q=>q.demande);if(dem.length)obs.push(`Bouton « Aide » utilisé pour encadrer : ${dem.length} question${dem.length>1?"s":""} sur ${J.filter(q=>q.t==="encadrer").length}.`);
   if(cpt("rond"))obs.push(`Encadrement avec un nombre qui n'est pas une dizaine (centaine, millier) entière : ${cpt("rond")} fois.`);
   if(cpt("proche"))obs.push(`Encadrement avec une dizaine (centaine, millier) qui n'est pas la plus proche : ${cpt("proche")} fois.`);
   if(cpt("sens"))obs.push(`Réponse du mauvais côté (plus grand au lieu de plus petit, ou l'inverse) : ${cpt("sens")} fois.`);
   if(cpt("borne"))obs.push(`Un des deux nombres donnés repris comme réponse : ${cpt("borne")} fois.`);
   DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"Les noisettes de l'écureuil",nom:"Bilan noisettes ecureuil",html:()=>`
-  <p>Ranger et encadrer les nombres : ${nv} — ${J.length} questions</p>
+  <p>Ranger et encadrer les nombres : ${nv} — ${J.length} questions${avecLigne()?" — avec la ligne numérique de 0 à 100 (de 10 en 10)":""}</p>
   <h2>Résultats</h2><p><b>${P.score} points sur ${J.length*2}</b> — réussi du premier coup : ${r2} ; avec une aide : ${r1} ; non réussi : ${r0}.</p>
   <table><tr><th>Jeu</th><th>Réussi du premier coup</th></tr>${par}</table>
   <h2>Observations</h2><p>${obs.length?obs.join("<br>"):"Aucune erreur particulière relevée."}</p>
   <h2>Détail des questions</h2><table><tr><th>Jeu</th><th>Question</th><th>Réponse attendue</th><th>Résultat</th><th>Aide reçue</th></tr>
-  ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${q.q}</td><td>${q.rep}${q.donne?` (donné : ${q.donne})`:""}</td><td>${q.res===2?"✔ du premier coup":q.res===1?"✔ avec une aide":"✘"}</td><td>${q.err.join(" ")||"—"}</td></tr>`).join("")}</table>
+  ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${q.q}</td><td>${q.rep}${q.donne?` (donné : ${q.donne})`:""}</td><td>${q.res===2?"✔ du premier coup":q.res===1?"✔ avec une aide":"✘"}</td><td>${(q.demande?"Bouton Aide. ":"")+q.err.join(" ")||"—"}</td></tr>`).join("")}</table>
   <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
 }
 $("#b-fiche").onclick=ouvrirFiche;
