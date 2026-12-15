@@ -354,6 +354,6 @@ body.fond .site-footer .bal-bas .muted, .bal-bas .muted { color: var(--muted); }
 .porte-ic { font-size: 1.6rem; line-height: 1.2; }
 .porte strong { color: var(--accent); font-size: 1.05rem; }
 .porte span:last-child { font-size: .85rem; opacity: .8; }
-.bienvenue { font-family: "Marelle", cursive; font-weight: 400; font-size: clamp(2.2rem, 3.4vw, 2.35rem); line-height: 1.15; color: var(--warm); -webkit-text-stroke: 1px currentColor; margin: 0 0 .2em; }
+.bienvenue { font-family: "Marelle", cursive; font-weight: 400; font-size: clamp(2.2rem, 3.4vw, 2.35rem); line-height: 1.3; color: var(--warm); -webkit-text-stroke: 1px currentColor; margin: 0 0 .55em; }
 .sous-titre { font-family: "Fraunces", serif; font-weight: 700; font-size: clamp(1.3rem, 2.2vw, 1.6rem); margin: 0 0 .6em; }
 @media (min-width: 1200px) { .bienvenue { white-space: nowrap; } }
