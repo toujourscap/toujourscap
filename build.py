@@ -1509,24 +1509,43 @@ def main():
 </section>""", "/outils-pedagogiques/", "Catalogue d'outils pédagogiques gratuits pour le cycle 2 et l'enseignement spécialisé : lecture, contes, numération, prêts à utiliser en classe."))
 
     # Accueil
+    njeux = sum(1 for p in posts if p["jeu"])
+    jeux, articles = [p for p in posts if p["jeu"]][:6], [p for p in posts if not p["jeu"]][:3]
+    PORTES = [("/francais/lecture/", "📖", "Lecture", "Sons, syllabes, mots, phrases"),
+              ("/maths/", "🔢", "Maths", "Nombres, calcul, problèmes"),
+              ("/evaluations/", "📝", "Évaluations", "Faire le point sur un élève"),
+              ("/outils-a-imprimer/", "🖨️", "À imprimer", "Cartes, fiches, plateaux"),
+              ("/parents/", "🏠", "Parents", "Aider son enfant à la maison"),
+              ("/divers/maitre-e/", "🧭", "Maître E", "Élèves en difficulté, dyslexie")]
+    portes = '<nav class="portes" aria-label="Accès rapide">' + "".join(
+        f'<a class="porte" href="{h}" style="--p:{c}"><span class="porte-ic" aria-hidden="true">{ic}</span><strong>{t}</strong><span>{d}</span></a>' for (h, ic, t, d), c in zip(PORTES, ("#fde7d9", "#e3f0ec", "#fff1c9", "#e8e4f6", "#fde2e7", "#dff0f7"))) + "</nav>"
     write("/", page("Toujours cap !", f"""<section class="hero">
   <div class="wrap hero-inner">
     <div>
-      <p class="eyebrow">Cycles 2 et 3</p>
-      <h1>Apprendre en jouant&nbsp;!</h1>
-      <p class="lead">Un espace dédié aux enseignants et aux parents d'enfants du primaire. Des ressources structurées et des outils concrets pour accompagner les élèves du cycle 2 et l'enseignement spécialisé, quelques exercices pour le cycle 3, ainsi que des évaluations en français et en mathématiques.</p>
-      <p class="note-accueil">Jouez en solo, projetez en classe, jouez à plusieurs en direct sur plusieurs écrans, imprimez les documents, répondez à l'ordinateur au micro, ou dialoguez avec l'IA dans certaines activités.<br>Apprendre, c'est s'élancer, sauter, oser, changer, bousculer son point de vue&nbsp;!</p>
-      <p><a class="btn" href="/outils-pedagogiques/">Explorer nos ressources</a></p>
+      <h1 class="bienvenue">Bonjour et bienvenue&nbsp;!&nbsp;<span aria-hidden="true">👋</span></h1>
+      <p class="sous-titre">Apprendre en jouant&nbsp;!</p>
+      <p class="lead">Ici, on apprend à lire et à compter en jouant. Je partage avec vous {njeux} jeux et outils, de la GS au CE2 surtout&nbsp;: gratuits, sans publicité et sans inscription, pour la classe comme pour la maison.</p>
+      <p class="note-accueil">À l'écran, projetés au tableau, sur plusieurs écrans à la fois, au micro ou imprimés.<br>Apprendre, c'est s'élancer, sauter, oser, changer, bousculer son point de vue&nbsp;!</p>
+      <p><a class="btn" href="/outils-pedagogiques/">Découvrir les {njeux} jeux et les {len(posts) - njeux} articles</a></p>
     </div>
     <figure class="hero-cadre">
       <img class="hero-img" fetchpriority="high" src="/images/accueil/saut-toujours-cap-titre.jpg" alt="Toujours cap ! Un enfant saute d'un ponton dans la mer, bras et jambes écartés" width="1170" height="780">
     </figure>
   </div>
 </section>
-<section class="wrap" style="padding-top:32px">
-  <h2 style="margin-top:0">Dernières ressources</h2>
-  {grid(posts[:6])}
-  <p><a class="btn" href="/outils-pedagogiques/">Toutes les ressources</a></p>
+<section class="wrap" style="padding-top:24px">
+  <h2 style="margin-top:0">Par où commencer&nbsp;?</h2>
+  {portes}
+</section>
+<section class="wrap" style="padding-top:24px">
+  <h2 style="margin-top:0">Derniers jeux</h2>
+  {grid(jeux)}
+  <p><a class="btn" href="/outils-pedagogiques/">Tous les jeux</a></p>
+</section>
+<section class="wrap" style="padding-top:24px">
+  <h2 style="margin-top:0">Derniers articles pour les enseignants</h2>
+  {grid(articles)}
+  <p><a class="btn" href="/divers/maitre-e/">Tous les articles</a></p>
 </section>""", "/", jsonld=[
         {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": SITE + "/", "inLanguage": "fr-FR",
          "description": "Jeux et outils pédagogiques gratuits pour les cycles 2 et 3, en classe ou à la maison : lecture, contes du cercle conteur, numération, calcul, évaluations."},
