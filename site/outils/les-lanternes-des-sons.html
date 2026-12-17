@@ -138,7 +138,7 @@
     </div>
     <div class="affichette" id="affichette"></div>
     <div class="etapes" id="etapes"></div>
-    <p class="info">Les points sous chaque son : ●●●● = lu vite plusieurs fois de suite. Un son est « su » à partir de ●●, il revient alors de plus en plus rarement.</p>
+    <p class="info">Les points sous chaque son : ●●●● = lu vite plusieurs fois de suite. Un son est « su » à partir de ●●, il revient alors de plus en plus rarement. On passe à l'étape suivante dès que chaque son de l'étape a été lu sans erreur. L'adulte peut aussi choisir l'étape avec « commencer ici ».</p>
   </div>
 
   <div class="bloc">
@@ -213,7 +213,14 @@
     oin:{ph:"wI", mot:"p[oin]g", e:"👊"},   ien:{ph:"jI", mot:"ch[ien]", e:"🐕"},  ill:{ph:"j", mot:"f[ill]e", e:"👧"},
     "œu":{ph:"E", mot:"c[œu]r", e:"❤️"},   ail:{ph:"aj", mot:"[ail]", e:"🧄"},    eil:{ph:"ej", mot:"sol[eil]", e:"☀️"},
     euil:{ph:"Ej", mot:"faut[euil]", e:"🛋️"}, ouil:{ph:"uj", mot:"gren[ouil]le", e:"🐸"}, aim:{ph:"I", mot:"f[aim]", e:"😋"},
-    un:{ph:"I", mot:"l[un]di", e:"📅"}
+    un:{ph:"I", mot:"l[un]di", e:"📅"},
+    eill:{ph:"ej", mot:"ab[eill]e", e:"🐝"}, aill:{ph:"aj", mot:"méd[aill]e", e:"🥇"}, ouill:{ph:"uj", mot:"citr[ouill]e", e:"🎃"},
+    euill:{ph:"Ej", mot:"f[euill]e", e:"🍂"}, tion:{ph:"sjO", mot:"addi[tion]", e:"➕"}, ieu:{ph:"jE", mot:"v[ieu]x", e:"👴"},
+    ce:{ph:"sE", mot:"[ce]rise", e:"🍒"}, ci:{ph:"si", mot:"[ci]tron", e:"🍋"}, "ço":{ph:"so", mot:"gar[ço]n", e:"👦"},
+    ge:{ph:"JE", mot:"[ge]nou", e:"🦵"}, gi:{ph:"Ji", mot:"[gi]rafe", e:"🦒"}, geo:{ph:"Jo", mot:"pi[geo]n", e:"🕊️"},
+    gue:{ph:"gE", mot:"va[gue]", e:"🌊"}, gui:{ph:"gi", mot:"[gui]tare", e:"🎸"},
+    "è":{ph:"e", mot:"fl[è]che", e:"🏹"}, "ê":{ph:"e", mot:"f[ê]te", e:"🎉"}, et:{ph:"e", mot:"jou[et]", e:"🧸"},
+    ez:{ph:"e", mot:"n[ez]", e:"👃"}, ay:{ph:"ej", mot:"cr[ay]on", e:"✏️"}, oy:{ph:"waj", mot:"n[oy]au", e:"🍑"}
   };
   /* Progression : d'abord les sons de 2 lettres les plus fréquents, puis les autres, puis 3 lettres et plus. */
   const ETAPES = [
@@ -221,7 +228,10 @@
     {nom:"Étape 2", titre:"Niveau de base (couleurs) : au, eau, ai, ei, en, om, im", sons:["au","eau","ai","ei","en","om","im"]},
     {nom:"Étape 3", titre:"2 lettres, plus rares", sons:["ch","gn","ph","er","am","em","un"]},
     {nom:"Étape 4", titre:"3 lettres", sons:["ain","ein","aim","oin","ien","ill","œu"]},
-    {nom:"Étape 5", titre:"3 et 4 lettres", sons:["ail","eil","euil","ouil"]}
+    {nom:"Étape 5", titre:"3 et 4 lettres", sons:["ail","eil","euil","ouil"]},
+    {nom:"Étape 6", titre:"4 et 5 lettres", sons:["eill","aill","ouill","euill","tion","ieu"]},
+    {nom:"Étape 7", titre:"c et g qui changent de son", sons:["ce","ci","ço","ge","gi","geo","gue","gui"]},
+    {nom:"Étape 8", titre:"accents, et, ez, y", sons:["è","ê","et","ez","ay","oy"]}
   ];
   const TOUS = ETAPES.flatMap(e => e.sons);
   /* Niveau de base : les couleurs et les personnages de l'affichette des voyelles complexes
@@ -229,7 +239,7 @@
      on/om marron = cochon, in/im vert = lapin, eu bleu = feu). Les autres écritures du même son prennent sa couleur. */
   const COULEURS = {ou:"#e31b1b", oi:"#161616", au:"#f2c000", eau:"#f2c000", an:"#ee8410", en:"#ee8410", am:"#ee8410", em:"#ee8410",
     ai:"#6a2ca0", ei:"#6a2ca0", on:"#5b4318", om:"#5b4318", in:"#138a36", im:"#138a36", ain:"#138a36", ein:"#138a36", aim:"#138a36", un:"#138a36",
-    eu:"#0a4fa8", "œu":"#0a4fa8"};
+    eu:"#0a4fa8", "œu":"#0a4fa8", "è":"#6a2ca0", "ê":"#6a2ca0", et:"#6a2ca0"};
   const TEXTE = c => c === "#f2c000" ? "#c49600" : c;   // jaune foncé pour écrire sur fond clair
   const PERSOS = {ou:["🐺","loup"], oi:["⭐","étoile"], au:["🎩","chapeau"], eau:["🎩","chapeau"], an:["👩‍👧","maman"], en:["👩‍👧","maman"],
     ai:["❄️","neige"], ei:["❄️","neige"], on:["🐷","cochon"], om:["🐷","cochon"], in:["🐰","lapin"], im:["🐰","lapin"], eu:["🔥","feu"]};
@@ -255,7 +265,9 @@
   const chargerCarnet = () => { prog = lire("lanternes-carnet-" + R.carnet, {sess:0, s:{}}); };
   const boite = g => (prog.s[g] && prog.s[g].b) || 0;
   const su = g => boite(g) >= 2;
-  const etapeEnCours = () => { const i = ETAPES.findIndex(e => !e.sons.every(su)); return i < 0 ? ETAPES.length - 1 : i; };
+  // Une étape est franchie quand chacun de ses sons a été lu sans erreur ; l'adulte peut aussi choisir l'étape de départ.
+  const franchi = g => boite(g) >= 1;
+  const etapeEnCours = () => { const d = prog.depart || 0, i = ETAPES.findIndex((e, k) => k >= d && !e.sons.every(franchi)); return i < 0 ? ETAPES.length - 1 : i; };
   const INTERVALLE = [0, 1, 2, 4, 8];   // un son « su » revient après 2, 4 puis 8 parties
 
   /* ================= Petits sons ================= */
@@ -283,9 +295,15 @@
     const ec = etapeEnCours();
     const box = $("etapes"); box.className = "etapes mode-" + R.mode;
     box.innerHTML = ETAPES.map((e, i) => `<div class="etape ${R.mode === "prog" && i === ec ? "encours" : ""}">
-      <span class="t"><b>${e.nom}${R.mode === "prog" && i === ec ? " · en cours" : ""}</b>${e.titre}${R.mode === "choix" ? ` · <a href="#" data-et="${i}">toute l'étape</a>` : ""}</span>
+      <span class="t"><b>${e.nom}${R.mode === "prog" && i === ec ? " · en cours" : ""}</b>${e.titre}${R.mode === "choix" ? ` · <a href="#" data-et="${i}">toute l'étape</a>` : (i !== ec ? ` · <a href="#" data-dep="${i}">commencer ici</a>` : "")}</span>
       ${e.sons.map(g => `<button class="puce-son" data-g="${g}" aria-pressed="${R.mode === "choix" ? R.choix.includes(g) : (i <= ec)}"><span class="${R.coul !== "jamais" && COULEURS[g] ? "disque" : ""}" style="${R.coul !== "jamais" && COULEURS[g] ? "background:" + COULEURS[g] : ""}">${g}</span>${R.perso && PERSOS[g] ? `<span class="pe">${persoHtml(g, 26)}</span>` : ""}<span class="pts">${pts(g)}</span></button>`).join("")}
     </div>`).join("");
+    box.querySelectorAll("a[data-dep]").forEach(a => a.onclick = ev => { ev.preventDefault();
+      const i = +a.dataset.dep;
+      prog.depart = i;
+      // Revenir en arrière : les sons de cette étape redeviennent « à travailler ».
+      if(etapeEnCours() !== i) ETAPES[i].sons.forEach(g => { if(prog.s[g]) prog.s[g].b = 0; });
+      ecrire("lanternes-carnet-" + R.carnet, prog); dessinerEtapes(); });
     if(R.mode === "choix"){
       box.querySelectorAll(".puce-son").forEach(b => b.onclick = () => {
         const g = b.dataset.g; R.choix = R.choix.includes(g) ? R.choix.filter(x => x !== g) : [...R.choix, g];
@@ -584,6 +602,7 @@
     const mots = transcript.toLowerCase().replace(/['’-]/g, " ").split(/\s+/).filter(Boolean);
     const cand = new Set(mots.map(m => phon(m, false)));
     cand.add(phon(mots.join(""), false));
+    for(const c of [...cand]) cand.add(c.replace(/^i(?=[aeoyEAOI])/, "j"));   // « yeux » → jE
     const consonne = !"aeiouyEAOI".includes(cible.at(-1));
     for(const c of cand){
       if(c === cible || c === cible + cible) return true;
