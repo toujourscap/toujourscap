@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <script src="/outils/mesure.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La chasse au trésor des nombres</title><link rel="canonical" href="https://toujourscap.com/post/la-chasse-au-tresor-des-nombres/"><meta name="description" content="Placer un nombre sur une ligne numérique dont seuls les deux bouts sont écrits : l&#x27;élève creuse là où il pense trouver le trésor, puis devine le nombre caché…">
+<title>La chasse au trésor des nombres</title><link rel="canonical" href="https://toujourscap.com/post/la-chasse-au-tresor-des-nombres/"><meta name="description" content="Placer un nombre sur une ligne numérique : l&#x27;élève creuse là où il pense trouver le trésor, devine le nombre caché sous le drapeau, lit une droite graduée et…">
 <style>
 :root{--bleu:#2f5d8a;--bleu2:#e6eef7;--vert:#2e8b57;--rouge:#c0392b;--jaune:#f4c542;--txt:#263238;--violet:#7b4fa0;--orange:#e67e22;--sable:#f3dfb0;--sable2:#e2c387;--bois:#8a5a2b}
 *{box-sizing:border-box}
@@ -57,6 +57,16 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .coffre{top:-52px;width:46px;height:40px}
 .coffre svg,.drapeau svg{width:100%;height:100%;display:block}
 .drapeau{top:-44px;width:36px;height:46px;margin-left:16px}
+.bond{position:absolute;bottom:10px;height:30px;border:3px solid var(--orange);border-bottom:none;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
+.bond span{position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:#fff;color:#b35400;font-weight:bold;border-radius:6px;padding:0 4px;white-space:nowrap}
+.pirmark{position:absolute;top:-92px;transform:translateX(-50%);height:84px;pointer-events:none;transition:left .28s linear}
+.pirmark.marche{animation:pas .28s ease-in-out infinite}
+@keyframes pas{0%,100%{margin-top:0}50%{margin-top:-9px}}
+@media(prefers-reduced-motion:reduce){.pirmark,.pirmark.marche{transition:none;animation:none}}
+.plage.pas{padding-top:104px}
+.ecart10{position:absolute;top:50px;transform:translateX(-50%);font-size:.85rem;font-weight:bold;color:#b35400;white-space:nowrap;pointer-events:none}
+@media(max-width:600px){.ecart10{font-size:.6rem}}
+#rituel .ecart10{font-size:1.1rem;top:62px}
 .ecart{position:absolute;top:-6px;height:20px;border:3px dashed var(--orange);border-top:none;border-bottom:none;background:rgba(230,126,34,.15);pointer-events:none}
 .pv{position:absolute;bottom:-64px;transform:translateX(-50%);background:#fff;border:2px solid var(--bois);border-radius:8px;padding:0 6px;font-weight:bold;color:var(--bois);white-space:nowrap;font-size:1.1rem}
 .pv.croixv{border-color:var(--rouge);color:var(--rouge);bottom:auto;top:-78px}
@@ -80,7 +90,7 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .etoiles{font-size:2.4rem;margin:10px 0}
 #fin{text-align:center}
-#rituel .plage{padding:80px 50px 96px}#rituel .pv{bottom:-80px;font-size:1.6rem}#rituel .lab{font-size:2rem}#rituel .lab.bout{font-size:2.3rem}#rituel .consigne{font-size:1.6rem}#rituel .consigne b{font-size:2.4rem}
+#rituel .plage{padding:80px 50px 96px}#rituel .pv{bottom:-80px;font-size:1.6rem}#rituel .lab{font-size:1.6rem}#rituel .lab.bout{font-size:2.3rem}#rituel .consigne{font-size:1.6rem}#rituel .consigne b{font-size:2.4rem}
 #rituel .axe{height:12px}
 @media(prefers-reduced-motion:reduce){.croix,.coffre,.drapeau{transition:none}}
 </style>
@@ -119,6 +129,7 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
       <button class="btn" data-v="creuser">⛏ Où creuser ?</button>
       <button class="btn" data-v="deviner">🚩 Quel est ce nombre ?</button>
       <button class="btn" data-v="lire">📏 La corde graduée</button>
+      <button class="btn" data-v="pas">👣 Les pas du pirate</button>
     </div>
     <p class="note" id="note-mode"></p>
   </div>
@@ -224,10 +235,10 @@ function majNiv(){
   choix("#c-niv","niv",String);
 }
 choix("#c-classe","classe",String);choix("#c-mode","mode",String);choix("#c-nb","nb",Number);choix("#c-voix","voix",v=>v==="1");choix("#c-mil","rep",String);
-const NOTES={melange:"Les trois jeux se mélangent au hasard.",creuser:"Seuls les deux bouts de la corde sont écrits. L'élève touche l'endroit où se trouve le nombre, puis creuse : le trésor apparaît et montre l'écart.",deviner:"Un drapeau est planté sur la corde sans graduation. L'élève choisit le nombre caché parmi trois.",lire:"La corde est graduée ; les deux premiers nombres après le début sont écrits pour voir l'intervalle, puis quelques autres. L'élève écrit le nombre caché sous le drapeau (il faut trouver de combien on avance d'un trait à l'autre)."};
+const NOTES={melange:"Les quatre jeux se mélangent au hasard.",pas:"Le trésor est à 100 (à 1 000 pour les grands nombres). Le pirate part d'un nombre et marche d'abord jusqu'à la dizaine suivante (la centaine pour 1 000), puis jusqu'au trésor : l'élève écrit les pas de chaque bond, puis le complément en tout.",creuser:"Seuls les deux bouts de la corde sont écrits. L'élève touche l'endroit où se trouve le nombre, puis creuse : le trésor apparaît et montre l'écart.",deviner:"Un drapeau est planté sur la corde sans graduation. L'élève choisit le nombre caché parmi trois.",lire:"La corde est graduée ; les deux premiers nombres après le début sont écrits pour voir l'intervalle, puis quelques autres. L'élève écrit le nombre caché sous le drapeau (il faut trouver de combien on avance d'un trait à l'autre)."};
 function majNote(){$("#note-mode").textContent=NOTES[R.mode];}
 majNiv();majNote();
-function dire(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/(\d)\s(?=\d{3}\b)/g,"$1"));u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function dire(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/&nbsp;/g," ").replace(/(\d)\s(?=\d{3}\b)/g,"$1"));u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
 const PIR=`<img class="pirate-c" src="/images/chasse-au-tresor/pirate.webp" alt="" width="38" height="64">`;
 const LIRE=`<button class="lire" type="button" title="Écouter la consigne" aria-label="Écouter la consigne">🔊</button>`;
 function brancherLire(el,txt){const b=el.querySelector(".lire");if(b)b.onclick=()=>dire(txt);if(R.voix)dire(txt);}
@@ -258,13 +269,13 @@ function graduer(id,L,v){if(R.rep==="dix"&&id==="pl"||R.rep==="dix"&&id==="pr")r
 /* ---------- partie ---------- */
 let P;
 $("#b-jouer").onclick=()=>{
-  const types=R.mode==="melange"?["creuser","deviner","lire"]:[R.mode];
+  const types=R.mode==="melange"?["creuser","deviner","lire","pas"]:[R.mode];
   // mélange au hasard, en évitant trois fois de suite le même jeu
   const suite=[];for(let i=0;i<R.nb;i++){let t;do{t=un(types);}while(types.length>1&&i>1&&suite[i-1]===t&&suite[i-2]===t);suite.push(t);}
   P={i:0,score:0,max:R.nb*3,suite,log:[],deja:[]};montrer("#jeu");question();};
 $("#b-quitter").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}montrer("#reglages");};
 function majBarre(){$("#prog").style.width=(P.i/R.nb*100)+"%";$("#score").textContent="🪙 "+P.score;}
-function question(){majBarre();if(P.i>=R.nb)return fin();({creuser:qCreuser,deviner:qDeviner,lire:qLire})[P.suite[P.i]]();}
+function question(){majBarre();if(P.i>=R.nb)return fin();({creuser:qCreuser,deviner:qDeviner,lire:qLire,pas:qPas})[P.suite[P.i]]();}
 function suivantBtn(){return `<div class="actions"><button class="btn gros" id="b-suiv">Suivant ▶</button></div>`;}
 function brancherSuivant(){const b=$("#b-suiv");b.onclick=()=>{P.i++;question();};b.focus();}
 const PIECES=n=>n?"🪙".repeat(n):"🫙";
@@ -332,6 +343,50 @@ function qLire(){
     P.log.push({t:"lire",L,v,rep,n:nb,g:L.g,types});$("#zone").insertAdjacentHTML("beforeend",suivantBtn());brancherSuivant();}
   brancherClavier(d=>{if(d==="ef")s=s.slice(0,-1);else if(d==="va")return valider();else if(s.length<max)s=(s+d).replace(/^0+(?=\d)/,"");maj();});
 }
+
+/* 4. Les pas du pirate : complément à 100 (à 1 000) en deux bonds, par la dizaine (la centaine) suivante */
+function pasCfg(){const T=["ce1b","ce2a","ce2b","ce2c"].includes(R.niv)?1000:100,u=T/100;let n,k=0;
+  do{n=hasard(2,T/u-12)*u;k++;}while(k<60&&(n%(10*u)===0||P&&P.deja&&P.deja.includes(n)));
+  return {T,u,n,m:Math.ceil(n/(10*u))*10*u,L:{a:0,b:T},mot:T===100?"dizaine":"centaine"};}
+/* « +10 » (ou « +100 ») écrit entre deux dizaines (centaines) voisines, pour aider */
+function ecarts10(id,L){const g=(L.b-L.a)/10;for(let i=0;i<10;i++){const e=document.createElement("div");e.className="ecart10";e.style.left=(i*10+5)+"%";e.textContent="+"+fmt(g);axe(id).appendChild(e);}}
+function bond(id,L,a,b,t){const e=document.createElement("div");e.className="bond";e.style.left=pc(L,a)+"%";e.style.width=(pc(L,b)-pc(L,a))+"%";e.innerHTML=`<span>${t}</span>`;axe(id).appendChild(e);}
+function pirateSur(id,L,v){poser(id,"pirmark",v,L);const e=axe(id).querySelector(".pirmark");if(e.tagName!=="IMG"){const i=document.createElement("img");i.className="pirmark";i.src="/images/chasse-au-tresor/pirate.webp";i.alt="";i.style.left=pc(L,v)+"%";e.replaceWith(i);}}
+function marcher(id,L,de,a,pas,cb){const ax=axe(id),e=()=>ax.querySelector(".pirmark");let x=de;e()&&e().classList.add("marche");
+  const t=()=>{if(axe(id)!==ax)return;x=Math.min(a,x+pas);pirateSur(id,L,x);if(x<a)setTimeout(t,300);else setTimeout(()=>{e()&&e().classList.remove("marche");cb&&cb();},300);};setTimeout(t,120);}
+function qPas(){
+  const C=pasCfg(),{T,n,m,L,mot}=C,a1=m-n,a2=T-m;if(P.deja)P.deja.push(n);
+  const etapes=[{q:`Le pirate est sur <b>${fmt(n)}</b>. Il marche d'abord jusqu'à la ${mot} suivante. Combien de pas fait-il&nbsp;?`,rep:a1},
+    {q:`Combien de pas lui reste-t-il pour arriver au trésor&nbsp;?`,rep:a2},
+    {q:`Combien de pas a-t-il faits en tout, de ${fmt(n)} jusqu'au trésor&nbsp;?`,rep:T-n}];
+  $("#zone").innerHTML=`<p class="consigne" id="cpas"></p>${corde("pl",L,{g:T/10,l:T/10})}<div class="saisie"><span id="sai">&nbsp;</span></div>${clavierHTML()}<div class="aide" id="aide"></div>`;
+  $("#pl").classList.add("pas");ecarts10("pl",L);pirateSur("pl",L,n);poser("pl","coffre",T,L,COFFRE);
+  let et=0,s="",essais=0,pts=0;const types=[];
+  const aff=()=>{const q=etapes[et].q;$("#cpas").innerHTML=PIR+LIRE+"👣 "+q;brancherLire($("#cpas"),q.replace(/<[^>]+>/g,"").replace(/&nbsp;/g," "));};
+  const maj=()=>{$("#sai").innerHTML=s?fmt(s):"&nbsp;";};
+  aff();
+  function suite(ok){if(ok&&essais===1)pts++;
+    et++;essais=0;s="";maj();
+    if(et===1){$(".clavier").style.visibility="hidden";marcher("pl",L,n,m,C.u,()=>{bond("pl",L,n,m,"+"+fmt(a1));$(".clavier").style.visibility="";aff();});return;}
+    if(et===2){$(".clavier").style.visibility="hidden";marcher("pl",L,m,T,10*C.u,()=>{bond("pl",L,m,T,"+"+fmt(a2));$(".clavier").style.visibility="";aff();});return;}
+    P.score+=pts;majBarre();$(".clavier").remove();
+    $("#cpas").innerHTML=PIR+`👣 De ${fmt(n)} à ${fmt(T)} : ${fmt(a1)} + ${fmt(a2)} = <b>${fmt(T-n)}</b> pas.`;
+    $("#aide").className="aide "+(pts>=2?"bravo":"sol");$("#aide").innerHTML=`<span class="pieces">${PIECES(pts)}</span> ${pts===3?"Bravo, le pirate a trouvé le trésor !":"Le pirate est arrivé au trésor."} Le complément de ${fmt(n)} à ${fmt(T)}, c'est ${fmt(T-n)}.`;
+    P.log.push({t:"pas",L,v:n,rep:pts+" étape"+(pts>1?"s":"")+" sur 3 du premier coup",n:pts,types});
+    $("#zone").insertAdjacentHTML("beforeend",suivantBtn());brancherSuivant();}
+  const valider=()=>{if(!s)return;const x=Number(s),att=etapes[et].rep;essais++;
+    if(x===att){$("#aide").className="aide bravo";$("#aide").innerHTML=`Oui : ${fmt(att)} pas.`;return suite(true);}
+    let m2,t;
+    if(et===0){if(x===n%(10*C.u)/C.u*C.u&&x!==att){t="unites";m2=`${fmt(x)}, ce n'est pas le nombre de pas. Avance pas à pas depuis ${fmt(n)} jusqu'à la ${mot} suivante.`;}
+      else{t="dizaine";m2=`Compte les pas depuis ${fmt(n)} : ${fmt(n+C.u)}, ${fmt(n+2*C.u)}… jusqu'à la ${mot} suivante.`;}}
+    else if(et===1){if(x===T-n){t="depart";m2=`Le pirate n'est plus sur ${fmt(n)} : il repart de ${fmt(m)}.`;}
+      else{t="dizaines";m2=`Depuis ${fmt(m)}, compte de ${fmt(10*C.u)} en ${fmt(10*C.u)} jusqu'à ${fmt(T)}.`;}}
+    else{t=x===T-n+10*C.u?"retenue":"somme";m2=`Ajoute les pas des deux bonds : ${fmt(a1)} + ${fmt(a2)}.`;}
+    types.push(t);
+    if(essais>=2){$("#aide").className="aide sol";$("#aide").innerHTML=`C'était ${fmt(att)} pas.`;return suite(false);}
+    $("#aide").className="aide err";$("#aide").innerHTML=m2;s="";maj();};
+  brancherClavier(d=>{if(d==="ef")s=s.slice(0,-1);else if(d==="va")return valider();else if(s.length<4)s=(s+d).replace(/^0+(?=\d)/,"");maj();});
+}
 /* erreurs fréquentes : compter de 1 en 1 au lieu du pas, compter les traits au lieu des bonds */
 function erreurLire(r,v,L,i){
   const base=L.a+Math.floor((v-L.a)/L.l)*L.l,k=(v-base)/L.g;
@@ -365,8 +420,11 @@ function fin(){
 let RIT;
 $("#b-rituel").onclick=()=>{RIT={i:0};montrer("#rituel");ritAff();};
 function ritAff(){
-  const tps=R.mode==="melange"?["creuser","lire","deviner"]:[R.mode],type=tps[RIT.i%tps.length];RIT.type=type;$("#r-compte").textContent="Trésor n° "+(RIT.i+1);$("#r-montrer").disabled=false;
-  if(type==="lire"){const L=ligneLire(R.niv),n=Math.round((L.b-L.a)/L.g);let v,k=0;do{v=L.a+hasard(3,n-1)*L.g;k++;}while(k<50&&(v-L.a)%L.l===0);
+  const tps=R.mode==="melange"?["creuser","lire","deviner","pas"]:[R.mode],type=tps[RIT.i%tps.length];RIT.type=type;$("#r-compte").textContent="Trésor n° "+(RIT.i+1);$("#r-montrer").disabled=false;
+  if(type==="pas"){const C=pasCfg();RIT.C=C;RIT.L=C.L;RIT.v=C.n;$("#r-consigne").innerHTML=PIR+LIRE+`👣 Le pirate est sur <b>${fmt(C.n)}</b>. Combien de pas pour arriver au trésor&nbsp;?`;
+    $("#r-zone").innerHTML=corde("pr",C.L,{g:C.T/10,l:C.T/10});$("#pr").classList.add("pas");ecarts10("pr",C.L);pirateSur("pr",C.L,C.n);poser("pr","coffre",C.T,C.L,COFFRE);
+    $("#r-note").textContent=`D'abord jusqu'à la ${C.mot} suivante, puis jusqu'au trésor.`;}
+  else if(type==="lire"){const L=ligneLire(R.niv),n=Math.round((L.b-L.a)/L.g);let v,k=0;do{v=L.a+hasard(3,n-1)*L.g;k++;}while(k<50&&(v-L.a)%L.l===0);
     RIT.L=L;RIT.v=v;$("#r-consigne").innerHTML=PIR+LIRE+"📏 Lis la corde graduée : quel nombre est caché sous le drapeau ?";$("#r-zone").innerHTML=corde("pr",L,{g:L.g,l:L.l,prem:2});poser("pr","drapeau",v,L,DRAP);
     $("#r-note").textContent="De combien avance-t-on d'un trait à l'autre ?";}
   else{const L=ligneEst(R.niv),v=cible(L);RIT.L=L;RIT.v=v;$("#r-zone").innerHTML=corde("pr",L,optRep(L));
@@ -375,7 +433,7 @@ function ritAff(){
     else{$("#r-consigne").innerHTML=PIR+LIRE+"🚩 Quel nombre est caché sous le drapeau ?";$("#r-note").textContent="Chacun écrit sa proposition sur l'ardoise, puis on montre.";poser("pr","drapeau",v,L,DRAP);}}
   const b=$("#r-consigne .lire");if(b)b.onclick=()=>dire($("#r-consigne").textContent.replace(/^\W+/,""));
 }
-$("#r-montrer").onclick=()=>{const L=RIT.L,v=RIT.v;if(RIT.type!=="lire")graduer("pr",L,v);$("#pr").classList.remove("tap");
+$("#r-montrer").onclick=()=>{const L=RIT.L,v=RIT.v;if(RIT.type==="pas"){const C=RIT.C;$("#r-montrer").disabled=true;marcher("pr",L,C.n,C.m,C.u,()=>{bond("pr",L,C.n,C.m,"+"+fmt(C.m-C.n));marcher("pr",L,C.m,C.T,10*C.u,()=>{bond("pr",L,C.m,C.T,"+"+fmt(C.T-C.m));$("#r-note").innerHTML=`<b style="font-size:1.8rem;color:#3b2410">${fmt(C.m-C.n)} + ${fmt(C.T-C.m)} = ${fmt(C.T-C.n)} pas</b>`;dire(`${C.m-C.n} plus ${C.T-C.m} égale ${C.T-C.n}`);});});return;}if(RIT.type!=="lire")graduer("pr",L,v);$("#pr").classList.remove("tap");
   if(RIT.type==="creuser")poser("pr","coffre",v,L,COFFRE);poser("pr","pv",v,L,fmt(v));$("#r-montrer").disabled=true;dire(fmt(v));};
 $("#r-suivant").onclick=()=>{RIT.i++;ritAff();};
 $("#r-quitter").onclick=()=>montrer("#reglages");
@@ -408,7 +466,7 @@ function ouvrirCartes(){
 }
 $("#b-cartes").onclick=()=>window.DocEcrit&&ouvrirCartes();
 function ouvrirBilan(){
-  const J=P.log,T={creuser:"Où creuser ? (placer)",deviner:"Quel est ce nombre ? (choisir)",lire:"La corde graduée (lire)"};
+  const J=P.log,T={creuser:"Où creuser ? (placer)",deviner:"Quel est ce nombre ? (choisir)",lire:"La corde graduée (lire)",pas:"Les pas du pirate (complément)"};
   const nv=R.classe.toUpperCase()+" — "+NIV[R.niv].nom;
   const par=Object.keys(T).map(t=>{const l=J.filter(q=>q.t===t);return l.length?`<tr><td>${T[t]}</td><td>${l.reduce((a,q)=>a+q.n,0)} / ${l.length*3}</td></tr>`:"";}).join("");
   const obs=[],C=J.filter(q=>q.t==="creuser");
@@ -420,6 +478,8 @@ function ouvrirBilan(){
   const D=J.filter(q=>q.t==="deviner");if(D.length)obs.push(`Choisir le nombre montré : ${D.filter(q=>q.n===3).length} trouvés du premier coup sur ${D.length}.`);
   const Li=J.filter(q=>q.t==="lire"),ty=Li.flatMap(q=>q.types||[]);
   if(Li.length)obs.push(`Lire une droite graduée : ${Li.filter(q=>q.n===3).length} réussies du premier coup sur ${Li.length}.`);
+  const Pa=J.filter(q=>q.t==="pas"),tp=Pa.flatMap(q=>q.types||[]);
+  if(Pa.length)obs.push(`Compléments en deux bonds : ${Pa.filter(q=>q.n===3).length} réussis en entier du premier coup sur ${Pa.length}.`+(tp.includes("depart")?` Repart du nombre de départ au lieu de la ${["ce1b","ce2a","ce2b","ce2c"].includes(R.niv)?"centaine":"dizaine"} atteinte : ${tp.filter(x=>x==="depart").length} fois.`:"")+(tp.includes("retenue")?` Total trop grand d'une dizaine (ex. 73 au lieu de 63) : ${tp.filter(x=>x==="retenue").length} fois.`:""));
   if(ty.includes("pas"))obs.push(`Réponse comptée de 1 en 1 alors que la graduation avance de plus de 1 : ${ty.filter(x=>x==="pas").length} fois.`);
   if(ty.includes("trait"))obs.push(`Réponse à un trait près (traits comptés à la place des bonds) : ${ty.filter(x=>x==="trait").length} fois.`);
   DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"La chasse au trésor des nombres",nom:"Bilan chasse au trésor",html:()=>`
@@ -428,7 +488,7 @@ function ouvrirBilan(){
   <table><tr><th>Jeu</th><th>Pièces d'or</th></tr>${par}</table>
   <h2>Observations</h2><p>${obs.join("<br>")||"—"}</p>
   <h2>Détail des questions</h2><table><tr><th>Jeu</th><th>Corde</th><th>Nombre</th><th>Réponse de l'élève</th><th>Écart</th><th>Pièces</th></tr>
-  ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${Ltxt(q.L)}${q.g?` (de ${fmt(q.g)} en ${fmt(q.g)})`:""}</td><td>${fmt(q.v)}</td><td>${q.t==="creuser"?"vers "+fmt(q.rep):q.rep}</td><td>${q.ec!==undefined?q.ec+" %":"—"}</td><td>${q.n} / 3</td></tr>`).join("")}</table>
+  ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${Ltxt(q.L)}${q.g?` (de ${fmt(q.g)} en ${fmt(q.g)})`:""}</td><td>${fmt(q.v)}</td><td>${q.t==="creuser"?"vers "+fmt(q.rep):q.rep}</td><td>${q.ec!==undefined?q.ec+" %":q.t==="pas"?"→ "+fmt(q.L.b):"—"}</td><td>${q.n} / 3</td></tr>`).join("")}</table>
   <p style="font-size:12px;color:#666">Pour « Où creuser ? », l'écart est mesuré en pourcentage de la longueur de la corde (3 pièces : moins de 5 % ; 2 : moins de 10 % ; 1 : moins de 15 %). Simple outil d'observation, sans valeur officielle.</p>`});
 }
 </script>
