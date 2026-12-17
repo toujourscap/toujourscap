@@ -316,8 +316,8 @@ function qDeviner(){
 function qLire(){
   const L=ligneLire(R.niv),n=Math.round((L.b-L.a)/L.g);let i,v,k=0;
   do{i=hasard(3,n-1);v=L.a+i*L.g;k++;}while(k<50&&((v-L.a)%L.l===0||P.deja.includes(v)));P.deja.push(v);
-  const txt="Quel nombre est caché sous le drapeau ?";
-  $("#zone").innerHTML=`<p class="consigne">${PIR}${LIRE}📏 Quel nombre est caché sous le drapeau ?</p>${corde("pl",L,{g:L.g,l:L.l,prem:2})}
+  const txt="Lis la corde graduée : quel nombre est caché sous le drapeau ?";
+  $("#zone").innerHTML=`<p class="consigne">${PIR}${LIRE}📏 Lis la corde graduée : quel nombre est caché sous le drapeau ?</p>${corde("pl",L,{g:L.g,l:L.l,prem:2})}
     <div class="saisie"><span id="sai">&nbsp;</span></div>${clavierHTML()}<div class="aide" id="aide"></div>`;
   brancherLire($("#zone"),txt);poser("pl","drapeau",v,L,DRAP);
   let s="",essais=0,types=[];const max=String(L.b).length;
@@ -364,9 +364,9 @@ function fin(){
 let RIT;
 $("#b-rituel").onclick=()=>{RIT={i:0};montrer("#rituel");ritAff();};
 function ritAff(){
-  const type=["creuser","lire","deviner"][RIT.i%3];RIT.type=type;$("#r-compte").textContent="Trésor n° "+(RIT.i+1);$("#r-montrer").disabled=false;
+  const tps=R.mode==="melange"?["creuser","lire","deviner"]:[R.mode],type=tps[RIT.i%tps.length];RIT.type=type;$("#r-compte").textContent="Trésor n° "+(RIT.i+1);$("#r-montrer").disabled=false;
   if(type==="lire"){const L=ligneLire(R.niv),n=Math.round((L.b-L.a)/L.g);let v,k=0;do{v=L.a+hasard(3,n-1)*L.g;k++;}while(k<50&&(v-L.a)%L.l===0);
-    RIT.L=L;RIT.v=v;$("#r-consigne").innerHTML=PIR+LIRE+"📏 Quel nombre est caché sous le drapeau ?";$("#r-zone").innerHTML=corde("pr",L,{g:L.g,l:L.l,prem:2});poser("pr","drapeau",v,L,DRAP);
+    RIT.L=L;RIT.v=v;$("#r-consigne").innerHTML=PIR+LIRE+"📏 Lis la corde graduée : quel nombre est caché sous le drapeau ?";$("#r-zone").innerHTML=corde("pr",L,{g:L.g,l:L.l,prem:2});poser("pr","drapeau",v,L,DRAP);
     $("#r-note").textContent="De combien avance-t-on d'un trait à l'autre ?";}
   else{const L=ligneEst(R.niv),v=cible(L);RIT.L=L;RIT.v=v;$("#r-zone").innerHTML=corde("pr",L,optRep(L));
     if(type==="creuser"){$("#r-consigne").innerHTML=PIR+LIRE+`⛏ Où est le trésor <b>${fmt(v)}</b> ?`;$("#r-note").textContent="Un élève vient toucher la corde (on peut changer d'avis), puis on montre le trésor.";
