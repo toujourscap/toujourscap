@@ -252,7 +252,9 @@ function placerCurseur(x,y){const ba=$("bande"),r=ba.getBoundingClientRect();let
 function debutGlisse(e){const b=e.target.closest(".mot");if(!b||!Q||Q.fini||e.button>0)return;
   const deBande=b.parentNode.id==="bande",i=+b.dataset.i;if(deBande&&i<Q.fixe)return;
   G={b,deBande,i,x0:e.clientX,y0:e.clientY,vol:null,id:e.pointerId};}
-document.addEventListener("pointerdown",e=>{if(e.target.closest("#bande,#tas"))debutGlisse(e);});
+document.addEventListener("pointerdown",e=>{if(G&&G.vol){G.vol.remove();G=null;dessiner();}if(e.target.closest("#bande,#tas"))debutGlisse(e);});
+// iPad (Safari) : sans ceci, la page défile pendant le glissement et l'étiquette « se bloque »
+document.addEventListener("touchmove",e=>{if(G)e.preventDefault();},{passive:false});
 document.addEventListener("pointermove",e=>{if(!G||e.pointerId!==G.id)return;
   if(!G.vol){if(Math.hypot(e.clientX-G.x0,e.clientY-G.y0)<8)return;
     const r=G.b.getBoundingClientRect();G.vol=G.b.cloneNode(true);G.vol.classList.add("vol");G.dx=G.x0-r.left;G.dy=G.y0-r.top;
@@ -266,6 +268,7 @@ function finGlisse(e){if(!G||e.pointerId!==G.id)return;const g=G;G=null;if(!g.vo
   else if(g.deBande&&e.type==="pointerup"){Q.tas.push(Q.pose.splice(g.i,1)[0]);}
   dessiner();if(!Q.tas.length)$("b-verif").focus();}
 document.addEventListener("pointerup",finGlisse);document.addEventListener("pointercancel",finGlisse);
+addEventListener("blur",()=>{if(G){if(G.vol)G.vol.remove();G=null;dessiner();}});
 document.addEventListener("click",e=>{if(sansClic&&e.target.closest("#bande,#tas")){e.stopPropagation();e.preventDefault();}},true);
 $("b-effacer").onclick=()=>{if(Q.fini)return;Q.tas.push(...Q.pose.splice(Q.fixe));dessiner();};
 $("b-ecouter").onclick=()=>{Q.ecoute=true;dire(Q.phrase);};

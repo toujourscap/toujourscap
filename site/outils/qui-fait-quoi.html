@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- Qui fait quoi ? Les fonctions dans la phrase : une photo d'enfant (les 20 photos libres de droit de « La phrase en désordre »,
+     licence Unsplash, dans /images/phrase-en-desordre/) et une phrase qui la décrit. L'élève prend un crayon de couleur
+     (sujet, verbe, complément du verbe, complément de phrase) et colorie les mots de la phrase.
+     Calcul minimal : aucune boucle d'animation ; seul le mot touché est redessiné pendant le coloriage. -->
+<head>
+<meta charset="utf-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qui fait quoi ? Les fonctions dans la phrase</title><link rel="canonical" href="https://toujourscap.com/post/qui-fait-quoi/"><meta name="description" content="Une photo d&#x27;enfant et une phrase qui la décrit : l&#x27;élève prend un crayon de couleur et colorie le verbe, le sujet, puis les compléments du verbe et de…">
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+:root{
+  --bg:#f3f6fb;--paper:#fff;--ink:#1d3b6e;--soft:#5d7090;--line:#c9d8ef;--accent:#2f6fd6;
+  --ok:#2f9a5b;--okbg:#e3f5ea;--bad:#d6453d;--aide:#e08a1e;--aidebg:#fff3df;--tile:#fffdf7;
+  --fS:#2f6fd6;--fV:#d6453d;--fC:#2f9a5b;--fP:#8a4fc4;
+  --f-display:"Baloo 2","Trebuchet MS",sans-serif;--f-read:"Andika","Comic Sans MS",Verdana,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141b27;--paper:#1c2535;--ink:#e4ecfa;--soft:#9fb0cc;--line:#2d3b54;--accent:#7aa7ff;
+  --ok:#5fcf8d;--okbg:#1b3428;--bad:#ff7b72;--aide:#f0a94a;--aidebg:#3a2c16;--tile:#f4f1e8;
+  --fS:#6f9cff;--fV:#ff7b72;--fC:#5fcf8d;--fP:#c29bf0;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-read);padding:18px max(14px,env(safe-area-inset-left,0px)) 40px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,5vw,42px);line-height:1;margin:0}
+header p{margin:6px 0 0;font-size:18px;color:var(--soft)}
+.carte{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px}
+h2{font-family:var(--f-display);font-size:22px;margin:0 0 10px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
+.lvl{appearance:none;font:inherit;color:var(--ink);cursor:pointer;background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.lvl b{font-family:var(--f-display);font-size:21px}
+.lvl span{color:var(--soft);font-size:16px;line-height:1.35}
+.lvl[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.pastilles{display:flex;flex-wrap:wrap;gap:4px}
+.pastilles i{font-style:normal;font-size:13px;color:#fff;border-radius:999px;padding:1px 8px;background:var(--c)}
+.choix{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.puce{appearance:none;font:inherit;font-size:17px;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+.puce[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.btn{appearance:none;border:0;border-radius:999px;background:var(--accent);color:#fff;font-family:var(--f-display);font-size:19px;padding:9px 22px;cursor:pointer}
+.btn.vert{background:var(--ok)}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:15px;color:var(--soft);margin:8px 0 0;line-height:1.4}
+#jeu,#fin{display:none}
+/* ---------- jeu ---------- */
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pill{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-family:var(--f-display);font-size:18px;font-variant-numeric:tabular-nums}
+.pill.bump{animation:bump .6s ease;border-color:var(--ok);color:var(--ok)}
+@keyframes bump{40%{transform:scale(1.3)}}
+.board{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:22px;align-items:start}
+@media (max-width:760px){.board{grid-template-columns:minmax(0,1fr)}.pic{max-width:260px;margin:0 auto;width:100%}}
+.pic{background:var(--tile);border:3px solid var(--line);border-radius:18px;aspect-ratio:1;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic.win{border-color:var(--ok);box-shadow:0 0 0 5px var(--okbg)}
+.droite{display:flex;flex-direction:column;gap:14px}
+.etiq{font-family:var(--f-display);font-size:17px;color:var(--soft);margin:0 0 4px}
+/* crayons de couleur */
+.crayons{display:flex;flex-wrap:wrap;gap:8px}
+.crayon{appearance:none;font:inherit;font-size:17px;cursor:pointer;color:var(--c);background:var(--paper);border:3px solid var(--c);border-radius:14px;padding:6px 12px;display:flex;align-items:center;gap:8px;line-height:1.1}
+.crayon .pt{width:18px;height:18px;border-radius:50%;background:var(--c);flex:0 0 18px}
+.crayon[aria-pressed="true"]{background:var(--c);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 55%,#000)}
+.crayon[aria-pressed="true"] .pt{background:#fff}
+.crayon.fait{border-style:dashed;opacity:.75;cursor:default}
+.crayon.fait::after{content:"✓";font-weight:bold}
+.crayon.gomme{--c:var(--soft)}
+/* la phrase à colorier */
+.phrase{display:flex;flex-wrap:wrap;gap:6px 0;align-items:flex-start;padding:14px 12px 10px;border:2px solid var(--line);border-radius:12px;background:var(--paper);touch-action:none;-webkit-user-select:none;user-select:none}
+.phrase.ok{border-color:var(--ok);box-shadow:0 0 0 4px var(--okbg)}
+.phrase.ko{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.mot{appearance:none;font:inherit;font-size:clamp(22px,3vw,28px);color:var(--ink);background:transparent;border:0;border-bottom:6px solid transparent;border-radius:0;padding:4px 7px 22px;margin:0;cursor:pointer;line-height:1.25;position:relative}
+.mot:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.mot small{position:absolute;left:7px;bottom:5px;font-family:var(--f-display);font-size:13px;line-height:1;white-space:nowrap;color:var(--c,transparent);z-index:1}
+.mot.fS{--c:var(--fS)}.mot.fV{--c:var(--fV)}.mot.fC{--c:var(--fC)}.mot.fP{--c:var(--fP)}
+.mot.fS,.mot.fV,.mot.fC,.mot.fP{border-bottom-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.mot.lock{cursor:default}
+.mot.lock small:not(:empty)::after{content:" ✓"}
+.mot.deb{margin-left:8px;border-top-left-radius:8px}.mot.der{border-top-right-radius:8px}
+.msg{font-family:var(--f-display);font-size:21px;min-height:1.4em;margin:0;line-height:1.3}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}.msg.ai{color:var(--aide)}
+.astuces{display:none;background:var(--aidebg);border:2px solid var(--aide);border-radius:12px;padding:10px 14px;font-size:17px;line-height:1.45}
+.astuces p{margin:4px 0}
+.astuces b{color:var(--c)}
+#suivant.auto{position:relative;overflow:hidden}
+#suivant.auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:0;background:rgba(255,255,255,.85);animation:remplit var(--d,3s) linear forwards}
+@keyframes remplit{to{width:100%}}
+/* ---------- fin ---------- */
+.etoiles{font-size:clamp(26px,5vw,38px);color:#f5b301;letter-spacing:3px;word-break:break-all}
+.etoiles span{color:var(--line)}
+.liste{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.liste .l{display:flex;gap:12px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:19px}
+.liste .v{flex:0 0 54px;height:54px;border-radius:8px;overflow:hidden}
+.liste .v img{width:100%;height:100%;object-fit:cover}
+.g{border-bottom:4px solid var(--c);padding:0 2px;color:inherit}
+.g sub{font-family:var(--f-display);font-size:12px;color:var(--c);margin-left:2px}
+.g.S{--c:var(--fS)}.g.V{--c:var(--fV)}.g.C{--c:var(--fC)}.g.P{--c:var(--fP)}
+@media (prefers-reduced-motion:reduce){.phrase.ko,.pill.bump,#suivant.auto::after{animation:none}}
+</style>
+<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Qui fait quoi ?</h1><p>Regarde l'image et lis la phrase. Prends un crayon et colorie les mots : le sujet, le verbe…</p></header>
+
+<section id="reglages">
+  <div class="carte">
+    <h2>1. Que cherche-t-on dans la phrase ?</h2>
+    <div class="levels" id="niveaux"></div>
+  </div>
+  <div class="carte" style="margin-top:14px">
+    <h2>2. Combien d'images ?</h2>
+    <div class="choix" id="nombre"></div>
+    <p class="note">Photos libres de droit (Unsplash). Choisis un crayon, puis touche les mots (ou glisse le doigt sur plusieurs mots). Touche encore un mot pour enlever sa couleur. Une étoile quand tout est juste du premier coup.</p>
+  </div>
+  <div class="actions" style="margin-top:14px">
+    <button class="btn vert" id="b-jouer">▶ Jouer</button>
+    <button class="btn ghost" id="b-cartes">🃏 Jeu de cartes à imprimer</button>
+    <button class="btn ghost" id="b-fiche">📄 Fiche d'exercices</button>
+  </div>
+</section>
+
+<section id="jeu">
+  <div class="barre">
+    <span class="pill" id="compte">Image 1 / 10</span>
+    <span class="pill" id="score">0 ★</span>
+    <div class="actions"><button class="btn ghost" id="b-ecouter">🔊 Écouter la phrase</button><button class="btn ghost" id="b-stop">Terminer</button></div>
+  </div>
+  <div class="board" style="margin-top:14px">
+    <div class="pic" id="pic"></div>
+    <div class="droite">
+      <div><p class="etiq">Mes crayons</p><div class="crayons" id="crayons"></div></div>
+      <div><p class="etiq">La phrase</p><div class="phrase" id="phrase"></div></div>
+      <div class="actions"><button class="btn" id="b-verif">✔ Vérifier</button><button class="btn ghost" id="b-effacer">↺ Tout effacer</button><button class="btn ghost" id="b-astuces">💡 Comment trouver ?</button></div>
+      <div class="astuces" id="astuces"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="actions"><button class="btn vert" id="suivant" hidden>Image suivante</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="fin" class="carte"></section>
+</div>
+
+<script>
+/* Chaque phrase : [S …] sujet, [V …] verbe, [C …] complément du verbe, [P …] complément de phrase ;
+   les mots hors crochets restent sans couleur (au niveau 1, les compléments ne sont pas cherchés). */
+const ITEMS=[
+ {img:"dents.webp",ph:["[S La fille] [V brosse] ses dents.","[S La petite fille] [V brosse] [C ses dents.]","[P Dans la salle de bain,] [S la petite fille] [V brosse] [C ses dents.]"]},
+ {img:"frere.webp",ph:["[S Le grand frère] [V aide] son petit frère.","[S Le grand frère] [V brosse] [C les dents de son petit frère.]","[P Ce soir,] [S le grand frère] [V brosse] [C les dents de son petit frère.]"]},
+ {img:"lecture.webp",ph:["[S Le garçon] [V lit.]","[S Le garçon] [V lit] [C une histoire.]","[S Le garçon] [V lit] [C un gros livre] [P le mercredi.]"]},
+ {img:"bibliotheque.webp",ph:["[S Elle] [V lit] sur les marches.","[S La fille] [V lit] [C un livre.]","[P À la bibliothèque,] [S une fille] [V lit] [C un livre.]"]},
+ {img:"velo-bleu.webp",ph:["[S Le garçon] [V roule] dans la forêt.","[S Le garçon] [V porte] [C un casque blanc.]","[P Dans la forêt,] [S le garçon] [V conduit] [C son vélo bleu.]"]},
+ {img:"velo-blanc.webp",ph:["[S La fille] [V fait] du vélo.","[S La fille] [V porte] [C un pull rose.]","[S La fille] [V tient] [C le guidon de son vélo] [P aujourd'hui.]"]},
+ {img:"feutres.webp",ph:["[S L'enfant] [V dessine.]","[S L'enfant] [V tient] [C un feutre vert.]","[P Sur la grande feuille,] [S l'enfant] [V trace] [C un trait vert.]"]},
+ {img:"dessin.webp",ph:["[S La fille] [V montre] son dessin.","[S La fille] [V montre] [C son dessin rose.]","[P Après la classe,] [S la fille au pull orange] [V montre] [C son dessin.]"]},
+ {img:"cuisinier.webp",ph:["[S Le petit cuisinier] [V cuisine.]","[S Le petit cuisinier] [V porte] [C une grande toque.]","[S Le petit cuisinier] [V tourne] [C la cuillère] [P dans la cuisine.]"]},
+ {img:"tablier.webp",ph:["[S La fillette] [V prépare] un gâteau.","[S La fillette] [V porte] [C un tablier rose.]","[P Dans la cuisine,] [S la fillette] [V mélange] [C la farine.]"]},
+ {img:"promenade.webp",ph:["[S Elle] [V promène] son chien.","[S La fille] [V promène] [C son petit chien.]","[P Ce matin,] [S la fille au manteau noir] [V promène] [C son chien.]"]},
+ {img:"calin.webp",ph:["[S Le garçon] [V aime] son chien.","[S Le garçon] [V serre] [C son chien.]","[S Le garçon] [V caresse] [C son chien doux] [P dans le parc.]"]},
+ {img:"ponton.webp",ph:["[S Ils] [V regardent] le lac.","[S Le petit garçon] [V regarde] [C l'eau du lac.]","[P Sur le ponton,] [S le petit garçon et son chien] [V regardent] [C le lac.]"]},
+ {img:"flaque.webp",ph:["[S L'enfant] [V saute] dans la flaque.","[S L'enfant] [V porte] [C des bottes jaunes.]","[P Après la pluie,] [S l'enfant] [V traverse] [C une grande flaque.]"]},
+ {img:"bulles.webp",ph:["[S La fillette] [V souffle] des bulles.","[S La fillette] [V fait] [C des bulles de savon.]","[S La fillette] [V souffle] [C des bulles de savon] [P devant la maison.]"]},
+ {img:"glace.webp",ph:["[S Le bébé] [V mange] une glace.","[S Le bébé] [V mange] [C une glace à la vanille.]","[P Cet été,] [S la petite fille] [V lèche] [C sa glace.]"]},
+ {img:"bassine.webp",ph:["[S Le bébé] [V joue] avec l'eau.","[S Le bébé] [V touche] [C l'eau de la bassine.]","[P Ce matin,] [S le bébé au bandeau jaune] [V touche] [C l'eau.]"]},
+ {img:"arrosage.webp",ph:["[S Le garçon] [V court] sous l'eau.","[S Le garçon] [V aime] [C les jeux d'eau.]","[P En été,] [S le garçon] [V traverse] [C le jet d'eau.]"]},
+ {img:"balancoire.webp",ph:["[S Le garçon] [V fait] de la balançoire.","[S Le garçon] [V adore] [C la balançoire.]","[S Le garçon] [V tient] [C les cordes de la balançoire] [P sous le ciel bleu.]"]},
+ {img:"cordes.webp",ph:["[S Il] [V grimpe.]","[S Le garçon] [V escalade] [C le filet de cordes.]","[P Au parc,] [S le garçon à la casquette] [V escalade] [C le filet.]"]}
+];
+const F={S:{nom:"Sujet",court:"sujet",c:"var(--fS)",hex:"#2f6fd6",astuce:"Il répond à la question « Qui est-ce qui … ? » posée avant le verbe. On peut l'encadrer avec « C'est … qui »."},
+         V:{nom:"Verbe",court:"verbe",c:"var(--fV)",hex:"#d6453d",astuce:"Il change quand on dit la phrase hier ou demain. On peut l'encadrer avec « ne … pas »."},
+         C:{nom:"Complément du verbe",court:"compl. du verbe",c:"var(--fC)",hex:"#2f9a5b",astuce:"Il est après le verbe et le complète. On ne peut pas le déplacer en début de phrase."},
+         P:{nom:"Complément de phrase",court:"compl. de phrase",c:"var(--fP)",hex:"#8a4fc4",astuce:"Il dit souvent où ou quand. On peut le déplacer, ou l'enlever : la phrase veut encore dire quelque chose."}};
+const NIV=[{nom:"Le verbe et le sujet",t:"verbe et sujet",f:["V","S"],d:"CE1 — les autres mots restent sans couleur"},
+           {nom:"+ le complément du verbe",t:"verbe, sujet et complément du verbe",f:["V","S","C"],d:"CE1, CE2"},
+           {nom:"+ le complément de phrase",t:"verbe, sujet, compléments du verbe et de phrase",f:["V","S","C","P"],d:"CE2, CM1"}];
+const NOMBRES=[6,10,20];
+const DOSSIER="/images/phrase-en-desordre/";
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const R={niv:0,nb:10};
+let P=null;
+
+/* « [S La fille] [V lit] un livre. » → [{t:"La",f:"S"},{t:"fille",f:"S"},{t:"lit",f:"V"},{t:"un",f:""},…] */
+function lire(src){const m=[];let cur="";
+  src.split(" ").forEach(tok=>{if(tok[0]==="["){cur=tok.slice(1);return;}
+    const fin=tok.endsWith("]");m.push({t:fin?tok.slice(0,-1):tok,f:cur});if(fin)cur="";});return m;}
+const texte=src=>lire(src).map(w=>w.t).join(" ");
+/* groupes consécutifs d'une même fonction, pour l'affichage coloré */
+function groupes(mots,marks){const g=[];mots.forEach((w,i)=>{const f=marks?marks[i]:w.f,l=g[g.length-1];if(l&&l.f===f&&f)l.t.push(w.t);else g.push({f,t:[w.t]});});return g;}
+function enCouleur(mots,marks){return groupes(mots,marks).map(g=>g.f?`<span class="g ${g.f}">${esc(g.t.join(" "))}<sub>${F[g.f].court}</sub></span>`:esc(g.t.join(" "))).join(" ");}
+function image(it,alt){return `<img src="${DOSSIER+it.img}" alt="${alt||""}">`;}
+function dire(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function chime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=chime.c||(chime.c=new C()),t=a.currentTime;
+  [523.25,659.25,783.99].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(a.destination);
+  g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.18,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.4);o.start(t+i*.09);o.stop(t+i*.09+.45)})}catch(e){}}
+function montrer(id){["reglages","jeu","fin"].forEach(s=>$(s).style.display=s===id?"block":"none");window.scrollTo(0,0);}
+
+/* ---------- réglages ---------- */
+function reglages(){
+  $("niveaux").innerHTML=NIV.map((n,i)=>`<button class="lvl" data-i="${i}" aria-pressed="${i===R.niv}"><b>${"●".repeat(i+1)} ${n.nom}</b>
+    <span class="pastilles">${n.f.map(f=>`<i style="--c:${F[f].c}">${F[f].nom}</i>`).join("")}</span><span>${n.d}</span>
+    <span>ex. ${enCouleur(lire(ITEMS[i===2?0:3].ph[i]))}</span></button>`).join("");
+  $("nombre").innerHTML=NOMBRES.map(n=>`<button class="puce" data-n="${n}" aria-pressed="${n===R.nb}">${n===20?"Les 20 images":n+" images"}</button>`).join("");
+}
+$("niveaux").onclick=e=>{const b=e.target.closest(".lvl");if(b){R.niv=+b.dataset.i;reglages();}};
+$("nombre").onclick=e=>{const b=e.target.closest(".puce");if(b){R.nb=+b.dataset.n;reglages();}};
+reglages();
+
+/* ---------- partie ---------- */
+$("b-jouer").onclick=()=>{
+  const fs=NIV[R.niv].f,stat={};fs.forEach(f=>stat[f]={ok:0,n:0});
+  P={ordre:shuffle(ITEMS.map((_,i)=>i)).slice(0,R.nb),pos:0,etoiles:0,log:[],niv:R.niv,stat};
+  montrer("jeu");question();
+};
+let Q=null,auto=null,crayon="V";
+function question(){
+  clearTimeout(auto);
+  const it=ITEMS[P.ordre[P.pos]],src=it.ph[P.niv],mots=lire(src);
+  Q={it,src,mots,phrase:texte(src),marks:mots.map(()=>""),lock:mots.map(()=>false),faites:{},essais:0,aides:0,ecoute:false,astuces:false,fini:false};
+  crayon=NIV[P.niv].f[0];
+  $("compte").textContent=`Image ${P.pos+1} / ${P.ordre.length}`;
+  $("pic").className="pic";$("pic").innerHTML=image(it,"Image à décrire");
+  $("msg").textContent="";$("msg").className="msg";$("suivant").hidden=true;$("suivant").classList.remove("auto");
+  $("astuces").style.display="none";
+  ["b-ecouter","b-effacer","b-verif"].forEach(b=>$(b).disabled=false);
+  crayons();
+  $("phrase").className="phrase";
+  $("phrase").innerHTML=mots.map((w,i)=>`<button class="mot" data-i="${i}"><span>${esc(w.t)}</span><small></small></button>`).join("");
+}
+function crayons(){
+  $("crayons").innerHTML=NIV[P.niv].f.map(f=>`<button class="crayon${Q.faites[f]?" fait":""}" style="--c:${F[f].c}" data-f="${f}" aria-pressed="${crayon===f}"${Q.faites[f]?" disabled":""}><span class="pt"></span>${F[f].nom}</button>`).join("")
+    +`<button class="crayon gomme" data-f="" aria-pressed="${crayon===""}">🧽 Gomme</button>`;
+}
+$("crayons").onclick=e=>{const b=e.target.closest(".crayon");if(!b||b.disabled)return;crayon=b.dataset.f;crayons();};
+/* un seul mot redessiné à la fois ; l'étiquette est écrite sous le premier mot de chaque groupe */
+function majMot(i){
+  const b=$("phrase").children[i];if(!b)return;const f=Q.marks[i];
+  const deb=f&&(i===0||Q.marks[i-1]!==f),der=f&&Q.marks[i+1]!==f;
+  b.className="mot"+(f?" f"+f:"")+(Q.lock[i]?" lock":"")+(deb&&i?" deb":"")+(der?" der":"");
+  b.querySelector("small").textContent=deb?F[f].court:"";
+}
+function poser(i,f){if(Q.lock[i]||Q.marks[i]===f)return;Q.marks[i]=f;if(i)majMot(i-1);majMot(i);if(i+1<Q.marks.length)majMot(i+1);
+  $("msg").textContent="";$("msg").className="msg";}
+let peint=null;
+$("phrase").addEventListener("pointerdown",e=>{const b=e.target.closest(".mot");if(!b||!Q||Q.fini||e.button>0)return;const i=+b.dataset.i;if(Q.lock[i])return;
+  peint=Q.marks[i]===crayon?"":crayon;poser(i,peint);e.preventDefault();});
+document.addEventListener("pointermove",e=>{if(peint===null)return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest("#phrase .mot");
+  if(b)poser(+b.dataset.i,peint);});
+document.addEventListener("pointerup",()=>peint=null);document.addEventListener("pointercancel",()=>peint=null);
+// clavier (Entrée, Espace) : pas de pointerdown
+$("phrase").addEventListener("click",e=>{if(e.detail!==0)return;const b=e.target.closest(".mot");if(!b||Q.fini)return;const i=+b.dataset.i;if(!Q.lock[i])poser(i,Q.marks[i]===crayon?"":crayon);});
+$("b-effacer").onclick=()=>{if(Q.fini)return;Q.marks.forEach((_,i)=>{if(!Q.lock[i]){Q.marks[i]="";majMot(i);}});};
+$("b-ecouter").onclick=()=>{Q.ecoute=true;dire(Q.phrase);};
+$("b-astuces").onclick=()=>{const a=$("astuces");if(a.style.display==="block"){a.style.display="none";return;}
+  Q.astuces=true;a.innerHTML=NIV[P.niv].f.map(f=>`<p><b style="--c:${F[f].c}">${F[f].nom}</b> : ${F[f].astuce}</p>`).join("")
+    +(P.niv===0?`<p>Les autres mots restent sans couleur.</p>`:"");a.style.display="block";};
+
+/* fonctions entièrement justes (aucun mot oublié, aucun mot en trop) */
+function bilanFonctions(){const r={};NIV[P.niv].f.forEach(f=>{
+  let oubli=0,trop=0;Q.mots.forEach((w,i)=>{if(w.f===f&&Q.marks[i]!==f)oubli++;if(w.f!==f&&Q.marks[i]===f)trop++;});r[f]={oubli,trop};});return r;}
+function verrouiller(f){Q.faites[f]=true;Q.mots.forEach((w,i)=>{if(w.f===f){Q.marks[i]=f;Q.lock[i]=true;}else if(Q.marks[i]===f&&!Q.lock[i])Q.marks[i]="";});}
+$("b-verif").onclick=()=>{
+  if(Q.fini)return;
+  if(!Q.marks.some((f,i)=>f&&!Q.lock[i])&&Q.essais===0){$("msg").textContent="Prends un crayon et colorie d'abord les mots.";$("msg").className="msg ai";return;}
+  Q.essais++;
+  const r=bilanFonctions(),fs=NIV[P.niv].f,faux=fs.filter(f=>!Q.faites[f]&&(r[f].oubli||r[f].trop));
+  // mots laissés sans couleur à tort au niveau 1 : comptés dans « trop » de la fonction utilisée
+  if(Q.essais===1)fs.forEach(f=>{P.stat[f].n++;if(!r[f].oubli&&!r[f].trop)P.stat[f].ok++;});
+  fs.forEach(f=>{if(!r[f].oubli&&!r[f].trop)verrouiller(f);});
+  if(!faux.length)return reussi();
+  const le=f=>F[f].nom.toLowerCase().replace(/^/,"le ");
+  const dit=faux.map(f=>{const x=r[f];
+    if(x.oubli&&!x.trop&&!Q.marks.includes(f))return `Cherche ${le(f)}.`;
+    if(x.oubli&&!x.trop)return `Il manque des mots dans ${le(f)}.`;
+    if(!x.oubli&&x.trop)return `Il y a des mots en trop dans ${le(f)}.`;
+    const t=le(f);return t[0].toUpperCase()+t.slice(1)+" n'est pas juste.";});
+  let txt=dit.join(" "),cls="no";
+  if(Q.essais>=2){// aide : une fonction est donnée (dans l'ordre du niveau)
+    const f=faux[0];verrouiller(f);Q.aides++;
+    if(faux.length===1){Q.mots.forEach((_,i)=>majMot(i));return reussi();}
+    txt=`Je t'aide : voici ${le(f)}. `+dit.slice(1).join(" ");cls="ai";
+    if(crayon===f)crayon="";
+  }
+  if(Q.faites[crayon])crayon=fs.find(f=>!Q.faites[f])||"";
+  crayons();Q.mots.forEach((_,i)=>majMot(i));
+  $("msg").textContent=txt;$("msg").className="msg "+cls;
+  const b=$("phrase");b.classList.remove("ko");void b.offsetWidth;b.classList.add("ko");
+};
+function reussi(){
+  Q.fini=true;Q.mots.forEach((w,i)=>{Q.marks[i]=w.f;Q.lock[i]=true;majMot(i);});
+  const etoile=Q.essais===1;
+  if(etoile){P.etoiles++;const s=$("score");s.textContent=P.etoiles+" ★";s.classList.remove("bump");void s.offsetWidth;s.classList.add("bump");}
+  P.log.push({i:P.ordre[P.pos],src:Q.src,essais:Q.essais,aides:Q.aides,ecoute:Q.ecoute,astuces:Q.astuces});
+  $("phrase").classList.add("ok");$("pic").classList.add("win");chime();
+  $("msg").textContent=etoile?"Bravo ! Tout est juste du premier coup ★":Q.aides?"Voilà la phrase complète. Regarde bien les couleurs.":"Bravo, tout est juste !";$("msg").className="msg ok";
+  ["b-ecouter","b-effacer","b-verif"].forEach(b=>$(b).disabled=true);
+  const nx=$("suivant"),der=P.pos>=P.ordre.length-1;nx.textContent=der?"Voir mes phrases":"Image suivante";nx.hidden=false;nx.focus();
+  nx.style.setProperty("--d","5000ms");nx.classList.add("auto");auto=setTimeout(suivant,5000);
+}
+function suivant(){clearTimeout(auto);if(!P)return;P.pos++;if(P.pos>=P.ordre.length)fin();else question();}
+$("suivant").onclick=suivant;
+$("b-stop").onclick=()=>{clearTimeout(auto);fin();};
+
+/* ---------- fin ---------- */
+function fin(){
+  clearTimeout(auto);montrer("fin");
+  const n=P.log.length,tot=P.ordre.length;
+  $("fin").innerHTML=`<h2>${n?"Mes phrases":"Partie arrêtée"}</h2>
+    <div class="etoiles">${"★".repeat(P.etoiles)}<span>${"★".repeat(Math.max(0,n-P.etoiles))}</span></div>
+    <p style="font-size:19px;margin:4px 0">${n} phrase${n>1?"s":""} coloriée${n>1?"s":""}${n<tot?` sur ${tot}`:""} — ${P.etoiles} juste${P.etoiles>1?"s":""} du premier coup.</p>
+    <div class="liste">${P.log.map(l=>`<div class="l"><div class="v">${image(ITEMS[l.i])}</div><div>${enCouleur(lire(l.src))}</div></div>`).join("")}</div>
+    <div class="actions" style="margin-top:14px">${n?`<button class="btn ghost" id="b-bilan">📄 Bilan de la partie</button>`:""}<button class="btn ghost" id="b-fiche2">📄 Fiche d'exercices</button><button class="btn ghost" id="b-cartes2">🃏 Jeu de cartes</button></div>
+    <div class="actions" style="margin-top:10px"><button class="btn" id="b-rejouer">↻ Rejouer</button><button class="btn ghost" id="b-menu">Changer les réglages</button></div>`;
+  if(n)$("b-bilan").onclick=ouvrirBilan;
+  $("b-fiche2").onclick=ouvrirFiche;$("b-cartes2").onclick=ouvrirCartes;$("b-rejouer").onclick=()=>$("b-jouer").onclick();$("b-menu").onclick=()=>montrer("reglages");
+  const nv=NIV[P.niv].t;
+  if(n)try{TDC.note({s:P.etoiles,n,g:P.etoiles>=.8*n,niv:"Qui fait quoi ? : "+nv,d:`${P.etoiles} / ${n} phrases justes du premier coup (${nv})`});}catch(e){}
+}
+
+/* ---------- Documents écrits : fiche, jeu de cartes, bilan (Word ou impression) ---------- */
+const nivDoc=()=>P?P.niv:R.niv;
+function consigne(nv){const f=NIV[nv].f;return "Souligne "+f.map((x,k)=>`${k&&k===f.length-1?"et ":""}${x==="V"?"le verbe":x==="S"?"le sujet":"le "+F[x].nom.toLowerCase()} en <b style="color:${F[x].hex}">${{S:"bleu",V:"rouge",C:"vert",P:"violet"}[x]}</b>`).join(", ")+".";}
+function enCouleurDoc(src){return groupes(lire(src)).map(g=>g.f?`<u style="color:${F[g.f].hex}">${esc(g.t.join(" "))}</u><sub style="color:${F[g.f].hex};font-size:11px"> ${F[g.f].court}</sub>`:esc(g.t.join(" "))).join(" ");}
+function ouvrirFiche(){
+  const nv=nivDoc(),choix=shuffle(ITEMS).slice(0,8),A='font-family:Andika,Arial,sans-serif;';
+  DocEcrit.ouvrir({titre:"Fiche d'exercices",jeu:"Qui fait quoi ?",nom:"Fiche qui fait quoi",html:()=>`
+  <p style="${A}font-size:16px">Fonctions : ${NIV[nv].t} (${NIV[nv].d})</p>
+  <p style="${A}font-size:21px;font-weight:bold;color:#2f5d8a;margin:14px 0 10px">${consigne(nv)}</p>
+  ${nv===0?`<p style="${A}font-size:16px;color:#555">Les autres mots ne sont pas soulignés.</p>`:""}
+  ${choix.map((it,k)=>`<p style="${A}font-size:24px;line-height:2.6;margin:6px 0"><b>${k+1}.</b>&nbsp; ${esc(texte(it.ph[nv]))}</p>`).join("")}
+  <div class="saut" style="page-break-before:always;break-before:page"><h2>Corrigé</h2>${choix.map((it,k)=>`<p style="${A}font-size:18px;line-height:1.9"><b>${k+1}.</b> ${enCouleurDoc(it.ph[nv])}</p>`).join("")}</div>`});
+}
+function ouvrirCartes(){
+  const nv=nivDoc(),fs=NIV[nv].f,coul=["#2f6fd6","#d6453d","#2f9a5b","#8a4fc4"][nv];
+  const cherche=fs.map(f=>F[f].nom.toLowerCase()).join(", ").replace(/, ([^,]*)$/," et $1");
+  const cartes=ITEMS.map((it,k)=>{const m=lire(it.ph[nv]);
+    return {coul,tete:"Qui fait quoi ?",num:k+1,
+      haut:`<p style="font-family:Andika,Arial,sans-serif;font-size:19px;line-height:1.5;margin:12px 0 8px">${esc(texte(it.ph[nv]))}</p><p style="font-size:12px;color:#555;margin:0">Trouve : ${cherche}.</p>`,
+      bas:groupes(m).filter(g=>g.f).sort((a,b)=>fs.indexOf(a.f)-fs.indexOf(b.f)).map(g=>`<b>${F[g.f].nom}</b> : ${esc(g.t.join(" ").replace(/[.,]$/,""))}`).join("<br>")};});
+  DocEcrit.cartes({jeu:"Qui fait quoi ?",nom:"Cartes qui fait quoi",joueurs:"2 à 4 joueurs",
+    intro:`<p>Fonctions : ${NIV[nv].t} (${NIV[nv].d}) — 20 cartes. Découpez les cartes. La réponse est écrite à l'envers en bas de chaque carte, pour le joueur assis en face.</p>`,
+    regle:`<ol><li>Les cartes sont en pile, phrase visible. Le premier joueur prend la carte du dessus et lit la phrase à voix haute.</li>
+      <li>Il dit ${fs.length>2?"chaque groupe":"le verbe, puis le sujet"} : « Le verbe est… », « Le sujet est… »${fs.length>2?", « Le complément… »":""}. Il peut s'aider : changer le temps (hier, demain) ou encadrer avec « ne … pas » pour le verbe, « C'est … qui » pour le sujet.</li>
+      <li>Le joueur en face lit la réponse à l'envers en bas de la carte. Tout est juste : le joueur garde la carte. Sinon, la carte retourne sous la pile.</li>
+      <li>Quand la pile est vide, celui qui a le plus de cartes a gagné.</li></ol>`,cartes});
+}
+function ouvrirBilan(){
+  const L=P.log,nv=NIV[P.niv],a=L.filter(l=>l.essais===1).length,ai=L.filter(l=>l.aides).length,as=L.filter(l=>l.astuces).length,obs=[];
+  if(as)obs.push(`Astuces « Comment trouver ? » ouvertes : ${as} phrase${as>1?"s":""} sur ${L.length}.`);
+  if(ai)obs.push(`Une fonction donnée en aide : ${ai} phrase${ai>1?"s":""} sur ${L.length}.`);
+  const st=nv.f.map(f=>{const s=P.stat[f];return `<tr><td style="color:${F[f].hex}"><b>${F[f].nom}</b></td><td>${s.ok} / ${s.n}</td></tr>`;}).join("");
+  DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"Qui fait quoi ?",nom:"Bilan qui fait quoi",html:()=>`
+  <p>Fonctions : ${nv.t} (${nv.d}) — ${L.length} phrase${L.length>1?"s":""}</p>
+  <h2>Résultats</h2><p><b>${a} phrase${a>1?"s":""} sur ${L.length}</b> entièrement juste${a>1?"s":""} du premier coup.</p>
+  <table><tr><th>Fonction</th><th>Trouvée du premier coup</th></tr>${st}</table>
+  <h2>Observations</h2><p>${obs.length?obs.join("<br>"):"Aucune aide utilisée."}</p>
+  <h2>Détail</h2><table><tr><th>Phrase</th><th>Essais</th><th>Aide</th></tr>
+  ${L.map(l=>`<tr><td>${enCouleurDoc(l.src)}</td><td>${l.essais}</td><td>${l.aides?"oui":"—"}</td></tr>`).join("")}</table>
+  <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
+}
+$("b-fiche").onclick=ouvrirFiche;$("b-cartes").onclick=ouvrirCartes;
+</script>
+</body>
+</html>
