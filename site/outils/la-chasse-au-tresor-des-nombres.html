@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- Décor : île déserte (images/chasse-au-tresor/decor.jpg, Canva) + pirate (pirate.webp, Canva, fond retiré) ; la corde est sur une plage dessinée en CSS.
+     Placer un nombre sur une ligne numérique sans cases (estimation), deviner le nombre montré, lire une droite graduée.
+     Calcul minimal : aucune boucle d'animation, seulement des transitions CSS ; la ligne est faite de blocs HTML placés en %. -->
+<head>
+<meta charset="utf-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La chasse au trésor des nombres</title><link rel="canonical" href="https://toujourscap.com/post/la-chasse-au-tresor-des-nombres/"><meta name="description" content="Placer un nombre sur une ligne numérique dont seuls les deux bouts sont écrits : l&#x27;élève creuse là où il pense trouver le trésor, puis devine le nombre caché…">
+<style>
+:root{--bleu:#2f5d8a;--bleu2:#e6eef7;--vert:#2e8b57;--rouge:#c0392b;--jaune:#f4c542;--txt:#263238;--violet:#7b4fa0;--orange:#e67e22;--sable:#f3dfb0;--sable2:#e2c387;--bois:#8a5a2b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;background:#5ec8e6;color:var(--txt);min-height:100vh}
+/* décor fixe : un calque à part (background-attachment:fixed ne marche pas sur tablette et téléphone) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(10,40,60,.05),rgba(10,40,60,.2)),url(/images/chasse-au-tresor/decor.jpg) center bottom/cover no-repeat}
+header{background:linear-gradient(rgba(10,40,60,.6),rgba(10,40,60,0));color:#fff;padding:18px 16px 26px;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;font-weight:bold}
+main{max-width:960px;margin:0 auto;padding:14px}
+.carte{background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:14px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:2px solid var(--bleu);background:#fff;color:var(--bleu);border-radius:12px;padding:10px 14px;font-size:1rem;cursor:pointer;font-family:inherit}
+.btn.on{background:var(--bleu);color:#fff}
+.btn.gros{font-size:1.2rem;padding:14px 22px;background:var(--vert);border-color:var(--vert);color:#fff}
+.btn.violet{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.note{font-size:.85rem;color:#666;margin-top:6px}
+.intro{display:flex;gap:14px;align-items:center}
+.intro img{flex:0 0 auto;height:150px}
+.pirate-c{height:64px;vertical-align:middle;margin-right:4px}
+#rituel .pirate-c{height:90px}
+@media(max-width:520px){.intro{flex-direction:column;text-align:center}}
+#jeu,#fin,#rituel{display:none}
+.barre-haut{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.progress{flex:1;height:12px;background:#eee;border-radius:8px;overflow:hidden;min-width:120px}
+.progress div{height:100%;background:var(--jaune);transition:width .3s}
+.consigne{font-size:1.25rem;text-align:center;margin:4px 0 10px}
+.consigne b{color:var(--bois);font-size:1.6rem}
+.lire{border:2px solid var(--bleu);background:var(--bleu2);color:var(--bleu);border-radius:50%;width:40px;height:40px;font-size:1.2rem;cursor:pointer;vertical-align:middle;margin-right:6px;padding:0}
+/* ---------- la plage et la ligne ---------- */
+.plage{position:relative;border-radius:14px;padding:58px 44px 76px;background:linear-gradient(#bfe3f2 0,#bfe3f2 14px,var(--sable) 30px,var(--sable2) 100%);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.plage.tap{cursor:crosshair}
+.axe{position:relative;height:8px;border-radius:4px;background:var(--bois);box-shadow:0 2px 0 #5d3a18}
+.axe::before,.axe::after{content:"";position:absolute;top:-14px;width:6px;height:36px;border-radius:3px;background:var(--bois)}
+.axe::before{left:-3px}.axe::after{right:-3px}
+.trait{position:absolute;top:-9px;width:3px;height:26px;margin-left:-1.5px;background:#5d3a18;border-radius:2px}
+.trait.petit{top:-5px;height:18px;width:2px;margin-left:-1px}
+.trait.doux{background:rgba(93,58,24,.35)}
+.lab{position:absolute;top:22px;transform:translateX(-50%);font-weight:bold;font-size:1.3rem;color:#3b2410;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lab.doux{color:rgba(59,36,16,.55);font-size:1rem}
+.lab.bout{font-size:1.5rem}
+.croix,.coffre,.drapeau{position:absolute;transform:translateX(-50%);pointer-events:none;transition:left .25s}
+.croix{top:-40px;font-size:2rem;color:var(--rouge);font-weight:bold;line-height:1;text-shadow:0 1px 0 #fff}
+.croix::after{content:"";position:absolute;left:50%;top:32px;width:2px;height:14px;background:var(--rouge)}
+.coffre{top:-52px;width:46px;height:40px}
+.coffre svg,.drapeau svg{width:100%;height:100%;display:block}
+.drapeau{top:-44px;width:36px;height:46px;margin-left:16px}
+.ecart{position:absolute;top:-6px;height:20px;border:3px dashed var(--orange);border-top:none;border-bottom:none;background:rgba(230,126,34,.15);pointer-events:none}
+.pv{position:absolute;bottom:-64px;transform:translateX(-50%);background:#fff;border:2px solid var(--bois);border-radius:8px;padding:0 6px;font-weight:bold;color:var(--bois);white-space:nowrap;font-size:1.1rem}
+.pv.croixv{border-color:var(--rouge);color:var(--rouge);bottom:auto;top:-78px}
+@media(max-width:600px){.plage{padding:54px 24px 70px}.pv{bottom:-56px}.lab{font-size:1rem}.lab.bout{font-size:1.15rem}.lab.doux{font-size:.75rem}.consigne b{font-size:1.35rem}}
+/* choix de réponses et clavier */
+.reps{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.reps button{font-size:1.7rem;font-weight:bold;min-width:110px;padding:12px 16px;border-radius:14px;border:3px solid var(--bois);background:#fff8e6;color:#3b2410;cursor:pointer;font-family:inherit}
+.reps button.ok{background:#d7f2e1;border-color:var(--vert)}.reps button.ko{background:#fbeaea;border-color:var(--rouge);text-decoration:line-through}
+.saisie{text-align:center;font-size:2rem;font-weight:bold;min-height:52px;margin-top:10px;letter-spacing:2px}
+.saisie span{display:inline-block;min-width:140px;border-bottom:3px solid var(--bleu);padding:0 8px}
+.clavier{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:470px;margin:10px auto 0}
+.clavier button{font-size:1.5rem;padding:10px 0;border-radius:12px;border:2px solid #d0d7de;background:#fff;cursor:pointer;font-family:inherit;color:var(--txt)}
+.clavier .ef{background:#fdf1e6;border-color:var(--orange)}
+.clavier .va{background:var(--vert);border-color:var(--vert);color:#fff;grid-column:span 2}
+@media(max-width:420px){.clavier{grid-template-columns:repeat(4,1fr)}.clavier .va{grid-column:span 4}}
+.aide{margin-top:12px;padding:12px;border-radius:12px;display:none;font-size:1.05rem}
+.aide.err{display:block;background:#fff4e0;border-left:6px solid #e69a28}
+.aide.sol{display:block;background:#eaf2fb;border-left:6px solid var(--bleu)}
+.aide.bravo{display:block;background:#e8f6ee;border-left:6px solid var(--vert)}
+.pieces{font-size:1.6rem;letter-spacing:2px}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.etoiles{font-size:2.4rem;margin:10px 0}
+#fin{text-align:center}
+#rituel .plage{padding:80px 50px 96px}#rituel .pv{bottom:-80px;font-size:1.6rem}#rituel .lab{font-size:2rem}#rituel .lab.bout{font-size:2.3rem}#rituel .consigne{font-size:1.6rem}#rituel .consigne b{font-size:2.4rem}
+#rituel .axe{height:12px}
+@media(prefers-reduced-motion:reduce){.croix,.coffre,.drapeau{transition:none}}
+</style>
+<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+</head>
+<body>
+<header>
+  <h1>La chasse au trésor des nombres</h1>
+  <p>Placer un nombre sur une ligne numérique · CP · CE1 · CE2</p>
+</header>
+<main>
+
+<section id="reglages">
+  <div class="carte">
+    <div class="intro">
+      <img src="/images/chasse-au-tresor/pirate.webp" alt="" width="89" height="150">
+      <div>Les pirates ont caché leurs trésors le long d'une grande corde tendue sur la plage. Chaque trésor porte un nombre.<br>
+      Trouve <b>où creuser</b>, devine le nombre caché sous le drapeau et lis la corde graduée pour remplir ton coffre de <b>pièces d'or</b> !</div>
+    </div>
+  </div>
+
+  <div class="carte">
+    <h2>1. La classe</h2>
+    <div class="choix" id="c-classe">
+      <button class="btn on" data-v="cp">CP</button>
+      <button class="btn" data-v="ce1">CE1</button>
+      <button class="btn" data-v="ce2">CE2</button>
+    </div>
+    <div class="choix" id="c-niv" style="margin-top:8px"></div>
+  </div>
+
+  <div class="carte">
+    <h2>2. Le jeu</h2>
+    <div class="choix" id="c-mode">
+      <button class="btn on" data-v="melange">Mélange</button>
+      <button class="btn" data-v="creuser">⛏ Où creuser ?</button>
+      <button class="btn" data-v="deviner">🚩 Quel est ce nombre ?</button>
+      <button class="btn" data-v="lire">📏 La corde graduée</button>
+    </div>
+    <p class="note" id="note-mode"></p>
+  </div>
+
+  <div class="carte">
+    <h2>3. Réglages</h2>
+    <div class="choix" id="c-nb">
+      <button class="btn" data-v="10">10 questions</button>
+      <button class="btn on" data-v="15">15 questions</button>
+      <button class="btn" data-v="20">20 questions</button>
+    </div>
+    <div class="choix" id="c-mil" style="margin-top:8px">
+      <button class="btn on" data-v="dix">Repères : traits et nombres</button>
+      <button class="btn" data-v="traits">Repères : traits seulement</button>
+      <button class="btn" data-v="mil">Seulement le milieu</button>
+      <button class="btn" data-v="aucun">Sans repère (les deux bouts)</button>
+    </div>
+    <div class="choix" id="c-voix" style="margin-top:8px">
+      <button class="btn on" data-v="1">🔊 Voix activée</button>
+      <button class="btn" data-v="0">🔇 Sans voix</button>
+    </div>
+    <p class="note">Repères sur la corde de « Où creuser ? » et « Quel est ce nombre ? » : des traits tous les dixièmes de la corde (avec ou sans leurs nombres), le milieu seulement, ou aucun repère (l'élève estime entre les deux bouts : le plus difficile). Le bouton 🔊 lit la consigne à voix haute.</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn gros" id="b-jouer">▶ Jouer</button>
+    <button class="btn violet" id="b-rituel">📽 Rituel collectif (à projeter)</button>
+    <button class="btn" id="b-cartes">🃏 Jeu de cartes à imprimer</button>
+  </div>
+</section>
+
+<section id="jeu">
+  <div class="carte">
+    <div class="barre-haut">
+      <button class="btn" id="b-quitter">✖ Quitter</button>
+      <div class="progress"><div id="prog" style="width:0"></div></div>
+      <div id="score">🪙 0</div>
+    </div>
+    <div id="zone"></div>
+  </div>
+</section>
+
+<section id="rituel">
+  <div class="carte">
+    <div class="barre-haut">
+      <button class="btn" id="r-quitter">✖ Quitter</button>
+      <div id="r-compte"></div>
+    </div>
+    <p class="consigne" id="r-consigne"></p>
+    <div id="r-zone"></div>
+    <p class="note" id="r-note" style="text-align:center"></p>
+    <div class="actions">
+      <button class="btn violet" id="r-montrer">👀 Montrer</button>
+      <button class="btn gros" id="r-suivant">Suivant ▶</button>
+    </div>
+  </div>
+</section>
+
+<section id="fin" class="carte"></section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="coffre-svg" viewBox="0 0 60 52">
+    <path d="M6 22 Q6 4 30 4 Q54 4 54 22 Z" fill="#a0612a" stroke="#5d3a18" stroke-width="2"/>
+    <rect x="6" y="22" width="48" height="27" rx="3" fill="#b5793e" stroke="#5d3a18" stroke-width="2"/>
+    <rect x="4" y="19" width="52" height="6" rx="2" fill="#f4c542" stroke="#8a6d10" stroke-width="1.5"/>
+    <rect x="13" y="5" width="5" height="44" fill="#f4c542" opacity=".9"/><rect x="42" y="5" width="5" height="44" fill="#f4c542" opacity=".9"/>
+    <rect x="25" y="24" width="10" height="12" rx="2" fill="#f4c542" stroke="#8a6d10" stroke-width="1.5"/><circle cx="30" cy="30" r="2" fill="#5d3a18"/>
+  </symbol>
+  <symbol id="drapeau-svg" viewBox="0 0 36 46">
+    <rect x="3" y="2" width="3" height="44" fill="#5d3a18"/><path d="M6 3 L34 10 L6 19 Z" fill="#c0392b"/>
+    <circle cx="16" cy="11" r="3" fill="#fff"/>
+  </symbol>
+</svg>
+
+<script>
+/* ---------- Niveaux (attendus Eduscol, cycle 2) ----------
+   est = lignes pour estimer [début, fin] ; lire = droites graduées {a,b,g (pas des traits),l (pas des nombres écrits)} ;
+   les lignes « fen » sont des morceaux choisis au hasard (ex. de 300 à 400). */
+const NIV={
+  cp1:{c:"cp",nom:"De 0 à 10",est:[[0,10]],lire:[{a:0,b:10,g:1,l:5}]},
+  cp2:{c:"cp",nom:"De 0 à 20",est:[[0,20]],lire:[{a:0,b:20,g:1,l:10},{a:0,b:20,g:1,l:5}]},
+  cp3:{c:"cp",nom:"De 0 à 100",est:[[0,100]],lire:[{a:0,b:100,g:10,l:50},{fen:10,max:100,g:1,l:10}]},
+  ce1a:{c:"ce1",nom:"De 0 à 100",est:[[0,100]],lire:[{a:0,b:100,g:10,l:50},{a:0,b:100,g:5,l:50},{fen:20,max:100,g:2,l:10},{fen:10,max:100,g:1,l:10}]},
+  ce1b:{c:"ce1",nom:"De 0 à 1 000",est:[[0,1000]],lire:[{a:0,b:1000,g:100,l:500},{a:0,b:1000,g:50,l:500},{fen:100,max:1000,g:10,l:100}]},
+  ce1c:{c:"ce1",nom:"Lignes qui ne commencent pas à 0",est:[{fen:100,max:1000},{fen:10,max:100}],lire:[{fen:100,max:1000,g:10,l:50},{fen:10,max:1000,g:1,l:5}]},
+  ce2a:{c:"ce2",nom:"De 0 à 1 000",est:[[0,1000]],lire:[{a:0,b:1000,g:50,l:500},{a:0,b:1000,g:25,l:250},{fen:100,max:1000,g:5,l:50},{fen:20,max:1000,g:2,l:10}]},
+  ce2b:{c:"ce2",nom:"De 0 à 10 000",est:[[0,10000]],lire:[{a:0,b:10000,g:1000,l:5000},{a:0,b:10000,g:500,l:5000},{fen:1000,max:10000,g:100,l:500}]},
+  ce2c:{c:"ce2",nom:"Lignes qui ne commencent pas à 0",est:[{fen:1000,max:10000},{fen:100,max:10000}],lire:[{fen:1000,max:10000,g:100,l:500},{fen:100,max:10000,g:10,l:50}]}
+};
+
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const hasard=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const un=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const R={classe:"cp",niv:"cp1",mode:"melange",nb:15,voix:true,rep:"dix"};
+function choix(id,cle,conv){document.querySelectorAll(id+" .btn").forEach(b=>b.onclick=()=>{document.querySelectorAll(id+" .btn").forEach(x=>x.classList.remove("on"));b.classList.add("on");R[cle]=conv(b.dataset.v);if(cle==="classe")majNiv();majNote();});}
+function majNiv(){
+  const ks=Object.keys(NIV).filter(k=>NIV[k].c===R.classe);
+  if(NIV[R.niv].c!==R.classe)R.niv=ks[0];
+  $("#c-niv").innerHTML=ks.map(k=>`<button class="btn${k===R.niv?" on":""}" data-v="${k}">${NIV[k].nom}</button>`).join("");
+  choix("#c-niv","niv",String);
+}
+choix("#c-classe","classe",String);choix("#c-mode","mode",String);choix("#c-nb","nb",Number);choix("#c-voix","voix",v=>v==="1");choix("#c-mil","rep",String);
+const NOTES={melange:"Les trois jeux se mélangent au hasard.",creuser:"Seuls les deux bouts de la corde sont écrits. L'élève touche l'endroit où se trouve le nombre, puis creuse : le trésor apparaît et montre l'écart.",deviner:"Un drapeau est planté sur la corde sans graduation. L'élève choisit le nombre caché parmi trois.",lire:"La corde est graduée ; les deux premiers nombres après le début sont écrits pour voir l'intervalle, puis quelques autres. L'élève écrit le nombre caché sous le drapeau (il faut trouver de combien on avance d'un trait à l'autre)."};
+function majNote(){$("#note-mode").textContent=NOTES[R.mode];}
+majNiv();majNote();
+function dire(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/(\d)\s(?=\d{3}\b)/g,"$1"));u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+const PIR=`<img class="pirate-c" src="/images/chasse-au-tresor/pirate.webp" alt="" width="38" height="64">`;
+const LIRE=`<button class="lire" type="button" title="Écouter la consigne" aria-label="Écouter la consigne">🔊</button>`;
+function brancherLire(el,txt){const b=el.querySelector(".lire");if(b)b.onclick=()=>dire(txt);if(R.voix)dire(txt);}
+function montrer(id){["#reglages","#jeu","#rituel","#fin"].forEach(s=>$(s).style.display=s===id?"block":"none");window.scrollTo(0,0);}
+
+/* ---------- lignes ---------- */
+function ligneEst(niv){const e=un(NIV[niv].est);if(Array.isArray(e))return {a:e[0],b:e[1]};const a=hasard(0,e.max/e.fen-1)*e.fen;return {a,b:a+e.fen};}
+function ligneLire(niv){const e=un(NIV[niv].lire);if(e.a!==undefined)return Object.assign({},e);const a=hasard(0,e.max/e.fen-1)*e.fen;return {a,b:a+e.fen,g:e.g,l:e.l};}
+/* nombre cible sur une ligne d'estimation : pas trop près des bouts ni du milieu montré ; arrondi pour les grands nombres */
+function cible(L,deja){const s=L.b-L.a,ar=s>=10000?10:1;let v,n=0;
+  do{v=L.a+Math.round(hasard(Math.ceil(s*.06),Math.floor(s*.94))/ar)*ar;n++;}while(n<40&&((R.rep!=="aucun"&&(v-L.a)%pasRep(L)===0)||(R.rep==="mil"&&Math.abs(v-(L.a+s/2))<s*.06)||(deja||[]).includes(v)));return v;}
+/* écart entre deux repères : dixièmes de la corde (de 5 en 5 sur les petites cordes) */
+const pasRep=L=>R.rep==="mil"?(L.b-L.a)/2:(L.b-L.a)<=20?5:(L.b-L.a)/10;
+const optRep=L=>R.rep==="dix"?{g:pasRep(L),l:pasRep(L)}:R.rep==="traits"?{g:pasRep(L),l:(L.b-L.a)/2}:{mil:R.rep==="mil"};
+const pc=(L,v)=>((v-L.a)/(L.b-L.a)*100);
+/* html de la corde : traits/étiquettes facultatifs */
+function corde(id,L,o){o=o||{};let h="";
+  if(o.g){const n=Math.round((L.b-L.a)/o.g);for(let i=1;i<n;i++){const v=L.a+i*o.g,ecrit=(v-L.a)%o.l===0||i<=(n>20?Math.min(1,o.prem||0):(o.prem||0));h+=`<div class="trait${ecrit?"":" petit"}${o.doux?" doux":""}" style="left:${i/n*100}%"></div>`;if(ecrit)h+=`<div class="lab${o.doux?" doux":""}" style="left:${i/n*100}%">${fmt(v)}</div>`;}}
+  else if(o.mil)h+=`<div class="trait" style="left:50%"></div><div class="lab" style="left:50%">${fmt((L.a+L.b)/2)}</div>`;
+  h+=`<div class="lab bout" style="left:0">${fmt(L.a)}</div><div class="lab bout" style="left:100%">${fmt(L.b)}</div>`;
+  return `<div class="plage" id="${id}"><div class="axe">${h}</div></div>`;}
+const axe=id=>$("#"+id+" .axe");
+function poser(id,cls,v,L,html){const a=axe(id);let e=a.querySelector("."+cls);if(!e){e=document.createElement("div");e.className=cls;a.appendChild(e);}e.style.left=pc(L,v)+"%";if(html!==undefined)e.innerHTML=html;return e;}
+const COFFRE=`<svg viewBox="0 0 60 52"><use href="#coffre-svg"/></svg>`,DRAP=`<svg viewBox="0 0 36 46"><use href="#drapeau-svg"/></svg>`;
+function graduer(id,L,v){if(R.rep==="dix"&&id==="pl"||R.rep==="dix"&&id==="pr")return;const s=L.b-L.a,g=s/10;const t=document.createElement("div");t.innerHTML=corde("x",L,{g,l:g,doux:true});
+  t.querySelectorAll(".trait,.lab:not(.bout)").forEach(e=>{if(!(e.classList.contains("lab")&&e.textContent===fmt(v)))axe(id).appendChild(e);});}
+
+/* ---------- partie ---------- */
+let P;
+$("#b-jouer").onclick=()=>{
+  const types=R.mode==="melange"?["creuser","deviner","lire"]:[R.mode];
+  // mélange au hasard, en évitant trois fois de suite le même jeu
+  const suite=[];for(let i=0;i<R.nb;i++){let t;do{t=un(types);}while(types.length>1&&i>1&&suite[i-1]===t&&suite[i-2]===t);suite.push(t);}
+  P={i:0,score:0,max:R.nb*3,suite,log:[],deja:[]};montrer("#jeu");question();};
+$("#b-quitter").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}montrer("#reglages");};
+function majBarre(){$("#prog").style.width=(P.i/R.nb*100)+"%";$("#score").textContent="🪙 "+P.score;}
+function question(){majBarre();if(P.i>=R.nb)return fin();({creuser:qCreuser,deviner:qDeviner,lire:qLire})[P.suite[P.i]]();}
+function suivantBtn(){return `<div class="actions"><button class="btn gros" id="b-suiv">Suivant ▶</button></div>`;}
+function brancherSuivant(){const b=$("#b-suiv");b.onclick=()=>{P.i++;question();};b.focus();}
+const PIECES=n=>n?"🪙".repeat(n):"🫙";
+
+/* 1. Où creuser ? (estimation) */
+function qCreuser(){
+  const L=ligneEst(R.niv),v=cible(L,P.deja);P.deja.push(v);let x=null;
+  const txt=`Où est le trésor ${fmt(v)} ?`;
+  $("#zone").innerHTML=`<p class="consigne">${PIR}${LIRE}⛏ Où est le trésor <b>${fmt(v)}</b> ? Touche la corde.</p>${corde("pl",L,optRep(L))}
+    <div class="actions"><button class="btn gros" id="b-creuse" disabled>⛏ Creuser ici</button></div><div class="aide" id="aide"></div>`;
+  brancherLire($("#zone"),txt);
+  const pl=$("#pl");pl.classList.add("tap");
+  pl.onclick=e=>{if(!pl.classList.contains("tap"))return;const r=axe("pl").getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+    x=L.a+f*(L.b-L.a);poser("pl","croix",x,L,"✖");$("#b-creuse").disabled=false;};
+  $("#b-creuse").onclick=()=>{if(x===null)return;pl.classList.remove("tap");$("#b-creuse").remove();
+    const s=L.b-L.a,ec=Math.abs(x-v)/s*100,n=ec<=5?3:ec<=10?2:ec<=15?1:0;P.score+=n;majBarre();
+    graduer("pl",L,v);poser("pl","coffre",v,L,COFFRE);poser("pl","pv",v,L,fmt(v));
+    const g=Math.min(pc(L,x),pc(L,v)),d=Math.abs(pc(L,x)-pc(L,v));const ecz=document.createElement("div");ecz.className="ecart";ecz.style.left=g+"%";ecz.style.width=d+"%";axe("pl").appendChild(ecz);
+    const xr=Math.round(x/(s>=1000?10:1))*(s>=1000?10:1);
+    const m=n===3?"En plein sur le trésor !":n===2?"Tout près du trésor !":n===1?"Pas loin !":`Le trésor était ${v<x?"plus à gauche":"plus à droite"} : ${fmt(v)} est ${v<x?"plus petit":"plus grand"} que ${fmt(xr)}.`;
+    $("#aide").className="aide "+(n>=2?"bravo":n?"sol":"err");$("#aide").innerHTML=`<span class="pieces">${PIECES(n)}</span> ${m}`+(n<2?`<br><small>Astuce : ${R.rep==="dix"||R.rep==="traits"?`cherche d'abord les deux repères qui entourent ${fmt(v)}, puis place-toi entre les deux.`:`cherche d'abord le milieu de la corde (${fmt(L.a+s/2)}), puis demande-toi si ${fmt(v)} est avant ou après.`}</small>`:"");
+    P.log.push({t:"creuser",L,v,rep:xr,ec:Math.round(ec),sig:(x-v)/s*100,n});
+    $("#zone").insertAdjacentHTML("beforeend",suivantBtn());brancherSuivant();};
+}
+
+/* 2. Quel est ce nombre ? (choix parmi 3) */
+function qDeviner(){
+  const L=ligneEst(R.niv),v=cible(L,P.deja),s=L.b-L.a,ar=s>=10000?100:s>=1000?10:1;P.deja.push(v);
+  const props=[v];let k=0;while(props.length<3&&k<200){k++;const w=L.a+Math.round(hasard(Math.ceil(s*.04),Math.floor(s*.96))/ar)*ar;
+    if(props.every(p=>Math.abs(p-w)>=s*.2))props.push(w);}
+  while(props.length<3)props.push(props[props.length-1]===v?L.a+Math.round(s*.9):L.a+Math.round(s*.1));
+  props.sort(()=>Math.random()-.5);
+  const txt="Quel nombre est caché sous le drapeau ?";
+  $("#zone").innerHTML=`<p class="consigne">${PIR}${LIRE}🚩 Quel nombre est caché sous le drapeau ?</p>${corde("pl",L,optRep(L))}
+    <div class="reps">${props.map(p=>`<button data-v="${p}">${fmt(p)}</button>`).join("")}</div><div class="aide" id="aide"></div>`;
+  brancherLire($("#zone"),txt);poser("pl","drapeau",v,L,DRAP);
+  let essais=0,fini=false;
+  document.querySelectorAll(".reps button").forEach(b=>b.onclick=()=>{if(fini||b.classList.contains("ko"))return;const p=Number(b.dataset.v);essais++;
+    if(p===v){fini=true;b.classList.add("ok");const n=essais===1?3:1;P.score+=n;majBarre();graduer("pl",L,v);poser("pl","pv",v,L,fmt(v));
+      $("#aide").className="aide bravo";$("#aide").innerHTML=`<span class="pieces">${PIECES(n)}</span> ${essais===1?"Bravo, c'est bien ":"Oui, c'est "}${fmt(v)} !`;
+      P.log.push({t:"deviner",L,v,rep:essais===1?fmt(v):"2ᵉ essai",n});$("#zone").insertAdjacentHTML("beforeend",suivantBtn());brancherSuivant();}
+    else{b.classList.add("ko");
+      $("#aide").className="aide err";$("#aide").innerHTML=`Non. Regarde où serait ${fmt(p)} : ${p<v?"plus près":"plus loin"} du début de la corde que le drapeau. ${R.rep!=="aucun"?"":`Le milieu de la corde, c'est ${fmt(L.a+s/2)}.`}`;
+      if(essais>=2){fini=true;const bon=[...document.querySelectorAll(".reps button")].find(x=>Number(x.dataset.v)===v);bon.classList.add("ok");graduer("pl",L,v);poser("pl","pv",v,L,fmt(v));
+        $("#aide").className="aide sol";$("#aide").innerHTML=`<span class="pieces">${PIECES(0)}</span> Le nombre caché était ${fmt(v)}.`;
+        P.log.push({t:"deviner",L,v,rep:"non trouvé",n:0});$("#zone").insertAdjacentHTML("beforeend",suivantBtn());brancherSuivant();}}});
+}
+
+/* 3. La corde graduée : lire le nombre sous le drapeau */
+function qLire(){
+  const L=ligneLire(R.niv),n=Math.round((L.b-L.a)/L.g);let i,v,k=0;
+  do{i=hasard(3,n-1);v=L.a+i*L.g;k++;}while(k<50&&((v-L.a)%L.l===0||P.deja.includes(v)));P.deja.push(v);
+  const txt="Quel nombre est caché sous le drapeau ?";
+  $("#zone").innerHTML=`<p class="consigne">${PIR}${LIRE}📏 Quel nombre est caché sous le drapeau ?</p>${corde("pl",L,{g:L.g,l:L.l,prem:2})}
+    <div class="saisie"><span id="sai">&nbsp;</span></div>${clavierHTML()}<div class="aide" id="aide"></div>`;
+  brancherLire($("#zone"),txt);poser("pl","drapeau",v,L,DRAP);
+  let s="",essais=0,types=[];const max=String(L.b).length;
+  const maj=()=>{$("#sai").innerHTML=s?fmt(s):"&nbsp;";};
+  const valider=()=>{if(!s)return;const r=Number(s);essais++;
+    if(r===v){const nb=essais===1?3:1;P.score+=nb;majBarre();fermer(`<span class="pieces">${PIECES(nb)}</span> ${essais===1?"Bravo":"Oui"}, c'est ${fmt(v)} !`,"bravo",essais===1?fmt(v):"2ᵉ essai",nb);return;}
+    const er=erreurLire(r,v,L,i);types.push(er.t);
+    if(essais>=2){fermer(`<span class="pieces">${PIECES(0)}</span> Le nombre caché était ${fmt(v)}. Ici, on avance de ${fmt(L.g)} en ${fmt(L.g)} d'un trait à l'autre.`,"sol",fmt(r),0);return;}
+    $("#aide").className="aide err";$("#aide").innerHTML=er.m;s="";maj();};
+  function fermer(m,c,rep,nb){$("#aide").className="aide "+c;$("#aide").innerHTML=m;$(".clavier").remove();poser("pl","pv",v,L,fmt(v));
+    P.log.push({t:"lire",L,v,rep,n:nb,g:L.g,types});$("#zone").insertAdjacentHTML("beforeend",suivantBtn());brancherSuivant();}
+  brancherClavier(d=>{if(d==="ef")s=s.slice(0,-1);else if(d==="va")return valider();else if(s.length<max)s=(s+d).replace(/^0+(?=\d)/,"");maj();});
+}
+/* erreurs fréquentes : compter de 1 en 1 au lieu du pas, compter les traits au lieu des bonds */
+function erreurLire(r,v,L,i){
+  const base=L.a+Math.floor((v-L.a)/L.l)*L.l,k=(v-base)/L.g;
+  if(L.g!==1&&(r===base+k||r===L.a+i))return {t:"pas",m:"Attention : d'un trait à l'autre, on n'avance pas de 1. Regarde deux nombres écrits et compte les bonds entre eux."};
+  if(Math.abs(r-v)===L.g)return {t:"trait",m:"Tu y es presque ! Compte les bonds (les espaces entre les traits), pas les traits."};
+  if(r<L.a||r>L.b)return {t:"hors",m:`Ce nombre n'est pas sur cette corde : elle va de ${fmt(L.a)} à ${fmt(L.b)}.`};
+  return {t:"autre",m:`Non. Pars du nombre écrit le plus proche du drapeau, puis avance de trait en trait. ${r<v?"Ton nombre est trop petit.":"Ton nombre est trop grand."}`};
+}
+function clavierHTML(){return `<div class="clavier">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join("")}<button class="ef" data-d="ef" aria-label="Effacer">⌫</button><button class="va" data-d="va">✔ Valider</button></div>`;}
+let toucheClavier=null;
+function brancherClavier(f){toucheClavier=f;document.querySelectorAll(".clavier button").forEach(b=>b.onclick=()=>f(b.dataset.d));}
+document.addEventListener("keydown",e=>{if(!document.querySelector("#jeu .clavier")||!toucheClavier)return;
+  if(/^\d$/.test(e.key))toucheClavier(e.key);else if(e.key==="Backspace")toucheClavier("ef");else if(e.key==="Enter"){e.preventDefault();toucheClavier("va");}});
+
+/* ---------- fin ---------- */
+function fin(){
+  const p=P.score/P.max,et=p>=.85?"⭐⭐⭐":p>=.65?"⭐⭐":p>=.4?"⭐":"💪";
+  montrer("#fin");
+  $("#fin").innerHTML=`<h2>Fin de la chasse !</h2><img src="/images/chasse-au-tresor/pirate.webp" alt="" width="89" height="150"> <svg viewBox="0 0 60 52" width="90" height="78" aria-hidden="true"><use href="#coffre-svg"/></svg><div class="etoiles">${et}</div>
+    <p style="font-size:1.3rem">🪙 ${P.score} pièces d'or sur ${P.max}</p>
+    <p>${p>=.85?"Ton coffre déborde de pièces d'or !":p>=.65?"Beau butin, moussaillon !":"Les trésors sont bien cachés… rejoue pour remplir ton coffre !"}</p>
+    <div class="actions"><button class="btn gros" id="b-bilan">📄 Bilan de la partie</button><button class="btn" id="b-cartes2">🃏 Jeu de cartes</button></div>
+    <div class="actions"><button class="btn gros" id="b-rejouer">↻ Rejouer</button><button class="btn" id="b-menu">Changer les réglages</button></div>`;
+  $("#b-bilan").onclick=ouvrirBilan;$("#b-cartes2").onclick=ouvrirCartes;
+  $("#b-rejouer").onclick=()=>$("#b-jouer").onclick();$("#b-menu").onclick=()=>montrer("#reglages");
+  const nv=R.classe.toUpperCase()+" "+NIV[R.niv].nom;
+  try{TDC.note({s:P.score,n:P.max,g:p>=.75,niv:"Trésor "+nv,d:`${P.score} / ${P.max} pièces d'or (ligne numérique : ${nv})`});}catch(e){}
+}
+
+/* ---------- rituel collectif (à projeter) ---------- */
+let RIT;
+$("#b-rituel").onclick=()=>{RIT={i:0};montrer("#rituel");ritAff();};
+function ritAff(){
+  const type=["creuser","lire","deviner"][RIT.i%3];RIT.type=type;$("#r-compte").textContent="Trésor n° "+(RIT.i+1);$("#r-montrer").disabled=false;
+  if(type==="lire"){const L=ligneLire(R.niv),n=Math.round((L.b-L.a)/L.g);let v,k=0;do{v=L.a+hasard(3,n-1)*L.g;k++;}while(k<50&&(v-L.a)%L.l===0);
+    RIT.L=L;RIT.v=v;$("#r-consigne").innerHTML=PIR+LIRE+"📏 Quel nombre est caché sous le drapeau ?";$("#r-zone").innerHTML=corde("pr",L,{g:L.g,l:L.l,prem:2});poser("pr","drapeau",v,L,DRAP);
+    $("#r-note").textContent="De combien avance-t-on d'un trait à l'autre ?";}
+  else{const L=ligneEst(R.niv),v=cible(L);RIT.L=L;RIT.v=v;$("#r-zone").innerHTML=corde("pr",L,optRep(L));
+    if(type==="creuser"){$("#r-consigne").innerHTML=PIR+LIRE+`⛏ Où est le trésor <b>${fmt(v)}</b> ?`;$("#r-note").textContent="Un élève vient toucher la corde (on peut changer d'avis), puis on montre le trésor.";
+      const pl=$("#pr");pl.classList.add("tap");pl.onclick=e=>{if(!pl.classList.contains("tap"))return;const r=axe("pr").getBoundingClientRect();poser("pr","croix",L.a+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(L.b-L.a),L,"✖");};}
+    else{$("#r-consigne").innerHTML=PIR+LIRE+"🚩 Quel nombre est caché sous le drapeau ?";$("#r-note").textContent="Chacun écrit sa proposition sur l'ardoise, puis on montre.";poser("pr","drapeau",v,L,DRAP);}}
+  const b=$("#r-consigne .lire");if(b)b.onclick=()=>dire($("#r-consigne").textContent.replace(/^\W+/,""));
+}
+$("#r-montrer").onclick=()=>{const L=RIT.L,v=RIT.v;if(RIT.type!=="lire")graduer("pr",L,v);$("#pr").classList.remove("tap");
+  if(RIT.type==="creuser")poser("pr","coffre",v,L,COFFRE);poser("pr","pv",v,L,fmt(v));$("#r-montrer").disabled=true;dire(fmt(v));};
+$("#r-suivant").onclick=()=>{RIT.i++;ritAff();};
+$("#r-quitter").onclick=()=>montrer("#reglages");
+
+/* ---------- Document écrit : jeu de cartes et bilan de partie ---------- */
+const Ltxt=L=>`${fmt(L.a)} – ${fmt(L.b)}`;
+/* corde imprimée : 10 cases ; « gradue » = règle du capitaine (cases tracées et nombres écrits) */
+function cordeImp(L,gradue,marque){const s=(L.b-L.a)/10;
+  const cases=Array.from({length:10},(_,i)=>`<td style="height:${gradue?26:30}px;border:none;border-bottom:4px solid #8a5a2b;${gradue?"border-left:2px solid #8a5a2b;"+(i===9?"border-right:2px solid #8a5a2b;":""):i===0?"border-left:4px solid #8a5a2b;":i===9?"border-right:4px solid #8a5a2b;":""}${marque===i?"background:#f4c542;":""}padding:0"></td>`).join("");
+  const nums=gradue?Array.from({length:11},(_,i)=>fmt(L.a+i*s)):[fmt(L.a)].concat(Array(9).fill(""),[fmt(L.b)]);
+  const lab=gradue?`<tr>${nums.slice(0,10).map((n,i)=>`<td style="border:none;padding:2px 0;font-size:12px;font-weight:bold;text-align:left">${n}${i===9?`<span style="float:right">${nums[10]}</span>`:""}</td>`).join("")}</tr>`
+    :`<tr><td colspan="5" style="border:none;padding:2px 0;font-size:16px;font-weight:bold;text-align:left">${nums[0]}</td><td colspan="5" style="border:none;padding:2px 0;font-size:16px;font-weight:bold;text-align:right">${nums[10]}</td></tr>`;
+  return `<table style="border-collapse:collapse;width:100%;table-layout:fixed;margin:4px 0"><tr>${cases}</tr>${lab}</table>`;}
+function ouvrirCartes(){
+  const L=ligneEst(R.niv),s=(L.b-L.a)/10,nv=R.classe.toUpperCase()+" — "+NIV[R.niv].nom,vus=[],cartes=[];
+  for(let k=0;k<16;k++){let v,n=0;do{v=cible(L,vus);n++;}while(n<30&&(v-L.a)%s===0);vus.push(v);const i=Math.min(9,Math.floor((v-L.a)/s)),lo=L.a+i*s,hi=lo+s;
+    cartes.push({coul:"#8a5a2b",tete:"🏝 Chasse au trésor",num:"n° "+(k+1),
+      haut:`<div style="font-size:15px;margin-top:6px">Où est le trésor ?</div><div style="font-size:60px;font-weight:bold;color:#8a5a2b;line-height:1.3">${fmt(v)}</div><div style="font-size:13px;color:#555">Pose ton pion sur la corde de ${fmt(L.a)} à ${fmt(L.b)}.</div>`,
+      bas:`Vérification : ${v===lo?`le trésor est juste sur ${fmt(lo)}`:`le trésor est entre ${fmt(lo)} et ${fmt(hi)}`}.${cordeImp(L,false,i)}`});}
+  DocEcrit.cartes({jeu:"La chasse au trésor des nombres",nom:"Cartes chasse au trésor",joueurs:"2 à 4 joueurs",
+    intro:`<p>Ligne numérique : ${nv} (corde de ${fmt(L.a)} à ${fmt(L.b)}).</p>
+      <h2>La corde au trésor (le plateau)</h2><p>Seuls les deux bouts sont écrits. Posez-la au milieu de la table.</p>${cordeImp(L,false)}
+      <h2>La règle du capitaine (pour vérifier)</h2><p>À découper. On la pose juste sous la corde, bouts contre bouts, seulement pour vérifier.</p>${cordeImp(L,true)}`,
+    regle:`<ol><li>Mélangez les cartes et posez-les en tas, face cachée.</li>
+      <li>Le premier joueur retourne une carte, lit le nombre et pose son pion (une gomme, un jeton) sur la corde, là où il pense que se trouve le trésor.</li>
+      <li>Les autres joueurs peuvent dire « plus à gauche » ou « plus à droite » et poser aussi leur pion, sans toucher celui du premier.</li>
+      <li>On vérifie avec la règle du capitaine (le bas de la carte, à l'envers, donne la bonne case). Pion dans la bonne case : 2 pièces d'or. Dans une case voisine : 1 pièce d'or.</li>
+      <li>On joue chacun son tour. Quand le tas est vide, celui qui a le plus de pièces d'or gagne.</li></ol>
+      <p><i>Variante plus facile : jouer avec la règle du capitaine posée sous la corde dès le début.</i></p>`,cartes});
+}
+$("#b-cartes").onclick=()=>window.DocEcrit&&ouvrirCartes();
+function ouvrirBilan(){
+  const J=P.log,T={creuser:"Où creuser ? (placer)",deviner:"Quel est ce nombre ? (choisir)",lire:"La corde graduée (lire)"};
+  const nv=R.classe.toUpperCase()+" — "+NIV[R.niv].nom;
+  const par=Object.keys(T).map(t=>{const l=J.filter(q=>q.t===t);return l.length?`<tr><td>${T[t]}</td><td>${l.reduce((a,q)=>a+q.n,0)} / ${l.length*3}</td></tr>`:"";}).join("");
+  const obs=[],C=J.filter(q=>q.t==="creuser");
+  if(C.length){const moy=C.reduce((a,q)=>a+q.ec,0)/C.length;
+    obs.push(`Placer un nombre (estimation) : écart moyen de ${Math.round(moy)} % de la longueur de la corde ; ${C.filter(q=>q.ec<=10).length} nombres placés à moins de 10 % sur ${C.length}.`);
+    const pt=C.filter(q=>(q.v-q.L.a)/(q.L.b-q.L.a)<1/3);
+    if(pt.length>=2){const sg=pt.reduce((a,q)=>a+q.sig,0)/pt.length;if(sg>6)obs.push(`Les petits nombres de la corde sont placés trop loin vers la droite (en moyenne ${Math.round(sg)} %) : les écarts entre petits nombres sont vus plus grands que les autres.`);}
+    obs.push("Repères sur la corde : "+{dix:"traits et nombres tous les dixièmes",traits:"traits sans les nombres",mil:"le milieu seulement",aucun:"aucun (seulement les deux bouts)"}[R.rep]+".");}
+  const D=J.filter(q=>q.t==="deviner");if(D.length)obs.push(`Choisir le nombre montré : ${D.filter(q=>q.n===3).length} trouvés du premier coup sur ${D.length}.`);
+  const Li=J.filter(q=>q.t==="lire"),ty=Li.flatMap(q=>q.types||[]);
+  if(Li.length)obs.push(`Lire une droite graduée : ${Li.filter(q=>q.n===3).length} réussies du premier coup sur ${Li.length}.`);
+  if(ty.includes("pas"))obs.push(`Réponse comptée de 1 en 1 alors que la graduation avance de plus de 1 : ${ty.filter(x=>x==="pas").length} fois.`);
+  if(ty.includes("trait"))obs.push(`Réponse à un trait près (traits comptés à la place des bonds) : ${ty.filter(x=>x==="trait").length} fois.`);
+  DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"La chasse au trésor des nombres",nom:"Bilan chasse au trésor",html:()=>`
+  <p>Ligne numérique : ${nv} — ${J.length} questions</p>
+  <h2>Résultats</h2><p><b>${P.score} pièces d'or sur ${J.length*3}</b></p>
+  <table><tr><th>Jeu</th><th>Pièces d'or</th></tr>${par}</table>
+  <h2>Observations</h2><p>${obs.join("<br>")||"—"}</p>
+  <h2>Détail des questions</h2><table><tr><th>Jeu</th><th>Corde</th><th>Nombre</th><th>Réponse de l'élève</th><th>Écart</th><th>Pièces</th></tr>
+  ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${Ltxt(q.L)}${q.g?` (de ${fmt(q.g)} en ${fmt(q.g)})`:""}</td><td>${fmt(q.v)}</td><td>${q.t==="creuser"?"vers "+fmt(q.rep):q.rep}</td><td>${q.ec!==undefined?q.ec+" %":"—"}</td><td>${q.n} / 3</td></tr>`).join("")}</table>
+  <p style="font-size:12px;color:#666">Pour « Où creuser ? », l'écart est mesuré en pourcentage de la longueur de la corde (3 pièces : moins de 5 % ; 2 : moins de 10 % ; 1 : moins de 15 %). Simple outil d'observation, sans valeur officielle.</p>`});
+}
+</script>
+</body>
+</html>
