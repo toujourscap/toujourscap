@@ -137,7 +137,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <!-- Accueil -->
   <section class="home" id="home">
     <div class="hero" role="img" aria-label="L'école dans la forêt"><h1>Les devinettes de la forêt</h1></div>
-    <div class="card"><p class="lead">Bienvenue à l'école de la forêt ! Ce matin, la maîtresse a écrit des devinettes au tableau. Lis-les bien et trouve qui se cache derrière. Chaque devinette trouvée sans l'écouter te rapporte une châtaigne 🌰.</p></div>
+    <div class="card"><p class="lead">Bienvenue à l'école de la forêt ! Ce matin, la maîtresse a écrit des devinettes au tableau. Lis-les bien et trouve qui se cache derrière. Chaque devinette trouvée du premier coup, sans l'écouter, te rapporte une châtaigne 🌰.</p></div>
     <div class="reglages">
       <div class="card">
         <h2>Le niveau</h2>
@@ -417,11 +417,12 @@ function charger(){
   }
   function gagne(){
     st.fini = true; taire();
-    const gland = !st.ecoute;
-    g.res[g.i] = {trouve:true, gland, premier:st.essais===1};
+    const sans = st.ecoute ? "écoutée" : st.essais > 1 ? "après une erreur" : "";
+    const gland = !sans;
+    g.res[g.i] = {trouve:true, gland, premier:st.essais===1, sans};
     termine(`<div class="bilan ok"><div class="reveal"><span class="e" aria-hidden="true">${x.e}</span><div>
       <strong>${st.essais===1 ? "Bravo, tu as trouvé du premier coup !" : "Bravo, tu as trouvé !"}</strong><br>
-      <span class="w">${esc(avecDet(x))}</span><br>${gland ? "Tu gagnes une châtaigne 🌰" : "Tu as écouté la devinette : pas de châtaigne cette fois."}</div></div></div>`);
+      <span class="w">${esc(avecDet(x))}</span><br>${gland ? "Tu gagnes une châtaigne 🌰" : st.ecoute ? "Tu as écouté la devinette : pas de châtaigne cette fois." : "Ta première réponse n'était pas la bonne : pas de châtaigne cette fois."}</div></div></div>`);
   }
   function perdu(){
     st.fini = true; taire();
@@ -450,7 +451,7 @@ function fin(){
     <div class="card recap">
       <div class="glands" aria-label="${glands} châtaignes">${"🌰".repeat(glands) || "🍂"}</div>
       <p style="margin:6px 0 0"><b>${glands} châtaigne${glands>1?"s":""} sur ${NB}</b> · ${trouves} devinette${trouves>1?"s":""} trouvée${trouves>1?"s":""}, dont ${premiers} du premier coup.</p>
-      <ul>${g.liste.map((x,i) => { const r = g.res[i]; return `<li><span class="e" aria-hidden="true">${x.e}</span><span>${esc(avecDet(x))}</span><span>${r.gland ? "🌰" : r.trouve ? "✓ (écoutée)" : "– à revoir"}</span></li>`; }).join("")}</ul>
+      <ul>${g.liste.map((x,i) => { const r = g.res[i]; return `<li><span class="e" aria-hidden="true">${x.e}</span><span>${esc(avecDet(x))}</span><span>${r.gland ? "🌰" : r.trouve ? `✓ (${r.sans || "trouvée"})` : "– à revoir"}</span></li>`; }).join("")}</ul>
     </div>
     <div class="actions center"><button class="btn" id="again">Rejouer avec d'autres devinettes</button><button class="btn ghost" id="home2">Changer les réglages</button></div>`;
   end.querySelector("#again").onclick = start;

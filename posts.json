@@ -5562,7 +5562,7 @@
            {
             "type": "TEXT",
             "textData": {
-             "text": "Une partie compte 10 devinettes. Chaque devinette trouvée rapporte une châtaigne 🌰.",
+             "text": "Une partie compte 10 devinettes. Chaque devinette trouvée du premier coup, sans l'écouter, rapporte une châtaigne 🌰. Après une erreur, on peut encore trouver la réponse, mais sans châtaigne.",
              "decorations": []
             }
            }
