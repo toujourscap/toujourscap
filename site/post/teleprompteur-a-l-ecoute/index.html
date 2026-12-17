@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=8b49ee26">
+<link rel="stylesheet" href="/style.css?v=f6062649">
 </head>
 <body class="fond fond-canopee">
 <header class="site-header">
@@ -62,16 +62,41 @@
   <h1>Texte de fluence à vitesse automatique</h1>
   <p class="meta">21 mai 2026 · <span class="chip">Lecture</span></p>
   <div class="reperes"><span class="niv">CP</span><span class="niv">CE1</span><span class="niv">CE2</span><span class="niv">CM1</span><span class="niv">CM2</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="Avec le micro">🎤 Avec le micro</span></div>
-  <div class="prose"><p>L&#x27;élève lit à voix haute et le texte suit sa lecture. S&#x27;il va plus vite que la reconnaissance vocale, le texte le rattrape dès qu&#x27;il reconnaît un mot plus loin.</p><ul><li>Choisir le texte : cinq niveaux (CP sons simples, CP sons complexes, CE1, CE2, CM1-CM2), assez longs pour une minute de lecture. Avec « Mon texte », l&#x27;enseignant ou le parent colle le texte de son choix ; il reste enregistré sur l&#x27;ordinateur.</li><li>Durée : 2 minutes pour les textes de CP, 1 minute pour les autres. Elle se change dans « Durée » (de 30 secondes à 3 minutes, ou sans limite), et le choix est retenu pour chaque texte. Le chronomètre démarre au premier mot lu.</li><li>À la fin, le bilan affiche les mots lus, les erreurs (mots sautés ou mal lus, barrés en orange) et les mots justes.</li><li>Choisir l&#x27;élève (ou ajouter un prénom) : chaque bilan est enregistré à son nom et le bouton « Résultats » montre ses progrès. Plusieurs élèves peuvent utiliser le même ordinateur. Les résultats restent sur ce navigateur, sans compte ni envoi sur internet.</li><li>Si le micro s&#x27;est trompé, l&#x27;adulte clique sur un mot pour le compter juste ou faux : le bilan se met à jour.</li><li>Placer le micro près de l&#x27;enfant, dans une pièce calme : la reconnaissance est meilleure.</li></ul><p class="note-nav" role="note">⚠️ <strong>Navigateur : Chrome, Edge ou Firefox à jour.</strong> La reconnaissance vocale ne fonctionne pas avec Safari ou les autres navigateurs. Sinon, le texte peut tout de même avancer avec la barre d'espace.</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div><iframe src="/outils/teleprompteur-a-l-ecoute" style="height:1250px" title="Texte de fluence à vitesse automatique" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>L&#x27;élève lit à voix haute et le texte suit sa lecture. S&#x27;il va plus vite que la reconnaissance vocale, le texte le rattrape dès qu&#x27;il reconnaît un mot plus loin.</p><ul><li>Choisir le texte : cinq niveaux (CP sons simples, CP sons complexes, CE1, CE2, CM1-CM2), assez longs pour une minute de lecture. Avec « Mon texte », l&#x27;enseignant ou le parent colle le texte de son choix ; il reste enregistré sur l&#x27;ordinateur.</li><li>Durée : 2 minutes pour les textes de CP, 1 minute pour les autres. Elle se change dans « Durée » (de 30 secondes à 3 minutes, ou sans limite), et le choix est retenu pour chaque texte. Le chronomètre démarre au premier mot lu.</li><li>À la fin, le bilan affiche les mots lus, les erreurs (mots sautés ou mal lus, barrés en orange) et les mots justes.</li><li>Choisir l&#x27;élève (ou ajouter un prénom) : chaque bilan est enregistré à son nom et le bouton « Résultats » montre ses progrès. Plusieurs élèves peuvent utiliser le même ordinateur. Les résultats restent sur ce navigateur, sans compte ni envoi sur internet.</li><li>Si le micro s&#x27;est trompé, l&#x27;adulte clique sur un mot pour le compter juste ou faux : le bilan se met à jour.</li><li>Placer le micro près de l&#x27;enfant, dans une pièce calme : la reconnaissance est meilleure.</li></ul><p class="note-nav" role="note">⚠️ <strong>Navigateur : Chrome, Edge ou Firefox à jour.</strong> La reconnaissance vocale ne fonctionne pas avec Safari ou les autres navigateurs. Sinon, le texte peut tout de même avancer avec la barre d'espace.</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/teleprompteur-a-l-ecoute" style="height:1250px" title="Texte de fluence à vitesse automatique" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script><p>Voir aussi : <a href="/post/lecture-rapide-de-mots-tachistoscope/">Lecture rapide de mots</a> et <a href="/post/teleprompteur-de-lecture/">Fluence sur 5 niveaux de texte</a>.</p></div>
 </article>

@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=8b49ee26">
+<link rel="stylesheet" href="/style.css?v=f6062649">
 </head>
 <body class="fond fond-canopee">
 <header class="site-header">
@@ -62,16 +62,41 @@
   <h1>La machine à conjuguer</h1>
   <p class="meta">8 novembre 2026 · <span class="chip">Étude de la langue</span></p>
   <div class="reperes"><span class="niv">CE1</span><span class="niv">CE2</span><span class="niv">CM1</span><span class="niv">CM2</span><span>👥 1 élève, des équipes sur un écran ou jusqu&#x27;à 8 écrans</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="Plusieurs écrans">📱 Plusieurs écrans</span></div>
-  <div class="prose"><p>Lina et Tom travaillent à l&#x27;usine des verbes. Dans la machine, le radical est bien serré : il ne bouge pas. Sur le tapis roulant arrivent des caisses de terminaisons. L&#x27;élève touche la bonne caisse : elle monte, vient se coller au radical, la presse descend… et le verbe conjugué sort de la machine.</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div><iframe src="/outils/la-machine-a-conjuguer" style="height:1100px" title="La machine à conjuguer" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Lina et Tom travaillent à l&#x27;usine des verbes. Dans la machine, le radical est bien serré : il ne bouge pas. Sur le tapis roulant arrivent des caisses de terminaisons. L&#x27;élève touche la bonne caisse : elle monte, vient se coller au radical, la presse descend… et le verbe conjugué sort de la machine.</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/la-machine-a-conjuguer" style="height:1100px" title="La machine à conjuguer" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script><h2>Comment jouer</h2><ol><li><strong>Choisir le niveau</strong> (de 1 à 10, voir plus bas), la vitesse du tapis (arrêté, lent ou rapide) et le moment où l&#x27;affiche des terminaisons apparaît.</li><li><strong>Lire le bon de commande</strong> : un sujet, un verbe et un temps, par exemple « nous + chanter + au présent ». La voix peut le lire.</li><li><strong>Toucher la bonne caisse</strong> sur le tapis roulant : la terminaison vient se coller au radical « chant » et la machine fabrique « nous chantons ».</li><li><strong>En cas d&#x27;erreur</strong>, la pièce tombe de la machine, l&#x27;affiche du temps apparaît et Lina donne un indice (« Avec tu, le verbe se termine toujours par un s »). Après deux erreurs, la bonne caisse clignote.</li><li><strong>10 commandes par partie</strong> : une étoile pour chaque verbe fabriqué du premier coup. À la fin, le stock de l&#x27;usine montre tous les verbes avec le radical en bleu et la terminaison en orange.</li></ol><h2>Jouer en équipes sur un seul écran</h2><p>Dans « Qui joue ? », choisir <strong>« En équipes, chacun son tour »</strong>, le nombre d&#x27;équipes (de 2 à 6 : Rouges, Bleus, Verts, Jaunes, Violets, Roses) et le nombre de commandes par équipe (3, 5 ou 10). Toute la classe partage un seul écran, par exemple le tableau numérique. Avant chaque commande, un grand écran de la couleur de l&#x27;équipe annonce « Au tour des Bleus ! » : un élève de l&#x27;équipe vient devant l&#x27;écran et touche « C&#x27;est parti ».</p><p>Les étoiles de chaque équipe s&#x27;affichent en haut de l&#x27;usine. À la fin, le classement compte les étoiles (verbes justes du premier coup), puis le moins d&#x27;erreurs, et montre tous les verbes fabriqués par chaque équipe.</p><h2>Jouer sur plusieurs écrans</h2><p>L&#x27;adulte choisit le niveau, la vitesse du tapis et l&#x27;affiche, puis clique sur <strong>« Créer la partie »</strong> : un code de 4 lettres s&#x27;affiche. Sur chaque écran (tablette ou ordinateur, jusqu&#x27;à 8), les élèves tapent ce code et leur prénom. Au départ, tous les écrans reçoivent <strong>les mêmes 10 commandes</strong> et chacun avance à son rythme.</p><p>Un tableau montre en direct la chaîne de montage de chaque usine : une étoile pour un verbe juste du premier coup, une coche pour un verbe réparé. Le classement compte d&#x27;abord les étoiles, puis le nombre de verbes fabriqués, puis le temps : la justesse passe avant la vitesse. Si l&#x27;adulte ne donne pas de prénom, son écran affiche seulement le grand tableau, à projeter pour la classe. À la fin, il peut lancer une revanche avec de nouvelles commandes, au même niveau ou à un autre.</p><h2>Les 10 niveaux</h2><ul><li><strong>Niveau 1 (CE1)</strong> : le présent des verbes en -er avec je, tu, il, elle, on, ils, elles, les terminaisons qu&#x27;on n&#x27;entend pas (e, es, ent).</li><li><strong>Niveau 2 (CE1)</strong> : le présent des verbes en -er à toutes les personnes.</li><li><strong>Niveau 3 (CE1)</strong> : le futur des verbes en -er. Ici, le radical est l&#x27;infinitif entier : chanter + ai.</li><li><strong>Niveau 4 (CE1)</strong> : l&#x27;imparfait des verbes en -er (ais, ais, ait, ions, iez, aient).</li><li><strong>Niveau 5 (CE2)</strong> : le présent des verbes en -ir comme finir (fin + issons).</li><li><strong>Niveau 6 (CE2)</strong> : le grand mélange des trois temps, verbes en -er et en -ir, avec des caisses pièges venues d&#x27;un autre temps.</li><li><strong>Niveau 7 (CM1)</strong> : le passé simple aux 3ᵉˢ personnes : il chanta, ils chantèrent, il finit, ils finirent. Sur le tapis, des caisses pièges de l&#x27;imparfait et du présent.</li><li><strong>Niveau 8 (CM1)</strong> : l&#x27;impératif présent, sans sujet. Le piège classique : « chante ! » n&#x27;a pas de s, mais « finis ! » en a un.</li><li><strong>Niveau 9 (CM2)</strong> : le conditionnel présent. Le radical est l&#x27;infinitif, comme au futur, et les terminaisons sont celles de l&#x27;imparfait : chanter + ais.</li><li><strong>Niveau 10 (CM2)</strong> : le grand mélange du cycle 3 : futur, imparfait, conditionnel et passé simple, verbes en -er et en -ir.</li></ul><h2>Pourquoi une machine ?</h2><p>La machine rend visible la fabrication du verbe conjugué : une partie qui ne bouge pas, le radical, et une partie qui change selon la personne et le temps, la terminaison. Les niveaux suivent les repères de progression (Eduscol) et les programmes : au CE1, présent, futur et imparfait des verbes en -er ; au CE2, verbes en -ir comme finir ; au CM1, passé simple aux 3ᵉˢ personnes et impératif présent ; au CM2, conditionnel présent. Les temps composés (passé composé, plus-que-parfait), formés avec un auxiliaire, ne sont pas dans la machine. Les verbes choisis gardent un radical régulier (pas de « nous mangeons » ni d&#x27;« il appelle »), et les indices de Lina reprennent les régularités à retenir : un s avec tu, -ons avec nous, -ez avec vous, -nt avec ils et elles.</p><p>Avec le tapis arrêté, toutes les caisses attendent sagement : l&#x27;élève prend le temps de lire chaque terminaison. Le jeu peut aussi être projeté au tableau pour une séance collective, la classe choisissant ensemble la caisse.</p></div>
 </article>

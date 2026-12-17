@@ -6,6 +6,10 @@
 (function () {
   var noop = { fin: function () {}, doc: function () {} };
   window.TCStats = noop;
+  // Tablettes : pas de rechargement en tirant le jeu vers le bas, pas de menu « ouvrir / télécharger » par appui long
+  try { document.documentElement.style.overscrollBehavior = "none"; } catch (er) {}
+  if (window.matchMedia && matchMedia("(pointer: coarse)").matches)
+    addEventListener("contextmenu", function (e) { e.preventDefault(); }, true);
   if (!/^https?:$/.test(location.protocol) || !navigator.sendBeacon) return;
   var jeu = (location.pathname.split("/").pop() || "").replace(/\.html$/, "");
   if (!jeu) return;

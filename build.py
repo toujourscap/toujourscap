@@ -168,15 +168,40 @@ def esc(s):
 
 # ---------- Jeu intégré, avec un seul bouton « Plein écran » bien visible au-dessus ----------
 PLEIN_ECRAN_JS = """<script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script>"""
 
@@ -190,7 +215,7 @@ def embed(src, height, title, lazy=False, large=False):
     # demande au navigateur de revérifier les jeux à chaque visite.
     # hauteur "ecran" : le jeu prend la hauteur de la fenêtre (sous le menu) et s'y adapte, sans défilement
     style = "height:calc(100vh - 84px);min-height:460px;max-height:1000px" if str(height) == "ecran" else f"height:{int(height)}px"
-    return (f'<div class="embed{" embed-large" if large else ""}"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div>'
+    return (f'<div class="embed{" embed-large" if large else ""}"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div>'
             f'<iframe src="{esc(src)}" style="{style}" title="{esc(title)}"{" loading=\"lazy\"" if lazy else ""} '
             f'allow="microphone; fullscreen" allowfullscreen></iframe></div>{PLEIN_ECRAN_JS}')
 

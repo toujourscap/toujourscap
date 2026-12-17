@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=8b49ee26">
+<link rel="stylesheet" href="/style.css?v=f6062649">
 </head>
 <body class="fond fond-canopee">
 <header class="site-header">
@@ -62,16 +62,41 @@
   <h1>Lecture rapide de mots</h1>
   <p class="meta">21 mai 2026 · <span class="chip">Lecture</span></p>
   <div class="reperes"><span class="niv">CP</span><span class="niv">CE1</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="Avec le micro">🎤 Avec le micro</span></div>
-  <div class="prose"><p>Les mots apparaissent un par un et l&#x27;élève en lit le plus possible. Deux défis : « 1 minute » (par défaut) : le plus de mots justes en une minute, une erreur fait seulement passer au mot suivant ; « Sans faute » : sans limite de temps, la partie s&#x27;arrête à la première erreur. À la fin, le score s&#x27;affiche, avec le record de la liste.</p><ul><li>Cinq listes de 50 mots : niveau 1 (début de CP, sons simples), niveau 2 (milieu de CP : ou, on, an, in, ch, oi, eau…), niveau 3 (fin de CP : ill, gn, ph, ç, g/j, c/s…), niveau 4 (début de CE1 : ein, ain, eil, ier, oir, ss, mots de 2 ou 3 syllabes), niveau 5 (fin de CE1 : mots longs, lettres muettes, mots irréguliers). Ou « Mes listes » : créez autant de listes de mots que vous voulez (un son, un groupe d&#x27;élèves…), elles restent enregistrées sur l&#x27;ordinateur, et le bouton 🔗 Partager donne un lien pour les retrouver sur un autre poste. Et « Mes textes » : collez vos propres textes (une histoire lue en classe, une poésie…), donnez-leur un titre ; l&#x27;outil y pioche les mots, ou affiche les phrases une à une. Eux aussi restent enregistrés et se partagent par un lien.</li><li>Un adulte valide : il clique ✅ (ou Espace) quand le mot est juste, ❌ (ou X) quand il est faux.</li><li>Le micro écoute (Chrome, Edge ou Firefox) : le mot suivant arrive dès que le micro a reconnu le mot. S&#x27;il entend autre chose, l&#x27;élève peut relire une fois ; la deuxième fois, le mot compte comme une erreur. L&#x27;adulte peut toujours corriger avec ✅ / ❌.</li><li>Temps pour lire chaque mot : sans limite, ou de 2 à 10 secondes ; le temps dépassé compte comme une erreur. En « Sans faute », le mot manqué est lu à voix haute à la fin ; en « 1 minute », la liste des mots manqués s&#x27;affiche.</li></ul><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div><iframe src="/outils/lecture-rapide-de-mots-avec-le-tachitoscope" style="height:900px" title="Lecture rapide de mots" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Les mots apparaissent un par un et l&#x27;élève en lit le plus possible. Deux défis : « 1 minute » (par défaut) : le plus de mots justes en une minute, une erreur fait seulement passer au mot suivant ; « Sans faute » : sans limite de temps, la partie s&#x27;arrête à la première erreur. À la fin, le score s&#x27;affiche, avec le record de la liste.</p><ul><li>Cinq listes de 50 mots : niveau 1 (début de CP, sons simples), niveau 2 (milieu de CP : ou, on, an, in, ch, oi, eau…), niveau 3 (fin de CP : ill, gn, ph, ç, g/j, c/s…), niveau 4 (début de CE1 : ein, ain, eil, ier, oir, ss, mots de 2 ou 3 syllabes), niveau 5 (fin de CE1 : mots longs, lettres muettes, mots irréguliers). Ou « Mes listes » : créez autant de listes de mots que vous voulez (un son, un groupe d&#x27;élèves…), elles restent enregistrées sur l&#x27;ordinateur, et le bouton 🔗 Partager donne un lien pour les retrouver sur un autre poste. Et « Mes textes » : collez vos propres textes (une histoire lue en classe, une poésie…), donnez-leur un titre ; l&#x27;outil y pioche les mots, ou affiche les phrases une à une. Eux aussi restent enregistrés et se partagent par un lien.</li><li>Un adulte valide : il clique ✅ (ou Espace) quand le mot est juste, ❌ (ou X) quand il est faux.</li><li>Le micro écoute (Chrome, Edge ou Firefox) : le mot suivant arrive dès que le micro a reconnu le mot. S&#x27;il entend autre chose, l&#x27;élève peut relire une fois ; la deuxième fois, le mot compte comme une erreur. L&#x27;adulte peut toujours corriger avec ✅ / ❌.</li><li>Temps pour lire chaque mot : sans limite, ou de 2 à 10 secondes ; le temps dépassé compte comme une erreur. En « Sans faute », le mot manqué est lu à voix haute à la fin ; en « 1 minute », la liste des mots manqués s&#x27;affiche.</li></ul><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/lecture-rapide-de-mots-avec-le-tachitoscope" style="height:900px" title="Lecture rapide de mots" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script><p>Voir aussi : <a href="/post/teleprompteur-de-lecture/">Fluence sur 5 niveaux de texte</a> et <a href="/post/teleprompteur-a-l-ecoute/">Texte de fluence à vitesse automatique</a>.</p><p>Pour aller plus loin, un autre tachistoscope en ligne : <a href="https://lecturerapideblog.com/outils/tachistoscope/" target="_blank" rel="noopener">https://lecturerapideblog.com/outils/tachistoscope/</a></p></div>
 </article>

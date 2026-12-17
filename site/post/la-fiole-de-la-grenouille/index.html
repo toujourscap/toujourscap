@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=8b49ee26">
+<link rel="stylesheet" href="/style.css?v=f6062649">
 </head>
 <body class="fond fond-canopee">
 <header class="site-header">
@@ -62,16 +62,41 @@
   <h1>La fiole de la grenouille</h1>
   <p class="meta">9 novembre 2026 · <span class="chip">Lecture</span></p>
   <div class="reperes"><span class="niv">CP</span><span class="niv">CE1</span><span>👥 La classe ensemble, sur un seul écran</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="Avec le micro">🎤 Avec le micro</span></div>
-  <div class="prose"><p>Une version coopérative de la lecture rapide de mots : les élèves ne se comparent plus, ils lisent ensemble pour une même histoire. Le mot à lire s&#x27;affiche en grand sur le dessin ; bien lu, il rapetisse, devient une goutte de potion magique et s&#x27;envole dans la fiole. La grenouille saute de joie et, à chaque quart de la fiole, la magie commence à agir : joues roses, longs cils et joyau, puis collier de perles. Quand la fiole est pleine, la grenouille la boit… et se transforme en princesse !</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div><iframe src="/outils/la-fiole-de-la-grenouille" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="La fiole de la grenouille" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Une version coopérative de la lecture rapide de mots : les élèves ne se comparent plus, ils lisent ensemble pour une même histoire. Le mot à lire s&#x27;affiche en grand sur le dessin ; bien lu, il rapetisse, devient une goutte de potion magique et s&#x27;envole dans la fiole. La grenouille saute de joie et, à chaque quart de la fiole, la magie commence à agir : joues roses, longs cils et joyau, puis collier de perles. Quand la fiole est pleine, la grenouille la boit… et se transforme en princesse !</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/la-fiole-de-la-grenouille" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="La fiole de la grenouille" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script><h2>Comment jouer</h2><ul><li>Choisir la liste de mots : cinq niveaux de 50 mots (début de CP, milieu de CP, fin de CP, début de CE1, fin de CE1) ou « Ma liste » avec ses propres mots.</li><li>Choisir la taille de la fiole : 20, 50, 100 ou 200 gouttes. La fiole garde ses gouttes sur l&#x27;ordinateur : on peut la remplir en plusieurs séances avec « Continuer la fiole ».</li><li>Un adulte valide (✅ juste, ➡️ mot suivant ; ou Espace / X au clavier), ou le micro écoute (Chrome, Edge ou Firefox) : la goutte tombe dès que le mot est reconnu.</li><li>Un mot faux ou trop long à lire ne fait rien perdre : on passe simplement au mot suivant.</li><li>Le relais : chaque élève lit 3, 5 ou 10 mots, puis l&#x27;écran « Au suivant ! » passe la main au camarade suivant. Tout le monde contribue, sans classement.</li><li>Temps pour lire chaque mot : sans limite, ou de 3 à 10 secondes.</li></ul><p>Les images de la grenouille et de la princesse, façon papier découpé, ont été créées avec Canva.</p><p>Pour s&#x27;entraîner seul et battre son record : <a href="/post/lecture-rapide-de-mots-tachistoscope/">Lecture rapide de mots</a>.</p></div>
 </article>

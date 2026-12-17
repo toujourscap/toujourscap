@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=8b49ee26">
+<link rel="stylesheet" href="/style.css?v=f6062649">
 </head>
 <body class="fond fond-vagues">
 <header class="site-header">
@@ -62,16 +62,41 @@
   <h1>La tour de contrôle</h1>
   <p class="meta">5 novembre 2026 · <span class="chip">Métacognition</span></p>
   <div class="reperes"><span class="niv">CP</span><span class="niv">CE1</span><span class="niv">CE2</span><span>👥 1 joueur</span><span title="À l'écran">🖥️ À l'écran</span></div>
-  <div class="prose"><p>Avant de jouer, l&#x27;élève entre dans la tour de contrôle et écrit son prénom. Ensuite, chaque partie jouée sur le site devient un « vol » noté dans son carnet : le jeu, le résultat, le niveau et le jour. En revenant dans la tour, il voit ses progrès et choisit sa prochaine destination.</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div><iframe src="/outils/la-tour-de-controle" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="La tour de contrôle" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Avant de jouer, l&#x27;élève entre dans la tour de contrôle et écrit son prénom. Ensuite, chaque partie jouée sur le site devient un « vol » noté dans son carnet : le jeu, le résultat, le niveau et le jour. En revenant dans la tour, il voit ses progrès et choisit sa prochaine destination.</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/la-tour-de-controle" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="La tour de contrôle" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script><h2>Comment ça marche</h2><ol><li><strong>Décoller. </strong>L&#x27;élève écrit son prénom (ou touche son badge s&#x27;il est déjà venu), puis clique sur « Décoller ».</li><li><strong>Jouer. </strong>Il ouvre un jeu du site depuis la tour ou depuis les rubriques. Son prénom s&#x27;affiche discrètement en bas à gauche : à la fin de la partie, « vol enregistré » apparaît.</li><li><strong>Revenir à la tour. </strong>Le tableau des arrivées montre ses derniers vols ; chaque jeu a sa carte avec le nombre de parties, le dernier résultat, le meilleur score et les barres de progrès.</li><li><strong>Monter en grade. </strong>Élève pilote, copilote, pilote, commandant de bord… selon le nombre de vols. Les jeux pas encore essayés sont des « destinations à découvrir ».</li></ol><h2>Pour l&#x27;enseignant</h2><ul><li>Le bouton « Enseignant » (protégé par un petit calcul) liste tous les pilotes de l&#x27;appareil : voir le carnet d&#x27;un élève, copier son bilan pour le coller dans un document, effacer un carnet.</li><li>Sur un ordinateur de classe partagé, chaque élève a son badge : il suffit de changer de pilote entre deux élèves.</li><li>Les outils sans score (téléprompteur de lecture, Jackpot des contes, « Quelle phrase pour cette image ? ») sont notés comme « séance » avec leur durée.</li></ul><h2>Et les données ?</h2><p>Seul le prénom est demandé. Tout reste dans le navigateur de l&#x27;appareil utilisé : rien n&#x27;est envoyé sur Internet, rien n&#x27;est visible depuis un autre ordinateur. Effacer les données du navigateur efface aussi les carnets de vol. Exception : avec un code de classe donné par l&#x27;enseignant, l&#x27;élève choisit un animal (Lion, Panda…) ; ses résultats sont alors envoyés sous ce pseudo, jamais avec son prénom, pour que l&#x27;enseignant les retrouve sur sa page privée.</p></div>
 </article>

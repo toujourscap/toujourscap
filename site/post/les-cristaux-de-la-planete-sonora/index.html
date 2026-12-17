@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=8b49ee26">
+<link rel="stylesheet" href="/style.css?v=f6062649">
 </head>
 <body class="fond fond-canopee">
 <header class="site-header">
@@ -62,16 +62,41 @@
   <h1>Les cristaux de la planète Sonora</h1>
   <p class="meta">16 novembre 2026 · <span class="chip">Lecture</span></p>
   <div class="reperes"><span class="niv">CP</span><span class="niv">CE1</span><span>👥 1 joueur ou la classe</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="À imprimer">🖨️ À imprimer</span></div>
-  <div class="prose"><p>Zouk, un petit extraterrestre, est en panne sur la planète Sonora. Sur sa planète, les mots ont perdu leurs sons ! Un mot apparaît avec un trou à la place du son complexe (p▢da) ; l&#x27;ordinateur le lit à voix haute. L&#x27;élève touche le cristal qui manque. Chaque bonne réponse remplit le réservoir de la fusée ; quand il est plein, la fusée décolle.</p><h2>Les fiches à imprimer</h2><p>Sous le bouton « Partir en mission », la version papier reprend les sons, le nombre de cristaux et les cristaux pièges choisis : fiche 1, entourer le bon cristal et compléter le mot (le trou a toujours la même taille) ; fiche 2, écrire le mot de l&#x27;image (l&#x27;adulte peut le dire) ; fiche 3, ranger les mots dans la colonne de leur son. Corrigé en option, avec les règles à retenir. Nouveau tirage à chaque impression. En fin de partie, un bilan à imprimer ou à télécharger (Word) récapitule les mots trouvés et ceux à retravailler (prénom facultatif, rien n&#x27;est enregistré).</p><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div><iframe src="/outils/les-cristaux-de-la-planete-sonora" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="Les cristaux de la planète Sonora" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Zouk, un petit extraterrestre, est en panne sur la planète Sonora. Sur sa planète, les mots ont perdu leurs sons ! Un mot apparaît avec un trou à la place du son complexe (p▢da) ; l&#x27;ordinateur le lit à voix haute. L&#x27;élève touche le cristal qui manque. Chaque bonne réponse remplit le réservoir de la fusée ; quand il est plein, la fusée décolle.</p><h2>Les fiches à imprimer</h2><p>Sous le bouton « Partir en mission », la version papier reprend les sons, le nombre de cristaux et les cristaux pièges choisis : fiche 1, entourer le bon cristal et compléter le mot (le trou a toujours la même taille) ; fiche 2, écrire le mot de l&#x27;image (l&#x27;adulte peut le dire) ; fiche 3, ranger les mots dans la colonne de leur son. Corrigé en option, avec les règles à retenir. Nouveau tirage à chaque impression. En fin de partie, un bilan à imprimer ou à télécharger (Word) récapitule les mots trouvés et ceux à retravailler (prénom facultatif, rien n&#x27;est enregistré).</p><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/les-cristaux-de-la-planete-sonora" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="Les cristaux de la planète Sonora" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script><h2>Ce que travaillent les élèves</h2><p>La mémorisation de l&#x27;écriture des sons complexes : <strong>ou, oi, an, en, au, eau, ai, ei, on, om, in, im, eu</strong>. Le trou a toujours la même taille : il ne laisse pas deviner la réponse (au et eau prennent la même place). L&#x27;élève doit se souvenir de l&#x27;écriture du mot.</p><h2>Les réglages</h2><ul><li><strong>Les sons : </strong>au choix, ou par séries (ou · oi, an · en, au · eau, ai · ei, on · om, in · im, eu · ou · oi, tous).</li><li><strong>2, 3 ou 4 cristaux </strong>proposés, et 10, 15 ou 20 mots.</li><li><strong>Cristaux pièges : </strong>le jeu propose le son qui se prononce pareil (an / en, au / eau, ai / ei, on / om, in / im).</li><li><strong>Révision : </strong>un mot raté revient un peu plus tard ; à la fin, « Revoir les mots ratés » relance une mission avec eux.</li><li><strong>Voix et image : </strong>lecture du mot à voix haute et image du mot, chacune peut être retirée.</li></ul><h2>Une aide à chaque erreur</h2><p>À la première erreur, Zouk donne un conseil : « Devant m, b, p, on écrit om ! », ou « an fait bien le même son… mais pas dans ce mot ». À la deuxième, le bon cristal brille. En fin de partie, le carnet de bord de Zouk récapitule les mots, le son en couleur, et rappelle les règles utiles.</p></div>
 </article>

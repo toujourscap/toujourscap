@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=8b49ee26">
+<link rel="stylesheet" href="/style.css?v=f6062649">
 </head>
 <body class="fond fond-canopee">
 <header class="site-header">
@@ -62,16 +62,41 @@
   <h1>La Bibliothèque des contes</h1>
   <p class="meta">4 novembre 2026 · <span class="chip">Compréhension</span></p>
   <div class="reperes"><span class="niv">CP</span><span class="niv">CE1</span><span class="niv">CE2</span><span>👥 1 joueur</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="À imprimer">🖨️ À imprimer</span><span title="Avec le micro">🎤 Avec le micro</span></div>
-  <div class="prose"><p>Une même histoire, trois niveaux de lecture. Dans une grande bibliothèque, l&#x27;élève choisit un des six contes et son niveau (CP, CE1 ou CE2), lit le texte, puis répond aux questions. Toute la classe peut travailler sur la même histoire, chacun avec le texte qui lui convient.</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div><iframe src="/outils/la-bibliotheque-des-contes" style="height:1000px" title="La Bibliothèque des contes" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Une même histoire, trois niveaux de lecture. Dans une grande bibliothèque, l&#x27;élève choisit un des six contes et son niveau (CP, CE1 ou CE2), lit le texte, puis répond aux questions. Toute la classe peut travailler sur la même histoire, chacun avec le texte qui lui convient.</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/la-bibliotheque-des-contes" style="height:1000px" title="La Bibliothèque des contes" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script><h2>Comment jouer</h2><ol><li>L&#x27;élève choisit un livre parmi six contes : <strong>La petite poule rousse, Le lion et la souris, Le corbeau et le renard, Le lièvre et la tortue, La soupe au caillou, La cigale et la fourmi</strong>, puis son niveau.</li><li>L&#x27;élève choisit aussi <strong>comment il répond</strong> : en choisissant parmi des propositions, ou <strong>avec le professeur Zigzag</strong>, sans propositions : il répond avec ses mots, en écrivant ou au micro (Chrome, Edge ou Firefox). Le professeur dit si c&#x27;est trouvé et donne un indice sinon ; à la fin, il pose une ou deux questions pour raconter, expliquer ou donner son avis.</li><li>Il lit l&#x27;histoire (il peut l&#x27;écouter si l&#x27;adulte l&#x27;autorise), puis clique sur « J&#x27;ai lu, je réponds aux questions ».</li><li>Pour chaque question, il choisit parmi trois réponses (ou répond avec ses mots, en mode professeur Zigzag). Le texte reste à côté (ou se cache, au choix de l&#x27;adulte).</li><li>En cas d&#x27;erreur, <strong>les mots qui donnent la réponse se surlignent dans le texte</strong> et l&#x27;élève a une deuxième chance.</li><li>À la fin : des étoiles et un bilan par famille de questions, pour repérer ce qui est réussi et ce qui reste à travailler.</li></ol><h2>Les 6 familles de questions</h2><ul><li><strong>Je trouve dans le texte</strong> : la réponse est écrite (compréhension explicite).</li><li><strong>Qui ? Quoi ?</strong> : retrouver de qui ou de quoi parlent il, elle, la, les trois compères…</li><li><strong>Le sens des mots</strong> : comprendre un mot grâce à la phrase.</li><li><strong>Je devine</strong> : la réponse n&#x27;est pas écrite, on la trouve avec des indices (inférences).</li><li><strong>Les personnages</strong> : ce qu&#x27;ils ressentent, ce qu&#x27;ils comprennent, la morale.</li><li><strong>Dans l&#x27;ordre</strong> : remettre les moments de l&#x27;histoire dans l&#x27;ordre.</li></ul><p>Dans les réglages pour l&#x27;adulte, on peut décocher des familles pour cibler une compétence.</p><h2>Version à imprimer</h2><p>Le bouton « Imprimer texte + questions » donne une fiche avec le texte et les questions à cocher, pour travailler sur papier ou garder une trace.</p><p>Sur la fiche imprimée, les questions du professeur Zigzag deviennent des questions ouvertes, avec des lignes pour répondre.</p><h2>Le professeur Zigzag</h2><p>En mode professeur Zigzag, l&#x27;élève répond sans propositions : la correction par IA est faite par Claude (Anthropic), sans inscription ni enregistrement de la réponse de l&#x27;élève. Les questions « Dans l&#x27;ordre » ne sont pas posées dans ce mode. Si la correction n&#x27;est pas disponible, ce choix n&#x27;apparaît pas et le jeu fonctionne avec les propositions.</p><h2>Les textes</h2><p>Les six histoires sont des contes traditionnels du domaine public (contes populaires et fables d&#x27;Ésope et de La Fontaine), réécrits pour le site en trois versions de difficulté croissante : phrases courtes au CP, texte plus long au CE1, vocabulaire plus riche et passé simple au CE2. Ils sont libres d&#x27;usage en classe.</p></div>
 </article>

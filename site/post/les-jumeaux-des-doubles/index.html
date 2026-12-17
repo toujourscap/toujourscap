@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=8b49ee26">
+<link rel="stylesheet" href="/style.css?v=f6062649">
 </head>
 <body class="fond fond-riviere">
 <header class="site-header">
@@ -62,16 +62,41 @@
   <h1>Les jumeaux des doubles</h1>
   <p class="meta">10 novembre 2026 · <span class="chip">Calcul</span></p>
   <div class="reperes"><span class="niv">CP</span><span>👥 1 joueur ou la classe</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="À imprimer">🖨️ À imprimer</span></div>
-  <div class="prose"><p>Des jumeaux ont toujours la même chose ! Dans le jardin, chaque jumeau a le même nombre de pommes ou de fraises, rangées dans une boîte de 10. Combien en ont-ils en tout ? On additionne deux fois le même nombre : c&#x27;est le double.</p><h2>Comment jouer</h2><ol><li>Choisir le niveau, les doubles travaillés (de 1 à 5 ou de 1 à 10), le nombre de questions (5, 10 ou 15) et les options.</li><li>Regarder les jumeaux et trouver combien de fruits ils ont en tout.</li><li>Cliquer sur le bon nombre (ou le taper au clavier).</li><li>Bonne réponse : les jumeaux sautent de joie. Erreur : les fruits sont comptés un à un, puis l&#x27;égalité s&#x27;affiche (4 + 4 = 8).</li></ol><h2>Les 4 niveaux</h2><ul><li>Niveau 1 : on voit les fruits des deux jumeaux.</li><li>Niveau 2 : le deuxième jumeau cache ses fruits dans une boîte ; il en a autant que son frère ou sa sœur.</li><li>Niveau 3 : les jumeaux montrent seulement une pancarte avec un nombre : « Le double de 7, c&#x27;est combien ? »</li><li>Niveau 4, les moitiés : les jumeaux se partagent un panier de fruits. Combien en aura chacun ? Les fruits sont distribués « un pour toi, un pour moi ».</li></ul><h2>Pourquoi les doubles ?</h2><ul><li>Les doubles se mémorisent facilement et servent d&#x27;appui pour calculer : 6 + 7, c&#x27;est le double de 6 plus 1.</li><li>La boîte de 10 (deux rangées de 5) aide à voir les quantités sans tout recompter.</li><li>Le niveau 4 prépare la notion de moitié.</li></ul><h2>Le jeu de cartes à imprimer</h2><p>Dans les réglages, le bouton « Jeu de cartes à imprimer » donne 16 cartes à jouer de 2 à 4 joueurs : la question est en haut de la carte (fruits, boîte, pancarte ou panier, selon le niveau), et la réponse est écrite à l&#x27;envers en bas, pour le joueur assis en face.</p><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div><iframe src="/outils/les-jumeaux-des-doubles" style="height:960px" title="Les jumeaux des doubles" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Des jumeaux ont toujours la même chose ! Dans le jardin, chaque jumeau a le même nombre de pommes ou de fraises, rangées dans une boîte de 10. Combien en ont-ils en tout ? On additionne deux fois le même nombre : c&#x27;est le double.</p><h2>Comment jouer</h2><ol><li>Choisir le niveau, les doubles travaillés (de 1 à 5 ou de 1 à 10), le nombre de questions (5, 10 ou 15) et les options.</li><li>Regarder les jumeaux et trouver combien de fruits ils ont en tout.</li><li>Cliquer sur le bon nombre (ou le taper au clavier).</li><li>Bonne réponse : les jumeaux sautent de joie. Erreur : les fruits sont comptés un à un, puis l&#x27;égalité s&#x27;affiche (4 + 4 = 8).</li></ol><h2>Les 4 niveaux</h2><ul><li>Niveau 1 : on voit les fruits des deux jumeaux.</li><li>Niveau 2 : le deuxième jumeau cache ses fruits dans une boîte ; il en a autant que son frère ou sa sœur.</li><li>Niveau 3 : les jumeaux montrent seulement une pancarte avec un nombre : « Le double de 7, c&#x27;est combien ? »</li><li>Niveau 4, les moitiés : les jumeaux se partagent un panier de fruits. Combien en aura chacun ? Les fruits sont distribués « un pour toi, un pour moi ».</li></ul><h2>Pourquoi les doubles ?</h2><ul><li>Les doubles se mémorisent facilement et servent d&#x27;appui pour calculer : 6 + 7, c&#x27;est le double de 6 plus 1.</li><li>La boîte de 10 (deux rangées de 5) aide à voir les quantités sans tout recompter.</li><li>Le niveau 4 prépare la notion de moitié.</li></ul><h2>Le jeu de cartes à imprimer</h2><p>Dans les réglages, le bouton « Jeu de cartes à imprimer » donne 16 cartes à jouer de 2 à 4 joueurs : la question est en haut de la carte (fruits, boîte, pancarte ou panier, selon le niveau), et la réponse est écrite à l&#x27;envers en bas, pour le joueur assis en face.</p><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/les-jumeaux-des-doubles" style="height:960px" title="Les jumeaux des doubles" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script><p>Illustrations : Canva.</p></div>
 </article>

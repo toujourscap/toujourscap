@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=8b49ee26">
+<link rel="stylesheet" href="/style.css?v=f6062649">
 </head>
 <body class="fond fond-canopee">
 <header class="site-header">
@@ -62,16 +62,41 @@
   <h1>La minute des syllabes</h1>
   <p class="meta">25 octobre 2026 · <span class="chip">Lecture</span></p>
   <div class="reperes"><span class="niv">CP</span><span class="niv">CE1</span><span>👥 1 joueur, en binôme ou la classe</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="Avec le micro">🎤 Avec le micro</span></div>
-  <div class="prose"><p>Une minute pour lire le plus de syllabes possible ! La syllabe s&#x27;affiche en grand au milieu de l&#x27;écran : dès qu&#x27;elle est bien lue, la suivante arrive. Un défi court, à refaire souvent, pour automatiser le déchiffrage et voir ses progrès.</p><h2>Comment jouer</h2><ol><li>Choisir le niveau, puis qui valide : le micro ou le bouton « Bien lu ».</li><li>Après le décompte 3, 2, 1, l&#x27;élève lit la syllabe à voix haute.</li><li>Avec le micro, la syllabe suivante arrive toute seule quand la lecture est juste. Sans micro, un adulte ou un autre enfant appuie sur « Bien lu » (ou la barre d&#x27;espace).</li><li>Une syllabe qui résiste ? Le bouton « Passer » (ou la flèche droite) la met de côté.</li><li>À la fin de la minute : le score, le record à battre, la liste des syllabes lues et celles à relire ensemble.</li></ol><h2>Les 5 niveaux</h2><ul><li>Niveau 1 : syllabes simples, consonne + voyelle simple (ma, li, ro, tu).</li><li>Niveau 2 : plus de consonnes (ca, gu, zo), syllabes inverses (al, or) et fermées (sol, lac).</li><li>Niveau 3 : sons complexes (chou, mon, roi, pan, feu).</li><li>Niveau 4 : groupes de consonnes (bra, pli, cro) et graphies particulières (ce, gi, qui, gui, pha, gna).</li><li>Niveau 5 : syllabes complexes (trou, plan, grain, rail, coin, bien).</li></ul><p>La durée peut aussi être réglée sur 30 secondes, 1 minute 30 ou 2 minutes. Les records sont gardés sur l&#x27;ordinateur, niveau par niveau.</p><p class="note-nav" role="note">⚠️ <strong>Mode micro : Chrome, Edge ou Firefox à jour</strong>, avec une connexion internet. Si le micro ne comprend pas une syllabe pourtant bien lue, l'adulte peut toujours appuyer sur « Bien lu ».</p><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button></div><iframe src="/outils/la-minute-des-syllabes" style="height:760px" title="La minute des syllabes" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Une minute pour lire le plus de syllabes possible ! La syllabe s&#x27;affiche en grand au milieu de l&#x27;écran : dès qu&#x27;elle est bien lue, la suivante arrive. Un défi court, à refaire souvent, pour automatiser le déchiffrage et voir ses progrès.</p><h2>Comment jouer</h2><ol><li>Choisir le niveau, puis qui valide : le micro ou le bouton « Bien lu ».</li><li>Après le décompte 3, 2, 1, l&#x27;élève lit la syllabe à voix haute.</li><li>Avec le micro, la syllabe suivante arrive toute seule quand la lecture est juste. Sans micro, un adulte ou un autre enfant appuie sur « Bien lu » (ou la barre d&#x27;espace).</li><li>Une syllabe qui résiste ? Le bouton « Passer » (ou la flèche droite) la met de côté.</li><li>À la fin de la minute : le score, le record à battre, la liste des syllabes lues et celles à relire ensemble.</li></ol><h2>Les 5 niveaux</h2><ul><li>Niveau 1 : syllabes simples, consonne + voyelle simple (ma, li, ro, tu).</li><li>Niveau 2 : plus de consonnes (ca, gu, zo), syllabes inverses (al, or) et fermées (sol, lac).</li><li>Niveau 3 : sons complexes (chou, mon, roi, pan, feu).</li><li>Niveau 4 : groupes de consonnes (bra, pli, cro) et graphies particulières (ce, gi, qui, gui, pha, gna).</li><li>Niveau 5 : syllabes complexes (trou, plan, grain, rail, coin, bien).</li></ul><p>La durée peut aussi être réglée sur 30 secondes, 1 minute 30 ou 2 minutes. Les records sont gardés sur l&#x27;ordinateur, niveau par niveau.</p><p class="note-nav" role="note">⚠️ <strong>Mode micro : Chrome, Edge ou Firefox à jour</strong>, avec une connexion internet. Si le micro ne comprend pas une syllabe pourtant bien lue, l'adulte peut toujours appuyer sur « Bien lu ».</p><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/la-minute-des-syllabes" style="height:760px" title="La minute des syllabes" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+/* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
+   (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  var req = f.requestFullscreen || f.webkitRequestFullscreen;
-  if (req) { try { var p = req.call(f);
-    // Sur téléphone : passer en paysage, même si la rotation automatique est bloquée (Android)
-    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (e) {} };
-    if (p && p.then) p.then(paysage, function () { window.open(f.src, '_blank'); }); else paysage();
-    return; } catch (e) {} }
-  window.open(f.src, '_blank');  // iPhone : pas de plein écran possible, on ouvre le jeu seul
+  var e = b.closest('.embed');
+  if (!e.classList.contains('jeu-fixe')) {
+    e.classList.add('jeu-fixe'); document.documentElement.classList.add('jeu-ouvert');
+    try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  }
+  var req = e.requestFullscreen || e.webkitRequestFullscreen;
+  if (req) { try { var p = req.call(e);
+    // Sur tablette : passer en paysage, même si la rotation automatique est bloquée (Android)
+    var paysage = function () { try { var o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); } catch (er) {} };
+    if (p && p.then) p.then(paysage, function () {}); else paysage();
+  } catch (er) {} }
+  // iPhone : pas de vrai plein écran, le jeu occupe quand même toute la fenêtre
+}
+function quitterJeu(b){
+  var e = b.closest('.embed');
+  if (!confirm('Quitter le jeu ?')) return;
+  e.classList.remove('jeu-fixe'); document.documentElement.classList.remove('jeu-ouvert');
+  var x = document.exitFullscreen || document.webkitExitFullscreen;
+  if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
+  if (history.state && history.state.jeuFixe) history.back();
+}
+if (!window.jeuFixeOk) {
+  window.jeuFixeOk = 1;
+  // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
+  addEventListener('popstate', function () {
+    if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
+  });
+  // Rechargement ou fermeture par erreur pendant le jeu : le navigateur demande confirmation
+  addEventListener('beforeunload', function (ev) {
+    if (document.querySelector('.jeu-fixe')) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 }
 </script><p>Pour lire des syllabes à deux : <a href="/post/puissance-4-syllabiques/">Puissance 4 syllabique</a>.</p></div>
 </article>

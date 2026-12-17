@@ -61,7 +61,9 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .pirmark{position:absolute;top:-92px;transform:translateX(-50%);height:84px;pointer-events:none;transition:left .28s linear}
 .pirmark.marche{animation:pas .28s ease-in-out infinite}
 @keyframes pas{0%,100%{margin-top:0}50%{margin-top:-9px}}
-@media(prefers-reduced-motion:reduce){.pirmark,.pirmark.marche{transition:none;animation:none}}
+.pirmark.joie{animation:joie .45s ease-out 4}
+@keyframes joie{0%,100%{margin-top:0;height:84px}15%{height:76px}50%{margin-top:-34px;height:90px}}
+@media(prefers-reduced-motion:reduce){.pirmark,.pirmark.marche,.pirmark.joie{transition:none;animation:none}}
 .plage.pas{padding-top:104px}
 .ecart10{position:absolute;top:50px;transform:translateX(-50%);font-size:.85rem;font-weight:bold;color:#b35400;white-space:nowrap;pointer-events:none}
 @media(max-width:600px){.ecart10{font-size:.6rem}}
@@ -351,6 +353,8 @@ function pasCfg(){const T=["ce1b","ce2a","ce2b","ce2c"].includes(R.niv)?1000:100
 function ecarts10(id,L){const g=(L.b-L.a)/10;for(let i=0;i<10;i++){const e=document.createElement("div");e.className="ecart10";e.style.left=(i*10+5)+"%";e.textContent="+"+fmt(g);axe(id).appendChild(e);}}
 function bond(id,L,a,b,t){const e=document.createElement("div");e.className="bond";e.style.left=pc(L,a)+"%";e.style.width=(pc(L,b)-pc(L,a))+"%";e.innerHTML=`<span>${t}</span>`;axe(id).appendChild(e);}
 function pirateSur(id,L,v){poser(id,"pirmark",v,L);const e=axe(id).querySelector(".pirmark");if(e.tagName!=="IMG"){const i=document.createElement("img");i.className="pirmark";i.src="/images/chasse-au-tresor/pirate.webp";i.alt="";i.style.left=pc(L,v)+"%";e.replaceWith(i);}}
+/* saut de joie à l'arrivée au trésor */
+function joie(id){const e=axe(id).querySelector(".pirmark");if(e){e.classList.remove("joie");void e.offsetWidth;e.classList.add("joie");}}
 function marcher(id,L,de,a,pas,cb){const ax=axe(id),e=()=>ax.querySelector(".pirmark");let x=de;e()&&e().classList.add("marche");
   const t=()=>{if(axe(id)!==ax)return;x=Math.min(a,x+pas);pirateSur(id,L,x);if(x<a)setTimeout(t,300);else setTimeout(()=>{e()&&e().classList.remove("marche");cb&&cb();},300);};setTimeout(t,120);}
 function qPas(){
@@ -368,7 +372,7 @@ function qPas(){
     et++;essais=0;s="";maj();
     if(et===1){$(".clavier").style.visibility="hidden";marcher("pl",L,n,m,C.u,()=>{bond("pl",L,n,m,"+"+fmt(a1));$(".clavier").style.visibility="";aff();});return;}
     if(et===2){$(".clavier").style.visibility="hidden";marcher("pl",L,m,T,10*C.u,()=>{bond("pl",L,m,T,"+"+fmt(a2));$(".clavier").style.visibility="";aff();});return;}
-    P.score+=pts;majBarre();$(".clavier").remove();
+    P.score+=pts;majBarre();$(".clavier").remove();joie("pl");
     $("#cpas").innerHTML=PIR+`👣 De ${fmt(n)} à ${fmt(T)} : ${fmt(a1)} + ${fmt(a2)} = <b>${fmt(T-n)}</b> pas.`;
     $("#aide").className="aide "+(pts>=2?"bravo":"sol");$("#aide").innerHTML=`<span class="pieces">${PIECES(pts)}</span> ${pts===3?"Bravo, le pirate a trouvé le trésor !":"Le pirate est arrivé au trésor."} Le complément de ${fmt(n)} à ${fmt(T)}, c'est ${fmt(T-n)}.`;
     P.log.push({t:"pas",L,v:n,rep:pts+" étape"+(pts>1?"s":"")+" sur 3 du premier coup",n:pts,types});
@@ -432,7 +436,7 @@ function ritAff(){
     else{$("#r-consigne").innerHTML=PIR+LIRE+"🚩 Quel nombre est caché sous le drapeau ?";$("#r-note").textContent="Chacun écrit sa proposition sur l'ardoise, puis on montre.";poser("pr","drapeau",v,L,DRAP);}}
   const b=$("#r-consigne .lire");if(b)b.onclick=()=>dire($("#r-consigne").textContent.replace(/^\W+/,""));
 }
-$("#r-montrer").onclick=()=>{const L=RIT.L,v=RIT.v;if(RIT.type==="pas"){const C=RIT.C;$("#r-montrer").disabled=true;marcher("pr",L,C.n,C.m,C.u,()=>{bond("pr",L,C.n,C.m,"+"+fmt(C.m-C.n));marcher("pr",L,C.m,C.T,10*C.u,()=>{bond("pr",L,C.m,C.T,"+"+fmt(C.T-C.m));$("#r-note").innerHTML=`<b style="font-size:1.8rem;color:#3b2410">${fmt(C.m-C.n)} + ${fmt(C.T-C.m)} = ${fmt(C.T-C.n)} pas</b>`;dire(`${C.m-C.n} plus ${C.T-C.m} égale ${C.T-C.n}`);});});return;}if(RIT.type!=="lire")graduer("pr",L,v);$("#pr").classList.remove("tap");
+$("#r-montrer").onclick=()=>{const L=RIT.L,v=RIT.v;if(RIT.type==="pas"){const C=RIT.C;$("#r-montrer").disabled=true;marcher("pr",L,C.n,C.m,C.u,()=>{bond("pr",L,C.n,C.m,"+"+fmt(C.m-C.n));marcher("pr",L,C.m,C.T,10*C.u,()=>{bond("pr",L,C.m,C.T,"+"+fmt(C.T-C.m));joie("pr");$("#r-note").innerHTML=`<b style="font-size:1.8rem;color:#3b2410">${fmt(C.m-C.n)} + ${fmt(C.T-C.m)} = ${fmt(C.T-C.n)} pas</b>`;dire(`${C.m-C.n} plus ${C.T-C.m} égale ${C.T-C.n}`);});});return;}if(RIT.type!=="lire")graduer("pr",L,v);$("#pr").classList.remove("tap");
   if(RIT.type==="creuser")poser("pr","coffre",v,L,COFFRE);poser("pr","pv",v,L,fmt(v));$("#r-montrer").disabled=true;dire(fmt(v));};
 $("#r-suivant").onclick=()=>{RIT.i++;ritAff();};
 $("#r-quitter").onclick=()=>montrer("#reglages");

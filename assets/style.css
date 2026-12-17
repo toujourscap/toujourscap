@@ -212,6 +212,17 @@ body.fond.fond-lac-brume::before { filter: brightness(.78); }
 .embed-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
 .embed-fs { border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 1.05rem; padding: 10px 20px; }
 .embed iframe:fullscreen { height: 100% !important; border: 0; border-radius: 0; }
+/* Pages de jeu : pas de rechargement en tirant l'écran vers le bas (tablettes Android) */
+html:has(.embed) { overscroll-behavior-y: none; }
+/* Plein écran verrouillé : le jeu reste fixé à l'écran ; seul « ✕ Quitter le jeu » le referme */
+.embed-quitter { display: none; }
+.embed:fullscreen .embed-fs { display: none; }
+.embed.jeu-fixe { position: fixed; inset: 0; z-index: 9999; margin: 0; width: auto; left: 0; transform: none; background: #fff; display: flex; flex-direction: column; overscroll-behavior: none; }
+.jeu-fixe .embed-bar { margin: 0; padding: 4px 8px; }
+.jeu-fixe .embed-fs { font-size: .9rem; padding: 6px 12px; }
+.jeu-fixe .embed-quitter { display: block; margin-left: 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; padding: 6px 8px; }
+.jeu-fixe iframe { flex: 1; height: auto !important; min-height: 0 !important; max-height: none !important; border: 0; border-radius: 0; }
+html.jeu-ouvert, html.jeu-ouvert body { overflow: hidden; overscroll-behavior: none; }
 
 /* Tableaux d'articles (synthèses) */
 .table-wrap { overflow-x: auto; margin: 24px 0; }
