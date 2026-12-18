@@ -953,7 +953,7 @@ SEO_TITRES = {
     "/post/la-dictee-de-la-feuille-pliee/": "Prépare ta dictée ! Jeu de la feuille pliée, CP-CE2",
     "/post/redis-la-regle/": "Redis la règle : mémoriser les règles d'orthographe CP-CM2",
     "/post/la-phrase-en-desordre/": "La phrase en désordre : remettre les mots en ordre CP-CE1",
-    "/post/qui-fait-quoi/": "Qui fait quoi ? Verbe, sujet, compléments : jeu CE1-CM1",
+    "/post/qui-fait-quoi/": "Qui fait quoi ? Fonctions et nature des mots : jeu CE1-CM1",
     "/post/images-du-quotidien/": "Quelle phrase pour cette image ? Compréhension CP-CE1",
     "/post/la-tour-des-nombres/": "La tour des nombres : lecture rapide de nombres GS-CE1",
     "/post/le-puzzle-magique-des-additions/": "Puzzle magique des additions : jeu coopératif CP-CE1",

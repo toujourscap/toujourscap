@@ -223,6 +223,9 @@ html:has(.embed) { overscroll-behavior-y: none; }
 .jeu-fixe .embed-quitter { display: block; margin-left: 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; padding: 6px 8px; }
 .jeu-fixe iframe { flex: 1; height: auto !important; min-height: 0 !important; max-height: none !important; border: 0; border-radius: 0; }
 html.jeu-ouvert, html.jeu-ouvert body { overflow: hidden; overscroll-behavior: none; }
+/* Le flou du cadre d'article (backdrop-filter) « capture » position: fixed : le jeu se fixait au cadre
+   et non à l'écran (après Échap, il restait en haut de l'article, page bloquée). On retire le flou pendant le jeu. */
+html.jeu-ouvert body.fond main > article.wrap { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* Tableaux d'articles (synthèses) */
 .table-wrap { overflow-x: auto; margin: 24px 0; }

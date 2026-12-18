@@ -8,19 +8,21 @@
 <meta charset="utf-8">
 <script src="/outils/mesure.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qui fait quoi ? Les fonctions dans la phrase</title><link rel="canonical" href="https://toujourscap.com/post/qui-fait-quoi/"><meta name="description" content="Une photo d&#x27;enfant et une phrase qui la décrit : l&#x27;élève prend un crayon de couleur et colorie le verbe, le sujet, puis les compléments du verbe et de…">
+<title>Qui fait quoi ? Fonctions et nature des mots</title><link rel="canonical" href="https://toujourscap.com/post/qui-fait-quoi/"><meta name="description" content="Une photo d&#x27;enfant et une phrase qui la décrit : l&#x27;élève prend un crayon de couleur et colorie les mots. Deux jeux : les fonctions (verbe, sujet, compléments…">
 <link rel="stylesheet" href="/fonts/polices.css">
 <style>
 :root{
   --bg:#f3f6fb;--paper:#fff;--ink:#1d3b6e;--soft:#5d7090;--line:#c9d8ef;--accent:#2f6fd6;
   --ok:#2f9a5b;--okbg:#e3f5ea;--bad:#d6453d;--aide:#e08a1e;--aidebg:#fff3df;--tile:#fffdf7;
   --fS:#2f6fd6;--fV:#d6453d;--fC:#2f9a5b;--fP:#8a4fc4;
+  --nN:#2f6fd6;--nD:#d97a0f;--nA:#2f9a5b;--nPn:#8a4fc4;--nAv:#c2417f;--nPr:#8a6d3b;
   --f-display:"Baloo 2","Trebuchet MS",sans-serif;--f-read:"Andika","Comic Sans MS",Verdana,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#141b27;--paper:#1c2535;--ink:#e4ecfa;--soft:#9fb0cc;--line:#2d3b54;--accent:#7aa7ff;
   --ok:#5fcf8d;--okbg:#1b3428;--bad:#ff7b72;--aide:#f0a94a;--aidebg:#3a2c16;--tile:#f4f1e8;
-  --fS:#6f9cff;--fV:#ff7b72;--fC:#5fcf8d;--fP:#c29bf0;color-scheme:dark}}
+  --fS:#6f9cff;--fV:#ff7b72;--fC:#5fcf8d;--fP:#c29bf0;
+  --nN:#6f9cff;--nD:#f0a94a;--nA:#5fcf8d;--nPn:#c29bf0;--nAv:#f07ab0;--nPr:#c9a66b;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-read);padding:18px max(14px,env(safe-area-inset-left,0px)) 40px}
 .wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
@@ -76,8 +78,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .mot{appearance:none;font:inherit;font-size:clamp(22px,3vw,28px);color:var(--ink);background:transparent;border:0;border-bottom:6px solid transparent;border-radius:0;padding:4px 7px 22px;margin:0;cursor:pointer;line-height:1.25;position:relative}
 .mot:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
 .mot small{position:absolute;left:7px;bottom:5px;font-family:var(--f-display);font-size:13px;line-height:1;white-space:nowrap;color:var(--c,transparent);z-index:1}
-.mot.fS{--c:var(--fS)}.mot.fV{--c:var(--fV)}.mot.fC{--c:var(--fC)}.mot.fP{--c:var(--fP)}
-.mot.fS,.mot.fV,.mot.fC,.mot.fP{border-bottom-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.mot.on{border-bottom-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 .mot.lock{cursor:default}
 .mot.lock small:not(:empty)::after{content:" ✓"}
 .mot.deb{margin-left:8px;border-top-left-radius:8px}.mot.der{border-top-right-radius:8px}
@@ -98,22 +99,27 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .liste .v img{width:100%;height:100%;object-fit:cover}
 .g{border-bottom:4px solid var(--c);padding:0 2px;color:inherit}
 .g sub{font-family:var(--f-display);font-size:12px;color:var(--c);margin-left:2px}
-.g.S{--c:var(--fS)}.g.V{--c:var(--fV)}.g.C{--c:var(--fC)}.g.P{--c:var(--fP)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.modes{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.phrase.ko,.pill.bump,#suivant.auto::after{animation:none}}
 </style>
 <script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Qui fait quoi ?</h1><p>Regarde l'image et lis la phrase. Prends un crayon et colorie les mots : le sujet, le verbe…</p></header>
+<header><h1>Qui fait quoi ?</h1><p>Regarde l'image et lis la phrase. Prends un crayon et colorie les mots : le sujet, le verbe, le nom, l'adjectif…</p></header>
 
 <section id="reglages">
   <div class="carte">
-    <h2>1. Que cherche-t-on dans la phrase ?</h2>
+    <h2>1. Que cherche-t-on ?</h2>
+    <div class="modes" id="modes"></div>
+  </div>
+  <div class="carte" style="margin-top:14px">
+    <h2>2. Quel niveau ?</h2>
     <div class="levels" id="niveaux"></div>
   </div>
   <div class="carte" style="margin-top:14px">
-    <h2>2. Combien d'images ?</h2>
+    <h2>3. Combien d'images ?</h2>
     <div class="choix" id="nombre"></div>
     <p class="note">Photos libres de droit (Unsplash). Choisis un crayon, puis touche les mots (ou glisse le doigt sur plusieurs mots). Touche encore un mot pour enlever sa couleur. Une étoile quand tout est juste du premier coup.</p>
   </div>
@@ -171,29 +177,72 @@ const ITEMS=[
  {img:"balancoire.webp",ph:["[S Le garçon] [V fait] de la balançoire.","[S Le garçon] [V adore] [C la balançoire.]","[S Le garçon] [V tient] [C les cordes de la balançoire] [P sous le ciel bleu.]"]},
  {img:"cordes.webp",ph:["[S Il] [V grimpe.]","[S Le garçon] [V escalade] [C le filet de cordes.]","[P Au parc,] [S le garçon à la casquette] [V escalade] [C le filet.]"]}
 ];
-const F={S:{nom:"Sujet",court:"sujet",c:"var(--fS)",hex:"#2f6fd6",astuce:"Il répond à la question « Qui est-ce qui … ? » posée avant le verbe. On peut l'encadrer avec « C'est … qui »."},
+/* Nature des mots : « mot:CODE » (N nom, D déterminant, A adjectif, V verbe, Pn pronom, Av adverbe, Pr préposition) ;
+   l'apostrophe reste collée au mot suivant à l'affichage (L' enfant → L'enfant). */
+const NAT=[
+ ["La:D fille:N brosse:V ses:D dents.:N","Elle:Pn brosse:V ses:D petites:A dents.:N","La:D petite:A fille:N brosse:V soigneusement:Av ses:D dents:N avec:Pr sa:D brosse.:N"],
+ ["Le:D frère:N brosse:V les:D dents.:N","Il:Pn aide:V son:D petit:A frère.:N","Le:D grand:A frère:N brosse:V doucement:Av les:D dents:N de:Pr son:D frère.:N"],
+ ["Le:D garçon:N lit:V un:D livre.:N","Il:Pn lit:V une:D longue:A histoire.:N","Le:D garçon:N lit:V tranquillement:Av sur:Pr le:D ventre.:N"],
+ ["La:D fille:N lit:V un:D livre.:N","Elle:Pn lit:V un:D gros:A livre.:N","Une:D fille:N lit:V calmement:Av sur:Pr les:D marches.:N"],
+ ["Le:D garçon:N conduit:V son:D vélo.:N","Il:Pn porte:V un:D casque:N blanc.:A","Le:D garçon:N roule:V vite:Av dans:Pr la:D forêt.:N"],
+ ["La:D fille:N conduit:V un:D vélo.:N","Elle:Pn porte:V un:D pull:N rose.:A","La:D fille:N roule:V lentement:Av sur:Pr son:D vélo:N blanc.:A"],
+ ["L':D enfant:N dessine:V un:D trait.:N","Il:Pn tient:V un:D feutre:N vert.:A","L':D enfant:N dessine:V soigneusement:Av sur:Pr une:D grande:A feuille.:N"],
+ ["La:D fille:N montre:V son:D dessin.:N","Elle:Pn montre:V un:D joli:A dessin.:N","La:D fille:N montre:V fièrement:Av son:D dessin:N à:Pr la:D classe.:N"],
+ ["Le:D cuisinier:N tourne:V la:D cuillère.:N","Il:Pn porte:V une:D grande:A toque:N blanche.:A","Le:D petit:A cuisinier:N tourne:V doucement:Av la:D cuillère:N dans:Pr la:D poêle.:N"],
+ ["La:D fillette:N porte:V un:D tablier.:N","Elle:Pn porte:V un:D tablier:N rose.:A","La:D fillette:N travaille:V joyeusement:Av dans:Pr la:D cuisine.:N"],
+ ["La:D fille:N promène:V son:D chien.:N","Elle:Pn promène:V son:D petit:A chien.:N","La:D fille:N marche:V tranquillement:Av avec:Pr son:D chien.:N"],
+ ["Le:D garçon:N aime:V son:D chien.:N","Il:Pn serre:V son:D chien:N doux.:A","Le:D garçon:N serre:V tendrement:Av son:D chien:N dans:Pr ses:D bras.:N"],
+ ["Le:D garçon:N regarde:V le:D lac.:N","Ils:Pn regardent:V le:D grand:A lac.:N","Le:D petit:A garçon:N regarde:V longtemps:Av le:D lac:N avec:Pr son:D chien.:N"],
+ ["L':D enfant:N traverse:V la:D flaque.:N","Il:Pn porte:V des:D bottes:N jaunes.:A","L':D enfant:N marche:V prudemment:Av dans:Pr la:D flaque.:N"],
+ ["La:D fillette:N souffle:V des:D bulles.:N","Elle:Pn souffle:V des:D bulles:N légères.:A","La:D fillette:N souffle:V doucement:Av des:D bulles:N devant:Pr la:D maison.:N"],
+ ["Le:D bébé:N mange:V une:D glace.:N","Elle:Pn lèche:V une:D glace:N froide.:A","La:D petite:A fille:N mange:V vite:Av sa:D glace:N à:Pr la:D vanille.:N"],
+ ["Le:D bébé:N touche:V l':D eau.:N","Il:Pn porte:V un:D bandeau:N jaune.:A","Le:D bébé:N joue:V joyeusement:Av avec:Pr l':D eau.:N"],
+ ["Le:D garçon:N aime:V l':D eau.:N","Il:Pn traverse:V le:D jet:N froid.:A","Le:D garçon:N court:V joyeusement:Av sous:Pr le:D jet:N d':Pr eau.:N"],
+ ["Le:D garçon:N tient:V les:D cordes.:N","Il:Pn aime:V la:D grande:A balançoire.:N","Le:D garçon:N monte:V très:Av haut:Av sur:Pr la:D balançoire.:N"],
+ ["Le:D garçon:N escalade:V le:D filet.:N","Il:Pn porte:V une:D casquette:N beige.:A","Le:D garçon:N grimpe:V agilement:Av sur:Pr le:D filet.:N"]
+];
+NAT.forEach((n,i)=>ITEMS[i].nat=n);
+const FONC={S:{nom:"Sujet",court:"sujet",c:"var(--fS)",hex:"#2f6fd6",astuce:"Il répond à la question « Qui est-ce qui … ? » posée avant le verbe. On peut l'encadrer avec « C'est … qui »."},
          V:{nom:"Verbe",court:"verbe",c:"var(--fV)",hex:"#d6453d",astuce:"Il change quand on dit la phrase hier ou demain. On peut l'encadrer avec « ne … pas »."},
          C:{nom:"Complément du verbe",court:"compl. du verbe",c:"var(--fC)",hex:"#2f9a5b",astuce:"Il est après le verbe et le complète. On ne peut pas le déplacer en début de phrase."},
          P:{nom:"Complément de phrase",court:"compl. de phrase",c:"var(--fP)",hex:"#8a4fc4",astuce:"Il dit souvent où ou quand. On peut le déplacer, ou l'enlever : la phrase veut encore dire quelque chose."}};
-const NIV=[{nom:"Le verbe et le sujet",t:"verbe et sujet",f:["V","S"],d:"CE1 — les autres mots restent sans couleur"},
+const NATF={N:{nom:"Nom",les:"les noms",un:"un nom",ab:"N",court:"nom",c:"var(--nN)",hex:"#2f6fd6",astuce:"C'est le nom d'une personne, d'un animal ou d'une chose. On peut mettre « le » ou « un » devant."},
+         D:{nom:"Déterminant",les:"les déterminants",un:"un déterminant",ab:"D",court:"dét.",c:"var(--nD)",hex:"#d97a0f",astuce:"Le petit mot juste avant le nom : le, la, les, l', un, une, des, mon, son, ses…"},
+         A:{nom:"Adjectif",les:"les adjectifs",un:"un adjectif",ab:"A",court:"adj.",c:"var(--nA)",hex:"#2f9a5b",astuce:"Il dit comment est le nom (sa taille, sa couleur…). On peut l'enlever, et il s'accorde avec le nom."},
+         V:{nom:"Verbe",les:"le verbe",un:"un verbe",ab:"V",court:"verbe",c:"var(--fV)",hex:"#d6453d",astuce:"Il change quand on dit la phrase hier ou demain. On peut l'encadrer avec « ne … pas »."},
+         Pn:{nom:"Pronom",les:"le pronom",un:"un pronom",ab:"Pro",court:"pronom",c:"var(--nPn)",hex:"#8a4fc4",astuce:"Il remplace un nom ou un groupe : il, elle, ils, elles…"},
+         Av:{nom:"Adverbe",les:"les adverbes",un:"un adverbe",ab:"Adv",court:"adv.",c:"var(--nAv)",hex:"#c2417f",astuce:"Il dit comment, quand ou combien (doucement, vite, très…). Il ne change jamais : ni féminin, ni pluriel."},
+         Pr:{nom:"Préposition",les:"les prépositions",un:"une préposition",ab:"Prép",court:"prép.",c:"var(--nPr)",hex:"#8a6d3b",astuce:"Un petit mot qui ne change jamais et qui annonce un groupe : dans, sur, sous, avec, à, de, devant…"}};
+const NIVF=[{nom:"Le verbe et le sujet",t:"verbe et sujet",f:["V","S"],d:"CE1 — les autres mots restent sans couleur"},
            {nom:"+ le complément du verbe",t:"verbe, sujet et complément du verbe",f:["V","S","C"],d:"CE1, CE2"},
            {nom:"+ le complément de phrase",t:"verbe, sujet, compléments du verbe et de phrase",f:["V","S","C","P"],d:"CE2, CM1"}];
+const NIVN=[{nom:"Nom, déterminant, verbe",t:"nom, déterminant et verbe",f:["N","D","V"],d:"CE1"},
+            {nom:"+ l'adjectif et le pronom",t:"nom, déterminant, verbe, adjectif et pronom",f:["N","D","V","A","Pn"],d:"CE1, CE2"},
+            {nom:"+ l'adverbe et la préposition",t:"nom, déterminant, verbe, adjectif, pronom, adverbe et préposition",f:["N","D","V","A","Pn","Av","Pr"],d:"CE2, CM1"}];
+const MODES={f:{nom:"Les fonctions dans la phrase",d:"Le sujet, le verbe, les compléments : qui fait quoi ?",F:FONC,NIV:NIVF,cle:"ph",quoi:"Fonctions"},
+             n:{nom:"La nature des mots",d:"Nom, déterminant, adjectif, verbe, pronom, adverbe, préposition.",F:NATF,NIV:NIVN,cle:"nat",quoi:"Nature des mots"}};
+let F=FONC,NIV=NIVF;
+function choisirMode(m){R.mode=m;F=MODES[m].F;NIV=MODES[m].NIV;}
+const cle=()=>MODES[P?P.mode:R.mode].cle;
 const NOMBRES=[6,10,20];
 const DOSSIER="/images/phrase-en-desordre/";
 const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const R={niv:0,nb:10};
+const R={niv:0,nb:10,mode:"f"};
 let P=null;
 
 /* « [S La fille] [V lit] un livre. » → [{t:"La",f:"S"},{t:"fille",f:"S"},{t:"lit",f:"V"},{t:"un",f:""},…] */
-function lire(src){const m=[];let cur="";
+function lire(src){
+  if(src.includes(":"))return src.split(" ").map(tok=>{const k=tok.lastIndexOf(":");return {t:tok.slice(0,k),f:tok.slice(k+1)};});
+  const m=[];let cur="";
   src.split(" ").forEach(tok=>{if(tok[0]==="["){cur=tok.slice(1);return;}
     const fin=tok.endsWith("]");m.push({t:fin?tok.slice(0,-1):tok,f:cur});if(fin)cur="";});return m;}
-const texte=src=>lire(src).map(w=>w.t).join(" ");
+const colle=a=>a.map((t,i)=>t+(i<a.length-1&&!t.endsWith("'")?" ":"")).join("");
+const texte=src=>colle(lire(src).map(w=>w.t));
 /* groupes consécutifs d'une même fonction, pour l'affichage coloré */
 function groupes(mots,marks){const g=[];mots.forEach((w,i)=>{const f=marks?marks[i]:w.f,l=g[g.length-1];if(l&&l.f===f&&f)l.t.push(w.t);else g.push({f,t:[w.t]});});return g;}
-function enCouleur(mots,marks){return groupes(mots,marks).map(g=>g.f?`<span class="g ${g.f}">${esc(g.t.join(" "))}<sub>${F[g.f].court}</sub></span>`:esc(g.t.join(" "))).join(" ");}
+function enCouleur(mots,marks){return groupes(mots,marks).map(g=>g.f?`<span class="g" style="--c:${F[g.f].c}">${esc(colle(g.t))}<sub>${F[g.f].court}</sub></span>`:esc(colle(g.t))).join(" ");}
 function image(it,alt){return `<img src="${DOSSIER+it.img}" alt="${alt||""}">`;}
 function dire(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 function chime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=chime.c||(chime.c=new C()),t=a.currentTime;
@@ -203,11 +252,13 @@ function montrer(id){["reglages","jeu","fin"].forEach(s=>$(s).style.display=s===
 
 /* ---------- réglages ---------- */
 function reglages(){
+  $("modes").innerHTML=Object.keys(MODES).map(m=>`<button class="lvl" data-m="${m}" aria-pressed="${m===R.mode}"><b>${MODES[m].nom}</b><span>${MODES[m].d}</span></button>`).join("");
   $("niveaux").innerHTML=NIV.map((n,i)=>`<button class="lvl" data-i="${i}" aria-pressed="${i===R.niv}"><b>${"●".repeat(i+1)} ${n.nom}</b>
     <span class="pastilles">${n.f.map(f=>`<i style="--c:${F[f].c}">${F[f].nom}</i>`).join("")}</span><span>${n.d}</span>
-    <span>ex. ${enCouleur(lire(ITEMS[i===2?0:3].ph[i]))}</span></button>`).join("");
+    <span>ex. ${enCouleur(lire(ITEMS[i===2?0:3][MODES[R.mode].cle][i]))}</span></button>`).join("");
   $("nombre").innerHTML=NOMBRES.map(n=>`<button class="puce" data-n="${n}" aria-pressed="${n===R.nb}">${n===20?"Les 20 images":n+" images"}</button>`).join("");
 }
+$("modes").onclick=e=>{const b=e.target.closest(".lvl");if(b){choisirMode(b.dataset.m);reglages();}};
 $("niveaux").onclick=e=>{const b=e.target.closest(".lvl");if(b){R.niv=+b.dataset.i;reglages();}};
 $("nombre").onclick=e=>{const b=e.target.closest(".puce");if(b){R.nb=+b.dataset.n;reglages();}};
 reglages();
@@ -215,13 +266,13 @@ reglages();
 /* ---------- partie ---------- */
 $("b-jouer").onclick=()=>{
   const fs=NIV[R.niv].f,stat={};fs.forEach(f=>stat[f]={ok:0,n:0});
-  P={ordre:shuffle(ITEMS.map((_,i)=>i)).slice(0,R.nb),pos:0,etoiles:0,log:[],niv:R.niv,stat};
+  P={ordre:shuffle(ITEMS.map((_,i)=>i)).slice(0,R.nb),pos:0,etoiles:0,log:[],niv:R.niv,mode:R.mode,stat};
   montrer("jeu");question();
 };
 let Q=null,auto=null,crayon="V";
 function question(){
   clearTimeout(auto);
-  const it=ITEMS[P.ordre[P.pos]],src=it.ph[P.niv],mots=lire(src);
+  const it=ITEMS[P.ordre[P.pos]],src=it[cle()][P.niv],mots=lire(src);
   Q={it,src,mots,phrase:texte(src),marks:mots.map(()=>""),lock:mots.map(()=>false),faites:{},essais:0,aides:0,ecoute:false,astuces:false,fini:false};
   crayon=NIV[P.niv].f[0];
   $("compte").textContent=`Image ${P.pos+1} / ${P.ordre.length}`;
@@ -231,7 +282,7 @@ function question(){
   ["b-ecouter","b-effacer","b-verif"].forEach(b=>$(b).disabled=false);
   crayons();
   $("phrase").className="phrase";
-  $("phrase").innerHTML=mots.map((w,i)=>`<button class="mot" data-i="${i}"><span>${esc(w.t)}</span><small></small></button>`).join("");
+  $("phrase").innerHTML=mots.map((w,i)=>`<button class="mot${w.t.endsWith("'")?" apo":""}" data-i="${i}"><span>${esc(w.t)}</span><small></small></button>`).join("");
 }
 function crayons(){
   $("crayons").innerHTML=NIV[P.niv].f.map(f=>`<button class="crayon${Q.faites[f]?" fait":""}" style="--c:${F[f].c}" data-f="${f}" aria-pressed="${crayon===f}"${Q.faites[f]?" disabled":""}><span class="pt"></span>${F[f].nom}</button>`).join("")
@@ -242,7 +293,7 @@ $("crayons").onclick=e=>{const b=e.target.closest(".crayon");if(!b||b.disabled)r
 function majMot(i){
   const b=$("phrase").children[i];if(!b)return;const f=Q.marks[i];
   const deb=f&&(i===0||Q.marks[i-1]!==f),der=f&&Q.marks[i+1]!==f;
-  b.className="mot"+(f?" f"+f:"")+(Q.lock[i]?" lock":"")+(deb&&i?" deb":"")+(der?" der":"");
+  b.className="mot"+(f?" on":"")+(Q.lock[i]?" lock":"")+(deb&&i?" deb":"")+(der?" der":"");if(f)b.style.setProperty("--c",F[f].c);
   b.querySelector("small").textContent=deb?F[f].court:"";
 }
 function poser(i,f){if(Q.lock[i]||Q.marks[i]===f)return;Q.marks[i]=f;if(i)majMot(i-1);majMot(i);if(i+1<Q.marks.length)majMot(i+1);
@@ -271,20 +322,25 @@ $("b-verif").onclick=()=>{
   Q.essais++;
   const r=bilanFonctions(),fs=NIV[P.niv].f,faux=fs.filter(f=>!Q.faites[f]&&(r[f].oubli||r[f].trop));
   // mots laissés sans couleur à tort au niveau 1 : comptés dans « trop » de la fonction utilisée
-  if(Q.essais===1)fs.forEach(f=>{P.stat[f].n++;if(!r[f].oubli&&!r[f].trop)P.stat[f].ok++;});
-  fs.forEach(f=>{if(!r[f].oubli&&!r[f].trop)verrouiller(f);});
+  // une fonction ou une nature absente de la phrase n'est ni validée ni comptée (son crayon reste libre : il ne donne pas d'indice)
+  const la=f=>Q.mots.some(w=>w.f===f);
+  if(Q.essais===1)fs.forEach(f=>{if(!la(f)&&!r[f].trop)return;P.stat[f].n++;if(!r[f].oubli&&!r[f].trop)P.stat[f].ok++;});
+  fs.forEach(f=>{if(la(f)&&!r[f].oubli&&!r[f].trop)verrouiller(f);});
   if(!faux.length)return reussi();
-  const le=f=>F[f].nom.toLowerCase().replace(/^/,"le ");
+  const le=f=>F===FONC?"le "+F[f].nom.toLowerCase():F[f].les;
   const dit=faux.map(f=>{const x=r[f];
     if(x.oubli&&!x.trop&&!Q.marks.includes(f))return `Cherche ${le(f)}.`;
+    if(F!==FONC){if(x.oubli&&!x.trop)return `Tu n'as pas trouvé tous ${le(f)}.`;
+      if(!x.oubli&&x.trop)return `Un mot colorié comme ${F[f].un} n'en est pas un.`;return `Regarde encore ${le(f)}.`;}
     if(x.oubli&&!x.trop)return `Il manque des mots dans ${le(f)}.`;
     if(!x.oubli&&x.trop)return `Il y a des mots en trop dans ${le(f)}.`;
     const t=le(f);return t[0].toUpperCase()+t.slice(1)+" n'est pas juste.";});
-  let txt=dit.join(" "),cls="no";
+  const deux=d=>d.slice(0,2).join(" ")+(d.length>2?" Et regarde le reste.":"");
+  let txt=deux(dit),cls="no";
   if(Q.essais>=2){// aide : une fonction est donnée (dans l'ordre du niveau)
     const f=faux[0];verrouiller(f);Q.aides++;
     if(faux.length===1){Q.mots.forEach((_,i)=>majMot(i));return reussi();}
-    txt=`Je t'aide : voici ${le(f)}. `+dit.slice(1).join(" ");cls="ai";
+    txt=`Je t'aide : voici ${F===FONC?le(f):F[f].les}. `+deux(dit.slice(1));cls="ai";
     if(crayon===f)crayon="";
   }
   if(Q.faites[crayon])crayon=fs.find(f=>!Q.faites[f])||"";
@@ -318,47 +374,51 @@ function fin(){
     <div class="actions" style="margin-top:14px">${n?`<button class="btn ghost" id="b-bilan">📄 Bilan de la partie</button>`:""}<button class="btn ghost" id="b-fiche2">📄 Fiche d'exercices</button><button class="btn ghost" id="b-cartes2">🃏 Jeu de cartes</button></div>
     <div class="actions" style="margin-top:10px"><button class="btn" id="b-rejouer">↻ Rejouer</button><button class="btn ghost" id="b-menu">Changer les réglages</button></div>`;
   if(n)$("b-bilan").onclick=ouvrirBilan;
-  $("b-fiche2").onclick=ouvrirFiche;$("b-cartes2").onclick=ouvrirCartes;$("b-rejouer").onclick=()=>$("b-jouer").onclick();$("b-menu").onclick=()=>montrer("reglages");
-  const nv=NIV[P.niv].t;
+  $("b-fiche2").onclick=ouvrirFiche;$("b-cartes2").onclick=ouvrirCartes;$("b-rejouer").onclick=()=>{choisirMode(P.mode);R.niv=P.niv;$("b-jouer").onclick();};$("b-menu").onclick=()=>{choisirMode(P.mode);R.niv=P.niv;P=null;reglages();montrer("reglages");};
+  const nv=MODES[P.mode].quoi.toLowerCase()+" : "+NIV[P.niv].t;
   if(n)try{TDC.note({s:P.etoiles,n,g:P.etoiles>=.8*n,niv:"Qui fait quoi ? : "+nv,d:`${P.etoiles} / ${n} phrases justes du premier coup (${nv})`});}catch(e){}
 }
 
 /* ---------- Documents écrits : fiche, jeu de cartes, bilan (Word ou impression) ---------- */
 const nivDoc=()=>P?P.niv:R.niv;
-function consigne(nv){const f=NIV[nv].f;return "Souligne "+f.map((x,k)=>`${k&&k===f.length-1?"et ":""}${x==="V"?"le verbe":x==="S"?"le sujet":"le "+F[x].nom.toLowerCase()} en <b style="color:${F[x].hex}">${{S:"bleu",V:"rouge",C:"vert",P:"violet"}[x]}</b>`).join(", ")+".";}
-function enCouleurDoc(src){return groupes(lire(src)).map(g=>g.f?`<u style="color:${F[g.f].hex}">${esc(g.t.join(" "))}</u><sub style="color:${F[g.f].hex};font-size:11px"> ${F[g.f].court}</sub>`:esc(g.t.join(" "))).join(" ");}
+function consigne(nv){const f=NIV[nv].f;
+  if(F!==FONC)return "Écris sous chaque mot sa nature : "+f.map(x=>`<b style="color:${F[x].hex}">${F[x].ab}</b> (${F[x].nom.toLowerCase()})`).join(", ")+".";
+  return "Souligne "+f.map((x,k)=>`${k&&k===f.length-1?"et ":""}${x==="V"?"le verbe":x==="S"?"le sujet":"le "+F[x].nom.toLowerCase()} en <b style="color:${F[x].hex}">${{S:"bleu",V:"rouge",C:"vert",P:"violet"}[x]}</b>`).join(", ")+".";}
+function enCouleurDoc(src){return (F===FONC?groupes(lire(src)):lire(src).map(w=>({f:w.f,t:[w.t]}))).map(g=>g.f?`<u style="color:${F[g.f].hex}">${esc(colle(g.t))}</u><sub style="color:${F[g.f].hex};font-size:11px"> ${F===FONC?F[g.f].court:F[g.f].ab}</sub>`:esc(colle(g.t))).join(" ");}
+const QUOI=()=>MODES[P?P.mode:R.mode].quoi;
 function ouvrirFiche(){
   const nv=nivDoc(),choix=shuffle(ITEMS).slice(0,8),A='font-family:Andika,Arial,sans-serif;';
   DocEcrit.ouvrir({titre:"Fiche d'exercices",jeu:"Qui fait quoi ?",nom:"Fiche qui fait quoi",html:()=>`
-  <p style="${A}font-size:16px">Fonctions : ${NIV[nv].t} (${NIV[nv].d})</p>
+  <p style="${A}font-size:16px">${QUOI()} : ${NIV[nv].t} (${NIV[nv].d})</p>
   <p style="${A}font-size:21px;font-weight:bold;color:#2f5d8a;margin:14px 0 10px">${consigne(nv)}</p>
-  ${nv===0?`<p style="${A}font-size:16px;color:#555">Les autres mots ne sont pas soulignés.</p>`:""}
-  ${choix.map((it,k)=>`<p style="${A}font-size:24px;line-height:2.6;margin:6px 0"><b>${k+1}.</b>&nbsp; ${esc(texte(it.ph[nv]))}</p>`).join("")}
-  <div class="saut" style="page-break-before:always;break-before:page"><h2>Corrigé</h2>${choix.map((it,k)=>`<p style="${A}font-size:18px;line-height:1.9"><b>${k+1}.</b> ${enCouleurDoc(it.ph[nv])}</p>`).join("")}</div>`});
+  ${nv===0&&F===FONC?`<p style="${A}font-size:16px;color:#555">Les autres mots ne sont pas soulignés.</p>`:""}
+  ${choix.map((it,k)=>`<p style="${A}font-size:24px;line-height:2.6;margin:6px 0"><b>${k+1}.</b>&nbsp; ${esc(texte(it[cle()][nv]))}</p>`).join("")}
+  <div class="saut" style="page-break-before:always;break-before:page"><h2>Corrigé</h2>${choix.map((it,k)=>`<p style="${A}font-size:18px;line-height:1.9"><b>${k+1}.</b> ${enCouleurDoc(it[cle()][nv])}</p>`).join("")}</div>`});
 }
 function ouvrirCartes(){
   const nv=nivDoc(),fs=NIV[nv].f,coul=["#2f6fd6","#d6453d","#2f9a5b","#8a4fc4"][nv];
   const cherche=fs.map(f=>F[f].nom.toLowerCase()).join(", ").replace(/, ([^,]*)$/," et $1");
-  const cartes=ITEMS.map((it,k)=>{const m=lire(it.ph[nv]);
+  const nat=F!==FONC;
+  const cartes=ITEMS.map((it,k)=>{const src=it[cle()][nv],m=lire(src);
     return {coul,tete:"Qui fait quoi ?",num:k+1,
-      haut:`<p style="font-family:Andika,Arial,sans-serif;font-size:19px;line-height:1.5;margin:12px 0 8px">${esc(texte(it.ph[nv]))}</p><p style="font-size:12px;color:#555;margin:0">Trouve : ${cherche}.</p>`,
-      bas:groupes(m).filter(g=>g.f).sort((a,b)=>fs.indexOf(a.f)-fs.indexOf(b.f)).map(g=>`<b>${F[g.f].nom}</b> : ${esc(g.t.join(" ").replace(/[.,]$/,""))}`).join("<br>")};});
+      haut:`<p style="font-family:Andika,Arial,sans-serif;font-size:19px;line-height:1.5;margin:12px 0 8px">${esc(texte(src))}</p><p style="font-size:12px;color:#555;margin:0">Trouve : ${cherche}.</p>`,
+      bas:nat?fs.filter(f=>m.some(w=>w.f===f)).map(f=>`<b>${F[f].nom}</b> : ${esc(m.filter(w=>w.f===f).map(w=>w.t.replace(/[.,]$/,"")).join(", "))}`).join("<br>"):groupes(m).filter(g=>g.f).sort((a,b)=>fs.indexOf(a.f)-fs.indexOf(b.f)).map(g=>`<b>${F[g.f].nom}</b> : ${esc(g.t.join(" ").replace(/[.,]$/,""))}`).join("<br>")};});
   DocEcrit.cartes({jeu:"Qui fait quoi ?",nom:"Cartes qui fait quoi",joueurs:"2 à 4 joueurs",
-    intro:`<p>Fonctions : ${NIV[nv].t} (${NIV[nv].d}) — 20 cartes. Découpez les cartes. La réponse est écrite à l'envers en bas de chaque carte, pour le joueur assis en face.</p>`,
+    intro:`<p>${QUOI()} : ${NIV[nv].t} (${NIV[nv].d}) — 20 cartes. Découpez les cartes. La réponse est écrite à l'envers en bas de chaque carte, pour le joueur assis en face.</p>`,
     regle:`<ol><li>Les cartes sont en pile, phrase visible. Le premier joueur prend la carte du dessus et lit la phrase à voix haute.</li>
-      <li>Il dit ${fs.length>2?"chaque groupe":"le verbe, puis le sujet"} : « Le verbe est… », « Le sujet est… »${fs.length>2?", « Le complément… »":""}. Il peut s'aider : changer le temps (hier, demain) ou encadrer avec « ne … pas » pour le verbe, « C'est … qui » pour le sujet.</li>
+      <li>${nat?"Il dit la nature de chaque mot : « La : déterminant ; fille : nom… ». Il peut s'aider : on peut mettre « le » ou « un » devant un nom, le verbe change avec hier ou demain.":`Il dit ${fs.length>2?"chaque groupe":"le verbe, puis le sujet"} : « Le verbe est… », « Le sujet est… »${fs.length>2?", « Le complément… »":""}. Il peut s'aider : changer le temps (hier, demain) ou encadrer avec « ne … pas » pour le verbe, « C'est … qui » pour le sujet.`}</li>
       <li>Le joueur en face lit la réponse à l'envers en bas de la carte. Tout est juste : le joueur garde la carte. Sinon, la carte retourne sous la pile.</li>
       <li>Quand la pile est vide, celui qui a le plus de cartes a gagné.</li></ol>`,cartes});
 }
-function ouvrirBilan(){
+function ouvrirBilan(){choisirMode(P.mode);
   const L=P.log,nv=NIV[P.niv],a=L.filter(l=>l.essais===1).length,ai=L.filter(l=>l.aides).length,as=L.filter(l=>l.astuces).length,obs=[];
   if(as)obs.push(`Astuces « Comment trouver ? » ouvertes : ${as} phrase${as>1?"s":""} sur ${L.length}.`);
-  if(ai)obs.push(`Une fonction donnée en aide : ${ai} phrase${ai>1?"s":""} sur ${L.length}.`);
-  const st=nv.f.map(f=>{const s=P.stat[f];return `<tr><td style="color:${F[f].hex}"><b>${F[f].nom}</b></td><td>${s.ok} / ${s.n}</td></tr>`;}).join("");
+  if(ai)obs.push(`${F===FONC?"Une fonction":"Une nature"} donnée en aide : ${ai} phrase${ai>1?"s":""} sur ${L.length}.`);
+  const st=nv.f.map(f=>{const s=P.stat[f];return `<tr><td style="color:${F[f].hex}"><b>${F[f].nom}</b></td><td>${s.n?s.ok+" / "+s.n:"—"}</td></tr>`;}).join("");
   DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"Qui fait quoi ?",nom:"Bilan qui fait quoi",html:()=>`
-  <p>Fonctions : ${nv.t} (${nv.d}) — ${L.length} phrase${L.length>1?"s":""}</p>
+  <p>${QUOI()} : ${nv.t} (${nv.d}) — ${L.length} phrase${L.length>1?"s":""}</p>
   <h2>Résultats</h2><p><b>${a} phrase${a>1?"s":""} sur ${L.length}</b> entièrement juste${a>1?"s":""} du premier coup.</p>
-  <table><tr><th>Fonction</th><th>Trouvée du premier coup</th></tr>${st}</table>
+  <table><tr><th>${F===FONC?"Fonction":"Nature"}</th><th>Trouvée du premier coup</th></tr>${st}</table>
   <h2>Observations</h2><p>${obs.length?obs.join("<br>"):"Aucune aide utilisée."}</p>
   <h2>Détail</h2><table><tr><th>Phrase</th><th>Essais</th><th>Aide</th></tr>
   ${L.map(l=>`<tr><td>${enCouleurDoc(l.src)}</td><td>${l.essais}</td><td>${l.aides?"oui":"—"}</td></tr>`).join("")}</table>

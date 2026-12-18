@@ -65,7 +65,14 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 .pirmark.joie{animation:joie .45s ease-out 4}
 @keyframes joie{0%,100%{margin-top:0;height:84px}15%{height:76px}50%{margin-top:-34px;height:90px}}
 @media(prefers-reduced-motion:reduce){.pirmark,.pirmark.marche,.pirmark.joie{transition:none;animation:none}}
-.plage.pas{padding-top:104px}
+.plage.pas{padding-top:104px;padding-bottom:112px}
+/* où est le pirate : trait rouge sur la corde + nombre en dessous */
+.pirnum{position:absolute;top:-12px;width:4px;height:32px;margin-left:-2px;background:var(--rouge);border-radius:2px;pointer-events:none;transition:left .28s linear}
+.pirnum span{position:absolute;top:84px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--rouge);border-radius:8px;padding:0 6px;font-weight:bold;font-size:1.2rem;color:var(--rouge);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pirnum span::before{content:"";position:absolute;left:50%;top:-9px;margin-left:-7px;border:7px solid transparent;border-top:none;border-bottom:8px solid var(--rouge)}
+#rituel .pirnum span{top:100px;font-size:1.5rem}
+#rituel .plage.pas{padding-bottom:130px}
+@media(prefers-reduced-motion:reduce){.pirnum{transition:none}}
 .ecart10{position:absolute;top:50px;transform:translateX(-50%);font-size:.85rem;font-weight:bold;color:#b35400;white-space:nowrap;pointer-events:none}
 @media(max-width:600px){.ecart10{font-size:.6rem}}
 #rituel .ecart10{font-size:1.1rem;top:62px}
@@ -353,7 +360,7 @@ function pasCfg(){const T=["ce1b","ce2a","ce2b","ce2c"].includes(R.niv)?1000:100
 /* « +10 » (ou « +100 ») écrit entre deux dizaines (centaines) voisines, pour aider */
 function ecarts10(id,L){const g=(L.b-L.a)/10;for(let i=0;i<10;i++){const e=document.createElement("div");e.className="ecart10";e.style.left=(i*10+5)+"%";e.textContent="+"+fmt(g);axe(id).appendChild(e);}}
 function bond(id,L,a,b,t){const e=document.createElement("div");e.className="bond";e.style.left=pc(L,a)+"%";e.style.width=(pc(L,b)-pc(L,a))+"%";e.innerHTML=`<span>${t}</span>`;axe(id).appendChild(e);}
-function pirateSur(id,L,v){poser(id,"pirmark",v,L);const e=axe(id).querySelector(".pirmark");if(e.tagName!=="IMG"){const i=document.createElement("img");i.className="pirmark";i.src="/images/chasse-au-tresor/pirate.webp";i.alt="";i.style.left=pc(L,v)+"%";e.replaceWith(i);}}
+function pirateSur(id,L,v){poser(id,"pirnum",v,L,`<span>${fmt(v)}</span>`);poser(id,"pirmark",v,L);const e=axe(id).querySelector(".pirmark");if(e.tagName!=="IMG"){const i=document.createElement("img");i.className="pirmark";i.src="/images/chasse-au-tresor/pirate.webp";i.alt="";i.style.left=pc(L,v)+"%";e.replaceWith(i);}}
 /* saut de joie à l'arrivée au trésor */
 function joie(id){const e=axe(id).querySelector(".pirmark");if(e){e.classList.remove("joie");void e.offsetWidth;e.classList.add("joie");}}
 function marcher(id,L,de,a,pas,cb){const ax=axe(id),e=()=>ax.querySelector(".pirmark");let x=de;e()&&e().classList.add("marche");
