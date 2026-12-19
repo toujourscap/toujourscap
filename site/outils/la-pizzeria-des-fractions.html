@@ -343,7 +343,9 @@ function nouvelleFraction() {
   S.derniere = cle; return [n, d];
 }
 function question() {
-  const [n, d] = nouvelleFraction();
+  const rv = S.revoir && S.revoir[S.i], fr = rv && rv.split("/").map(Number);
+  const [n, d] = fr && DENOMS[R_.frac].includes(fr[1]) && fr[0] >= 1 && fr[0] < fr[1] ? fr : nouvelleFraction();
+  S.derniere = n + "/" + d;
   Q = { n, d, client: CLIENTS[hasard(CLIENTS.length)], err: 0, fini: false, coupe: 0 };
   S.erreurs = 0;
   $("numQ").textContent = `Commande ${S.i + 1} / ${R_.nb}`;
@@ -476,6 +478,7 @@ $("servir").addEventListener("click", () => {
 function reussite(texte) {
   Q.fini = true; $("dessin").classList.remove("clic");
   if (Q.err === 0) S.score++;
+  try{ TDC.rev[Q.err === 0 ? "bon" : "rate"]("n" + R_.niveau + ":" + Q.n + "/" + Q.d, mots(Q.n, Q.d)); }catch(e){}
   $("score").textContent = "⭐ " + S.score;
   $("msg").className = "bravo"; $("msg").innerHTML = (Q.err === 0 ? "Perfetto ! " : "Bravo ! ") + texte;
   if (R_.niveau === 1) ticket(Q.n, Q.d, false);
@@ -485,6 +488,7 @@ function reussite(texte) {
 }
 function echec(texte) {
   Q.fini = true; $("dessin").classList.remove("clic");
+  try{ TDC.rev.rate("n" + R_.niveau + ":" + Q.n + "/" + Q.d, mots(Q.n, Q.d)); }catch(e){}
   $("msg").className = ""; $("msg").innerHTML = "📖 " + texte;
   if (R_.niveau === 1) ticket(Q.n, Q.d, false);
   finCommande();
@@ -510,6 +514,7 @@ document.addEventListener("keydown", e => {
 function demarrer() {
   R_.lettres = $("optLettres").checked; R_.mangee = $("optMangee").checked; R_.voix = $("optVoix").checked;
   S.i = 0; S.score = 0; S.derniere = "";
+  S.revoir = TDC.rev.plan(R_.nb, "n" + R_.niveau + ":"); // révision espacée : les fractions ratées reviennent
   $("reglages").classList.add("cache"); $("fin").classList.add("cache"); $("partie").classList.remove("cache");
   question(); ajuste();
 }

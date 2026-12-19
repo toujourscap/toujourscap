@@ -402,7 +402,9 @@
     const pool = []; for(let k = etat.min; k <= etat.max; k++) pool.push(k);
     let l = [];
     while(l.length < etat.tours) l = l.concat(melanger(pool.slice()));
-    return l.slice(0, etat.tours);
+    // Révision espacée : les nombres ratés aux parties précédentes reviennent (même activité, dans l'intervalle choisi).
+    const pref = etat.mode + ":";
+    return TDC.rev.melanger(l.slice(0, etat.tours), n => pref + n, k => { const n = +k.slice(pref.length); return !k.indexOf(pref) && n >= etat.min && n <= etat.max ? n : null; });
   }
 
   function montrer(id){ document.querySelectorAll(".ecran").forEach(e => e.classList.toggle("actif", e.id === id)); }
@@ -467,6 +469,7 @@
     }
     else if(ok){ etat.bons++; sonOk(); }
     else { etat.aRevoir.push(etat.n); bip(260,.2,"triangle"); }
+    try{ TDC.rev[ok ? "bon" : "rate"](etat.mode + ":" + etat.n, String(etat.n)); }catch(e){}
     c.classList.add(ok ? "lu-ok" : "lu-ko");
     majHaut(); boutons([]); $("consigne").textContent = message || (ok ? "Bravo\u00a0!" : "On le reverra.");
     setTimeout(() => { ecoute(""); suivant(); }, delai);
@@ -479,6 +482,7 @@
       etat.phase = "pause";
       $("grille").classList.remove("clic");
       if(etat.essais === 0) etat.bons++; else etat.aRevoir.push(etat.n);
+      try{ TDC.rev[etat.essais === 0 ? "bon" : "rate"](etat.mode + ":" + etat.n, String(etat.n)); }catch(e){}
       c.classList.add("sort", "trouve"); sonOk(); majHaut();
       $("consigne").textContent = etat.essais === 0 ? "Bravo, c'est " + k + "\u00a0!" : "Oui, c'est " + k + ".";
       boutons([]);

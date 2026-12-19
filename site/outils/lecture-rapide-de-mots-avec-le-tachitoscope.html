@@ -396,6 +396,12 @@
     }
     // les mots piochés dans un texte sont toujours tirés au hasard
     if ($("melange").checked || (liste==="texte" && !ph_())) for (let k=mots.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [mots[k],mots[j]]=[mots[j],mots[k]]; }
+    // Révision espacée : les mots ratés aux parties précédentes passent parmi les premiers (un sur deux).
+    if (!ph_()) try{
+      const dus = TDC.rev.dus(6, k => mots.includes(k));
+      mots = mots.filter(m => !dus.includes(m));
+      dus.forEach((m, k) => mots.splice(Math.min(mots.length, 2*k + 1), 0, m));
+    }catch(e){}
   }
   function msg(t,c){ $("msg").textContent=t||""; $("msg").className=c||""; }
 
@@ -441,6 +447,7 @@
   function juste(){
     if (!actif) return;
     const d=$("display"); d.classList.remove("ok"); void d.offsetWidth; d.classList.add("ok");
+    if (!ph_()) try{ TDC.rev.bon(mots[i]); }catch(e){}
     i++; bons++;
     if (mode==="micro") msg("🎤 Lis "+(ph_()?"la phrase":"le mot")+" à voix haute.");
     suivant();
@@ -449,6 +456,7 @@
   // Mot faux (ou temps dépassé) : en « Sans faute » la partie s'arrête ; en « 1 minute » on passe au mot suivant
   function rater(raison){
     if (!actif) return;
+    if (!ph_()) try{ TDC.rev.rate(mots[i]); }catch(e){}
     if (defi!=="minute"){ finir(false, raison); return; }
     erreurs.push(mots[i]);
     const d=$("display"); d.classList.remove("ok","ko"); void d.offsetWidth; d.classList.add("ko");

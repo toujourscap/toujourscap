@@ -252,7 +252,11 @@ const DELAI=3000; /* passage automatique à l'image suivante (ms) */
 function stopAuto(){clearTimeout(auto);auto=null;$("next").classList.remove("auto")}
 function show(view){stopAuto();["menu","game","end"].forEach(v=>$(v).hidden=v!==view);$("papier").hidden=view!=="menu";$("stats").hidden=view==="menu";$("quit").hidden=view!=="game";
   $("consigne").textContent=view==="menu"?"Choisis un niveau.":view==="game"?"Regarde l'image et choisis la bonne phrase.":"Partie terminée.";}
-function start(l){level=l;L=LISTES[l];order=shuffle(L.map((_,i)=>i));pos=0;stars=0;show("game");$("niv").textContent=`Niveau ${l+1}`;draw();}
+function start(l){level=l;L=LISTES[l];order=shuffle(L.map((_,i)=>i));
+  /* Révision espacée : les images ratées aux parties précédentes passent parmi les premières (une sur deux). */
+  try{const p="n"+l+":",d=TDC.rev.dus(null,k=>!k.indexOf(p)&&L[+k.slice(p.length)]).map(k=>+k.slice(p.length));
+    order=order.filter(i=>!d.includes(i));d.forEach((i,k)=>order.splice(Math.min(order.length,2*k+1),0,i));}catch(e){}
+  pos=0;stars=0;show("game");$("niv").textContent=`Niveau ${l+1}`;draw();}
 function draw(){
   const it=L[order[pos]], set=it.lv[level];
   stopAuto();tries=0;solved=false;heard=false;
@@ -272,6 +276,7 @@ $("phrases").addEventListener("click",e=>{
   if(k===0){
     solved=true;s.classList.add("good");$("phrases").classList.add("done");
     const pic=$("pic"),first=tries===1&&!heard;pic.classList.add("win");
+    try{TDC.rev[tries===1?"bon":"rate"]("n"+level+":"+order[pos],set[0])}catch(e){}
     pic.insertAdjacentHTML("beforeend",`<div class="badge">${first?"★ Bravo !":"✔ Oui !"}${first?"<small>du premier coup</small>":""}</div>`);
     burst(pic,first?30:16,first);chime();
     if(first){stars++;const sc=$("score");sc.textContent=`${stars} ★`;sc.classList.remove("bump");void sc.offsetWidth;sc.classList.add("bump")}

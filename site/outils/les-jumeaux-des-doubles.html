@@ -259,10 +259,12 @@
     return n;
   }
 
+  const prefRev = () => R_.niveau === 4 ? "moitie:" : "double:";
   function demarrer(){
     jeton++;
     try{ localStorage.setItem("jumeaux-reglages", JSON.stringify({ niveau:R_.niveau, max:R_.max, tours:R_.tours, optEgalite:$("optEgalite").checked, optVoix:$("optVoix").checked })); }catch(e){}
     S = { tour:0, score:0, dernier:-1, deja:{}, n:0, attente:false, saisie:"", minuteur:null, enfantPrec:-1 };
+    S.revoir = TDC.rev.plan(R_.tours, prefRev()); // révision espacée : les doubles ratés reviennent
     $("reglages").classList.add("cache"); $("fin").classList.add("cache"); $("partie").classList.remove("cache");
     $("ecouter").classList.toggle("cache", !$("optVoix").checked);
     const p = $("pave"); p.innerHTML = "";
@@ -302,7 +304,8 @@
     let k; do { k = Math.floor(Math.random()*ENFANTS.length); } while (k === S.enfantPrec);
     S.enfantPrec = k; S.enfant = ENFANTS[k];
     S.fruit = FRUITS[Math.floor(Math.random()*FRUITS.length)];
-    S.n = tirerN();
+    const nr = +(S.revoir && S.revoir[S.tour - 1]);
+    S.n = nr >= 1 && nr <= R_.max && nr !== S.dernier ? (S.dernier = nr) : tirerN();
     dessinerScene();
     const n = S.n, niv = R_.niveau;
     S.obj = [[],[]];
@@ -335,6 +338,7 @@
     S.attente = false; clearTimeout(S.minuteur); S.saisie = "";
     const juste = R_.niveau === 4 ? S.n : 2*S.n;
     $("pave").querySelectorAll("button").forEach(b => b.disabled = true);
+    try{ TDC.rev[v === juste ? "bon" : "rate"](prefRev() + S.n, R_.niveau === 4 ? `la moitié de ${2*S.n}` : `${S.n} + ${S.n}`); }catch(e){}
     if (v === juste){
       bouton.className = "bon";
       S.score++; majHaut();

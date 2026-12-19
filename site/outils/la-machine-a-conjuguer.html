@@ -587,7 +587,10 @@ function start(n, cfg){
   voixOn = val("voix") === "oui";
   const equipes = !cfg && val("qui") === "equipes";
   const nEq = equipes ? +val("nbeq") : 0, parEq = equipes ? +val("pareq") : 0;
-  const liste = cfg ? deCmds(cfg.cmds) : commandes(niv, equipes ? nEq * parEq : NB);
+  // Révision espacée (partie seule) : les verbes ratés aux parties précédentes reviennent, s'ils sont du niveau choisi.
+  const revu = k => { const [t, v, s] = k.split("|"), q = PERS.findIndex(x => x.s === s);
+    return niv.temps.includes(t) && TEMPS[t] && VERBES[TEMPS[t].g].includes(v) && q >= 0 && (!niv.pers || niv.pers.includes(q)) && TEMPS[t].t[PERS[q].i] != null ? {verbe:v, temps:t, p:PERS[q]} : null; };
+  const liste = cfg ? deCmds(cfg.cmds) : equipes ? commandes(niv, nEq * parEq) : TDC.rev.melanger(commandes(niv, NB), c => c.temps + "|" + c.verbe + "|" + c.p.s, revu);
   g = {niv, liste, k:0, res:[], vitesse: cfg ? cfg.v : +val("vitesse"), affiche: cfg ? (cfg.af ? "toujours" : "erreur") : val("affiche"),
        multi:!!cfg, erreurs:0, stop:false,
        eq: equipes ? EQUIPES.slice(0, nEq).map(e => ({...e, et:0, err:0, fait:0, mots:[]})) : null, relaisOk:false};
@@ -746,6 +749,7 @@ function reussi(b, vol, t){
   presse.classList.add("bas"); setTimeout(() => presse.classList.remove("bas"), 260);
   setTimeout(() => { document.getElementById("mot").classList.add("fini"); etincelles(); voyant("vert"); }, 200);
   const etoile = cur.erreurs === 0, f = forme(c), mot = phrase(c);
+  if(!g.eq && !g.multi) try{ TDC.rev[etoile ? "bon" : "rate"](c.temps + "|" + c.verbe + "|" + c.p.s, mot + " (" + TEMPS[c.temps].nom + ")"); }catch(e){}
   g.res[g.k] = {c, etoile, erreurs:cur.erreurs};
   const eqR = g.eq ? equipeDe(g.k) : null;
   if(eqR){ eqR.et += etoile ? 1 : 0; eqR.err += cur.erreurs; eqR.fait++; eqR.mots.push(c); }

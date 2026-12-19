@@ -338,7 +338,9 @@ function construireFile(sons,n){
   const m=p.shift();if(!vus.has(m.mot+m.son)){vus.add(m.mot+m.son);out.push(m)}i++}
  // si pas assez de mots différents, on recommence un tour
  if(out.length<n){const base=out.slice();while(out.length<n)out.push(...melange(base).slice(0,n-out.length))}
- return melange(out).map(m=>({...m,revision:false}));
+ // Révision espacée : les mots ratés aux parties précédentes reviennent (sons choisis, même niveau).
+ return TDC.rev.melanger(melange(out),m=>m.son+":"+m.mot,k=>{const i=k.indexOf(":"),s=k.slice(0,i),w=k.slice(i+1);
+  return sons.includes(s)?motsDe(s,R.niv).find(m=>m.mot===w)||null:null}).map(m=>({...m,revision:false}));
 }
 function demarrer(liste){
  R=reglages();
@@ -389,7 +391,7 @@ function repondre(b,s){
   const t=$("trou");t.textContent=q.son;t.classList.add("rempli");
   $("message").innerHTML=`${ZZ()} ${["Bravo !","Super !","Bien vu !","Génial !","Exact !"][Math.random()*5|0]} <b>${q.avant}<span style="color:var(--or)">${q.son}</span>${q.apres}</b>`;
   setTimeout(()=>dire(q.mot),150);
-  if(!q.revision){resultats.push({...q,premier:essais===0});faits++;const cases=$("reservoir").children;if(cases[faits-1])cases[faits-1].classList.add("plein")}
+  if(!q.revision){try{TDC.rev[essais===0?"bon":"rate"](q.son+":"+q.mot,q.mot)}catch(e){}resultats.push({...q,premier:essais===0});faits++;const cases=$("reservoir").children;if(cases[faits-1])cases[faits-1].classList.add("plein")}
   else{const r=resultats.find(x=>x.mot===q.mot&&x.son===q.son);if(r)r.revu=true}
   pos++;setTimeout(question,1700);
  }else{

@@ -506,7 +506,15 @@ sndLabel();
 
 /* ---------- Course ---------- */
 let R=null, me=null, bot=null, loopOn=false, last=0, sx=0;
+// Révision espacée : les calculs ratés aux courses précédentes reviennent (s'ils sont de la table choisie).
 function questions(t){
+  const OP = "x";
+  return TDC.rev.melanger(questionsNeuves(t), q => q[0] + OP + q[1], k => {
+    const m = k.split(OP), a = +m[0], b = +m[1];
+    return m.length === 2 && m[1] !== "" && (t === "mix" ? a >= 2 && b >= 2 : (a === +t || b === +t) && a >= 1 && b >= 1) && a <= 10 && b <= 10 ? [a, b] : null;
+  });
+}
+function questionsNeuves(t){
   const mix=()=>[...Array(10).keys()].sort(()=>Math.random()-.5);
   if(t==="mix"){ // 10 calculs des tables de 2 à 10, sans doublon
     const seen=new Set(), qs=[];
@@ -622,6 +630,7 @@ function press(k){
 }
 function check(){
   const [a,b]=R.qs[R.i];
+  try{ TDC.rev[+R.input===a*b ? "bon" : "rate"](a + "x" + b, `${a} × ${b}`); }catch(e){}
   if(+R.input===a*b){
     R.good++; R.streak++;
     $("q").className="q ok"; $("hint").textContent="";

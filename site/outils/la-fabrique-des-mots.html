@@ -390,7 +390,10 @@
       der = choix.find(g => (t -= g.length) < 0) || choix[0];
       liste.push(der.shift());
     }
-    return liste;
+    // Révision espacée : les mots ratés aux parties précédentes reviennent (ateliers et niveau choisis).
+    return TDC.rev.melanger(liste, cleExo, k => { const i = k.indexOf(":"), a = k.slice(0, i), c = k.slice(i + 1);
+      const src = a === "f" || a === "g" ? N.f : N[a];
+      return ats.includes(a) && src && src.includes(c) ? analyser(a, c) : null; });
   }
 
   /* ================= Partie ================= */
@@ -604,9 +607,11 @@
   }
 
   /* --- Réussite, erreur --- */
+  const cleExo = E => E.at + ":" + (E.mot || (E.de + ">" + E.vers));
   function reussi(E, mot){
     E.fini = true;
     const premier = E.err === 0;
+    try{ TDC.rev[premier ? "bon" : "rate"](cleExo(E), mot); }catch(e){}
     P.res.push({at: E.at, cle: E.mot || (E.de + ">" + E.vers), ok: premier, err: E.err, rep: P.reprise.has(P.i)});
     const c = document.querySelectorAll(".cube")[P.i]; c.classList.add(premier ? "ok" : "moyen");
     $("tapis").classList.remove("roule"); void $("tapis").offsetWidth; $("tapis").classList.add("roule");
@@ -618,6 +623,7 @@
   // Deux essais ; au deuxième raté, la solution s'affiche et l'exercice revient plus tard (une seule fois).
   function rate(E, montrerSolution, mot, premierRate){
     E.err++;
+    try{ TDC.rev.rate(cleExo(E), mot); }catch(e){}
     bip(260, .18, "sine", 0, .08);
     if(E.err < 2){
       if(premierRate) premierRate(); else $("retour").textContent = "Pas tout à fait. Essaie encore !";

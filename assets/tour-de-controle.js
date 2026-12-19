@@ -117,13 +117,133 @@
   ]]
 ];
 
+  /* Révision espacée — commune à tous les jeux (sur le modèle des Lanternes des sons).
+     Un élément raté (un calcul, un mot, une syllabe…) est noté dans la liste « à revoir » de l'élève,
+     puis reproposé : dès la partie suivante, puis le lendemain, 3 jours plus tard et 7 jours plus tard.
+     Réussi à chacun de ces rendez-vous, il est su et sort de la liste ; raté, il repart au début.
+     La liste est propre à chaque jeu et à chaque pilote (ou à l'appareil sans pilote), gardée dans ce navigateur.
+     Dans un jeu :
+       TDC.rev.rate(cle, lib) / TDC.rev.bon(cle, lib)  pendant la partie (lib = texte montré dans la tour de contrôle) ;
+       TDC.rev.dus(n, filtre)                         en composant la partie : clés à reproposer (les plus en retard d'abord) ;
+       TDC.rev.melanger(liste, cleDe, faire)          raccourci : remplace au plus 1/3 de la liste par des éléments à revoir ;
+       TDC.rev.ajouter(liste, cleDe, faire, max)      la même chose, en ajoutant les éléments à revoir au lieu d'en remplacer ;
+       TDC.rev.plan(nb, prefixe)                      pour les questions tirées une à une : la clé à revoir de chaque question, ou null ;
+       TDC.rev.fin()                                  en fin de partie (fait tout seul par TDC.note et en quittant la page). */
+  var REVCLE = "tdc-revoir", RYTHME = [0, 1, 3, 7], REVMAX = 60;
+  function jour() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+  function revLire() { try { var t = JSON.parse(localStorage.getItem(REVCLE) || "{}"); return t && typeof t === "object" ? t : {}; } catch (e) { return {}; } }
+  function revQui() { return lire().actif || "·"; }
+  function revCarnet(t, j, p) { var g = t[j] || (t[j] = {}); return g[p] || (g[p] = {}); }
+  function revDu(e, auj) { return auj - e.d >= RYTHME[Math.min(e.b, RYTHME.length - 1)]; }
+  var revPartie = {};
+  function revMarque(cle, lib, quoi) {
+    if (cle == null || cle === "") return;
+    cle = String(cle).slice(0, 80);
+    var x = revPartie[cle] || (revPartie[cle] = {});
+    x[quoi] = true;
+    if (lib) x.l = String(lib).slice(0, 60);
+  }
+  var rev = {
+    rate: function (cle, lib) { revMarque(cle, lib, "rate"); },
+    bon: function (cle, lib) { revMarque(cle, lib, "bon"); },
+    oublier: function (cle) { delete revPartie[String(cle).slice(0, 80)]; }, // réponse annulée par l'adulte
+    dus: function (n, filtre, j) {
+      var c = revCarnet(revLire(), j || jeu, revQui()), auj = jour();
+      var l = Object.keys(c).filter(function (k) { return revDu(c[k], auj) && (!filtre || filtre(k)); });
+      l.sort(function (a, b) { return c[a].b - c[b].b || c[a].d - c[b].d || (c[b].n || 0) - (c[a].n || 0); });
+      return n == null ? l : l.slice(0, n);
+    },
+    /* liste : la partie déjà tirée ; cleDe(élément) → clé ; faire(clé) → élément (ou null si impossible).
+       Les éléments à revoir prennent la place d'éléments nouveaux (au plus 1/3 de la partie), à des places tirées au hasard. */
+    melanger: function (liste, cleDe, faire, part) {
+      try {
+        var max = Math.max(1, Math.round(liste.length * (part || 1 / 3)));
+        if (liste.length < 3) return liste;
+        var deja = {}; liste.forEach(function (x) { deja[cleDe(x)] = 1; });
+        var ajout = [];
+        rev.dus().forEach(function (k) { if (ajout.length >= max || deja[k]) return; var x = faire(k); if (x != null) { ajout.push(x); deja[k] = 1; } });
+        if (!ajout.length) return liste;
+        var l = liste.slice(), places = l.map(function (_, i) { return i; });
+        for (var i = places.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = places[i]; places[i] = places[j]; places[j] = t; }
+        ajout.forEach(function (x, i) { l[places[i]] = x; });
+        rev.nbPartie = ajout.length;
+        return l;
+      } catch (e) { return liste; }
+    },
+    /* Comme melanger, mais les éléments à revoir s'ajoutent à la liste (au plus max, 3 par défaut) au lieu d'en remplacer. */
+    ajouter: function (liste, cleDe, faire, max) {
+      try {
+        var deja = {}; liste.forEach(function (x) { deja[cleDe(x)] = 1; });
+        var l = liste.slice(), n = 0;
+        rev.dus().forEach(function (k) {
+          if (n >= (max || 3) || deja[k]) return;
+          var x = faire(k); if (x == null) return;
+          deja[k] = 1; n++;
+          l.splice(1 + (Math.random() * l.length | 0), 0, x);
+        });
+        rev.nbPartie = n;
+        return l;
+      } catch (e) { return liste; }
+    },
+    /* Pour les jeux qui tirent les questions une à une : tableau de nb cases, avec les clés à revoir
+       (commençant par prefixe, par exemple le niveau) à des places tirées au hasard (au plus 1/3), null ailleurs.
+       La 1re question reste nouvelle, pour bien démarrer. */
+    plan: function (nb, prefixe, part) {
+      var p = []; for (var i = 0; i < nb; i++) p.push(null);
+      try {
+        var max = Math.max(1, Math.round(nb * (part || 1 / 3)));
+        var d = rev.dus(max, prefixe ? function (k) { return k.indexOf(prefixe) === 0; } : null);
+        if (nb < 3 || !d.length) return p;
+        var places = []; for (var j = 1; j < nb; j++) places.push(j);
+        for (var a = places.length - 1; a > 0; a--) { var b = Math.random() * (a + 1) | 0, t = places[a]; places[a] = places[b]; places[b] = t; }
+        d.forEach(function (k, i) { p[places[i]] = prefixe ? k.slice(prefixe.length) : k; });
+        rev.nbPartie = d.length;
+      } catch (e) {}
+      return p;
+    },
+    nbPartie: 0,
+    fin: function () {
+      var cles = Object.keys(revPartie);
+      if (!cles.length || jeu === "la-tour-de-controle") return;
+      var t = revLire(), c = revCarnet(t, jeu, revQui()), auj = jour();
+      cles.forEach(function (k) {
+        var x = revPartie[k], e = c[k];
+        if (x.rate) c[k] = { b: 0, d: auj, n: ((e && e.n) || 0) + 1, l: x.l || (e && e.l) || k };
+        else if (e && x.bon && revDu(e, auj)) {
+          if (e.b >= RYTHME.length - 1) delete c[k]; // dernier rendez-vous réussi : su
+          else { e.b++; e.d = auj; }
+        }
+      });
+      var ks = Object.keys(c);
+      if (ks.length > REVMAX) ks.sort(function (a, b) { return c[a].d - c[b].d; }).slice(0, ks.length - REVMAX).forEach(function (k) { delete c[k]; });
+      if (!Object.keys(c).length) delete t[jeu][revQui()];
+      t[jeu][" titre"] = (document.title || jeu).split(/\s+[-–|:]\s+/)[0].slice(0, 60); // pour la tour de contrôle (un pilote n'a jamais d'espace au début)
+      revPartie = {}; rev.nbPartie = 0;
+      try { localStorage.setItem(REVCLE, JSON.stringify(t)); } catch (e) {}
+    },
+    /* Pour la tour de contrôle : { jeu: [{cle, l, b, d, n, du}] } du pilote donné (la liste porte aussi .titre, le titre du jeu). */
+    tout: function (p) {
+      var t = revLire(), auj = jour(), r = {};
+      Object.keys(t).forEach(function (j) {
+        var c = t[j] && t[j][p || revQui()]; if (!c) return;
+        var l = Object.keys(c).map(function (k) { var e = c[k]; return { cle: k, l: e.l || k, b: e.b, d: e.d, n: e.n || 1, du: revDu(e, auj) }; });
+        if (l.length) { r[j] = l.sort(function (a, b) { return a.b - b.b || a.d - b.d; }); r[j].titre = t[j][" titre"] || j; }
+      });
+      return r;
+    },
+    effacer: function (j, p) { var t = revLire(); if (t[j]) { delete t[j][p || revQui()]; try { localStorage.setItem(REVCLE, JSON.stringify(t)); } catch (e) {} } },
+    RYTHME: RYTHME
+  };
+  addEventListener("pagehide", function () { rev.fin(); });
+
   var TDC = window.TDC = {
-    jeu: jeu, JEUX: JEUX, vider: vider,
+    jeu: jeu, JEUX: JEUX, vider: vider, rev: rev,
     pilote: function () { return lire().actif || ""; },
     lire: lire, ecrire: ecrire, propre: propre,
     note: function (r) {
       r = r || {};
       try { if (window.TCStats) TCStats.fin(r.cle); } catch (e) {} // statistiques du site (anonymes)
+      try { rev.fin(); } catch (e) {} // liste « à revoir » (révision espacée)
       if (!TDC.pilote() || jeu === "la-tour-de-controle") return false;
       var maintenant = Date.now();
       var v = { j: jeu, t: maintenant, ses: ses, dur: Math.round((maintenant - (r.cle && TDC._debutCle === r.cle ? TDC._t0Cle : dernier)) / 1000) };

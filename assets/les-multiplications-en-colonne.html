@@ -368,7 +368,13 @@ function montre(id){document.querySelectorAll(".ecran").forEach(function(e){e.cl
 
 /* ---------- partie ---------- */
 $("jouer").onclick=function(){
-  partie={liste:liste(reg.type,reg.n,NB), i:0, resultats:[], type:reg.type, n:reg.n, guide:reg.guide};
+  // Révision espacée : les opérations ratées aux parties précédentes reviennent (même niveau).
+  var pref="n"+reg.n+":";
+  var lst=TDC.rev.melanger(liste(reg.type,reg.n,NB), function(c){return pref+c.a+"x"+c.b;}, function(k){
+    var m=k.slice(0,pref.length)===pref && k.slice(pref.length).match(/^(\d+)x(\d+)$/);
+    try{ return m && +m[1] * +m[2] < Math.pow(10,NIV[reg.n].C) ? analyse(+m[1],+m[2],NIV[reg.n].C) : null; }catch(e){ return null; }
+  });
+  partie={liste:lst, i:0, resultats:[], type:reg.type, n:reg.n, guide:reg.guide};
   montre("jeu"); construireClavier(); charger();
 };
 function pastilles(){
@@ -570,6 +576,7 @@ $("verifier").onclick=function(){
   terminer();
 };
 function terminer(){
+  if(!EQUIPE) try{ TDC.rev[calc.erreurs===0&&!calc.aide?"bon":"rate"]("n"+partie.n+":"+calc.a+"x"+calc.b, calc.a+" × "+calc.b); }catch(e){}
   fleche(null);
   calc.fini=true; choisir(null); vise([]); fermerTable();
   partie.resultats[partie.i]={a:calc.a,b:calc.b,p:calc.p,retenue:calc.retenue,erreurs:calc.erreurs,aide:calc.aide};

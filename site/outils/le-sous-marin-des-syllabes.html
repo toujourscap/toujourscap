@@ -488,6 +488,8 @@ function demarrer(){
   let sac = [];
   tours = [...Array(nb)].map((_, k) => { if(!sac.length) sac = melanger(syl); return { mode: modesOk[k % modesOk.length], s: sac.pop() }; });
   tours = melanger(tours);
+  // Révision espacée : les syllabes ratées aux parties précédentes reviennent (syllabes et activités choisies).
+  tours = TDC.rev.melanger(tours, t => t.mode + ":" + t.s, k => { const [m, s] = k.split(":"); return modesOk.includes(m) && syl.includes(s) ? { mode: m, s } : null; });
   idx = 0; stats = { tours:[], conf:{} };
   $("progres").innerHTML = tours.map(()=>"<i></i>").join("");
   $("ecran-reglages").hidden = true; $("ecran-fin").hidden = true; $("ecran-jeu").hidden = false;
@@ -675,6 +677,8 @@ function repondrePP(meme){
 }
 
 function finTour(reussi, delai=2200){
+  const st = stats.tours[stats.tours.length - 1];
+  if(st) try{ TDC.rev[reussi && !st.erreurs ? "bon" : "rate"](st.mode + ":" + st.s, st.s); }catch(e){}
   const p = $("progres").children[idx]; p.classList.remove("encours"); p.classList.add(reussi ? "fait" : "rate");
   setTimeout(() => { idx++; if(idx < tours.length) tourSuivant(); else finPartie(); }, delai);
 }

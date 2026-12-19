@@ -519,7 +519,9 @@ function melanger(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floo
 function demarrer(){
   lettres = lettresChoisies();
   const nb = +val("nb");
-  partie = melanger(listeMots()).slice(0, nb);
+  // Révision espacée : les mots ratés aux parties précédentes reviennent (s'ils ont une des lettres choisies).
+  const dispo = listeMots();
+  partie = TDC.rev.melanger(melanger(dispo).slice(0, nb), o => o.m, k => dispo.find(o => o.m === k) || null);
   idx = 0; stats = { premierCoup:0, total:0, conf:{}, mots:[] };
   const niv = val("niveau");
   $("titre-jeu").textContent = niv === "perso" ? "Mes mots" : `Niveau ${niv}`;
@@ -624,7 +626,8 @@ function paillettes(cible, n=10){
 }
 
 function finMot(){
-  const o = partie[idx];
+  const o = partie[idx], st = stats.mots[stats.mots.length - 1];
+  try{ TDC.rev[st && st.erreurs ? "rate" : "bon"](o.m); }catch(e){}
   son("mot"); bulle(`Abracadabra… ${o.m} !`, "ok");
   if($("opt-voix").checked) setTimeout(()=>dire(o.m), 250);
   paillettes($("mot"), 22);

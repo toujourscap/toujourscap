@@ -1208,6 +1208,7 @@ function demarrer(libre){
 function faites(){return lire(cle()+"-"+aujourdhui(),{});}
 function choixPhrase(){
   var f=faites(),z=$("listePhrases");z.innerHTML="";
+  var arevoir=[];try{arevoir=TDC.rev.dus();}catch(e){}
   $("choixTitre").textContent=estExemple?"Dictée d'exemple":dictee.t;
   $("choixH1").textContent=PH("Je choisis ma phrase","Je choisis mon mot");
   $("choixAide").textContent=PH("Une phrase à la fois : tu peux en faire une seule aujourd'hui, et une autre demain.","Un mot à la fois : tu peux en faire un seul aujourd'hui, et un autre demain.");
@@ -1216,7 +1217,7 @@ function choixPhrase(){
     var n=document.createElement("span");n.className="n";n.textContent=i+1;b.appendChild(n);
     var t=document.createElement("span");t.className="t";t.textContent=analyser(ph).texte;b.appendChild(t);
     var e=document.createElement("span");e.className="e";
-    e.textContent=f[i]===undefined?"À faire":f[i]===0?"★ Juste du 1er coup":"✓ Faite ("+f[i]+" erreur"+(f[i]>1?"s":"")+" au 1er essai)";b.appendChild(e);
+    e.textContent=f[i]===undefined&&arevoir.indexOf(analyser(ph).texte)>=0?"🔁 À revoir":f[i]===undefined?"À faire":f[i]===0?"★ Juste du 1er coup":"✓ Faite ("+f[i]+" erreur"+(f[i]>1?"s":"")+" au 1er essai)";b.appendChild(e);
     b.onclick=function(){etat.i=i;montrer("travail");nouvellePhrase();};
     z.appendChild(b);
   });
@@ -1520,6 +1521,8 @@ function verifier(){
 
 function suivante(encore){
   etat.resultats.push({p:modele(),premier:etat.essais[0],vu:!!etat.regarde1,cats:etat.cats1||{},et:etat.etoiles||0});
+  // Révision espacée : une phrase écrite avec des erreurs (ou en regardant le modèle) au 1er essai est à refaire les jours suivants.
+  try{TDC.rev[etat.essais[0]===0&&!etat.regarde1?"bon":"rate"](modele(),modele());}catch(e){}
   if(!etat.libre){var f=faites();f[etat.i]=etat.essais[0];ecrire(cle()+"-"+aujourdhui(),f);if(encore){choixPhrase();return;}bilan();return;}
   etat.i++;
   if(encore){nouvellePhrase();return;}

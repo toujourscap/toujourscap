@@ -345,6 +345,7 @@
     try{ localStorage.setItem("grande-roue-reglages", JSON.stringify({ cible:R_.cible, niveau:R_.niveau, tours:R_.tours,
       optCouleurs:$("optCouleurs").checked, optOrdre:$("optOrdre").checked, optEgalite:$("optEgalite").checked, optVoix:$("optVoix").checked })); }catch(e){}
     S = { tour:0, score:0, dernier:-1, deja:{min:0}, occ:[], cnt:[], gens:[], n:0, saisie:"", attente:false, resultats:[] };
+    S.revoir = TDC.rev.plan(R_.tours, "c" + R_.cible + ":"); // révision espacée : les compléments ratés reviennent
     $("reglages").classList.add("cache"); $("fin").classList.add("cache"); $("partie").classList.remove("cache");
     $("ecouter").classList.toggle("cache", !$("optVoix").checked);
     theta = -90;
@@ -401,8 +402,9 @@
     S.tour++;
     if (S.tour > R_.tours) return finir();
     majTickets();
-    const k = tirerN();
-    const n = R_.cible === 1 ? k : R_.cible === 2 ? 10*k : 10*Math.floor(Math.random()*10) + k;
+    const nr = +(S.revoir && S.revoir[S.tour - 1]);
+    const k = nr > 0 && nr < TOT() ? 0 : tirerN();
+    const n = k === 0 ? nr : R_.cible === 1 ? k : R_.cible === 2 ? 10*k : 10*Math.floor(Math.random()*10) + k;
     S.n = n; S.saisie = "";
     const u = U(), nbPleines = Math.floor(n / u), reste = n % u;
     const places = [...Array(N).keys()];
@@ -427,6 +429,7 @@
     if (!S || !S.attente) return;
     S.attente = false;
     const juste = TOT() - S.n;
+    try{ TDC.rev[v === juste ? "bon" : "rate"]("c" + R_.cible + ":" + S.n, `${S.n} + ? = ${TOT()}`); }catch(e){}
     $("pave").querySelectorAll("button").forEach(b => b.disabled = true);
     if (v === juste){
       bouton.className = "bon";

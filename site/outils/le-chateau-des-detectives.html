@@ -375,7 +375,9 @@ function start(){
   const fams = ORDER.filter(f => chosen.has(f));
   let cats = []; while(cats.length < 10) cats = cats.concat(shuffle(fams));   // familles choisies, réparties sur les 10 portes
   cats = cats.slice(0,10);
-  g = {room:0, cards:cats.map(draw), fautes:cats.map(()=>0), vies:3};
+  // Révision espacée : les énigmes ratées aux parties précédentes reviennent (familles choisies).
+  const cartes = TDC.rev.melanger(cats.map(draw), c => "c" + DATA.cartes.indexOf(c), k => { const c = DATA.cartes[+k.slice(1)]; return c && chosen.has(c.cat) ? c : null; });
+  g = {room:0, cards:cartes, fautes:cats.map(()=>0), vies:3};
   show("game");
   document.getElementById("who").textContent = "Détective " + DETS[detIdx].nom;
   fillSlot(document.getElementById("heroImg"), DETS[detIdx].id, PLACEHOLDER.detective(DETS[detIdx].couleur));
@@ -434,6 +436,7 @@ function loadRoom(){
   /* une erreur de plus ; renvoie true si c'était la 3ᵉ (fin du chemin) */
   function perdre(){
     g.fautes[g.room]++; g.vies--; renderLives();
+    try{ TDC.rev.rate("c" + DATA.cartes.indexOf(card), card.q); }catch(e){}
     if(g.vies > 0) return false;
     const after = p.querySelector("#after");
     btns.forEach((b,j) => { b.disabled = true; if(opts[j].ok) b.classList.add("ok"); });
@@ -447,6 +450,7 @@ function loadRoom(){
   function answer(k){
     const after = p.querySelector("#after");
     if(opts[k].ok){
+      try{ TDC.rev.bon("c" + DATA.cartes.indexOf(card), card.q); }catch(e){}
       btns.forEach(b=>b.disabled=true); btns[k].classList.add("ok");
       document.getElementById("stage").classList.add("open");
       const last = g.room === 9;

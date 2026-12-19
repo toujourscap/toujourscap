@@ -248,8 +248,12 @@ const nomTable = t => t === "tout" ? "Toutes les tables" : "Table de " + t;
 /* ---------- calculs ---------- */
 function fabrique(table) {
   // Tous les calculs de la table, mélangés, servis sans répétition, puis on recommence.
-  let sac = [], dernier = "";
+  let sac = [], dernier = "", nb = 0;
+  // Révision espacée : un calcul sur trois est un calcul raté aux parties précédentes (de la table choisie).
+  const OP = MUL ? "x" : "+", ok = (a, b) => a >= (MUL ? (table === "tout" ? 2 : 1) : 0) && b >= (MUL ? (table === "tout" ? 2 : 1) : 0) && a <= 10 && b <= 10 && (table === "tout" || a === +table || b === +table);
+  const revus = TDC.rev.dus(null, k => { const m = k.split(OP); return m.length === 2 && ok(+m[0], +m[1]); });
   return function () {
+    if (++nb % 3 === 0 && revus.length) { const [a, b] = revus.shift().split(OP).map(Number); dernier = a + "," + b; return { a, b, r: MUL ? a * b : a + b }; }
     if (!sac.length) {
       if (table === "tout") {
         for (let a = MUL ? 2 : 0; a <= 10; a++) for (let b = MUL ? 2 : 0; b <= 10; b++) sac.push([a, b]);
@@ -603,6 +607,7 @@ function touche(k) {
 async function valide() {
   if (!E.saisie) return;
   const c = $("eCalc"), S = SOLO || M;
+  try{ TDC.rev[+E.saisie === E.q.r && E.essais === 0 ? "bon" : "rate"](E.q.a + (MUL ? "x" : "+") + E.q.b, `${E.q.a} ${SIGNE} ${E.q.b}`); }catch(e){}
   if (+E.saisie === E.q.r) {
     E.actif = false; c.className = "calcul ok"; sonBon();
     S.bons++;

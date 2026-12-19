@@ -485,6 +485,7 @@ function hud() {
 let gid = 0;
 async function start() {
   readCfg(); total = cfg.count; q = 0; score = 0; last = 0; gid++;
+  revoir = TDC.rev.plan(total, "c:"); // révision espacée : les calculs ratés reviennent
   state = "busy"; clearInterval(taunter);
   $("setup").hidden = true; $("jeu").hidden = false; $("again").hidden = true; $("expl").hidden = true; goOn = null;
   $("mJoueurs").hidden = true; $("mPasse").hidden = true; $("suivant").hidden = false; $("explNote").hidden = true;
@@ -500,11 +501,19 @@ function back() {
   $("expl").hidden = true; goOn = null;
   $("jeu").hidden = true; $("setup").hidden = false;
 }
+let revoir = [];
+function calculRevu(k) {
+  const m = k && k.match(/^(\d+)(add|sub)(\d+)$/);
+  if (!m) return null;
+  const a = +m[1], op = m[2], b = +m[3];
+  if ((cfg.op !== "mix" && cfg.op !== op) || a < cfg.min || a > cfg.max || b < cfg.min || b > cfg.max) return null;
+  return { a, b, s: op === "add" ? a + b : a - b, op };
+}
 async function next() {
   const my = gid;
   q++; firstTry = true; hud();
   if (q > total) return finish();
-  cur = makeSum();
+  cur = calculRevu(revoir[q - 1]) || makeSum();
   setEq(`${cur.a} ${sign(cur.op)} ${cur.b} = ?`); eq.setAttribute("fill", "#3a2412");
   const vals = choices(cur.a, cur.b, cur.s, moles.length, cur.op);
   moles.forEach((m, k) => setValue(m, vals[k]));
@@ -522,6 +531,7 @@ async function hit(m) {
   state = "busy";
   const my = gid;
   const ok = m.value === cur.s;
+  if (!M) try{ TDC.rev[ok && firstTry ? "bon" : "rate"]("c:" + cur.a + cur.op + cur.b, `${cur.a} ${sign(cur.op)} ${cur.b}`); }catch(e){}
   if (M && M.vue === "jeu") { if (ok) trouveMulti(); else M.err++; }
   await walkTo(m.x - MW * .5 - 120, REST.y);
   if (ok) {
