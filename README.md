@@ -57,6 +57,16 @@ Plusieurs appareils : la liste « à revoir » (TDC.rev) d'un élève de la clas
 date locale dans `tdc-revoir-maj`) et revient en ouvrant un jeu ou la tour de contrôle (`?quoi=revoir`). Les prénoms de l'enseignant peuvent suivre sur ses autres appareils :
 chiffrés dans son navigateur avec une phrase secrète (PBKDF2 + AES-GCM, phrase gardée dans `suivi-phrase`), le serveur ne garde que le texte chiffré (`suivi_reglages` clé `prenoms`).
 
+## Espace enseignant (une classe par enseignant)
+
+`functions/enseignant.js` + `lib/classe.js` : https://toujourscap.com/enseignant. Chaque enseignant crée un compte (pseudo + mot de passe, sans e-mail :
+la table `comptes` de `lib/comptes.js`, la même que pour les comptes rendus IA) et obtient sa classe (table `suivi_classes` : code, prénoms chiffrés).
+La page de la classe est la même que « Mes élèves » (`lib/classe.js`). Session : cookie HttpOnly `tc_ens` limité à /enseignant.
+L'administrateur garde sa classe (classe 0) sur /admin/eleves, et la retrouve aussi sur /enseignant avec `admin` + `ADMIN_PASSWORD`.
+Tables par classe : `suivi_membres`, `suivi_listes`, colonne `classe` de `suivi_vols` (les anciennes `suivi_eleves` et `suivi_revoir` sont recopiées
+dans la classe 0 au premier passage, repère `version` = 2 dans `suivi_reglages`). Supprimer le compte efface la classe. Aucun réglage Cloudflare supplémentaire
+(Turnstile utilisé à l'inscription s'il est configuré).
+
 ## Compte rendu rédigé par IA (bilans)
 
 `functions/api/compte-rendu.js` + `functions/api/compte.js` + `lib/comptes.js` + `assets/compte-rendu-ia.js` : comptes pseudo + mot de passe (sans e-mail).
