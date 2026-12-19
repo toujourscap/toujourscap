@@ -334,6 +334,7 @@ let Q = {};
 function demarrer(){
   R_.egal = $("optEgal").checked; R_.voix = $("optVoix").checked; R_.couleurs = $("optCouleurs").checked;
   S.i = 0; S.score = 0; S.jeton++; S.histo = [];
+  S.revoir = R_.niveau === 6 ? [] : TDC.rev.plan(R_.nb, "n" + R_.niveau + ":"); // révision espacée : les comparaisons ratées reviennent
   $("reglages").classList.add("cache"); $("fin").classList.add("cache"); $("partie").classList.remove("cache");
   construireSignes();
   question();
@@ -372,6 +373,10 @@ async function nouvellePaire(){
   $("signes").querySelectorAll("button").forEach(b => { b.className = ""; b.disabled = false; });
   let L, R, cle;
   if(Q.suite){ L = Q.suite[Q.k]; R = Q.suite[Q.k+1]; }
+  else if(S.revoir && S.revoir[S.i] && S.revoir[S.i].includes("|")){
+    [L, R] = S.revoir[S.i].split("|").map(t => ({ v: t.split("+").reduce((a, b) => a + +b, 0), txt: t }));
+    S.revoir[S.i] = null; S.prec = L.txt + "|" + R.txt;
+  }
   else { do { [L, R] = paire(); cle = L.txt + "|" + R.txt; } while(cle === S.prec); S.prec = cle; }
   Q.L = L; Q.R = R;
   $("calqueBh").innerHTML = "";
@@ -422,6 +427,7 @@ async function repondre(s, bouton){
 function finQuestion(ok){
   const s = bonSigne();
   S.histo.push({ q:S.i, L:Q.L.txt, R:Q.R.txt, s, essais: ok ? S.essais : 2 });
+  if(!Q.suite) try{ TDC.rev[ok && S.essais === 0 ? "bon" : "rate"]("n" + R_.niveau + ":" + Q.L.txt + "|" + Q.R.txt, `${Q.L.txt} ${s} ${Q.R.txt}`); }catch(e){}
   if(Q.suite) Q.signes[Q.k] = s;
   afficherEgalite(true);
   const phrase = `${Q.L.txt} ${SIGNE_TXT[s]} ${Q.R.txt}`;

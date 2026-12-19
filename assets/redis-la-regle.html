@@ -334,7 +334,9 @@ function menu(){
   const c=classe();
   $('#choix-classe').hidden=!!c; $('#regles-classe').hidden=!c;
   if(c){
-    const rang=CLASSES.indexOf(c), carte=(r)=>`<button class="carte" data-i="${REGLES.indexOf(r)}"><span class="ct">${r.titre}</span><span class="niv">${r.niveau}</span><span class="et">${etoiles(s[r.id]||0)}</span></button>`;
+    // Révision espacée : une règle mal redite revient « à revoir » les jours suivants.
+    let dus=[]; try{ dus=TDC.rev.dus(); }catch(e){}
+    const rang=CLASSES.indexOf(c), carte=(r)=>`<button class="carte" data-i="${REGLES.indexOf(r)}"><span class="ct">${r.titre}</span><span class="niv">${r.niveau}${dus.includes(String(r.id))?' · <b style="color:#c2410c">🔁 à revoir</b>':''}</span><span class="et">${etoiles(s[r.id]||0)}</span></button>`;
     const siens=REGLES.filter(r=>classesDe(r).includes(c));
     const avant=REGLES.filter(r=>!siens.includes(r) && Math.max(...classesDe(r).map(x=>CLASSES.indexOf(x)))<rang);
     $('#classe-nom').textContent=c;
@@ -431,6 +433,7 @@ $('#verifier').onclick = () => {
   $('#feuille').classList.remove('tournee');
   let s = bons===2 ? 3 : 1; if(peeked && s>2) s=2;
   setStar(cur.id,s);
+  try{TDC.rev[s===3?"bon":"rate"](cur.id,cur.titre)}catch(e){}
   try{TDC.note({s:bons,n:2,niv:classe()||"",d:cur.titre+" : "+s+" étoile"+(s>1?"s":"")+(peeked?" (avec un coup d'œil)":"")})}catch(e){}
   const msg = bons===2 ? (peeked?'Tu as trouvé les deux, avec un coup d\'œil.':'Tu as trouvé les deux élèves qui avaient raison !')
             : bons===1 ? 'Un seul juste sur deux. Lis les explications et rejoue !'

@@ -429,7 +429,15 @@
   }
 
   function suivante(){
-    if(!etat.pile.length) etat.pile = melanger(NIVEAUX[etat.niveau].liste);
+    if(!etat.pile.length){
+      etat.pile = melanger(NIVEAUX[etat.niveau].liste);
+      // Révision espacée : les syllabes passées aux parties précédentes arrivent tôt (une sur deux au début).
+      if(!etat.lues.length && !etat.passees.length) try{
+        const dus = TDC.rev.dus(8, k => etat.pile.includes(k));
+        etat.pile = etat.pile.filter(x => !dus.includes(x));
+        dus.forEach((x, i) => etat.pile.splice(Math.max(0, etat.pile.length - 1 - 2 * i), 0, x));
+      }catch(e){}
+    }
     let s = etat.pile.pop();
     if(s === etat.syl && etat.pile.length) s = etat.pile.pop();
     etat.syl = s; etat.cible = phon(s, true);
@@ -445,6 +453,7 @@
     if(!etat.joue || !etat.accepte) return;
     etat.accepte = false;
     etat.score++; etat.lues.push(etat.syl);
+    try{ TDC.rev.bon(etat.syl); }catch(e){}
     const b = $("score"); b.textContent = etat.score; b.classList.remove("bond"); void b.offsetWidth; b.classList.add("bond");
     sonOk();
     if(parMicro) indicateur(`✓ <span class="entendu">J'ai entendu : « ${echapper(entendu)} »</span>`, "ok");
@@ -455,6 +464,7 @@
     if(!etat.joue || !etat.accepte) return;
     etat.accepte = false;
     etat.passees.push(etat.syl);
+    try{ TDC.rev.rate(etat.syl); }catch(e){}
     sonPasse();
     $("carte").classList.add("sort-passe");
     setTimeout(() => etat.joue && suivante(), 220);

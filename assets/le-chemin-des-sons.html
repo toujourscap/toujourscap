@@ -517,7 +517,8 @@ function tirerMots(sons,n){
   const paquets=sons.map(s=>melanger(MOTS[s].map(m=>({w:m[0],g:m[1],son:s}))));
   const out=[];let i=0;
   while(out.length<n){const p=paquets[i%paquets.length]; if(p.length) out.push(p.shift()); i++; if(paquets.every(x=>!x.length)) break;}
-  return melanger(out);
+  // Révision espacée : les mots ratés aux parties précédentes reviennent (sons choisis).
+  return TDC.rev.melanger(melanger(out),m=>m.son+":"+m.w,k=>{const i=k.indexOf(":"),s=k.slice(0,i),w=k.slice(i+1),x=sons.includes(s)&&MOTS[s]&&MOTS[s].find(m=>m[0]===w);return x?{w:x[0],g:x[1],son:s}:null});
 }
 function colorie(w,g,cls){
   let out="",pos=0;
@@ -604,6 +605,7 @@ async function repondre(ok,auto,entendu){
   const m=jeu.mots[jeu.i];
   const blob=await arreterRec(true);
   jeu.res.push({...m, ok, auto:!!auto, aide:!!jeu.aide, entendu:entendu||"", blob, url: blob?URL.createObjectURL(blob):null});
+  if(m.son) try{ TDC.rev[ok && !jeu.aide ? "bon" : "rate"](m.son+":"+m.w, m.w); }catch(e){}
   $("consigne").classList.remove("attention");
   etatPancarte(jeu.i+1, ok?"ok":"err");
   const pos=jeu.i+1;
@@ -627,6 +629,7 @@ async function annuler(){
   await arreterRec(false);
   if(jeu.aide){ jeu.gap++; jeu.aide=false; }   // pénalité « Entendre le mot » sur le mot en cours
   const r=jeu.res.pop(); if(r.url) URL.revokeObjectURL(r.url);
+  if(r.son) try{ TDC.rev.oublier(r.son+":"+r.w); }catch(e){}
   if(!r.ok) jeu.gap++;
   if(r.aide) jeu.gap++;
   jeu.i=jeu.res.length;

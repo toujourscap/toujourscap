@@ -298,7 +298,8 @@ function nouvelle(){
   if(Q>=R.nb)return fin();
   essais=0;reponse=[];$("aide").className="aide";$("aide").innerHTML="";$("suivant").style.display="none";
   $("barreProg").style.width=(Q/R.nb*100)+"%";$("compteur").textContent=(Q+1)+" / "+R.nb;
-  const n=tireNombre(),mode=questionMode();
+  // Révision espacée : les nombres ratés aux parties précédentes reviennent (s'ils sont dans l'intervalle choisi).
+  const nr=+(REVOIR[Q]),n=REVOIR[Q]!=null&&nr>=R.min&&nr<=R.max&&!deja.has(nr)?(deja.add(nr),nr):tireNombre(),mode=questionMode();
   let FS=R.formes.filter(f=>formeOk(n,f));if(FS.filter(f=>f!=="oral").length<2)FS=R.formes;
   const sources=FS.filter(f=>f!=="chiffres"||mode==="qcm"||mode==="lettres");
   let A,B;
@@ -339,9 +340,10 @@ function nouvelle(){
   }
 }
 function majRep(){const sep=cur.mode==="lettres"?"-":"";$("rep").innerHTML=reponse.length?(cur.mode==="chiffres"?fmt(reponse.join("")):reponse.join(sep)):`<span class="vide">${cur.mode==="lettres"?"touche les mots":"touche les chiffres"}</span>`;}
-function reussi(){son(true);cur.res=essais===0?2:1;if(essais===0)score+=2;else score+=1;
+let REVOIR=[];
+function reussi(){son(true);cur.res=essais===0?2:1;try{TDC.rev[essais===0?"bon":"rate"](cur.n,fmt(cur.n))}catch(e){}if(essais===0)score+=2;else score+=1;
   $("aide").className="aide bravo";$("aide").innerHTML=`<strong>Bravo !</strong> Voici tous les costumes de ce nombre :${identite(cur.n)}`;dire(cur.n);finQuestion();}
-function echec(msg,typ){son(false);essais++;cur.err.push(typ||"autre");if(essais>=2)cur.res=0;
+function echec(msg,typ){son(false);essais++;try{TDC.rev.rate(cur.n,fmt(cur.n))}catch(e){}cur.err.push(typ||"autre");if(essais>=2)cur.res=0;
   if(essais===1){$("aide").className="aide err";$("aide").innerHTML="💡 "+msg+" Essaie encore !";}
   else{$("aide").className="aide sol";$("aide").innerHTML=`La réponse était <strong>${cur.mode==="lettres"?lettres(cur.n):fmt(cur.n)}</strong>. Voici tous ses costumes :${identite(cur.n)}`;dire(cur.n);finQuestion();}
 }
@@ -372,7 +374,7 @@ function demarrer(){
   if(R.formes.length<2){alertBox("Choisis au moins deux costumes.");return;}
   if(R.mode==="lettres"&&!R.formes.some(f=>f!=="lettres"&&f!=="oral")&&!R.formes.includes("oral")){alertBox("Ajoute un costume autre que « en lettres ».");return;}
   try{localStorage.setItem("balNombres",JSON.stringify(R));}catch(e){}
-  Q=0;score=0;deja=new Set();JOURNAL=[];$("reglages").style.display="none";$("fin").style.display="none";$("jeu").style.display="block";nouvelle();
+  Q=0;score=0;deja=new Set();JOURNAL=[];REVOIR=TDC.rev.plan(R.nb);$("reglages").style.display="none";$("fin").style.display="none";$("jeu").style.display="block";nouvelle();
 }
 function alertBox(t){$("noteNiveau").innerHTML=`<strong style="color:#c0392b">${t}</strong>`;}
 $("go").onclick=demarrer;$("rejouer").onclick=demarrer;$("suivant").onclick=nouvelle;

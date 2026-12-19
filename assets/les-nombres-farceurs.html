@@ -310,6 +310,8 @@ $("#b-jouer").onclick=()=>{
   let liste=plage(R.niv),qs=[];
   while(qs.length<R.nb){qs=qs.concat(melanger(liste));}
   if(R.niv==4){qs=qs.slice(0,R.nb-3).concat([71,80,81]);qs=melanger(qs);} else qs=qs.slice(0,R.nb);
+  // Révision espacée : les nombres ratés aux parties précédentes reviennent (s'ils sont du niveau choisi).
+  qs=TDC.rev.melanger(qs,n=>String(n),k=>liste.includes(+k)?+k:null);
   const types=["demasque","ecoute","recette"];
   P={log:[],qs,i:0,score:0,max:R.nb*2,types:qs.map((_,k)=>R.mode==="melange"?types[k%3]:R.mode)};
   if(R.mode==="melange")P.types=melanger(P.types);
@@ -338,6 +340,7 @@ function question(){
   ({demasque:qDemasque,ecoute:qEcoute,recette:qRecette})[t](n);
 }
 function suite(gain,n,txt){
+  try{TDC.rev[gain>=2?"bon":"rate"](n)}catch(e){}
   if(gain>0)tirCanon(n);
   P.log[P.i].res=gain;P.score+=gain;majBarre();
   const a=$("#aide");a.className="aide "+(gain>0?"bravo":"sol");

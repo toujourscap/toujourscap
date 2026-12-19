@@ -282,7 +282,8 @@ function tirer(){
   const th = themesChoisis();
   const paquets = Object.fromEntries(th.map(t => [t, shuffle(DEV.filter(x => x.t === t))]));
   let ordre = []; while(ordre.length < NB) ordre = ordre.concat(shuffle(th));
-  return shuffle(ordre.slice(0, NB).map(t => paquets[t].pop()));
+  // Révision espacée : les devinettes non trouvées du premier coup aux parties précédentes reviennent (thèmes choisis).
+  return TDC.rev.melanger(shuffle(ordre.slice(0, NB).map(t => paquets[t].pop())), x => x.m, k => DEV.find(x => x.m === k && th.includes(x.t)) || null);
 }
 function etiquettes(x, n){
   const autres = shuffle(DEV.filter(y => y.t === x.t && y !== x)).slice(0, n - 1);
@@ -420,6 +421,7 @@ function charger(){
     const sans = st.ecoute ? "écoutée" : st.essais > 1 ? "après une erreur" : "";
     const gland = !sans;
     g.res[g.i] = {trouve:true, gland, premier:st.essais===1, sans};
+    try{ TDC.rev[st.essais===1 ? "bon" : "rate"](x.m, avecDet(x)); }catch(e){}
     termine(`<div class="bilan ok"><div class="reveal"><span class="e" aria-hidden="true">${x.e}</span><div>
       <strong>${st.essais===1 ? "Bravo, tu as trouvé du premier coup !" : "Bravo, tu as trouvé !"}</strong><br>
       <span class="w">${esc(avecDet(x))}</span><br>${gland ? "Tu gagnes une châtaigne 🌰" : st.ecoute ? "Tu as écouté la devinette : pas de châtaigne cette fois." : "Ta première réponse n'était pas la bonne : pas de châtaigne cette fois."}</div></div></div>`);
@@ -427,6 +429,7 @@ function charger(){
   function perdu(){
     st.fini = true; taire();
     g.res[g.i] = {trouve:false, gland:false};
+    try{ TDC.rev.rate(x.m, avecDet(x)); }catch(e){}
     const inp = document.getElementById("saisie"); if(inp) inp.disabled = true;
     termine(`<div class="bilan info"><div class="reveal"><span class="e" aria-hidden="true">${x.e}</span><div>
       C'était <span class="w">${esc(avecDet(x))}</span><br>Relis la devinette : retrouves-tu les indices ?</div></div></div>`);

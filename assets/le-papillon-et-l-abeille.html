@@ -419,6 +419,10 @@ function demarrer(){
     return { mode, cle, o: tirer(cle, cote, mode === "ecrit") || tirer(cle, cote === "s" ? "z" : "s", mode === "ecrit") };
   }).filter(t => t.mode === "pareil" || t.o);
   tours = melanger(tours);
+  // Révision espacée : les mots ratés aux parties précédentes reviennent (paires de sons et activités choisies).
+  tours = TDC.rev.melanger(tours, t => t.o ? t.mode + ":" + t.cle + ":" + t.o.mot : "", k => { const [m, c, mot] = k.split(":");
+    const o = modes.includes(m) && m !== "pareil" && paires.includes(c) && MOTS[c] && MOTS[c].find(x => x.mot === mot && (m !== "ecrit" || x.ecrivable));
+    return o ? { mode: m, cle: c, o } : null; });
   idx = 0; stats = { tours:[] };
   $("progres").innerHTML = tours.map(()=>"<i></i>").join("");
   $("ecran-reglages").hidden = true; $("ecran-fin").hidden = true; $("ecran-jeu").hidden = false;
@@ -533,6 +537,8 @@ function repondrePP(meme){
 }
 
 function finTour(reussi, delai=2400){
+  const st = stats.tours[stats.tours.length - 1];
+  if(st && st.o) try{ TDC.rev[reussi && !st.erreurs ? "bon" : "rate"](st.mode + ":" + st.cle + ":" + st.o.mot, st.o.mot); }catch(e){}
   const p = $("progres").children[idx]; p.classList.remove("encours"); p.classList.add(reussi ? "fait" : "rate");
   setTimeout(() => { if($("ecran-jeu").hidden) return; idx++; if(idx < tours.length) tourSuivant(); else finPartie(); }, delai);
 }

@@ -310,8 +310,10 @@ function tirer(niv) {
   return melange(ETAPES[niv - 1].m.map(lire)).sort((a, b) => a.lettres.length - b.lettres.length);   // du plus court au plus long
 }
 function listePartie() {
-  if (R_.niveau === 0) return ETAPES.map(e => lire(e.m[hasard(e.m.length)]));
-  return tirer(R_.niveau);
+  // Révision espacée : les mots ratés aux parties précédentes reviennent (à la place d'un mot nouveau, ou en plus).
+  const trouver = k => { for (const e of ETAPES) for (const m of e.m) { const x = lire(m); if (x.mot === k) return x; } return null; };
+  if (R_.niveau === 0) return TDC.rev.melanger(ETAPES.map(e => lire(e.m[hasard(e.m.length)])), x => x.mot, trouver);
+  return TDC.rev.ajouter(tirer(R_.niveau), x => x.mot, trouver);
 }
 
 /* ---------- Une question ---------- */
@@ -445,6 +447,7 @@ function finir() {
   Q.fini = true;
   const premier = Q.err === 0;
   if (premier) S.score++;
+  try{ TDC.rev[premier ? "bon" : "rate"](Q.mot); }catch(e){}
   document.querySelectorAll("#cases .case").forEach(c => { if (!c.classList.contains("donnee")) c.classList.add("juste"); c.classList.remove("faux"); });
   $("score").textContent = "⭐ " + S.score; majCases();
   $("msg").className = "bravo"; $("msg").innerHTML = (premier ? "Bravo, du premier coup ! " : "Bravo ! ") + `Tu as écrit <b>${aff(Q.mot)}</b>.` + astuce();
@@ -454,6 +457,7 @@ function finir() {
 }
 function echec() {
   Q.fini = true; majCases();
+  try{ TDC.rev.rate(Q.mot); }catch(e){}
   $("msg").className = ""; $("msg").innerHTML = `📖 Le mot s'écrit <b>${aff(Q.mot)}</b> (les lettres en jaune sont celles qu'il fallait).` + astuce();
   bulle("À la une !");
   direMot(true); suite();

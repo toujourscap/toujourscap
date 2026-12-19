@@ -566,9 +566,18 @@ document.addEventListener("keydown", e => {
 
 /* ---------- Questions ---------- */
 function message(t, cl) { const m = $("msg"); m.innerHTML = t; m.className = cl || ""; }
+// Révision espacée : un calcul raté revient aux parties suivantes (s'il entre dans les réglages du moment).
+function calculRevu() {
+  const k = S.revoir && S.revoir[S.i], m = k && k.match(/^(\d+)([+−])(\d+)$/);
+  if (!m) return null;
+  const a = +m[1], op = m[2], b = +m[3], r = op === "+" ? a + b : a - b;
+  if ((R_.op === "add" && op !== "+") || (R_.op === "sous" && op !== "−") || r < 0 || Math.min(a, r) < R_.min || Math.max(a, b, r) > R_.max) return null;
+  return { a, op, b, r };
+}
+const cleCalcul = () => "n" + R_.niveau + (R_.echange ? "e" : "") + ":" + Q.a + Q.op + Q.b;
 function question() {
   const op = R_.op === "add" ? "+" : R_.op === "sous" ? "−" : (Math.random() < .5 ? "+" : "−");
-  Q = tirage(op); S.erreurs = 0; S.fini = false; saisie = "";
+  Q = calculRevu() || tirage(op); S.erreurs = 0; S.fini = false; saisie = "";
   $("opA").textContent = Q.a; $("opS").textContent = signe(Q.op); $("opB").textContent = Q.b;
   const c = $("case"); c.textContent = ""; c.className = "";
   $("numQ").textContent = `Calcul ${S.i + 1} / ${R_.nb}`; $("score").textContent = "⭐ " + S.score;
@@ -615,6 +624,7 @@ function verifie() {
   const n = parseInt(saisie, 10), c = $("case");
   if (n === Q.r) {
     if (S.erreurs === 0) S.score++;
+    try{ TDC.rev[S.erreurs === 0 ? "bon" : "rate"](cleCalcul(), `${Q.a} ${signe(Q.op)} ${Q.b}`); }catch(e){}
     S.log.push({ a: Q.a, op: Q.op, b: Q.b, r: Q.r, res: S.erreurs === 0 ? 2 : 1 });
     c.className = "bon"; S.fini = true; $("score").textContent = "⭐ " + S.score;
     message(["Bravo !", "Super !", "C'est ça !", "Excellent !"][Math.floor(Math.random() * 4)] + ` ${Q.a} ${signe(Q.op)} ${Q.b} = ${Q.r}`, "bravo");
@@ -625,6 +635,7 @@ function verifie() {
   c.classList.remove("mauvais"); void c.offsetWidth; c.classList.add("mauvais");
   if (S.erreurs === 1) { message("Pas tout à fait… " + aide(), "erreur"); saisie = ""; setTimeout(() => { if (!S.fini && !saisie) c.textContent = ""; }, 700); return; }
   S.log.push({ a: Q.a, op: Q.op, b: Q.b, r: Q.r, res: 0, faux: n });
+  try{ TDC.rev.rate(cleCalcul(), `${Q.a} ${signe(Q.op)} ${Q.b}`); }catch(e){}
   S.fini = true; c.className = "bon"; c.style.background = "#868e96"; c.style.borderColor = "#868e96"; c.textContent = Q.r;
   remplir(Q.r, false); dessine();
   message("La bonne réponse était " + Q.r + ". " + explication(), "erreur");
@@ -656,7 +667,7 @@ function lireReglages() {
 }
 function demarrer() {
   lireReglages();
-  S.i = 0; S.score = 0; S.deja = []; S.log = []; document.querySelectorAll(".confetti").forEach(c => c.remove());
+  S.i = 0; S.score = 0; S.deja = []; S.log = []; S.revoir = TDC.rev.plan(R_.nb, "n" + R_.niveau + (R_.echange ? "e" : "") + ":"); document.querySelectorAll(".confetti").forEach(c => c.remove());
   $("reglages").classList.add("cache"); $("fin").classList.add("cache"); $("partie").classList.remove("cache");
   question();
 }

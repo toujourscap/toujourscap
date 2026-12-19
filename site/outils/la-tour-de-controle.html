@@ -77,6 +77,10 @@ button,input{font:inherit}
 .tableau td{padding:5px 6px;color:var(--jaune);border-top:1px solid #1d222c;vertical-align:top}
 .tableau td.ok{color:var(--radar)} .tableau td.ko{color:var(--rouge)}
 .tableau .vide{color:#8a93a3;padding:8px 6px}
+#revoir{margin-top:14px} #revoir .note{color:#c9d1dd;font-family:inherit;font-size:13px}
+.revoir-liste{line-height:2}
+.rv{display:inline-block;padding:0 8px;border-radius:6px;background:#1d222c;color:#c9d1dd;font-size:14px;white-space:nowrap}
+.rv.du{background:#3a2f0b;color:var(--jaune);font-weight:700}
 
 .zone h2{margin:6px 0 8px;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
@@ -178,6 +182,8 @@ button,input{font:inherit}
     <h2>✈ ARRIVÉES — MES DERNIERS VOLS</h2>
     <table><thead><tr><th>JOUR</th><th>JEU</th><th>RÉSULTAT</th><th class="col-niv">NIVEAU</th></tr></thead><tbody id="arrivees"></tbody></table>
   </div>
+
+  <div class="tableau" id="revoir" hidden></div>
 
   <div id="zones"></div>
   <p class="note" style="text-align:center;text-shadow:0 1px 2px #000">Joue à un jeu du site : ton résultat atterrit ici automatiquement. Ton prénom s'affiche en bas à gauche pendant le jeu.</p>
@@ -340,6 +346,18 @@ function carnet(){
     return '<tr><td>'+esc(jour(v.t))+'</td><td>'+esc(INFO[v.j].titre)+'</td><td class="'+(q==null?"":q>=.6?"ok":"ko")+'">'+esc(resultat(v))+(q!=null?' '+etoiles(q):"")+'</td><td class="col-niv">'+esc(v.niv||"")+'</td></tr>'; }).join("")
     : '<tr><td colspan="4" class="vide">Aucun vol pour l\'instant… Choisis un jeu ci-dessous et décolle !</td></tr>';
 
+  /* Révision espacée : ce que chaque jeu va reproposer (raté aux parties précédentes). */
+  var rv = {}; try{ rv = TDC.rev.tout(n); }catch(e){}
+  var rvJeux = Object.keys(rv);
+  $("revoir").hidden = !rvJeux.length;
+  $("revoir").innerHTML = rvJeux.length ? '<h2>🔁 À REVOIR — CE QUE LES JEUX VONT TE REPROPOSER</h2>'+
+    '<p class="note" style="margin:0 0 8px">Ce que tu as raté revient à la partie suivante, puis le lendemain, 3 jours et 7 jours plus tard. Réussi à chaque fois, c\'est su : ça sort de la liste. En gras : à revoir dès aujourd\'hui.</p>'+
+    '<table><thead><tr><th>JEU</th><th>À REVOIR</th><th></th></tr></thead><tbody>'+rvJeux.map(function(j){
+      var l = rv[j], nd = l.filter(function(x){ return x.du; }).length;
+      return '<tr><td>'+esc(INFO[j] ? INFO[j].titre : rv[j].titre)+'<br><small>'+nd+' aujourd\'hui · '+l.length+' en tout</small></td><td class="revoir-liste">'+l.slice(0,24).map(function(x){
+        return '<span class="rv'+(x.du?' du':'')+'" title="'+(x.b===0?"Raté la dernière fois":"Réussi "+x.b+" fois depuis")+'">'+esc(x.l)+'</span>'; }).join(" ")+(l.length>24?' …':'')+
+      '</td><td><a class="btn petit" target="_top" href="'+(INFO[j] ? '/post/'+esc(INFO[j].slug)+'/' : '/outils/'+esc(j))+'">🛫 Réviser</a></td></tr>'; }).join("")+'</tbody></table>' : "";
+
   $("zones").innerHTML = JEUX.map(function(z){
     return '<div class="zone"><h2>'+esc(z[0])+'</h2><div class="cartes">'+z[1].map(function(j){
       var id=j[0], i=INFO[id], L=(jeux[id]||[]).slice().sort(function(a,b){ return a.t-b.t; });
@@ -350,7 +368,7 @@ function carnet(){
       var barres = notes.slice(-10).map(function(q){ return '<span class="'+(q<.5?"ko":"")+'" style="height:'+Math.max(8,Math.round(q*100))+'%"></span>'; }).join("");
       var hist = L.slice().reverse().map(function(v){ return '<li>'+esc(jour(v.t))+' · <b>'+esc(resultat(v))+'</b>'+(v.niv?' · '+esc(v.niv):"")+(v.d?'<br><small>'+esc(v.d)+'</small>':"")+'</li>'; }).join("");
       return '<div class="carte"><img src="'+esc(i.img)+'" alt="" loading="lazy"><div class="corps"><h3>'+esc(i.titre)+'</h3>'+
-        '<div class="info"><b>'+L.length+'</b> vol'+(L.length>1?"s":"")+' · dernier : <b>'+esc(resultat(last))+'</b>'+(best!=null?'<br>Meilleur : <span class="etoiles">'+etoiles(best)+'</span> ('+Math.round(best*100)+' %)':"")+'</div>'+
+        '<div class="info"><b>'+L.length+'</b> vol'+(L.length>1?"s":"")+' · dernier : <b>'+esc(resultat(last))+'</b>'+(best!=null?'<br>Meilleur : <span class="etoiles">'+etoiles(best)+'</span> ('+Math.round(best*100)+' %)':"")+(rv[id]?'<br>🔁 <b>'+rv[id].length+'</b> à revoir':"")+'</div>'+
         (notes.length>1 ? '<div class="barres" title="Mes derniers résultats">'+barres+'</div>' : "")+
         '<details><summary class="info" style="cursor:pointer">Mes vols</summary><ul class="historique">'+hist+'</ul></details>'+
         '<div class="bas"><a class="btn" target="_top" href="'+url+'">🛫 Rejouer</a></div></div></div>';

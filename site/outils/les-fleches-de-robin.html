@@ -439,6 +439,10 @@ function demarrer(){
     if(deja.has(m) && k < nb*10) continue;
     deja.add(m); partie.push(m);
   }
+  // Révision espacée : les modèles ratés aux parties précédentes reviennent (même niveau, lettres choisies).
+  const L = lettresJeu(), pref = "n" + niv + ":";
+  partie = TDC.rev.melanger(partie, m => pref + m, k => { if(k.indexOf(pref)) return null; const m = k.slice(pref.length);
+    return (niv === 5 ? MOTS.includes(m) : niv === 6 ? MOTS6.includes(m) : m.length === niv && [...m].every(c => L.includes(c))) ? m : null; });
   idx = 0;
   stats = { premier:0, rates:[], tirs:0 };
   $("titre-jeu").textContent = niv === 5 ? "Niveau 5 · petits mots" : niv === 6 ? "Niveau 6 · mots longs" : `Niveau ${niv} · ${niv} lettre${niv>1?"s":""}`;
@@ -539,6 +543,7 @@ function impact(cible){
     bulle(erreurs ? "Touché !" : pick(["Dans le mille !",`Bravo, ${perso().nom} !`,"En plein cœur !"]), "ok");
     etoiles(cible, 16);
     if(!erreurs) stats.premier++;
+    try{ TDC.rev[erreurs ? "rate" : "bon"]("n" + val("niveau") + ":" + m, m); }catch(e){}
     const p = $("progres").children[idx]; p.classList.remove("encours"); p.classList.add(erreurs ? "rate" : "fait");
     stopMinuteries();
     $("modele").innerHTML = m; $("modele").classList.remove("cache"); $("minuteur").hidden = true; $("b-revoir").hidden = true;
@@ -549,6 +554,7 @@ function impact(cible){
   }
   erreurs++;
   stats.rates.push({ m, s, type: typeErreur(m, s), i: idx });
+  try{ TDC.rev.rate("n" + val("niveau") + ":" + m, m); }catch(e){}
   son("err");
   cible.classList.add("rate"); cible.disabled = true;
   if(erreurs >= 2){

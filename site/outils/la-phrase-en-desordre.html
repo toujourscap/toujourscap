@@ -216,7 +216,9 @@ reglages();
 
 /* ---------- partie ---------- */
 $("b-jouer").onclick=()=>{
-  P={ordre:shuffle(ITEMS.map((_,i)=>i)).slice(0,R.nb),pos:0,etoiles:0,log:[],niv:R.niv};majNiveau(R.niv);
+  // Révision espacée : les phrases ratées aux parties précédentes reviennent (même niveau).
+  const PREF="n"+R.niv+":";
+  P={ordre:TDC.rev.melanger(shuffle(ITEMS.map((_,i)=>i)).slice(0,R.nb),i=>PREF+i,k=>k.indexOf(PREF)===0&&ITEMS[+k.slice(PREF.length)]?+k.slice(PREF.length):null),pos:0,etoiles:0,log:[],niv:R.niv};majNiveau(R.niv);
   montrer("jeu");question();
 };
 let Q=null,auto=null;
@@ -294,6 +296,7 @@ $("b-verif").onclick=()=>{
 function reussi(rep){
   Q.fini=true;Q.fixe=Q.pose.length;
   const etoile=Q.essais===1&&!Q.ecoute;
+  try{TDC.rev[Q.essais===1?"bon":"rate"]("n"+P.niv+":"+P.ordre[P.pos],Q.phrase);}catch(e){}
   if(etoile){P.etoiles++;const s=$("score");s.textContent=P.etoiles+" ★";s.classList.remove("bump");void s.offsetWidth;s.classList.add("bump");}
   P.log.push({i:P.ordre[P.pos],phrase:Q.phrase,essais:Q.essais,aides:Q.aides,ecoute:Q.ecoute,res:etoile?2:Q.aides?0:1});
   dessiner();$("pic").classList.add("win");chime();

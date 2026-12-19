@@ -400,6 +400,8 @@ function lancerPartie(){
   if(val("niveau")==="2" && un.length && deux.length){
     const n1=Math.ceil(nb/2); mots=tirer(un,n1).concat(tirer(deux,nb-n1));   // d'abord 1 son complexe, puis 2
   } else mots=tirer(liste,nb);
+  // Révision espacée : les mots ratés aux parties précédentes reviennent (s'ils sont dans la liste choisie).
+  mots=TDC.rev.melanger(mots, m=>m[0], k=>liste.find(m=>m[0]===k)||null);
   partie={mots, i:0, reussis:[]};
   $("titre-niveau").textContent = NOMS_NIV[val("niveau")];
   scene.style.backgroundImage = `url("${CANVA.fond}")`;
@@ -590,6 +592,7 @@ async function echec(els, lu){
   els.forEach(e=>{ e.classList.remove("non"); void e.offsetWidth; e.classList.add("non"); });
   rate(); reagir("boude");
   tour.essais++;
+  try{ TDC.rev.rate(tour.mot, tour.syl.join("")); }catch(e){}
   const m=document.createElement("div"); m.className="message"; m.textContent = ecrit() ? "Ce n'est pas tout à fait ça : écoute le mot et corrige !" : "Ce n'est pas le bon mot : regarde l'image et relis !"; scene.appendChild(m);
   if(ecrit()){
     $("saisie").classList.add("faux");
@@ -634,6 +637,7 @@ function afficherMot(taille){
   $("lecture").innerHTML = "Le mot : <b>" + mot + "</b>";
   reserve.querySelectorAll(".tuile").forEach(b=>b.classList.add("posee"));
   partie.reussis.push({mot, cle:tour.cle, aide:tour.essais>=2});
+  try{ TDC.rev.bon(tour.mot, mot); }catch(e){}
   partie.i++; majProgres();
   $("decollage").hidden=true; $("suivant").hidden=false;
   $("suivant").textContent = partie.i>=partie.mots.length ? "Fin de la partie →" : "Mot suivant →";
