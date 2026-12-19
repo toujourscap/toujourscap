@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=0cd8408e">
+<link rel="stylesheet" href="/style.css?v=ac07ad33">
 </head>
 <body class="fond fond-canopee">
 <header class="site-header">
@@ -62,7 +62,7 @@
   <h1>La minute des syllabes</h1>
   <p class="meta">25 octobre 2026 · <span class="chip">Lecture</span></p>
   <div class="reperes"><span class="niv">CP</span><span class="niv">CE1</span><span>👥 1 joueur, en binôme ou la classe</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="Avec le micro">🎤 Avec le micro</span></div>
-  <div class="prose"><p>Une minute pour lire le plus de syllabes possible ! La syllabe s&#x27;affiche en grand au milieu de l&#x27;écran : dès qu&#x27;elle est bien lue, la suivante arrive. Un défi court, à refaire souvent, pour automatiser le déchiffrage et voir ses progrès.</p><h2>Comment jouer</h2><ol><li>Choisir le niveau, puis qui valide : le micro ou le bouton « Bien lu ».</li><li>Après le décompte 3, 2, 1, l&#x27;élève lit la syllabe à voix haute.</li><li>Avec le micro, la syllabe suivante arrive toute seule quand la lecture est juste. Sans micro, un adulte ou un autre enfant appuie sur « Bien lu » (ou la barre d&#x27;espace).</li><li>Une syllabe qui résiste ? Le bouton « Passer » (ou la flèche droite) la met de côté.</li><li>À la fin de la minute : le score, le record à battre, la liste des syllabes lues et celles à relire ensemble.</li></ol><h2>Les 5 niveaux</h2><ul><li>Niveau 1 : syllabes simples, consonne + voyelle simple (ma, li, ro, tu).</li><li>Niveau 2 : plus de consonnes (ca, gu, zo), syllabes inverses (al, or) et fermées (sol, lac).</li><li>Niveau 3 : sons complexes (chou, mon, roi, pan, feu).</li><li>Niveau 4 : groupes de consonnes (bra, pli, cro) et graphies particulières (ce, gi, qui, gui, pha, gna).</li><li>Niveau 5 : syllabes complexes (trou, plan, grain, rail, coin, bien).</li></ul><p>La durée peut aussi être réglée sur 30 secondes, 1 minute 30 ou 2 minutes. Les records sont gardés sur l&#x27;ordinateur, niveau par niveau.</p><p class="note-nav" role="note">⚠️ <strong>Mode micro : Chrome, Edge ou Firefox à jour</strong>, avec une connexion internet. Si le micro ne comprend pas une syllabe pourtant bien lue, l'adulte peut toujours appuyer sur « Bien lu ».</p><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/la-minute-des-syllabes" style="height:760px" title="La minute des syllabes" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Une minute pour lire le plus de syllabes possible ! La syllabe s&#x27;affiche en grand au milieu de l&#x27;écran : dès qu&#x27;elle est bien lue, la suivante arrive. Un défi court, à refaire souvent, pour automatiser le déchiffrage et voir ses progrès.</p><h2>Comment jouer</h2><ol><li>Choisir le niveau, puis qui valide : le micro ou le bouton « Bien lu ».</li><li>Après le décompte 3, 2, 1, l&#x27;élève lit la syllabe à voix haute.</li><li>Avec le micro, la syllabe suivante arrive toute seule quand la lecture est juste. Sans micro, un adulte ou un autre enfant appuie sur « Bien lu » (ou la barre d&#x27;espace).</li><li>Une syllabe qui résiste ? Le bouton « Passer » (ou la flèche droite) la met de côté.</li><li>À la fin de la minute : le score, le record à battre, la liste des syllabes lues et celles à relire ensemble.</li></ol><h2>Les 5 niveaux</h2><ul><li>Niveau 1 : syllabes simples, consonne + voyelle simple (ma, li, ro, tu).</li><li>Niveau 2 : plus de consonnes (ca, gu, zo), syllabes inverses (al, or) et fermées (sol, lac).</li><li>Niveau 3 : sons complexes (chou, mon, roi, pan, feu).</li><li>Niveau 4 : groupes de consonnes (bra, pli, cro) et graphies particulières (ce, gi, qui, gui, pha, gna).</li><li>Niveau 5 : syllabes complexes (trou, plan, grain, rail, coin, bien).</li></ul><p>La durée peut aussi être réglée sur 30 secondes, 1 minute 30 ou 2 minutes. Les records sont gardés sur l&#x27;ordinateur, niveau par niveau.</p><p class="note-nav" role="note">⚠️ <strong>Mode micro : Chrome, Edge ou Firefox à jour</strong>, avec une connexion internet. Si le micro ne comprend pas une syllabe pourtant bien lue, l'adulte peut toujours appuyer sur « Bien lu ».</p><div class="embed"><div class="embed-bar"><button class="embed-pilote" type="button" onclick="tdcQuiJoue(this)" title="Qui joue ?" hidden>✈️ Qui joue ?</button><a class="embed-tdc" href="/post/la-tour-de-controle/" hidden>📡 Tour de contrôle</a><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/la-minute-des-syllabes" style="height:760px" title="La minute des syllabes" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
 /* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
    (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
@@ -87,8 +87,30 @@ function quitterJeu(b){
   if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
   if (history.state && history.state.jeuFixe) history.back();
 }
+/* Barre au-dessus du jeu : prénom du pilote (touche → « Qui joue ? ») et lien vers la tour de contrôle.
+   Montrée seulement pour les jeux qui notent leurs résultats (tour-de-controle.js). */
+function tdcBarres(){
+  document.querySelectorAll('.embed').forEach(function (e) {
+    var f = e.querySelector('iframe'), p = e.querySelector('.embed-pilote'), t = e.querySelector('.embed-tdc');
+    if (!f || !p || !t) return;
+    var T = null, w = null; try { w = f.contentWindow; T = w && w.TDC; } catch (er) {}
+    var ok = !!(T && T.quiJoue && !w.TDC_SANS_UI && T.jeu !== 'la-tour-de-controle');
+    p.hidden = t.hidden = !ok;
+    if (!ok) return;
+    var n = T.pilote();
+    p.textContent = n ? '✈️ ' + n : '✈️ Qui joue ? Écris ton prénom';
+    p.classList.toggle('sans', !n);
+  });
+}
+function tdcQuiJoue(b){
+  var f = b.closest('.embed').querySelector('iframe');
+  try { f.contentWindow.TDC.quiJoue(); f.focus(); } catch (er) {}
+}
+document.querySelectorAll('.embed iframe').forEach(function (f) { if (!f.dataset.tdc) { f.dataset.tdc = 1; f.addEventListener('load', tdcBarres); } });
 if (!window.jeuFixeOk) {
   window.jeuFixeOk = 1;
+  addEventListener('storage', function (ev) { if (ev.key === 'tdc-carnet') tdcBarres(); });
+  addEventListener('pageshow', tdcBarres);
   // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
   addEventListener('popstate', function () {
     if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}

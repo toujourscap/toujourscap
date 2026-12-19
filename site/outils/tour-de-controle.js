@@ -244,7 +244,7 @@
       r = r || {};
       try { if (window.TCStats) TCStats.fin(r.cle); } catch (e) {} // statistiques du site (anonymes)
       try { rev.fin(); } catch (e) {} // liste « à revoir » (révision espacée)
-      if (!TDC.pilote() || jeu === "la-tour-de-controle") return false;
+      if (!TDC.pilote() || jeu === "la-tour-de-controle") { try { rappelFin(r); } catch (e) {} return false; }
       var maintenant = Date.now();
       var v = { j: jeu, t: maintenant, ses: ses, dur: Math.round((maintenant - (r.cle && TDC._debutCle === r.cle ? TDC._t0Cle : dernier)) / 1000) };
       if (typeof r.s === "number" && isFinite(r.s)) v.s = r.s;
@@ -256,9 +256,186 @@
       dernier = maintenant; noteFaite = true;
       var ok = ajouter(v);
       if (ok) badge(true);
+      try { rappelFin(r); } catch (e) {}
       return ok;
     }
   };
+
+  /* ---------- « Qui joue ? », lien vers la tour de contrôle, rappel de fin de partie ---------- */
+  var URL_TOUR = "/post/la-tour-de-controle/", SANS = "tdc-sans-prenom";
+  var dansJeu = jeu !== "la-tour-de-controle";
+  var seul = (function () { try { return window.top === window; } catch (e) { return false; } })(); // jeu ouvert seul, pas dans un article
+  function sansUI() { return !dansJeu || window.TDC_SANS_UI; }
+  function cleNom(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function prevenir() { try { if (!seul && parent.tdcBarres) parent.tdcBarres(); } catch (e) {} } // barre au-dessus du jeu, dans l'article
+  function versTour() {
+    try { rev.fin(); } catch (e) {}
+    try { window.top.location.href = URL_TOUR; } catch (e) { location.href = URL_TOUR; }
+  }
+  /* Choisit le pilote (même prénom écrit autrement, lea / Léa → même badge). Rend le prénom gardé, ou "". */
+  function choisir(n) {
+    n = propre(n);
+    if (!n) return "";
+    var c = lire(), ex = Object.keys(c.pilotes).filter(function (p) { return cleNom(p) === cleNom(n); })[0];
+    n = ex || n;
+    if (!c.pilotes[n]) c.pilotes[n] = { depuis: Date.now(), vols: [] };
+    c.actif = n;
+    if (!ecrire(c)) return "";
+    try { sessionStorage.removeItem(SANS); } catch (e) {}
+    badge(false); prevenir();
+    return n;
+  }
+  function sansPrenom() {
+    var c = lire();
+    if (c.actif) { c.actif = ""; ecrire(c); }
+    try { sessionStorage.setItem(SANS, "1"); } catch (e) {}
+    badge(false); prevenir();
+  }
+  function el(tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
+  var styleFait = false;
+  function style() {
+    if (styleFait) return; styleFait = true;
+    var s = el("style");
+    s.textContent =
+      ".tdc-voile{position:fixed;inset:0;z-index:2147483600;background:rgba(10,25,50,.62);display:flex;align-items:center;justify-content:center;padding:12px;font:16px/1.35 system-ui,-apple-system,'Segoe UI',sans-serif}" +
+      ".tdc-qui{background:#fff;color:#14233a;border-radius:22px;padding:22px 20px 16px;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}" +
+      ".tdc-qui h2{margin:0 0 4px;font-size:28px;line-height:1.15}" +
+      ".tdc-qui p{margin:0 0 12px;color:#4a5a70}" +
+      ".tdc-qui form{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}" +
+      ".tdc-qui input{flex:1 1 180px;min-width:0;padding:12px 14px;border-radius:999px;border:3px solid #7cc8ff;font:700 22px system-ui,sans-serif;text-align:center;color:#14233a}" +
+      ".tdc-qui input:focus{outline:3px solid #ffd23f}" +
+      ".tdc-b{border:0;border-radius:999px;padding:12px 20px;font:700 18px system-ui,sans-serif;cursor:pointer;background:#ffd23f;color:#1d2430;box-shadow:0 3px 0 #c79a00}" +
+      ".tdc-b.bleu{background:#1e6fd9;color:#fff;box-shadow:0 3px 0 #134a94}" +
+      ".tdc-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}" +
+      ".tdc-badges button{border:2px solid #7cc8ff;background:#eaf6ff;color:#14233a;border-radius:999px;padding:8px 14px;font:700 16px system-ui,sans-serif;cursor:pointer}" +
+      ".tdc-badges button.moi{background:#1e6fd9;border-color:#1e6fd9;color:#fff}" +
+      ".tdc-bas{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:14px;font-size:14px}" +
+      ".tdc-lien{border:0;background:none;color:#1e6fd9;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:underline;padding:4px}" +
+      ".tdc-lien.gris{color:#6b7a90}" +
+      ".tdc-petit{font-size:13px;color:#6b7a90;margin:12px 0 0!important}" +
+      ".tdc-rappel{position:fixed;left:50%;top:10px;transform:translate(-50%,-20px);opacity:0;transition:transform .35s,opacity .35s;z-index:2147483500;" +
+      "width:max-content;max-width:calc(100% - 20px);background:#0f2846;color:#fff;border:2px solid #ffd23f;border-radius:18px;padding:10px 40px 10px 14px;" +
+      "font:16px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.35);text-align:left}" +
+      ".tdc-rappel.vu{transform:translate(-50%,0);opacity:1}" +
+      ".tdc-rappel b{color:#ffd23f}" +
+      ".tdc-rappel .tdc-b{font-size:15px;padding:7px 14px;margin-top:8px}" +
+      ".tdc-rappel .tdc-x{position:absolute;right:6px;top:4px;border:0;background:none;color:#fff;font:700 22px system-ui;cursor:pointer;padding:2px 8px;opacity:.8}" +
+      "@media (prefers-reduced-motion:reduce){.tdc-rappel{transition:none}}";
+    document.head.appendChild(s);
+  }
+  /* Les touches et les clics dans nos fenêtres ne doivent pas arriver au jeu qui est dessous. */
+  function isoler(x) {
+    ["keydown", "keyup", "keypress", "click", "pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"].forEach(function (t) {
+      x.addEventListener(t, function (e) { e.stopPropagation(); });
+    });
+  }
+
+  /* Fenêtre « Qui joue ? » : au lancement du jeu si personne n'est inscrit, ou en touchant le prénom au-dessus du jeu. */
+  var voile = null;
+  function quiJoue() {
+    if (sansUI() || !document.body) return;
+    style();
+    if (voile) voile.remove();
+    var c = lire(), moi = c.actif;
+    var noms = Object.keys(c.pilotes).sort(function (a, b) {
+      var va = c.pilotes[a].vols || [], vb = c.pilotes[b].vols || [];
+      return ((vb.length ? vb[vb.length - 1].t : c.pilotes[b].depuis || 0) - (va.length ? va[va.length - 1].t : c.pilotes[a].depuis || 0));
+    }).slice(0, 16);
+    voile = el("div", "tdc-voile");
+    voile.setAttribute("role", "dialog"); voile.setAttribute("aria-modal", "true"); voile.setAttribute("aria-label", "Qui joue ?");
+    var boite = el("div", "tdc-qui");
+    boite.appendChild(el("h2", "", "✈️ Qui joue ?"));
+    boite.appendChild(el("p", "", "Écris ton prénom : tes résultats iront dans ta tour de contrôle."));
+    var f = el("form"), inp = el("input"), ok = el("button", "tdc-b", "C'est parti !");
+    f.autocomplete = "off";
+    inp.maxLength = 20; inp.placeholder = "Ton prénom"; inp.spellcheck = false; inp.setAttribute("autocapitalize", "words"); inp.setAttribute("aria-label", "Ton prénom");
+    ok.type = "submit";
+    f.appendChild(inp); f.appendChild(ok);
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!propre(inp.value)) { inp.focus(); return; }
+      if (!choisir(inp.value)) { alert("Ce navigateur ne permet pas de garder les résultats (navigation privée ?)."); return; }
+      fermer();
+    });
+    boite.appendChild(f);
+    if (noms.length) {
+      boite.appendChild(el("p", "tdc-petit", "Tu as déjà joué ici ? Touche ton prénom :"));
+      var bs = el("div", "tdc-badges");
+      noms.forEach(function (n) {
+        var x = el("button", n === moi ? "moi" : "", (n === moi ? "✓ " : "✈️ ") + n);
+        x.type = "button";
+        x.addEventListener("click", function () { choisir(n); fermer(); });
+        bs.appendChild(x);
+      });
+      boite.appendChild(bs);
+    }
+    var bas = el("div", "tdc-bas");
+    var code = el("button", "tdc-lien", "🏫 J'ai un code de classe");
+    code.type = "button"; code.addEventListener("click", versTour);
+    var sans = el("button", "tdc-lien gris", moi ? "Fermer" : "Jouer sans prénom");
+    sans.type = "button"; sans.addEventListener("click", function () { if (!moi) sansPrenom(); fermer(); });
+    bas.appendChild(code); bas.appendChild(sans);
+    boite.appendChild(bas);
+    boite.appendChild(el("p", "tdc-petit", "Seulement le prénom. Il reste sur cet appareil."));
+    voile.appendChild(boite);
+    isoler(voile);
+    voile.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!lire().actif) sansPrenom(); fermer(); } });
+    document.body.appendChild(voile);
+    // Dans un article, pas de focus automatique : la page sauterait jusqu'au jeu et le clavier s'ouvrirait.
+    if (seul || document.hasFocus()) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function fermer() { if (voile) { voile.remove(); voile = null; } }
+  function auDepart() {
+    if (sansUI() || TDC.pilote()) return;
+    try { if (sessionStorage.getItem(SANS)) return; } catch (e) {}
+    quiJoue();
+  }
+
+  /* Rappel de fin de partie : « Bravo Léa ! Tu as 3 choses à revoir », avec un lien vers la tour de contrôle. */
+  var rappel = null, rappelT = 0;
+  function rappelFin(r) {
+    if (sansUI() || !document.body) return;
+    style();
+    var p = TDC.pilote();
+    if (!rappel) {
+      rappel = el("div", "tdc-rappel");
+      rappel.setAttribute("role", "status");
+      isoler(rappel);
+      document.body.appendChild(rappel);
+    }
+    rappel.textContent = "";
+    var x = el("button", "tdc-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Fermer");
+    x.addEventListener("click", cacher);
+    var t = el("div"), bt;
+    if (p) {
+      var a = rev.tout()[jeu] || [], n = a.length;
+      var pc = typeof r.s === "number" && r.n ? r.s / r.n : r.g === false ? 0 : 1;
+      t.appendChild(el("b", "", (pc >= 0.5 ? "Bravo " : "Bien joué ") + p + " !"));
+      t.appendChild(document.createTextNode(" "));
+      if (n) {
+        t.appendChild(document.createTextNode("Tu as " + n + (n > 1 ? " choses" : " chose") + " à revoir"));
+        var ex = a.slice(0, 3).map(function (e) { return e.l; }).join(", ");
+        if (ex) t.appendChild(document.createTextNode(" (" + ex + (n > 3 ? "…" : "") + ")"));
+        t.appendChild(document.createTextNode(". " + (n > 1 ? "Elles reviendront" : "Elle reviendra") + " dans tes prochaines parties."));
+      } else t.appendChild(document.createTextNode("Ton vol est enregistré."));
+      bt = el("button", "tdc-b", "📡 Voir ma tour de contrôle");
+      bt.addEventListener("click", versTour);
+    } else {
+      t.appendChild(el("b", "", "Partie terminée !"));
+      t.appendChild(document.createTextNode(" Écris ton prénom pour garder tes résultats."));
+      bt = el("button", "tdc-b", "✈️ Écrire mon prénom");
+      bt.addEventListener("click", function () { cacher(); quiJoue(); });
+    }
+    bt.type = "button";
+    rappel.appendChild(x); rappel.appendChild(t); rappel.appendChild(bt);
+    requestAnimationFrame(function () { rappel.classList.add("vu"); });
+    clearTimeout(rappelT);
+    rappelT = setTimeout(cacher, 15000);
+  }
+  function cacher() { if (rappel) rappel.classList.remove("vu"); clearTimeout(rappelT); }
+
+  TDC.quiJoue = quiJoue; TDC.choisir = choisir; TDC.versTour = versTour; TDC.URL_TOUR = URL_TOUR;
+  addEventListener("storage", function (e) { if (e.key === CLE) { badge(false); prevenir(); } });
 
   /* Séance sans bilan (outil sans score, partie arrêtée en route) : notée si l'élève a joué au moins 45 s. */
   function seance() {
@@ -275,23 +452,28 @@
   var b = null;
   function badge(flash) {
     var p = TDC.pilote();
-    if (!p || jeu === "la-tour-de-controle" || window.TDC_SANS_UI || !document.body) return;
+    if (jeu === "la-tour-de-controle" || window.TDC_SANS_UI || !document.body) return;
+    if (!p) { if (b) b.style.display = "none"; return; }
     if (!b) {
       b = document.createElement("div");
       b.setAttribute("aria-hidden", "true");
       b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483000;pointer-events:none;font:600 12px/1 system-ui,sans-serif;" +
         "background:rgba(15,40,70,.78);color:#fff;padding:6px 10px;border-radius:999px;opacity:.75;transition:transform .3s,opacity .3s,background .3s";
+      /* Jeu ouvert seul (sans l'article et sa barre) : le badge mène à la tour de contrôle. */
+      if (seul) { b.style.pointerEvents = "auto"; b.style.cursor = "pointer"; b.title = "Ma tour de contrôle"; b.addEventListener("click", versTour); }
       document.body.appendChild(b);
     }
-    b.textContent = "✈️ " + p;
+    b.style.display = "";
+    b.textContent = "✈️ " + p + (seul ? " · 📡" : "");
     if (flash) {
       b.textContent = "✈️ " + p + " · vol enregistré";
       b.style.background = "rgba(30,130,70,.92)"; b.style.opacity = "1"; b.style.transform = "scale(1.15)";
       setTimeout(function () { b.style.transform = ""; }, 400);
-      setTimeout(function () { b.textContent = "✈️ " + p; b.style.background = "rgba(15,40,70,.78)"; b.style.opacity = ".75"; }, 3500);
+      setTimeout(function () { b.textContent = "✈️ " + p + (seul ? " · 📡" : ""); b.style.background = "rgba(15,40,70,.78)"; b.style.opacity = ".75"; }, 3500);
     }
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { badge(false); }); else badge(false);
+  function pret() { badge(false); auDepart(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pret); else pret();
 
   /* Fin de partie : boutons « 🎮 Autres jeux » (retour à la rubrique du site) et, pour les jeux qui n'ont pas
      déjà de bouton Réglages, « ☰ Menu du jeu » (retour à l'écran de départ).

@@ -216,6 +216,21 @@ body.fond.fond-lac-brume::before { filter: brightness(.78); }
 html:has(.embed) { overscroll-behavior-y: none; }
 /* Plein écran verrouillé : le jeu reste fixé à l'écran ; seul « ✕ Quitter le jeu » le referme */
 .embed-quitter { display: none; }
+.embed-bar { align-items: center; gap: 8px; flex-wrap: wrap; }
+.embed-bar [hidden] { display: none !important; }
+.embed-pilote { margin-right: auto; border: 2px solid #1e6fd9; background: #eaf3ff; color: #0f2846; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+.embed-pilote.sans { background: #ffd23f; border-color: #c79a00; color: #1d2430; animation: tdc-appel 1.6s ease-in-out 3; }
+@keyframes tdc-appel { 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .embed-pilote.sans { animation: none; } }
+.embed-tdc { display: inline-block; background: #0f2846; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.05rem; padding: 10px 18px; border-radius: 999px; }
+.embed-tdc:hover { filter: brightness(1.2); }
+.jeu-fixe .embed-pilote, .jeu-fixe .embed-tdc { font-size: .9rem; padding: 5px 12px; }
+.tour-accueil { display: flex; align-items: center; gap: 18px; background: #0f2846; color: #f4f8ff; border-radius: 22px; padding: 14px 20px 14px 14px; text-decoration: none; box-shadow: var(--shadow); }
+.tour-accueil img { width: 160px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; flex: none; }
+.tour-accueil strong { display: block; font-size: 1.3rem; color: #ffd23f; margin-bottom: 2px; }
+.tour-accueil .btn { margin-left: auto; white-space: nowrap; background: #ffd23f; color: #1d2430; }
+.tour-accueil:hover .btn { filter: brightness(1.08); }
+@media (max-width: 620px) { .tour-accueil { flex-direction: column; text-align: center; } .tour-accueil img { width: 100%; } .tour-accueil .btn { margin: 0; } }
 .embed:fullscreen .embed-fs { display: none; }
 .embed.jeu-fixe { position: fixed; inset: 0; z-index: 9999; margin: 0; width: auto; left: 0; transform: none; background: #fff; display: flex; flex-direction: column; overscroll-behavior: none; }
 .jeu-fixe .embed-bar { margin: 0; padding: 4px 8px; }
