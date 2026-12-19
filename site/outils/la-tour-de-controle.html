@@ -318,9 +318,12 @@ $("animaux").addEventListener("click", function(e){
     d.vols.forEach(function(v){ if(!vu[cle(v)]){ p.vols.push(v); vu[cle(v)] = 1; } });
     p.vols.sort(function(a,b){ return a.t-b.t; }); p.vols = p.vols.slice(-400);
     TDC.ecrire(c2);
+    try{ if(d.revoir) TDC.rev.recevoir(d.revoir, n); }catch(e){} // sa liste « à revoir » faite sur ses autres appareils
     if(c2.actif===n && !$("carnet").hidden) carnet();
   }, function(){});
 });
+// Liste « à revoir » arrivée du serveur (élève de la classe) : le carnet affiché est mis à jour.
+addEventListener("tdc-revoir", function(){ if(!$("carnet").hidden) carnet(); });
 
 /* ---------- Carnet de vol ---------- */
 function carnet(){
