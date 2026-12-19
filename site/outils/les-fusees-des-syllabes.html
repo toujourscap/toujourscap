@@ -154,7 +154,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:8px 10px;border:2px soli
 @media (max-width:640px){.carte{padding:16px}.btn{font-size:17px;padding:11px 18px}.barre{flex-wrap:wrap}.reserve{order:-1;flex-basis:100%;gap:8px}.ecrire{order:-1;flex-basis:100%}.lecture{flex:1 1 0}}
 @media (prefers-reduced-motion:reduce){.allume .flamme,.vibre,.hublot:empty::after{animation:none}}
 </style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head>
 <body>
 <div class="wrap">
 
@@ -769,6 +769,14 @@ $("ecouter").onclick=()=>dire(tour.syl.join(""));
 $("quitter").onclick=()=>{ $("ecran-jeu").hidden=true; $("ecran-reglages").hidden=false; if("speechSynthesis" in window) speechSynthesis.cancel(); };
 $("reglages").onclick=()=>{ $("ecran-fin").hidden=true; $("ecran-reglages").hidden=false; };
 $("rejouer").onclick=lancerPartie;
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+TDC_TEST({ niveaux: [1, 2, 3].map(n => ({ nom: NOMS_NIV[n], v: n, q: () => {
+  const w = TDC_TEST.un(MOTS[n]), syl = w[0].split("-"), k = Math.floor(Math.random() * syl.length);
+  const vu = syl.map((s, i) => i === k ? "…" : s).join(" - ");
+  const autres = MOTS[n].flatMap(x => x[0].split("-")).concat(INTRUS[n]).filter(s => s !== syl[k]);
+  return { consigne: "🔊 Écoute le mot. Quelle syllabe manque ?", q: vu, taille: 32, dire: w[0].replace(/-/g, ""), choix: TDC_TEST.parmi(syl[k], autres), tailleChoix: 28 };
+} })) });
 </script>
 </body>
 </html>

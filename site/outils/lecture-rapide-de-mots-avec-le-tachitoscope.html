@@ -55,7 +55,7 @@
   #persoChoix,#texteChoix{max-width:260px}
   #persoNom,#texteNom{width:95%;margin-top:8px;padding:8px 10px;font-size:1rem;border:1px solid #ced4da;border-radius:6px;font-family:inherit}
 </style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head>
 <body>
 <div id="tachi">
 
@@ -318,6 +318,12 @@
                : "L'élève lit à voix haute : le mot suivant arrive dès que le micro l'a reconnu. S'il n'a pas bien entendu, l'élève peut relire une fois. L'adulte peut toujours corriger avec ✅ / ❌.")
       : (ph_() ? "L'élève lit, l'adulte clique ✅ si la phrase est juste, ❌ si elle est fausse." : "L'élève lit, l'adulte clique ✅ si le mot est juste, ❌ s'il est faux.");
   }
+    /* Test rapide de niveau (test-niveau.js) */
+  TDC_TEST({ avant: "#listes", niveaux: ["1", "2", "3", "5", "4"].map(l => ({ nom: NOMS[l], clic: '#listes button[data-l="' + l + '"]', q: () => {
+    const m = TDC_TEST.un(LISTES[l].split(/\s+/).filter(Boolean));
+    return { consigne: "Lis vite le mot… Quel mot as-tu vu ?", q: m, taille: 40, cache: 900, choix: [m].concat(TDC_TEST.fauxMots(m)), tailleChoix: 24 };
+  } })) });
+  /* fin du test rapide */
   document.querySelectorAll("#listes button").forEach(b=>b.onclick=()=>{liste=b.dataset.l;store.set("tachi-liste",liste);marquer();});
   document.querySelectorAll("#defis button").forEach(b=>b.onclick=()=>{defi=b.dataset.d;store.set("tachi-defi",defi);marquer();});
   document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{

@@ -102,7 +102,7 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
   #cartes .carte{box-shadow:none;padding:0;margin:0}
 }
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 <header>
@@ -543,6 +543,12 @@ function ouvrirBilan(){
   <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
 }
 $("#b-fiche").onclick=ouvrirFiche;
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+TDC_TEST({ avant: "#c-niv", niveaux: [1, 2, 3, 4].map(n => ({ nom: NIVNOM[n], clic: '#c-niv .btn[data-v="' + n + '"]', q: () => {
+  const x = TDC_TEST.un(plage(n)), f = fauxNezs(x).map(o => o.e).concat(nombresFaux(x).map(String));
+  return { consigne: "🔊 Comment s'écrit ce nombre en chiffres ?", q: lettres(x), taille: 26, dire: String(x), choix: TDC_TEST.parmi(String(x), f), tailleChoix: 26 };
+} })) });
 </script>
 </body>
 </html>

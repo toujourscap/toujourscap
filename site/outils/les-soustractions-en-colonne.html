@@ -118,7 +118,7 @@ h1{font-size:1.7em;margin:.3em 0 .1em;text-align:center}
 body.equipe #pastilles{visibility:hidden}
 body.equipe #haut{min-height:44px}
 </style>
-<script src="course-equipes.js"></script><script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="course-equipes.js"></script><script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 
@@ -719,6 +719,19 @@ if(window.TCEquipes) TCEquipes.init({
     return html+"<p style=\"font-size:12px;color:#666\">Simple outil d'observation, sans valeur officielle.</p>"; }}); }
 });
 })();
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard, chif = d => H(d > 1 ? Math.pow(10, d - 1) : 0, Math.pow(10, d) - 1);
+  const sansRet = (a, b) => { for (; a || b; a = Math.floor(a / 10), b = Math.floor(b / 10)) if (a % 10 < b % 10) return false; return true; };
+  const ecart = (a, b) => { let r = 0, p = 1; for (; a || b; a = Math.floor(a / 10), b = Math.floor(b / 10), p *= 10) r += Math.abs(a % 10 - b % 10) * p; return r; }; // petit chiffre ôté du grand
+  const tirer = (n, avec) => { const [da, db] = n.length > 1 ? [+n[0], +n[1]] : [+n, +n]; for (let t = 0; t < 300; t++) { let a = chif(da), b = chif(db); if (b > a) [a, b] = [b, a]; if (a !== b && sansRet(a, b) !== avec) return [a, b]; } return [chif(da) + Math.pow(10, db), chif(db)]; };
+  const ns = [...document.querySelectorAll('[data-reglage="n"] button')].map(b => b.dataset.v);
+  const nom = n => document.querySelector('[data-reglage="n"] button[data-v="' + n + '"]').firstChild.textContent.trim();
+  TDC_TEST({ avant: '.choix[data-reglage="type"]', niveaux: [["sans", ns[0]]].concat(ns.map(n => ["avec", n])).map(([t, n]) => ({
+    nom: nom(n) + (t === "sans" ? ", sans retenue" : ", avec retenue"), clic: ['[data-reglage="type"] button[data-v="' + t + '"]', '[data-reglage="n"] button[data-v="' + n + '"]'], q: () => {
+      const [a, b] = tirer(n, t === "avec"), r = a - b, o = ecart(a, b);
+      return { consigne: "Calcule (tu peux poser la soustraction sur une ardoise).", q: a + " − " + b + " = ?", taille: 30, choix: TDC_TEST.parmi(r, [o, r + 10, r - 10, r + 1, r - 1].filter(x => x !== r && x >= 0)), tailleChoix: 24 };
+    } })) }); }
 </script>
 </body>
 </html>

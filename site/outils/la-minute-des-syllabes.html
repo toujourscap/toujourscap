@@ -129,7 +129,7 @@
     .scene{height:34vh}
   }
 </style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head>
 <body>
 
 <!-- ============ Réglages ============ -->
@@ -363,6 +363,12 @@
     $("infoMicro").textContent = "🎤 Mode micro : Chrome, Edge ou Firefox, connexion internet nécessaire. Parler distinctement, près du micro. Le bouton « Bien lu » reste disponible si le micro n'a pas compris.";
   }
 
+    /* Test rapide de niveau (test-niveau.js) */
+  TDC_TEST({ ou: null, niveaux: NIVEAUX.map((n, i) => ({ nom: n.nom + " · " + n.titre, q: () => {
+    const s = TDC_TEST.un(n.liste);
+    return { consigne: "🔊 Écoute. Quelle syllabe entends-tu ?", dire: s, choix: TDC_TEST.proches(s, n.liste), tailleChoix: 30 };
+  } })), appliquer(i){ etat.niveau = i; ecrire("mds-niveau", i); dessinerNiveaux(); } });
+  /* fin du test rapide */
   function dessinerNiveaux(){
     $("niveaux").innerHTML = NIVEAUX.map((n, i) => `
       <button class="niveau" data-n="${i}" aria-pressed="${i === etat.niveau}" style="--n:${n.couleur}">

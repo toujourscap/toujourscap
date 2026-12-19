@@ -95,7 +95,7 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 #rituel .case{font-size:2rem;height:70px;min-width:110px}
 @media(max-width:600px){#rituel .noix{width:80px;height:88px;padding-top:26px}#rituel .noix::before{height:28px}#rituel .noix span{font-size:1.15rem}#rituel .d4 .noix span,#rituel .d5 .noix span{font-size:.9rem}#rituel .enc{font-size:1.5rem}#rituel .enc .case{min-width:84px;height:54px;font-size:1.3rem}#rituel .case{font-size:1.1rem;height:46px;min-width:60px}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 <header>
@@ -559,6 +559,15 @@ function ouvrirBilan(){
   <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
 }
 $("#b-fiche").onclick=ouvrirFiche;
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard;
+  TDC_TEST({ avant: "#c-classe", niveaux: Object.keys(NIV).map(k => ({ nom: NIV[k].c.toUpperCase() + " · " + NIV[k].nom, clic: ['#c-classe .btn[data-v="' + NIV[k].c + '"]', '#c-niv .btn[data-v="' + k + '"]'], q: () => {
+    const C = NIV[k], e = C.proche ? Math.max(1, Math.round(C.max / 1000)) : Math.max(1, Math.round(C.max / 20)), b = H(Math.round(C.max / 4), C.max - 3 * e);
+    const v = [b]; while (v.length < 4) { const x = Math.max(0, Math.min(C.max, b + H(-3, 3) * e + H(0, e))); if (!v.includes(x)) v.push(x); }
+    v.sort((a, c) => c - a);
+    return { consigne: "L'écureuil veut la plus grosse noisette : quel est le plus grand nombre ?", choix: v, tailleChoix: 26 };
+  } })) }); }
 </script>
 </body>
 </html>

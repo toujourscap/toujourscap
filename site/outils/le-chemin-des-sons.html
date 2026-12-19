@@ -148,7 +148,7 @@ td a{font-size:13px;color:var(--bois)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:600px){.carte{padding:16px}.pancarte{padding:14px 18px 16px}.btn{padding:12px 18px;font-size:18px}}
 </style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head>
 <body>
 <div class="wrap">
 
@@ -733,6 +733,12 @@ document.addEventListener("keydown",e=>{
   else if(k==="arrowleft"||k==="x"){e.preventDefault();repondre(false);}
   else if(k==="z"){e.preventDefault();annuler();}
 });
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+TDC_TEST({ niveaux: NIVEAUX.map((n, k) => ({ nom: n.nom, v: k, q: () => {
+  const m = TDC_TEST.un(MOTS[TDC_TEST.un(n.sons)])[0];
+  return { consigne: "🔊 Écoute. Quel mot est bien écrit ?", dire: m, choix: [m].concat(TDC_TEST.fauxMots(m)), tailleChoix: 26 };
+} })) });
 </script>
 </body>
 </html>

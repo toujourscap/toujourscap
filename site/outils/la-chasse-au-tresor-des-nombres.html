@@ -103,7 +103,7 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 #rituel .axe{height:12px}
 @media(prefers-reduced-motion:reduce){.croix,.coffre,.drapeau{transition:none}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 <header>
@@ -502,6 +502,13 @@ function ouvrirBilan(){
   ${J.map(q=>`<tr><td>${T[q.t]}</td><td>${Ltxt(q.L)}${q.g?` (de ${fmt(q.g)} en ${fmt(q.g)})`:""}</td><td>${fmt(q.v)}</td><td>${q.t==="creuser"?"vers "+fmt(q.rep):q.rep}</td><td>${q.ec!==undefined?q.ec+" %":q.t==="pas"?"→ "+fmt(q.L.b):"—"}</td><td>${q.n} / 3</td></tr>`).join("")}</table>
   <p style="font-size:12px;color:#666">Pour « Où creuser ? », l'écart est mesuré en pourcentage de la longueur de la corde (3 pièces : moins de 5 % ; 2 : moins de 10 % ; 1 : moins de 15 %). Simple outil d'observation, sans valeur officielle.</p>`});
 }
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard;
+  TDC_TEST({ avant: "#c-classe", niveaux: Object.keys(NIV).map(k => ({ nom: NIV[k].c.toUpperCase() + " · " + NIV[k].nom, clic: ['#c-classe .btn[data-v="' + NIV[k].c + '"]', '#c-niv .btn[data-v="' + k + '"]'], q: () => {
+    const l = TDC_TEST.un(NIV[k].lire), a = l.fen ? l.fen * H(0, l.max / l.fen - 1) : l.a, b = l.fen ? a + l.fen : l.b, m = (a + b) / 2, e = Math.max(1, (b - a) / 10);
+    return { consigne: "Le trésor est caché juste au milieu de la corde. Quel nombre ?", q: a + " ●━━━━ 🚩 ━━━━● " + b, taille: 24, choix: TDC_TEST.nombres(m, [e, -e, 2 * e, -2 * e]), tailleChoix: 26 };
+  } })) }); }
 </script>
 </body>
 </html>

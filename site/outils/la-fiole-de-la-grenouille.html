@@ -128,7 +128,7 @@
   #relais .grand{font-size:clamp(1.8rem,5vw,3rem);font-weight:bold;color:#2f6b3a}
   #relais p{font-size:1.15rem;color:#495057;margin:0;max-width:600px}
 </style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head>
 <body>
 <div id="fiole-jeu">
 
@@ -356,6 +356,12 @@
     if (e){ $("continuer").textContent = "▶️ Continuer la fiole ("+e.n+" / "+e.obj+" gouttes)"; $("go").textContent="🆕 Nouvelle fiole"; $("go").classList.add("second"); }
     else { $("go").textContent="▶️ C'est parti !"; $("go").classList.remove("second"); }
   }
+    /* Test rapide de niveau (test-niveau.js) */
+  TDC_TEST({ avant: "#listes", niveaux: ["1", "2", "3", "5", "4"].map(l => ({ nom: NOMS[l], clic: '#listes button[data-l="' + l + '"]', q: () => {
+    const m = TDC_TEST.un(LISTES[l].split(/\s+/).filter(Boolean));
+    return { consigne: "🔊 Écoute le mot. Lequel est bien écrit ?", dire: m, choix: [m].concat(TDC_TEST.fauxMots(m)), tailleChoix: 24 };
+  } })) });
+  /* fin du test rapide */
   document.querySelectorAll("#listes button").forEach(b=>b.onclick=()=>{liste=b.dataset.l;store.set("fiole-liste",liste);marquer();});
   document.querySelectorAll("#objectifs button").forEach(b=>b.onclick=()=>{objectif=+b.dataset.o;store.set("fiole-objectif",String(objectif));marquer();});
   document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{

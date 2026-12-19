@@ -122,7 +122,7 @@
   .f-pied{font-size:8.5pt;color:#555;text-align:center;margin-top:2mm}
   @media (max-width:560px){#reponses button{min-width:72px;padding:6px 12px}#couper button{min-width:46px;padding:5px 8px}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script></head>
 <body>
 <div id="pz-jeu">
 
@@ -633,6 +633,24 @@ function imprimerFiches() {
 }
 $("imprimer").addEventListener("click", imprimerFiches);
 $("ecran").addEventListener("click", () => { const z = $("pz-jeu"); if (document.fullscreenElement) document.exitFullscreen(); else if (z.requestFullscreen) z.requestFullscreen().catch(() => {}); });
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard;
+  const pizza = (n, k) => { let s = '<svg viewBox="-52 -52 104 104"><circle r="50" fill="#f6d28b" stroke="#b5651d" stroke-width="3"/>';
+    for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n - Math.PI / 2, b = 2 * Math.PI * (i + 1) / n - Math.PI / 2;
+      s += `<path d="M0 0 L${(46 * Math.cos(a)).toFixed(1)} ${(46 * Math.sin(a)).toFixed(1)} A46 46 0 0 1 ${(46 * Math.cos(b)).toFixed(1)} ${(46 * Math.sin(b)).toFixed(1)}Z" fill="${i < k ? "#e0533d" : "#fff6e0"}" stroke="#8a4b16" stroke-width="2"/>`; }
+    return s + "</svg>"; };
+  const lire = max => () => { const n = H(2, max), k = H(1, n - 1), f = (a, b) => a + "/" + b;
+    return { image: pizza(n, k), consigne: "Quelle fraction de la pizza est à la tomate (en rouge) ?", choix: TDC_TEST.parmi(f(k, n), [f(n - k, n), f(k, n + 1), f(k + 1, n), f(n, k), f(k, n - 1)].filter(x => !/\/1$|^0/.test(x))), tailleChoix: 26 }; };
+  const egal = () => { const [a, b, m] = TDC_TEST.un([[1, 2, 2], [1, 2, 3], [1, 3, 2], [3, 4, 2], [1, 4, 2], [2, 3, 2]]);
+    return { consigne: "Quelle fraction est égale ?", q: (a * m) + "/" + (b * m) + " = ?", taille: 34, choix: TDC_TEST.parmi(a + "/" + b, [(a + 1) + "/" + b, a + "/" + (b + 1), (a * m) + "/" + b, b + "/" + a].filter(x => x !== a + "/" + b)), tailleChoix: 26 }; };
+  TDC_TEST({ avant: "#choixNiveau", niveaux: [
+    { nom: "Niveau 1 : lire · demis, tiers, quarts", q: lire(4), clic: ['#choixNiveau button[data-v="1"]', '#choixFrac button[data-v="simples"]'] },
+    { nom: "Niveau 2 : servir · demis, tiers, quarts", q: lire(4), clic: ['#choixNiveau button[data-v="2"]', '#choixFrac button[data-v="simples"]'] },
+    { nom: "Niveau 3 : couper et servir · demis, tiers, quarts", q: egal, clic: ['#choixNiveau button[data-v="3"]', '#choixFrac button[data-v="simples"]'] },
+    { nom: "Niveau 3 · jusqu'aux huitièmes", q: lire(8), clic: ['#choixNiveau button[data-v="3"]', '#choixFrac button[data-v="huitiemes"]'] },
+    { nom: "Niveau 3 · jusqu'aux dixièmes", q: lire(10), clic: ['#choixNiveau button[data-v="3"]', '#choixFrac button[data-v="dixiemes"]'] }
+  ] }); }
 </script>
 </body>
 </html>

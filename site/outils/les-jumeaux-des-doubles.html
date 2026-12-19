@@ -55,7 +55,7 @@
   .objet{transition:transform .45s ease-in-out, opacity .3s}
   @media (max-width:600px){ #pave{gap:4px} #pave button{height:44px;font-size:1.15rem} }
 </style>
-<script src="tour-de-controle.js"></script><script src="document-ecrit.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="document-ecrit.js"></script></head>
 <body>
 <div id="jum-jeu">
 
@@ -156,6 +156,20 @@
       ["optEgalite","optVoix"].forEach(k => { if (k in m) $(k).checked = m[k]; });
     }
   }catch(e){}
+
+  /* ---------- Test rapide de niveau (test-niveau.js) ---------- */
+  const H = TDC_TEST.hasard;
+  const doub = (a, b) => () => { const n = H(a, b); return { q: `${n} + ${n} = ?`, choix: TDC_TEST.nombres(2*n), dire: `${n} plus ${n}` }; };
+  TDC_TEST({
+    ou: "#reglages",
+    niveaux: [
+      { nom: "Niveau 1, doubles de 1 à 5", q: doub(1, 5), r: [1, 5] },
+      { nom: "Niveau 2, doubles de 1 à 10", q: doub(6, 10), r: [2, 10] },
+      { nom: "Niveau 3, doubles de 1 à 10", q: () => { const n = H(3, 10); return { q: `Le double de ${n} ?`, choix: TDC_TEST.nombres(2*n), dire: `Le double de ${n}` }; }, r: [3, 10] },
+      { nom: "Niveau 4, les moitiés", q: () => { const n = H(2, 10); return { q: `La moitié de ${2*n} ?`, choix: TDC_TEST.nombres(n), dire: `La moitié de ${2*n}` }; }, r: [4, 10] }
+    ],
+    appliquer(i){ const r = this.niveaux[i].r; R_.niveau = r[0]; R_.max = r[1]; marquer("choixNiveau", r[0]); marquer("choixMax", r[1]); }
+  });
 
   /* ---------- Voix et sons ---------- */
   function dire(t){

@@ -138,7 +138,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .f-corr b{color:#c0392b}
 </style>
 <style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head>
 <body>
 
 <div class="wrap">
@@ -333,5 +333,12 @@ $("imprimer").addEventListener("click",imprimer);
 show("menu");
 </script>
 
+
+<script>/* Test rapide de niveau (test-niveau.js) */
+TDC_TEST({ avant: "#menu", niveaux: LISTES.map((li, l) => ({ nom: "Niveau " + (l + 1), conseil: '#menu .lvl[data-l="' + l + '"]', q: () => {
+  const it = TDC_TEST.un(li.filter(x => x.lv && x.lv[l])), set = it.lv[l];
+  return { image: it.img ? `<img src="${it.img}" alt="">` : `<svg viewBox="0 0 100 100">${it.svg}</svg>`, consigne: "Quelle phrase va avec l'image ?", choix: set.slice(0, 4), tailleChoix: 18 };
+} })) });
+</script>
 </body>
 </html>
