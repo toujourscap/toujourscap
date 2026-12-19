@@ -95,7 +95,7 @@ h2{font-size:1.1rem;margin:0 0 10px;color:var(--violet)}
 @media(max-width:600px){#rituel .pont{--ph:70px;--pt:54px}#rituel .planche{font-size:1.6rem}#rituel .d3 .planche{font-size:1.2rem}#rituel .d4 .planche,#rituel .d5 .planche{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){.renard,.renard.hop svg{transition:none;animation:none}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 <header>
@@ -639,6 +639,14 @@ function ouvrirBilan(){
   <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
 }
 $("#b-fiche").onclick=ouvrirFiche;
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard;
+  TDC_TEST({ avant: "#c-classe", niveaux: Object.keys(NIV).map(k => ({ nom: NIV[k].c.toUpperCase() + " · " + NIV[k].nom, clic: ['#c-classe .btn[data-v="' + NIV[k].c + '"]', '#c-niv .btn[data-v="' + k + '"]'], q: () => {
+    const C = NIV[k], p = TDC_TEST.un(C.bp || C.pas), a = p * H(0, Math.floor((C.max - 4 * p) / p)), t = H(1, 2);
+    const suite = [0, 1, 2, 3].map(i => i === t ? "…" : a + i * p).join("   ");
+    return { consigne: "Une planche est cassée : quel nombre manque ?", q: suite, taille: 28, choix: TDC_TEST.nombres(a + t * p, [p, -p, 1, -1, 10, -10].filter((x, i, l) => l.indexOf(x) === i)), tailleChoix: 26 };
+  } })) }); }
 </script>
 </body>
 </html>

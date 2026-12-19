@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>La Course des Additions</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="tour-de-controle.js"></script></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>La Course des Additions</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head><body>
 <link rel="stylesheet" href="/fonts/polices.css">
 <style>
 /* Layout : écran unique — en-tête, scène de course en défilement (ciel, collines, 2 couloirs), question + pavé */
@@ -1017,4 +1017,14 @@ $("race").style.display="none";
 renderTables(); renderLevels(); renderMode();
 </script>
 
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard, OP = "additions";
+  // tables dans l'ordre où on les apprend ; on s'arrête sur la première table pas encore sue
+  const ORDRE = OP === "multiplications" ? [2, 10, 5, 3, 4, 9, 6, 7, 8] : [1, 2, 10, 5, 3, 4, 9, 6, 7, 8];
+  TDC_TEST({ avant: "#tables", nb: 1, niveaux: ORDRE.map(t => ({ nom: "Table de " + t, clic: "#t" + t, q: () => {
+    const k = H(2, 9);
+    const x = OP === "additions" ? { q: t + " + " + k, r: t + k } : OP === "soustractions" ? { q: (t + k) + " − " + t, r: k } : { q: t + " × " + k, r: t * k };
+    return { consigne: "Calcule vite !", q: x.q + " = ?", taille: 36, choix: TDC_TEST.nombres(x.r, OP === "multiplications" ? [t, -t, 1, -1, 10, -10] : [1, -1, 2, -2, 10]), tailleChoix: 28 };
+  } })) }); }
+</script>
 </body></html>

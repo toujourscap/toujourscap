@@ -102,7 +102,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:640px){.modes{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.phrase.ko,.pill.bump,#suivant.auto::after{animation:none}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -427,6 +427,18 @@ function ouvrirBilan(){choisirMode(P.mode);
   <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
 }
 $("b-fiche").onclick=ouvrirFiche;$("b-cartes").onclick=ouvrirCartes;
+</script>
+
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ // le test suit le jeu choisi en 1re étape (fonctions ou nature des mots) : à chaque niveau, on cherche ce que ce niveau ajoute
+  const NOUV = { f: [["V", "S"], ["C"], ["P"]], n: [["N", "D", "V"], ["A", "Pn"], ["Av", "Pr"]] };
+  TDC_TEST({ niveaux: [0, 1, 2].map(k => ({ get nom() { const M = MODES[R.mode]; return "Niveau " + (k + 1) + " · " + M.NIV[k].nom; }, clic: '#niveaux .lvl[data-i="' + k + '"]', q: () => {
+    const M = MODES[R.mode], src = TDC_TEST.un(ITEMS.map((it, i) => R.mode === "f" ? it.ph[k] : NAT[i] && NAT[i][k]).filter(Boolean));
+    const g = R.mode === "f" ? groupes(lire(src)).reduce((a, x) => { const l = a[a.length - 1]; if (l && !l.f && !x.f) l.t = l.t.concat(x.t); else a.push({ f: x.f, t: x.t.slice() }); return a; }, []).map(x => ({ f: x.f, t: colle(x.t).replace(/[.,]$/, "") })) : lire(src).map(w => ({ f: w.f, t: w.t.replace(/[.,]$/, "") }));
+    const cibles = NOUV[R.mode][k].filter(f => g.some(x => x.f === f)), f = TDC_TEST.un(cibles.length ? cibles : M.NIV[k].f.filter(f => g.some(x => x.f === f)));
+    const bon = g.find(x => x.f === f).t;
+    return { consigne: "Dans cette phrase, où est " + (M.F[f].un || "le " + M.F[f].nom.toLowerCase()) + " ?", q: texte(src), taille: 22, choix: TDC_TEST.parmi(bon, g.filter(x => x.f !== f && x.t).map(x => x.t)), tailleChoix: 20 };
+  } })) }); }
 </script>
 </body>
 </html>

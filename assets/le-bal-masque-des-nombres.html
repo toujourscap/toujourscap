@@ -78,7 +78,7 @@ table.num th.m{background:#8e44ad;border-color:#8e44ad}table.num th.c{background
 #fin{display:none;text-align:center}
 .etoiles{font-size:2.4rem;margin:10px 0}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 <header>
@@ -445,6 +445,15 @@ function ouvrirCartes(){lireReglages();
 $("cartesR").onclick=ouvrirCartes;
 $("ficheR").onclick=ouvrirFiche;$("ficheF").onclick=ouvrirFiche;
 $("bilanF").onclick=()=>DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:"Le bal masqué des nombres",nom:"Bilan bal masqué des nombres",html:bilanHtml});
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard, P = [["CP", 0, 20], ["CP", 0, 69], ["CP", 0, 100], ["CE1", 0, 1000], ["CE2", 0, 9999]];
+  const unites = n => [[Math.floor(n / 1000), "millier"], [Math.floor(n / 100) % 10, "centaine"], [Math.floor(n / 10) % 10, "dizaine"], [n % 10, "unité"]]
+    .filter(([v]) => v).map(([v, u]) => v + " " + u + (v > 1 ? "s" : "")).join(" et ");
+  TDC_TEST({ avant: "#choixNiveau", niveaux: P.map(([c, a, b]) => ({ nom: c + " · de " + a + " à " + b, clic: ['#choixNiveau [data-n="' + c + '"]', '#presets [data-p="' + a + "," + b + '"]'], q: () => {
+    const n = H(Math.max(11, Math.round(b / 3)), b), d = b > 100 ? [1, -1, 10, -10, 100, -100, 9, -9] : [1, -1, 10, -10, 9, -9];
+    return { consigne: "Quel nombre se cache sous ce costume ?", q: unites(n), taille: 24, choix: TDC_TEST.nombres(n, d), tailleChoix: 26 };
+  } })) }); }
 </script>
 </body>
 </html>

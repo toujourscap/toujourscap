@@ -117,7 +117,7 @@ body.imp-cursive #impression{display:block;max-width:210mm;margin:0 auto;backgro
 .i-bloc svg.seyes{display:block}
 .i-pied{font-size:8.5pt;color:#666;margin-top:3mm}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -426,6 +426,22 @@ function ouvrirBilan(){
   <p style="font-size:12px;color:#666">Simple outil d'observation, sans valeur officielle.</p>`});
 }
 $("b-fiche").onclick=ouvrirFiche;
+</script>
+
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const melangee = ph => { // la même phrase avec deux mots échangés (le premier mot reste en tête)
+    const m = ph.replace(/[.!?]$/, "").split(" "), r = [];
+    for (let t = 0; t < 30 && r.length < 3; t++) {
+      const x = m.slice(), i = 1 + Math.floor(Math.random() * (x.length - 1)), j = 1 + Math.floor(Math.random() * (x.length - 1));
+      if (i === j || x[i] === x[j]) continue; [x[i], x[j]] = [x[j], x[i]];
+      const s = x.join(" ") + "."; if (s !== ph && !r.includes(s)) r.push(s);
+    }
+    return r;
+  };
+  TDC_TEST({ niveaux: NIV.map((n, i) => ({ nom: n.nom + " (" + n.d + ")", clic: '#niveaux .lvl[data-i="' + i + '"]', q: () => {
+    const it = TDC_TEST.un(ITEMS.filter(x => x.ph[i] && x.ph[i].split(" ").length > 3)), ph = it.ph[i];
+    return { image: image(it, ""), consigne: "Quelle phrase est dans le bon ordre ?", choix: [ph].concat(melangee(ph)), tailleChoix: 18 };
+  } })) }); }
 </script>
 </body>
 </html>

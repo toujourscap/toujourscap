@@ -118,7 +118,7 @@ h1{font-size:1.7em;margin:.3em 0 .1em;text-align:center}
 body.equipe #pastilles{visibility:hidden}
 body.equipe #haut{min-height:44px}
 </style>
-<script src="course-equipes.js"></script><script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="course-equipes.js"></script><script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 
@@ -746,6 +746,21 @@ if(window.TCEquipes) TCEquipes.init({
     return html+"<p style=\"font-size:12px;color:#666\">Simple outil d'observation, sans valeur officielle.</p>"; }}); }
 });
 })();
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard, chif = d => H(Math.pow(10, d - 1), Math.pow(10, d) - 1);
+  // chiffres des deux nombres pour chaque niveau, lus sur le bouton (« d u × u », « c d u × d u »…)
+  const ns = [...document.querySelectorAll('[data-reglage="n"] button')].map(b => {
+    const p = b.querySelector("small").textContent.split("×").map(s => s.trim().split(/\s+/).length);
+    return { v: b.dataset.v, nom: b.firstChild.textContent.trim() + " (" + b.querySelector("small").textContent.trim() + ")", da: p[0], db: p[1] };
+  });
+  const sansRet = (a, b) => { const s = String(a); return b < 10 && [...s].every(c => +c * b < 10); };
+  TDC_TEST({ avant: '.choix[data-reglage="type"]', niveaux: [Object.assign({}, ns[0], { t: "sans" })].concat(ns.map(n => Object.assign({}, n, { t: "avec" }))).map(n => ({
+    nom: n.nom + (n.t === "sans" ? ", sans retenue" : ""), clic: ['[data-reglage="type"] button[data-v="' + n.t + '"]', '[data-reglage="n"] button[data-v="' + n.v + '"]'], q: () => {
+      let a, b; for (let t = 0; t < 200; t++) { a = chif(n.da); b = n.db === 1 ? H(2, 9) : chif(n.db); if (n.db > 1 || sansRet(a, b) === (n.t === "sans")) break; }
+      const r = a * b;
+      return { consigne: "Calcule (tu peux poser la multiplication sur une ardoise).", q: a + " × " + b + " = ?", taille: 30, choix: TDC_TEST.parmi(r, [r + 10, r - 10, r + b, r - b, r + 100, r - 100].filter(x => x !== r && x > 0)), tailleChoix: 24 };
+    } })) }); }
 </script>
 </body>
 </html>

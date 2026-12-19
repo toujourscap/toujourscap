@@ -145,7 +145,7 @@ h1{font-size:clamp(1.5rem,4vw,2.4rem);text-align:center;margin:.3em 0 .1em;color
 .f-pied{font-size:8.5pt;color:#555;text-align:center;margin-top:2mm}
 @media (max-height:520px) and (orientation:landscape){.image{font-size:60px}.mot{font-size:2.4rem}.cristal{height:100px;width:96px;font-size:1.7rem}.scene{padding:8px}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script>
 </head>
 <body>
 <div class="ciel"><img src="/images/planete-sons/decor.jpg" alt="" onerror="this.remove()"></div>
@@ -510,6 +510,15 @@ function imprimerFiches(){
  setTimeout(()=>window.print(),150);
 }
 $("imprimer").onclick=imprimerFiches;
+</script>
+
+
+<script>/* Test rapide de niveau (test-niveau.js) */
+TDC_TEST({ avant: ".choix:has(input[name=niv])", niveaux: [["Niveau 1 : mots courts (CP)", SONS_CP], ["Niveau 2 : mots plus longs (fin de CP)", SONS_CP], ["Niveau 3 : mots longs (CE1)", SONS]].map(([nom, sons], k) => ({ nom, clic: '[name=niv][value="' + (k + 1) + '"]', q: () => {
+  const son = TDC_TEST.un(sons), o = TDC_TEST.un(motsDe(son, k + 1));
+  const pieges = [...new Set((RESSEMBLE[son] || []).concat(TDC_TEST.parmi(son, SONS).slice(1)))].filter(x => x !== son && !pareil(son).includes(x));
+  return { q: o.img + "\n" + o.avant + "…" + o.apres, taille: 34, consigne: "🔊 Écoute le mot. Quel son manque ?", dire: o.mot, choix: [son].concat(pieges.slice(0, 3)), tailleChoix: 28 };
+} })) });
 </script>
 </body>
 </html>

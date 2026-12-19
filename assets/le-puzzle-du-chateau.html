@@ -112,7 +112,7 @@
     .decoupe td{width:12.5mm;height:12.5mm;padding:0;text-align:center;font-size:15pt;font-family:"Andika",sans-serif}
   }
 </style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head>
 <body>
 
 <!-- ===== Réglages ===== -->
@@ -522,6 +522,13 @@
   $("imprimer1").addEventListener("click", imprimer);
   $("imprimer2").addEventListener("click", imprimer);
 })();
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard;
+  TDC_TEST({ avant: ".choix:has(input[name=lignes])", niveaux: [["0 à 29", 3], ["0 à 49", 5], ["0 à 99", 10]].map(([nom, l]) => ({ nom, clic: 'input[name=lignes][value="' + l + '"]', q: () => {
+    const n = H(1, 10 * l - 11), k = TDC_TEST.un([[1, "juste après"], [10, "juste en dessous"]]);
+    return { consigne: "Dans le château des nombres, quel nombre est " + k[1] + " ?", q: String(n), taille: 40, choix: TDC_TEST.nombres(n + k[0], [1, -1, 10, -10, 11, 9]), tailleChoix: 26 };
+  } })) }); }
 </script>
 </body>
 </html>

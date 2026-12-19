@@ -113,7 +113,7 @@
   .f-ligne{width:72mm;height:11mm;border-bottom:.4mm solid #000;background:repeating-linear-gradient(to bottom,transparent 0,transparent 2.65mm,#cfd8e3 2.65mm,#cfd8e3 2.75mm);font-size:18pt;font-weight:bold;color:#c92a2a;text-align:center;line-height:11mm}
   .f-pied{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:8.5pt;color:#868e96}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script></head>
 <body>
 <div id="km-jeu">
 
@@ -585,6 +585,12 @@ function imprimer(etapes) {
 }
 $("imprimer").addEventListener("click", () => imprimer(R_.niveau ? [R_.niveau] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
 $("imprimer10").addEventListener("click", () => imprimer([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+TDC_TEST({ avant: "#choixNiveau", nb: 1, niveaux: ETAPES.map((e, k) => ({ nom: "Étape " + (k + 1) + " · " + e.t, clic: '#choixNiveau button[data-v="' + (k + 1) + '"]', q: () => {
+  const w = TDC_TEST.un(e.m), m = lire(w).mot;
+  return { image: `<img src="${w[1]}" alt="">`, consigne: "🔊 Écoute le mot. Lequel est bien écrit ?", dire: m, choix: [m].concat(TDC_TEST.fauxMots(m)), tailleChoix: 24 };
+} })) });
 </script>
 </body>
 </html>

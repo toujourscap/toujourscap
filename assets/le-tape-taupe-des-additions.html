@@ -108,7 +108,7 @@ svg#game{display:block;width:100%;height:auto;user-select:none;-webkit-user-sele
 .rang small{display:block;color:var(--muted);font-weight:400}
 .toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;background:#2b2b2b;color:#fff;font-weight:700;padding:8px 16px;border-radius:99px}
 </style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head>
 <body>
 
 
@@ -848,5 +848,16 @@ $("back").addEventListener("click", back);
 })();
 </script>
 
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard;
+  const sansRet = (a, b) => { for (; a || b; a = Math.floor(a / 10), b = Math.floor(b / 10)) if (a % 10 + b % 10 > 9) return false; return true; };
+  const N = [["De 0 à 10", 0, 10, "sans"], ["De 0 à 20", 0, 20, "mix"], ["De 10 à 99, sans retenue", 10, 99, "sans"], ["De 10 à 99, avec retenue", 10, 99, "avec"], ["De 100 à 999", 100, 999, "mix"]];
+  TDC_TEST({ avant: "fieldset.reg", niveaux: N.map(([nom, a, b, r]) => ({ nom, q: () => {
+    let x, y; for (let t = 0; t < 200; t++) { x = H(a, b); y = H(a, b); if (b <= 20 && x + y > 20) continue; if (r === "mix" || sansRet(x, y) === (r === "sans")) break; }
+    return { consigne: "Tape la bonne taupe : combien ça fait ?", q: x + " + " + y + " = ?", taille: 34, choix: TDC_TEST.nombres(x + y, [1, -1, 10, -10, 2]), tailleChoix: 26 };
+  } })), appliquer(i) { const [, a, b, r] = N[i]; const m = document.getElementById("nmin"), M = document.getElementById("nmax");
+    m.value = a; M.value = b; [m, M].forEach(e => { e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); });
+    const l = document.getElementById("lv-" + r); if (l) l.click(); } }); }
+</script>
 </body>
 </html>

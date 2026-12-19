@@ -248,7 +248,7 @@ table.conf th{background:#f3ecfb;font-family:var(--f-titre);font-weight:600}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="tour-de-controle.js"></script><script src="document-ecrit.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="document-ecrit.js"></script></head>
 <body>
 <div class="wrap">
 
@@ -758,6 +758,13 @@ function imprimerFiches(){
 }
 $("imprimer").onclick = imprimerFiches;
 majApercu();
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const SIMB = { b: "dpq", d: "bpq", p: "bdq", q: "bdp" };
+  TDC_TEST({ niveaux: [1, 2, 3].map(n => ({ nom: "Niveau " + n, v: n, q: () => {
+    const o = TDC_TEST.un(MOTS[n]);
+    return { consigne: "🔊 Écoute le mot. Lequel est bien écrit ?", dire: o.m, choix: [o.m].concat(TDC_TEST.pieges(o.m, SIMB, 3)), tailleChoix: 26 };
+  } })) }); }
 </script>
 </body>
 </html>

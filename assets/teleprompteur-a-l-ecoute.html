@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Téléprompteur à l'écoute</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="tour-de-controle.js"></script></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Téléprompteur à l'écoute</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head><body>
 <link rel="stylesheet" href="/fonts/polices.css">
 <style>
 /* Mise en page : tableau noir, le texte suit la voix de l'enfant ; mot en cours surligné, mots lus estompés ; réglages dessous. */
@@ -213,6 +213,15 @@ textarea{width:100%;box-sizing:border-box;min-height:160px;font-family:var(--tex
     else if (TEXTS[lv]){ text = TEXTS[lv]; level = lv; }
   } catch(e){}
   const lvBtns = document.querySelectorAll(".levels button");
+      /* Test rapide de niveau (test-niveau.js) */
+  TDC_TEST({ avant: "button[data-lv]", niveaux: Object.keys(TEXTS).map(lv => ({ get nom() { const b = document.querySelector('button[data-lv="' + lv + '"]'); return b ? b.textContent.trim() : "Niveau " + lv; }, clic: 'button[data-lv="' + lv + '"]', q: () => {
+    const motsDe = p => p.split(" ").map((m, i) => [m.replace(/[.,!?;:«»]/g, ""), i]).filter(([m, i]) => i > 0 && m.length >= 4 && /^[a-zàâäçéèêëîïôöùûüœ]+$/i.test(m));
+    const phrases = TEXTS[lv].split("\n").slice(1).join(" ").split(/(?<=[.!?])\s+/).filter(p => p.split(" ").length >= 4 && p.length < 110 && motsDe(p).length);
+    const p = TDC_TEST.un(phrases), [m, i] = TDC_TEST.un(motsDe(p));
+    const trou = p.split(" ").map((x, k) => k === i ? x.replace(m, "……") : x).join(" ");
+    return { consigne: "Lis la phrase. Quel mot manque ?", q: trou, taille: 20, choix: [m].concat(TDC_TEST.fauxMots(m)), tailleChoix: 22 };
+  } })) });
+  /* fin du test rapide */
   const markLevel = () => lvBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lv === level)));
   markLevel();
   // Durée conseillée : 2 minutes pour les textes de CP, 1 minute pour les autres. Un autre choix est retenu pour ce texte.

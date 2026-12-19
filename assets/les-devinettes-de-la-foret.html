@@ -129,7 +129,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   #print .sol{margin-top:16pt;font-size:11pt;color:#444;break-before:avoid}
 }
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
 <body>
 <div class="bg" aria-hidden="true"></div>
 
@@ -467,6 +467,13 @@ function fin(){
     setTimeout(() => box.innerHTML = "", 7000);
   }
 }
+</script>
+
+<script>/* Test rapide de niveau (test-niveau.js) */
+TDC_TEST({ avant: ".reglages", niveaux: ["cp", "ce1", "ce2"].map(n => ({ nom: NIV[n], v: n, q: () => {
+  const x = TDC_TEST.un(DEV);
+  return { consigne: "Lis la devinette. Qui suis-je ?", q: x[n], taille: 20, choix: etiquettes(x, 4).filter(y => y !== x).slice(0, 3).reduce((a, y) => a.concat(avecDet(y)), [avecDet(x)]), tailleChoix: 20 };
+} })) });
 </script>
 </body>
 </html>

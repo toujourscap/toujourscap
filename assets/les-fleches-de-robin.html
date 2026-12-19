@@ -167,7 +167,7 @@ table.conf td.l{font-size:24px;letter-spacing:.08em}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="tour-de-controle.js"></script><script src="document-ecrit.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="document-ecrit.js"></script></head>
 <body>
 <div class="wrap">
 
@@ -670,6 +670,12 @@ $("b-rejouer").onclick = demarrer;
 $("b-reglages").onclick = () => { $("ecran-fin").hidden = true; $("ecran-reglages").hidden = false; majApercu(); };
 $("quitter").onclick = () => { stopMinuteries(); enJeu = false; $("ecran-jeu").hidden = true; $("ecran-reglages").hidden = false; majApercu(); };
 majApercu();
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+TDC_TEST({ niveaux: [1, 2, 3, 4, 5, 6].map(n => ({ nom: NIVNOM[n], v: n, q: () => {
+  const m = fabriqueModele(n, val("suite")), p = leurresBase(m, 3);
+  return { consigne: "Regarde bien… puis touche la même chose !", q: m, taille: 44, cache: 1200 + 300 * Math.min(n, 5), choix: [m].concat(p), tailleChoix: 28 };
+} })) });
 </script>
 </body>
 </html>

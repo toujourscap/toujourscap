@@ -159,7 +159,7 @@ table.conf th{background:#eef7e8;font-family:var(--f-titre);font-weight:600}
 @media (max-height:520px){ .bandeau h2{font-size:15px} #ecran-jeu{max-width:min(100%,calc((100vh - 70px) * 1.7778))} .bandeau{margin-bottom:4px} .aide-touches{display:none} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
 <body>
 <div class="wrap">
 
@@ -655,6 +655,14 @@ $("b-fiche").onclick = () => {
     <p style="font-size:12px;color:#666">Ne pas montrer sa bouche (ou se placer derrière l'élève) pour un vrai travail d'écoute : p et b, f et v se ressemblent aussi sur les lèvres.</p></div>
     <div class="saut"><h1 style="font-size:18px;color:#7b4fa0">Corrigé</h1>${exos(true)}</div>`});
 };
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const NIV = [["fv", "chj"], ["pb", "td"], ["kg", "sz"]];
+  TDC_TEST({ niveaux: NIV.map((ps, k) => ({ nom: "Niveau " + (k + 1), v: k + 1, q: () => {
+    const P = PAIRES[TDC_TEST.un(ps)], pp = TDC_TEST.un(P.PP), m = TDC_TEST.un(pp);
+    const autres = ORDRE.flatMap(c => PAIRES[c].PP.flat()).filter(x => !pp.includes(x));
+    return { consigne: "🔊 Écoute bien. Quel mot entends-tu ?", dire: m, choix: [m, pp[0] === m ? pp[1] : pp[0]].concat(TDC_TEST.parmi("", autres).slice(1, 3)), tailleChoix: 26 };
+  } })) }); }
 </script>
 </body>
 </html>

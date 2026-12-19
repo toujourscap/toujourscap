@@ -111,7 +111,7 @@
   .confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:30;pointer-events:none;animation:tombe linear forwards}
   @keyframes tombe{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script></head>
 <body>
 
 <!-- ===== Réglages ===== -->
@@ -550,6 +550,15 @@
     }
   });
 })();
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard, MAXI = +(document.getElementById("max").getAttribute("max") || 9999);
+  const N = [[0, 10], [0, 20], [0, 69], [0, 99], [100, 999]].filter(([, b]) => b <= MAXI);
+  const pieges = n => { const s = String(n), r = s.length > 1 ? [+s.split("").reverse().join("")] : []; return r.concat([n + 1, n - 1, n + 10, n - 10]).filter(x => x !== n && x >= 0); };
+  TDC_TEST({ avant: "#min", niveaux: N.map(([a, b]) => ({ nom: "Nombres de " + a + " à " + b, q: () => {
+    const n = H(Math.max(a, Math.round(b / 3)), b);
+    return { consigne: "🔊 Écoute le nombre. Lequel est-ce ?", dire: String(n), choix: TDC_TEST.parmi(n, pieges(n)), tailleChoix: 28 };
+  } })), appliquer(i) { const [a, b] = N[i]; [["min", a], ["max", b]].forEach(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); }); } }); }
 </script>
 </body>
 </html>

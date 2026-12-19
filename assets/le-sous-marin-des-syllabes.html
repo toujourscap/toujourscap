@@ -174,7 +174,7 @@ table.conf th{background:#e9f4fc;font-family:var(--f-titre);font-weight:600}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
 <body>
 <div class="wrap">
 
@@ -797,6 +797,28 @@ $("b-fiche").onclick = () => {
     <p style="font-size:12px;color:#666">Ne pas montrer sa bouche (ou se placer derrière l'élève) pour un vrai travail d'écoute.</p></div>
     <div class="saut"><h1 style="font-size:18px;color:#7b4fa0">Corrigé</h1>${exos(true)}</div>`});
 };
+</script>
+<script>
+/* Test rapide de niveau (test-niveau.js) : le sonar dit une syllabe, l'enfant la retrouve parmi des pièges */
+(function(){
+  const U = TDC_TEST.un, V = ["a","i","o","u"];
+  const R = ["br","cr","dr","fr","gr","pr","tr","vr"], L = ["bl","cl","fl","gl","pl"], OK = g => R.includes(g) || L.includes(g);
+  const SOURD = {b:"p",p:"b",t:"d",d:"t",c:"g",g:"c",f:"v",v:"f"};
+  const q = (niv) => () => {
+    const g = U(niv === 1 ? R : R.concat(L)), c = g[0], l = g[1], v = U(V), s = g + v;
+    let p;
+    if (niv === 1) p = [c+v, g+U(V.filter(x=>x!==v)), c+v+l];                 // consonne oubliée, autre voyelle, inversion
+    else {
+      const proches = [c+(l==="r"?"l":"r"), SOURD[c]+l].filter(OK).map(x=>x+v); // pra/pla, pla/bla
+      p = niv === 2 ? [c+v+l, c+v].concat(proches).slice(0, 3) : proches.concat([c+v+l, c+v]).slice(0, 3);
+    }
+    return { q: "🔊 Quelle syllabe dit le sonar ?", taille: 22, choix: [s, ...p], dire: s, tailleChoix: 30 };
+  };
+  TDC_TEST({ ou: "#ecran-reglages", niveaux: [
+    { nom: "Niveau 1", v: 1, q: q(1) }, { nom: "Niveau 2", v: 2, q: q(2) }, { nom: "Niveau 3", v: 3, q: q(3) },
+    { nom: "Niveau 4 : j'écris", v: 4, q: q(3) }
+  ]});
+})();
 </script>
 </body>
 </html>

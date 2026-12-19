@@ -288,7 +288,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="tour-de-controle.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script></head>
 <body>
 <div class="wrap">
 
@@ -1088,6 +1088,14 @@ addEventListener("resize", () => { clearTimeout(tRes); tRes = setTimeout(() => {
   if(!g || document.getElementById("game").hidden || g.cur.fini || g.cur.occupe || Math.abs(tapis.clientWidth - largTapis) < 40) return;
   const refus = [...tapis.querySelectorAll(".refuse")].map(x => x.dataset.t);
   remplirTapis(piecesTapis(g.cur.c)); tapis.querySelectorAll(".caisse").forEach(x => { if(refus.includes(x.dataset.t)) x.classList.add("refuse"); }); }, 300); });
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+TDC_TEST({ nb: 1, niveaux: NIVEAUX.map(niv => ({ nom: "Niveau " + niv.n + " · " + niv.titre, v: niv.n, q: () => {
+  const c = commandes(niv, 1)[0], T = TEMPS[c.temps], f = forme(c);
+  const autres = [...new Set(T.t.filter(Boolean).concat(Object.values(TEMPS).filter(x => x.g === T.g).flatMap(x => x.t).filter(Boolean)))].filter(t => t !== f.ter);
+  const suj = sujetDe(c.p, f.rad, c.temps);
+  return { consigne: c.verbe + ", " + T.a + " : quelle terminaison ?", q: (suj ? (suj === "j'" ? "j'" : suj + " ") : "") + f.rad + "…" + (T.imper ? " !" : ""), taille: 30, choix: TDC_TEST.parmi(f.ter, autres), tailleChoix: 26 };
+} })) });
 </script>
 </body>
 </html>

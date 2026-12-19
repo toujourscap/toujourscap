@@ -153,7 +153,7 @@
   .f-pied{font-size:8.5pt;color:#555;text-align:center;margin-top:2mm}
   @media (max-width:640px){#haut{grid-template-columns:1fr 1fr}#haut #operation{grid-column:1/-1;grid-row:2}#plateau{flex-direction:column}#pave button{min-width:40px;font-size:1.2rem}.outil{font-size:.92rem;padding:8px 10px}}
 </style>
-<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
+<script src="tour-de-controle.js"></script><script src="test-niveau.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script></head>
 <body>
 <div id="ab-jeu">
 
@@ -808,6 +808,18 @@ function imprimerFiches() {
 }
 $("imprimer").addEventListener("click", imprimerFiches);
 $("ecran").addEventListener("click", () => { const z = $("ab-jeu"); if (document.fullscreenElement) document.exitFullscreen(); else if (z.requestFullscreen) z.requestFullscreen().catch(() => {}); });
+</script>
+<script>/* Test rapide de niveau (test-niveau.js) */
+{ const H = TDC_TEST.hasard;
+  const op = (a, b) => Math.random() < .5 || a < b ? { q: a + " + " + b + " = ?", r: a + b } : { q: a + " − " + b + " = ?", r: a - b };
+  const N = [
+    ["Niveau 1 : les dizaines", () => op(10 * H(1, 6), 10 * H(1, 3)), 10],
+    ["Niveau 2 : les centaines", () => op(100 * H(1, 6), 100 * H(1, 3)), 100],
+    ["Niveau 3 : dizaines et centaines", () => op(10 * H(11, 69), 10 * H(2, 29)), 10]
+  ];
+  TDC_TEST({ avant: "#choixNiveau", niveaux: N.map(([nom, f, p], k) => ({ nom, clic: '#choixNiveau button[data-v="' + (k + 1) + '"]', q: () => {
+    const o = f(); return { consigne: "Calcule.", q: o.q, taille: 34, choix: TDC_TEST.nombres(o.r, [p, -p, 10 * p, -10 * p, 1, -1].filter(x => p > 10 || Math.abs(x) !== 1000)), tailleChoix: 26 };
+  } })) }); }
 </script>
 </body>
 </html>
