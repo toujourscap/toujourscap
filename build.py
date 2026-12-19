@@ -913,7 +913,8 @@ SEO_TITRES = {
     "/post/la-chasse-au-tresor-des-nombres/": "Placer un nombre sur une ligne numérique : jeu CP au CE2",
     "/post/la-pizzeria-des-fractions/": "La pizzeria des fractions : jeu sur les fractions simples",
     "/post/les-lanternes-des-sons/": "Les lanternes des sons : lire vite les sons complexes (CP)",
-    "/post/la-fabrique-des-mots/": "La fabrique des mots : conscience phonémique avec les lettres",
+    "/post/la-fabrique-des-mots/": "La fabrique des mots : conscience phonémique en lettres",
+    "/post/apprendre-a-lire-enfant-dyslexique/": "Apprendre à lire à un enfant dyslexique : guide du maître E",
     "/post/les-cristaux-de-la-planete-sonora/": "Les cristaux de Sonora : mémoriser les sons complexes (CP)",
     "/post/le-kiosque-des-mots/": "Le kiosque des mots : encoder des mots (CP, CE1)",
     "/post/le-jour-du-marche/": "Le jour du marché : jeu sur la monnaie, CP, CE1, CE2",
@@ -963,6 +964,7 @@ SEO_TITRES = {
 
 # Descriptions pour Google quand l'extrait de l'article ressemble trop à celui d'un autre
 SEO_DESCS = {
+    "/post/le-radis-geant/": "Le radis géant, conte de randonnée russe illustré à raconter en cercle conteur en GS ou en CP : chacun tire à son tour, hisse et ho ! Images à projeter.",
     "/post/le-jackpot-des-contes/": "Une machine à histoires pour le cercle conteur en GS et CP : personnage, lieu et objet tirés au sort pour inventer un conte à l'oral, ensemble.",
     "/post/le-puzzle-magique-des-multiplications/": "Jeu coopératif sur les tables de multiplication (CE1, CE2) : chaque bonne réponse sur un écran d'élève pose une pièce du puzzle projeté au tableau.",
 }
@@ -994,6 +996,37 @@ def vignettes_webp(content):
             shutil.copy2(cache, out)
         return m.group(1) + "/images/" + cible.replace(os.sep, "/") + '"'
     return re.sub(r'(class="card-img">\s*<img src=")/images/([^"]+\.(?:jpe?g|png))"', f, content)
+
+
+def images_webp(content):
+    """Images des articles (hors vignettes) : WebP 1200 px max au lieu du JPG/PNG (≈ 40 % plus léger).
+    Même principe que vignettes_webp : fichier gardé dans assets/images/webp/, refait seulement si la source change,
+    donc aucun calcul d'image chez Cloudflare. og:image et sitemap gardent l'original."""
+    from PIL import Image
+    def f(m):
+        rel = m.group(2)
+        src = os.path.join(ROOT, "assets", "images", rel)
+        cible = os.path.join("webp", os.path.splitext(rel)[0] + ".webp")
+        cache = os.path.join(ROOT, "assets", "images", cible)
+        if not os.path.exists(src):
+            return m.group(0)
+        if not os.path.exists(cache) or os.path.getmtime(cache) < os.path.getmtime(src):
+            os.makedirs(os.path.dirname(cache), exist_ok=True)
+            im = Image.open(src)
+            im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
+            if im.width > 1200:
+                im = im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS)
+            im.save(cache, "WEBP", quality=78, method=6)
+            if os.path.getsize(cache) >= os.path.getsize(src):
+                open(cache + ".garder", "w").close()  # WebP plus lourd : on garde l'original
+        if os.path.exists(cache + ".garder"):
+            return m.group(0)
+        out = os.path.join(OUT, "images", cible)
+        if not os.path.exists(out):
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            shutil.copy2(cache, out)
+        return m.group(1) + "/images/" + cible.replace(os.sep, "/") + '"'
+    return re.sub(r'(<img\b[^>]*?\ssrc=")/images/((?!vignettes/|webp/)[^"]+\.(?:jpe?g|png))"', f, content)
 
 
 def dimensions(content):
@@ -1127,6 +1160,7 @@ def write(path, content, canonical=None, lastmod=None, sitemap=True):
     # Jeux en iframe : adresse finale sans .html (Cloudflare redirige sinon → « Page avec redirection » dans la Search Console)
     content = re.sub(r'((?:src|href)="/outils/[^"?#]+)\.html(?=[?#"])', r"\1", content)
     content = vignettes_webp(content)
+    content = images_webp(content)
     content = dimensions(content)
     full = os.path.join(OUT, path.strip("/"), "index.html") if not path.endswith(".html") else os.path.join(OUT, path.strip("/"))
     os.makedirs(os.path.dirname(full), exist_ok=True)
