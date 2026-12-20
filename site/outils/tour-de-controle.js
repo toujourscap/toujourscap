@@ -369,7 +369,7 @@
       fermer();
     });
     if (noms.length) {
-      var nouveau = el("button", "tdc-b bleu", "➕ Je suis un nouvel élève");
+      var nouveau = el("button", "tdc-b bleu", "➕ Nouveau joueur");
       nouveau.type = "button";
       nouveau.addEventListener("click", function () { nouveau.remove(); f.hidden = false; try { inp.focus({ preventScroll: true }); } catch (e) {} });
       f.hidden = true;
