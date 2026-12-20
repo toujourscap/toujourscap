@@ -345,7 +345,18 @@
     voile.setAttribute("role", "dialog"); voile.setAttribute("aria-modal", "true"); voile.setAttribute("aria-label", "Qui joue ?");
     var boite = el("div", "tdc-qui");
     boite.appendChild(el("h2", "", "✈️ Qui joue ?"));
-    boite.appendChild(el("p", "", "Écris ton prénom : tes résultats iront dans ta tour de contrôle."));
+    boite.appendChild(el("p", "", noms.length ? "Touche ton prénom : tes résultats iront dans ta tour de contrôle." : "Écris ton prénom : tes résultats iront dans ta tour de contrôle."));
+    if (noms.length) {
+      var bs = el("div", "tdc-badges");
+      noms.forEach(function (n) {
+        var x = el("button", "", "✈️ " + n); // aucun prénom mis en avant : sur un ordinateur partagé, chacun cherche le sien
+        x.type = "button";
+        x.addEventListener("click", function () { choisir(n); fermer(); });
+        bs.appendChild(x);
+      });
+      boite.appendChild(bs);
+      boite.appendChild(el("p", "tdc-petit", "Ton prénom n'est pas là ? Écris-le :"));
+    }
     var f = el("form"), inp = el("input"), ok = el("button", "tdc-b", "C'est parti !");
     f.autocomplete = "off";
     inp.maxLength = 20; inp.placeholder = "Ton prénom"; inp.spellcheck = false; inp.setAttribute("autocapitalize", "words"); inp.setAttribute("aria-label", "Ton prénom");
@@ -358,36 +369,30 @@
       fermer();
     });
     boite.appendChild(f);
-    if (noms.length) {
-      boite.appendChild(el("p", "tdc-petit", "Tu as déjà joué ici ? Touche ton prénom :"));
-      var bs = el("div", "tdc-badges");
-      noms.forEach(function (n) {
-        var x = el("button", n === moi ? "moi" : "", (n === moi ? "✓ " : "✈️ ") + n);
-        x.type = "button";
-        x.addEventListener("click", function () { choisir(n); fermer(); });
-        bs.appendChild(x);
-      });
-      boite.appendChild(bs);
-    }
     var bas = el("div", "tdc-bas");
     var code = el("button", "tdc-lien", "🏫 J'ai un code de classe");
     code.type = "button"; code.addEventListener("click", versTour);
-    var sans = el("button", "tdc-lien gris", moi ? "Fermer" : "Jouer sans prénom");
-    sans.type = "button"; sans.addEventListener("click", function () { if (!moi) sansPrenom(); fermer(); });
+    var sans = el("button", "tdc-lien gris", "Jouer sans prénom");
+    sans.type = "button"; sans.addEventListener("click", function () { sansPrenom(); fermer(); });
     bas.appendChild(code); bas.appendChild(sans);
     boite.appendChild(bas);
-    boite.appendChild(el("p", "tdc-petit", "Seulement le prénom. Il reste sur cet appareil."));
+    boite.appendChild(el("p", "tdc-petit", "🔒 Rien n'est envoyé sur Internet : ton prénom et tes résultats restent seulement sur cet appareil."));
     voile.appendChild(boite);
     isoler(voile);
     voile.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!lire().actif) sansPrenom(); fermer(); } });
     document.body.appendChild(voile);
     // Dans un article, pas de focus automatique : la page sauterait jusqu'au jeu et le clavier s'ouvrirait.
-    if (seul || document.hasFocus()) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    if (!noms.length && (seul || document.hasFocus())) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
   function fermer() { if (voile) { voile.remove(); voile = null; } }
+  /* Au lancement d'un jeu : on demande qui joue si personne n'est inscrit, et à chaque fois
+     s'il y a plusieurs prénoms sur l'appareil (ordinateur partagé : un enfant touche son prénom). */
   function auDepart() {
-    if (sansUI() || TDC.pilote()) return;
-    try { if (sessionStorage.getItem(SANS)) return; } catch (e) {}
+    if (sansUI()) return;
+    if (Object.keys(lire().pilotes).length < 2) {
+      if (TDC.pilote()) return;
+      try { if (sessionStorage.getItem(SANS)) return; } catch (e) {}
+    }
     quiJoue();
   }
 
