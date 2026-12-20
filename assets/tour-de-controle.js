@@ -270,7 +270,18 @@
   function prevenir() { try { if (!seul && parent.tdcBarres) parent.tdcBarres(); } catch (e) {} } // barre au-dessus du jeu, dans l'article
   function versTour() {
     try { rev.fin(); } catch (e) {}
-    try { window.top.location.href = URL_TOUR; } catch (e) { location.href = URL_TOUR; }
+    /* Plus haute page du site (l'article autour du jeu) : pas window.top, qui peut être une autre application
+       (aperçu, visionneuse) où le navigateur bloque la navigation sans rien dire. */
+    var w = window;
+    try { while (w.parent !== w && w.parent.location.host === location.host) w = w.parent; } catch (e) {}
+    /* Jeu en plein écran : on le referme d'abord, sinon la page demande « Quitter ? » (ou bloque la sortie sans rien dire). */
+    try {
+      w.document.querySelectorAll(".jeu-fixe").forEach(function (e) { e.classList.remove("jeu-fixe"); });
+      w.document.documentElement.classList.remove("jeu-ouvert");
+      var d = w.document, x = d.exitFullscreen || d.webkitExitFullscreen;
+      if ((d.fullscreenElement || d.webkitFullscreenElement) && x) x.call(d);
+    } catch (e) {}
+    try { w.location.href = URL_TOUR; } catch (e) { location.href = URL_TOUR; }
   }
   /* Choisit le pilote (même prénom écrit autrement, lea / Léa → même badge). Rend le prénom gardé, ou "". */
   function choisir(n) {
