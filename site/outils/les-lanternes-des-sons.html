@@ -114,6 +114,7 @@
   @media (max-width:600px){.choix2{grid-template-columns:1fr}.etape .t{min-width:0;width:100%}.scene{height:34vh}}
 </style>
 <script src="tour-de-controle.js"></script>
+<script src="test-niveau.js"></script>
 <script src="voix.js"></script>
 <script src="document-ecrit.js"></script>
 </head>
@@ -131,10 +132,11 @@
       <button class="opt" data-mode="choix" aria-pressed="false"><span class="ico">✋</span><span><b>Je choisis les sons</b><small>L'adulte touche les sons à travailler (ou une étape entière).</small></span></button>
     </div>
     <div class="options">
-      <label>Carnet de progression
+      <label id="carnetLettre">Quel enfant ?
         <select id="carnet"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select>
       </label>
-      <span class="info" style="margin:0">Une lettre par enfant (aucun prénom). La progression reste sur cet appareil.</span>
+      <button class="btn btn-gris" id="btnPilote" hidden style="margin:0"></button>
+      <span class="info" style="margin:0" id="infoCarnet"></span>
     </div>
     <div class="affichette" id="affichette"></div>
     <div class="etapes" id="etapes"></div>
@@ -262,7 +264,11 @@
   if(!R.coul) R.coul = "debut";
   if(R.perso === undefined) R.perso = false;
   let prog;
-  const chargerCarnet = () => { prog = lire("lanternes-carnet-" + R.carnet, {sess:0, s:{}}); };
+  /* Carnet : celui du prénom choisi dans « Qui joue ? » ; sans prénom, une lettre par enfant (A, B, C…). */
+  const pilote = () => { try{ return (window.TDC && TDC.pilote()) || ""; }catch(e){ return ""; } };
+  const cle = () => pilote() ? "lanternes-carnet-p-" + pilote() : "lanternes-carnet-" + R.carnet;
+  const nomCarnet = () => pilote() || "carnet " + R.carnet;
+  const chargerCarnet = () => { prog = lire(cle(), {sess:0, s:{}}); };
   const boite = g => (prog.s[g] && prog.s[g].b) || 0;
   const su = g => boite(g) >= 2;
   // Une étape est franchie quand chacun de ses sons a été lu sans erreur ; l'adulte peut aussi choisir l'étape de départ.
@@ -303,7 +309,7 @@
       prog.depart = i;
       // Revenir en arrière : les sons de cette étape redeviennent « à travailler ».
       if(etapeEnCours() !== i) ETAPES[i].sons.forEach(g => { if(prog.s[g]) prog.s[g].b = 0; });
-      ecrire("lanternes-carnet-" + R.carnet, prog); dessinerEtapes(); });
+      ecrire(cle(), prog); dessinerEtapes(); });
     if(R.mode === "choix"){
       box.querySelectorAll(".puce-son").forEach(b => b.onclick = () => {
         const g = b.dataset.g; R.choix = R.choix.includes(g) ? R.choix.filter(x => x !== g) : [...R.choix, g];
@@ -318,8 +324,19 @@
     document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === R.mode));
     document.querySelectorAll("[data-val]").forEach(b => b.setAttribute("aria-pressed", b.dataset.val === R.val));
     $("nb").value = R.nb; $("seuil").value = R.seuil; $("optVoix").checked = R.voix; $("optBips").checked = R.bips; $("carnet").value = R.carnet; $("coul").value = R.coul; $("optPerso").checked = R.perso;
+    const p = pilote();
+    $("carnetLettre").hidden = !!p; $("btnPilote").hidden = !p;
+    $("btnPilote").textContent = "✈️ Carnet de " + p + " · changer";
+    $("infoCarnet").textContent = p ? "La progression de " + p + " reste sur cet appareil : rien n'est envoyé sur Internet."
+      : "Sans prénom : une lettre par enfant. La progression reste sur cet appareil.";
     chargerCarnet(); dessinerEtapes();
   }
+  $("btnPilote").onclick = () => { try{ TDC.quiJoue(); }catch(e){} };
+  /* Prénom choisi ou changé dans « Qui joue ? » : on recharge le bon carnet. */
+  let dernierPilote = pilote();
+  const verifPilote = () => { if(pilote() !== dernierPilote){ dernierPilote = pilote(); if($("ecranReglages").classList.contains("actif")) appliquerReglages(); } };
+  ["click", "keydown"].forEach(t => document.addEventListener(t, () => setTimeout(verifPilote, 0), true));
+  addEventListener("storage", verifPilote);
   document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { R.mode = b.dataset.mode; ecrire("lanternes-reglages", R); appliquerReglages(); });
   document.querySelectorAll("[data-val]").forEach(b => b.onclick = () => { R.val = b.dataset.val; ecrire("lanternes-reglages", R); appliquerReglages(); });
   $("carnet").onchange = () => { R.carnet = $("carnet").value; ecrire("lanternes-reglages", R); appliquerReglages(); };
@@ -329,9 +346,9 @@
   $("coul").onchange = () => { R.coul = $("coul").value; ecrire("lanternes-reglages", R); dessinerEtapes(); };
   $("optBips").onchange = () => { R.bips = $("optBips").checked; ecrire("lanternes-reglages", R); };
   $("btnZero").onclick = () => {
-    if($("btnZero").dataset.sur){ prog = {sess:0, s:{}}; ecrire("lanternes-carnet-" + R.carnet, prog); delete $("btnZero").dataset.sur;
+    if($("btnZero").dataset.sur){ prog = {sess:0, s:{}}; ecrire(cle(), prog); delete $("btnZero").dataset.sur;
       $("btnZero").textContent = "↺ Effacer ce carnet"; dessinerEtapes(); return; }
-    $("btnZero").dataset.sur = 1; $("btnZero").textContent = "Sûr ? Toucher encore pour effacer le carnet " + R.carnet;
+    $("btnZero").dataset.sur = 1; $("btnZero").textContent = "Sûr ? Toucher encore pour effacer le carnet " + (pilote() ? "de " + pilote() : R.carnet);
     setTimeout(() => { delete $("btnZero").dataset.sur; $("btnZero").textContent = "↺ Effacer ce carnet"; }, 4000);
   };
   appliquerReglages();
@@ -374,7 +391,7 @@
     chargerCarnet();
     const ec = etapeEnCours();
     Object.assign(P, {liste: composer(R.nb), i: 0, res: [], reprise: new Set(), joue: true, attente: false, g: "", t0: 0, etapeAvant: ec, nonSus: TOUS.filter(g => !su(g))});
-    $("etapeJeu").textContent = R.mode === "prog" ? ETAPES[ec].nom + " · carnet " + R.carnet : "Sons choisis";
+    $("etapeJeu").textContent = R.mode === "prog" ? ETAPES[ec].nom + " · " + nomCarnet() : "Sons choisis";
     $("guirlande").innerHTML = P.liste.map(() => '<span class="lant"></span>').join("");
     montrer("ecranJeu");
     try{ audio().resume?.(); }catch(e){}
@@ -468,7 +485,7 @@
       else e.b = Math.max(e.b, 1);
       e.d = prog.sess;
     });
-    ecrire("lanternes-carnet-" + R.carnet, prog);
+    ecrire(cle(), prog);
     const allumees = P.res.filter(r => r.bon).length, vites = P.res.filter(r => r.vite).length;
     $("scoreFin").textContent = allumees + " / " + P.res.length;
     $("phraseFin").textContent = `lanternes allumées · ${vites} réponse${vites > 1 ? "s" : ""} rapide${vites > 1 ? "s" : ""} ⚡`;
@@ -655,6 +672,26 @@
     else if(e.key === "Enter"){ e.preventDefault(); continuer(); }
     else if(e.key === "Escape"){ arreter(); appliquerReglages(); montrer("ecranReglages"); }
   });
+  /* Le prénom du pilote est déjà écrit sur le bilan et la fiche. */
+  ["btnBilan", "btnFiche"].forEach(id => $(id).addEventListener("click", () => {
+    const i = document.querySelector("#docEcrit .de-prenom");
+    if(i && !i.value && pilote()){ i.value = pilote(); i.dispatchEvent(new Event("input")); }
+  }));
+
+  /* Test rapide (test-niveau.js) : on entend un mot, l'enfant choisit le mot bien écrit ;
+     les intrus remplacent le son de l'étape par un autre son (loup → lanp, loip…). Le test règle l'étape de départ. */
+  const ordreTest = [];
+  if(window.TDC_TEST) TDC_TEST({ avant: "#affichette", niveaux: ETAPES.map((e, i) => ({ nom: e.nom + " · " + e.sons.join(", "), q: k => {
+      const o = ordreTest[i] || (ordreTest[i] = melanger(e.sons)), g = o[k % o.length], m = SONS[g].mot, a = m.indexOf("["), b = m.indexOf("]");
+      const autres = melanger(ETAPES.slice(0, i + 1).flatMap(x => x.sons).filter(x => SONS[x].ph !== SONS[g].ph && !x.includes(g) && !g.includes(x)));
+      const faux = [];
+      autres.forEach(x => { const f = m.slice(0, a) + x + m.slice(b + 1); if(faux.length < 3 && f !== motTexte(m) && !faux.includes(f)) faux.push(f); });
+      return { consigne: "🔊 Écoute. Quel mot est bien écrit ?", dire: motTexte(m), choix: [motTexte(m)].concat(faux), tailleChoix: 26 };
+    } })),
+    appliquer: i => { R.mode = "prog"; ecrire("lanternes-reglages", R); chargerCarnet();
+      if(etapeEnCours() < i){ prog.depart = i; ecrire(cle(), prog); }
+      appliquerReglages(); } });
+
   window.__lanternes = { phon, entendOk, SONS, ETAPES, composer, P };
 })();
 </script>
