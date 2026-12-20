@@ -52,7 +52,20 @@ Jeux branchés : La course des additions et La course des multiplications (mode 
 `functions/admin/eleves.js` + `functions/api/suivi.js` + `lib/suivi.js` : page privée https://toujourscap.com/admin/eleves (mêmes identifiants que la modération).
 Chaque élève a un pseudo d'animal ; les vrais prénoms sont écrits sur la page et gardés seulement dans le navigateur de l'enseignant (localStorage `suivi-prenoms`), jamais envoyés.
 Les élèves saisissent le code de classe (5 lettres) dans La tour de contrôle, puis choisissent leur animal : `tour-de-controle.js` envoie alors chaque résultat à `/api/suivi` (file d'attente `tdc-attente` sans réseau).
-Tables D1 `suivi_reglages`, `suivi_eleves`, `suivi_vols` (créées automatiquement ; résultats effacés après 400 jours). Aucun réglage Cloudflare supplémentaire.
+Tables D1 `suivi_reglages`, `suivi_eleves`, `suivi_vols`, `suivi_revoir` (créées automatiquement ; résultats effacés après 400 jours). Aucun réglage Cloudflare supplémentaire.
+Plusieurs appareils : la liste « à revoir » (TDC.rev) d'un élève de la classe part aussi vers `/api/suivi` (`revoir: { jeu, maj, c }`, la version la plus récente gagne,
+date locale dans `tdc-revoir-maj`) et revient en ouvrant un jeu ou la tour de contrôle (`?quoi=revoir`). Les prénoms de l'enseignant peuvent suivre sur ses autres appareils :
+chiffrés dans son navigateur avec une phrase secrète (PBKDF2 + AES-GCM, phrase gardée dans `suivi-phrase`), le serveur ne garde que le texte chiffré (`suivi_reglages` clé `prenoms`).
+
+## Espace enseignant (une classe par enseignant)
+
+`functions/enseignant.js` + `lib/classe.js` : https://toujourscap.com/enseignant. Chaque enseignant crée un compte (pseudo + mot de passe, sans e-mail :
+la table `comptes` de `lib/comptes.js`, la même que pour les comptes rendus IA) et obtient sa classe (table `suivi_classes` : code, prénoms chiffrés).
+La page de la classe est la même que « Mes élèves » (`lib/classe.js`). Session : cookie HttpOnly `tc_ens` limité à /enseignant.
+L'administrateur garde sa classe (classe 0) sur /admin/eleves, et la retrouve aussi sur /enseignant avec `admin` + `ADMIN_PASSWORD`.
+Tables par classe : `suivi_membres`, `suivi_listes`, colonne `classe` de `suivi_vols` (les anciennes `suivi_eleves` et `suivi_revoir` sont recopiées
+dans la classe 0 au premier passage, repère `version` = 2 dans `suivi_reglages`). Supprimer le compte efface la classe. Aucun réglage Cloudflare supplémentaire
+(Turnstile utilisé à l'inscription s'il est configuré).
 
 ## Compte rendu rédigé par IA (bilans)
 

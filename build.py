@@ -472,14 +472,14 @@ BAL_ENCART = """<a class="bal-encart" href="/boite-aux-lettres/">
 
 # ---------- Gabarit ----------
 NAV = [("/", "Accueil"), ("/outils-pedagogiques/", "Outils pédagogiques"), ("/francais/", "Français"),
-       ("/maths/", "Maths"), ("/divers/", "Divers"), ("/evaluations/", "Évaluations"), ("/parents/", "Parents"), ("/qui-suis-je/", "Qui suis-je ?")]
+       ("/maths/", "Maths"), ("/divers/", "Divers"), ("/evaluations/", "Évaluations"), ("/enseignants/", "Enseignants"), ("/qui-suis-je/", "Qui suis-je ?")]
 
 
 DOM_NOMS = {"francais": "Français", "maths": "Maths", "divers": "Divers"}
 
 
 FONDS = {"/": "lac-foret", "/francais/": "canopee", "/maths/": "riviere", "/blog/": "cascade",
-    "/outils-pedagogiques/": "lac-brume", "/divers/": "vagues", "/evaluations/": "cascade", "/parents/": "lac-foret"}
+    "/outils-pedagogiques/": "lac-brume", "/divers/": "vagues", "/evaluations/": "cascade", "/enseignants/": "lac-foret"}
 
 
 def page(title, body, active="", desc="", og_image="", og_type="website", jsonld=None, noindex=False):
@@ -953,7 +953,7 @@ SEO_TITRES = {
     "/divers/": "Divers : maître E, évaluations, métacognition, mémorisation",
     "/evaluations/": "Évaluations cycle 2 : lecture, phonologie et maths GS-CE2",
     "/boite-aux-lettres/": "La boîte aux lettres : donnez votre avis sur le site",
-    "/parents/": "Devoirs à la maison : jeux de lecture et de maths, CP au CM2",
+    "/enseignants/": "Enseignants : mode d'emploi du site Toujours cap !",
     "/divers/evaluations/": "Évaluations cycle 2 : lecture, phonologie et maths",
     "/francais/evaluations/": "Évaluations de lecture et phonologie : GS, CP, CE1, CE2",
     "/maths/evaluations/": "Évaluations de maths cycle 2 : GS, CP, CE1, CE2",
@@ -1420,68 +1420,54 @@ def main():
   </div>
 </section>""", "/evaluations/", "Évaluations de lecture et de maths gratuites pour le cycle 2 (GS, CP, CE1, CE2) : une évaluation par niveau, avec l'enseignant ou en autonomie, et un document à imprimer."))
 
-    # Page Parents : les jeux classés par besoin, pour faire travailler son enfant à la maison
-    parslug = {p["slug"]: p for p in posts}
-    besoins = []
-    for titre, intro, slugs in PARENTS_BESOINS:
-        lst = [parslug[x] for x in slugs if x in parslug]
-        if lst:
-            besoins.append((titre, intro, lst))
-    def pcard(p):
-        niv = " ".join((p.get("jeu") or {}).get("niveaux") or niveaux_de(p))
-        return card(p).replace('<a class="card"', f'<a class="card" data-niv="{esc(niv)}"', 1)
-    psections = "".join(f"""<section class="besoin">
-  <h2><span class="besoin-ic" aria-hidden="true">{PARENTS_ICONES.get(t, "⭐")}</span> {esc(t)}</h2>
-  <p class="besoin-intro">{d}</p>
-  <div class="grid">{"".join(pcard(p) for p in lst)}</div>
-</section>""" for t, d, lst in besoins)
-    pniv = ["GS", "CP", "CE1", "CE2", "CM1", "CM2"]
-    write("/parents/", page("Parents", f"""<section class="wrap">
-  <h1>Parents&nbsp;: faire réviser son enfant à la maison</h1>
-  <p class="lead">Lecture, dictée, tables, calcul mental… Des jeux gratuits, sans publicité et sans inscription, de la grande section au CM2. Choisissez la classe de votre enfant, puis un jeu selon sa difficulté&nbsp;: la plupart se jouent seul sur un ordinateur, une tablette ou un téléphone, et proposent une fiche à imprimer avec son corrigé.</p>
-  <div class="chips filtres-niv" role="group" aria-label="Choisir la classe de votre enfant">
-    <span class="filtres-label">Mon enfant est en :</span>
-    <button class="chip active" data-n="" aria-pressed="true">Toutes les classes</button>
-    {"".join(f'<button class="chip" data-n="{n}" aria-pressed="false">{n}</button>' for n in pniv)}
-  </div>
-  <nav class="sommaire-parents" aria-label="Sommaire"><strong>Aller à&nbsp;:</strong> {" ".join(f'<a href="#b{i}">{esc(t)}</a>' for i, (t, d, lst) in enumerate(besoins))}</nav>
-  {psections}
-  <div class="prose conseils-parents">
-    <h2>Quelques conseils pour les devoirs à la maison</h2>
-    <ul>
-      <li><strong>Court et régulier</strong>&nbsp;: 10 à 15 minutes par jour valent mieux qu'une heure le dimanche.</li>
-      <li><strong>Laissez-le chercher</strong>&nbsp;: plutôt que de donner la réponse, demandez-lui comment il a fait.</li>
-      <li><strong>Finissez sur une réussite</strong>, pour qu'il ait envie de recommencer le lendemain.</li>
-      <li><strong>Gardez une trace</strong>&nbsp;: à la fin de la plupart des jeux, un bilan de la partie peut être imprimé ou montré à l'enseignant.</li>
-    </ul>
-    <p class="muted">Ces jeux ne remplacent pas le travail de la classe&nbsp;: en cas de doute, parlez-en à l'enseignant de votre enfant.</p>
-  </div>
-</section>
-<script>
-(function () {{
-  document.querySelectorAll('.besoin').forEach(function (s, i) {{ s.id = 'b' + i; }});
-  var bs = document.querySelectorAll('.filtres-niv button');
-  function filtre(n) {{
-    bs.forEach(function (x) {{ var on = x.dataset.n === n; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); }});
-    document.querySelectorAll('.besoin').forEach(function (s) {{
-      var k = 0;
-      s.querySelectorAll('.card').forEach(function (c) {{
-        c.hidden = !!n && c.dataset.niv.split(' ').indexOf(n) < 0;
-        if (!c.hidden) k++;
-      }});
-      s.hidden = k === 0;
-      var a = document.querySelector('.sommaire-parents a[href="#' + s.id + '"]');
-      if (a) a.hidden = k === 0;
-    }});
-    try {{ localStorage.setItem('parents-niv', n); }} catch (e) {{}}
-  }}
-  bs.forEach(function (b) {{ b.addEventListener('click', function () {{ filtre(b.dataset.n); }}); }});
-  try {{ var m = localStorage.getItem('parents-niv'); if (m) filtre(m); }} catch (e) {{}}
-}})();
-</script>""", "/parents/", "Aider son enfant à la maison : jeux gratuits, sans publicité ni inscription, de la GS au CM2, pour réviser la lecture, la dictée, les tables d'addition et de multiplication.",
-        jsonld=[{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Faire réviser son enfant à la maison", "url": SITE + "/parents/", "inLanguage": "fr-FR",
-                 "audience": {"@type": "Audience", "audienceType": "Parents"},
-                 "about": ["devoirs à la maison", "lecture", "dictée", "calcul mental", "tables de multiplication"]}]))
+    write("/enseignants/", page("Enseignants", """<section class="wrap narrow prose">
+  <h1>Enseignants&nbsp;: comment utiliser le site</h1>
+  <p class="lead">Tout est gratuit, sans publicité et sans inscription. Vos élèves n'ont besoin d'aucun compte&nbsp;: un navigateur suffit, sur ordinateur, tablette, téléphone ou TBI.</p>
+
+  <h2>🔎 1. Trouver un jeu</h2>
+  <ul>
+    <li><strong>Par matière</strong>&nbsp;: les onglets <a href="/francais/">Français</a>, <a href="/maths/">Maths</a> et <a href="/divers/">Divers</a> rangent les jeux par compétence (sons, syllabes, mots, phrases, numération, calcul…).</li>
+    <li><strong>Par niveau ou par support</strong>&nbsp;: le <a href="/outils-pedagogiques/#tri">catalogue</a> trie tous les jeux par classe, de la GS au CM2.</li>
+    <li><strong>Sur chaque vignette</strong>&nbsp;: la classe, le nombre de joueurs et les supports&nbsp;: 🖥️ à l'écran, 📽️ projetable, 🖨️ à imprimer, 📱 sur plusieurs écrans, 🎤 avec le micro.</li>
+  </ul>
+
+  <h2>▶️ 2. Lancer une partie</h2>
+  <ul>
+    <li><strong>Plein écran</strong>&nbsp;: le bouton au-dessus du jeu le fixe à l'écran. Seul «&nbsp;✕ Quitter le jeu&nbsp;» le referme, même si un élève glisse le doigt ou appuie sur retour.</li>
+    <li><strong>Test rapide de niveau</strong>&nbsp;: au début de nombreux jeux, quelques questions choisissent le bon niveau. Vous pouvez aussi le choisir vous-même.</li>
+    <li><strong>Au tableau</strong>&nbsp;: les jeux 📽️ se projettent pour un travail collectif.</li>
+    <li><strong>Sur plusieurs écrans</strong>&nbsp;: votre écran crée la partie et affiche un code de 4 lettres&nbsp;; chaque tablette tape ce code et un nom d'équipe.</li>
+    <li><strong>Avec le micro</strong>&nbsp;: les jeux 🎤 écoutent l'élève lire. Ouvrez-les avec Chrome, Edge ou Firefox.</li>
+    <li><strong>Vos propres mots</strong>&nbsp;: plusieurs jeux acceptent votre liste de mots, votre dictée de la semaine ou votre texte de fluence.</li>
+  </ul>
+
+  <h2>🖨️ 3. Imprimer</h2>
+  <p>Beaucoup de jeux proposent un jeu de cartes ou une fiche avec son corrigé. Le tableau <a href="/outils-a-imprimer/">Outils à imprimer</a> les rassemble tous, avec les compétences travaillées.</p>
+
+  <h2>🛫 4. Suivre vos élèves</h2>
+  <ul>
+    <li><strong><a href="/post/la-tour-de-controle/">La tour de contrôle</a></strong>&nbsp;: l'élève y écrit son prénom, puis ses résultats dans tous les jeux s'enregistrent sur l'appareil. Le bouton «&nbsp;Enseignant&nbsp;» montre le carnet de chaque élève et copie son bilan. Rien n'est envoyé sur Internet.</li>
+    <li><strong>L'<a href="/enseignant">espace enseignant</a></strong>&nbsp;: pour retrouver vos élèves sur tous les appareils, créez votre classe (un pseudo et un mot de passe, sans e-mail). Chaque élève choisit un animal avec le code de classe&nbsp;: aucun prénom n'est en ligne. La page «&nbsp;Ma classe&nbsp;» montre les résultats et la liste «&nbsp;à revoir&nbsp;» de chacun.</li>
+    <li><strong>Ce qui est raté revient</strong>&nbsp;: un calcul ou un mot raté est reproposé à la partie suivante, puis le lendemain, 3 jours et 7 jours plus tard, jusqu'à ce qu'il soit su.</li>
+  </ul>
+
+  <h2>📝 5. Évaluer</h2>
+  <ul>
+    <li><strong>Les <a href="/evaluations/">évaluations</a></strong> de lecture, de phonologie et de maths (GS au CE2) se font avec vous ou en autonomie, et donnent un document à imprimer.</li>
+    <li><strong>Un compte rendu tout prêt</strong>, pour l'équipe pédagogique ou pour les parents&nbsp;: rédigé sur l'appareil, ou par l'IA si vous le souhaitez (compte sans e-mail). Le prénom n'est jamais envoyé.</li>
+    <li><strong>En lecture</strong>, chaque son est classé (automatisé, hésitant, non acquis) et un parcours de remédiation est proposé.</li>
+  </ul>
+  <p class="muted">Ce sont de simples outils d'observation, sans valeur officielle.</p>
+
+  <h2>🧭 6. Aider un élève en difficulté</h2>
+  <p>La rubrique <a href="/divers/maitre-e/">Maître E</a> propose des synthèses courtes et <a href="/post/seances-lecture-enfant-dyslexique/">24 séances de lecture</a> pour un enfant dyslexique, avec leur document élève à imprimer.</p>
+
+  <h2>📮 7. Me dire ce qui vous manque</h2>
+  <p>Une idée, un bug, un besoin pour votre classe&nbsp;? Écrivez dans <a href="/boite-aux-lettres/">la boîte aux lettres</a>&nbsp;: c'est anonyme et ça prend une minute.</p>
+  <p class="muted">Le détail, jeu par jeu&nbsp;: <a href="/post/ce-que-le-site-propose-aux-enseignants/">ce que le site propose aux enseignants</a>.</p>
+</section>""", "/enseignants/", "Mode d'emploi de Toujours cap ! pour les enseignants : trouver un jeu par niveau, le lancer en plein écran ou sur plusieurs tablettes, imprimer, suivre ses élèves et les évaluer.",
+        jsonld=[{"@context": "https://schema.org", "@type": "WebPage", "name": "Enseignants : comment utiliser le site", "url": SITE + "/enseignants/", "inLanguage": "fr-FR",
+                 "audience": {"@type": "EducationalAudience", "educationalRole": "teacher"}}]))
 
     write("/qui-suis-je/", page("Qui suis-je ?", """<section class="wrap narrow prose">
   <h1>Qui suis-je&nbsp;?</h1>
@@ -1588,7 +1574,7 @@ def main():
               ("/maths/", "🔢", "Maths", "Nombres, calcul, problèmes"),
               ("/evaluations/", "📝", "Évaluations", "Faire le point sur un élève"),
               ("/outils-a-imprimer/", "🖨️", "À imprimer", "Cartes, fiches, plateaux"),
-              ("/parents/", "🏠", "Parents", "Aider son enfant à la maison"),
+              ("/enseignants/", "🧑‍🏫", "Enseignants", "Comment utiliser le site"),
               ("/divers/maitre-e/", "🧭", "Maître E", "Élèves en difficulté, dyslexie")]
     portes = '<nav class="portes" aria-label="Accès rapide">' + "".join(
         f'<a class="porte" href="{h}" style="--p:{c}"><span class="porte-ic" aria-hidden="true">{ic}</span><strong>{t}</strong><span>{d}</span></a>' for (h, ic, t, d), c in zip(PORTES, ("#fde7d9", "#e3f0ec", "#fff1c9", "#e8e4f6", "#fde2e7", "#dff0f7"))) + "</nav>"
@@ -1663,7 +1649,8 @@ def main():
     redirects += ["/post/lecture-rapide-de-mots-avec-le-tachitoscope/ /francais/lecture/ 301",
                   "/francais/lecture/tachistoscope/ /post/lecture-rapide-de-mots-tachistoscope/ 301",
                   "/francais/lecture/teleprompteur-de-lecture/ /post/teleprompteur-de-lecture/ 301",
-                  "/francais/lecture/teleprompteur-a-l-ecoute/ /post/teleprompteur-a-l-ecoute/ 301"]
+                  "/francais/lecture/teleprompteur-a-l-ecoute/ /post/teleprompteur-a-l-ecoute/ 301",
+                  "/parents/ /outils-pedagogiques/ 301", "/parents /outils-pedagogiques/ 301"]
     # ancien blog : la liste de toutes les ressources est sur /outils-pedagogiques/, les catégories dans leurs onglets
     redirects += ["/post/dix-seances-lecture-enfant-dyslexique/ /post/seances-lecture-enfant-dyslexique/ 301"]  # article passé de 10 à 24 séances
     redirects += ["/blog/ /outils-pedagogiques/ 301", "/blog /outils-pedagogiques/ 301"]

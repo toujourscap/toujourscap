@@ -220,6 +220,7 @@
       t[jeu][" titre"] = (document.title || jeu).split(/\s+[-–|:]\s+/)[0].slice(0, 60); // pour la tour de contrôle (un pilote n'a jamais d'espace au début)
       revPartie = {}; rev.nbPartie = 0;
       try { localStorage.setItem(REVCLE, JSON.stringify(t)); } catch (e) {}
+      revPartager(jeu, revQui(), (t[jeu] && t[jeu][revQui()]) || {});
     },
     /* Pour la tour de contrôle : { jeu: [{cle, l, b, d, n, du}] } du pilote donné (la liste porte aussi .titre, le titre du jeu). */
     tout: function (p) {
@@ -231,13 +232,64 @@
       });
       return r;
     },
-    effacer: function (j, p) { var t = revLire(); if (t[j]) { delete t[j][p || revQui()]; try { localStorage.setItem(REVCLE, JSON.stringify(t)); } catch (e) {} } },
+    effacer: function (j, p) { p = p || revQui(); var t = revLire(); if (t[j]) { delete t[j][p]; try { localStorage.setItem(REVCLE, JSON.stringify(t)); } catch (e) {} revPartager(j, p, {}); } },
+    /* Élève « de ma classe » : met sa liste à jour avec celle du serveur (faite sur ses autres appareils).
+       serveur = { jeu: { maj, c } } ; pour chaque jeu, la version la plus récente gagne, et la nôtre part si elle est plus récente. */
+    recevoir: function (serveur, p) {
+      p = p || revQui();
+      var pil = lire().pilotes[p]; if (!pil || !pil.classe || !pil.pseudo || !serveur) return false;
+      var t = revLire(), m = revMajLire(), change = false;
+      Object.keys(serveur).forEach(function (j) {
+        var s = serveur[j]; if (!s || !s.c || !/^[a-z0-9-]{1,80}$/.test(j)) return;
+        if (s.maj > (m[j + "|" + p] || 0)) {
+          if (Object.keys(s.c).length) { (t[j] || (t[j] = {}))[p] = s.c; if (!t[j][" titre"]) t[j][" titre"] = j; }
+          else if (t[j]) delete t[j][p];
+          m[j + "|" + p] = s.maj; change = true;
+        }
+      });
+      // Ce qui est ici et plus récent (ou pas encore sur le serveur) part vers le serveur.
+      Object.keys(t).forEach(function (j) {
+        var c = t[j] && t[j][p]; if (!c || !Object.keys(c).length) return;
+        var s = serveur[j];
+        if (!s || (m[j + "|" + p] || 0) > s.maj) revPartager(j, p, c, m[j + "|" + p] || Date.now());
+      });
+      if (change) {
+        try { localStorage.setItem(REVCLE, JSON.stringify(t)); } catch (e) {}
+        revMajLire(m);
+        try { dispatchEvent(new CustomEvent("tdc-revoir")); } catch (e) {}
+      }
+      return change;
+    },
     RYTHME: RYTHME
   };
   addEventListener("pagehide", function () { rev.fin(); });
 
+  /* Date de dernière modification de chaque liste (« jeu|pilote » → ms), pour savoir quelle version est la plus récente. */
+  var REVMAJ = "tdc-revoir-maj";
+  function revMajLire(m) {
+    try { if (m) { localStorage.setItem(REVMAJ, JSON.stringify(m)); return m; } var x = JSON.parse(localStorage.getItem(REVMAJ) || "{}"); return x && typeof x === "object" ? x : {}; }
+    catch (e) { return m || {}; }
+  }
+  /* La liste d'un élève « de ma classe » part aussi vers /api/suivi : il la retrouve sur ses autres appareils. */
+  function revPartager(j, p, c, maj) {
+    var pil = lire().pilotes[p];
+    if (!pil || !pil.classe || !pil.pseudo) return;
+    var m = revMajLire(); maj = maj || Math.max(Date.now(), (m[j + "|" + p] || 0) + 1);
+    m[j + "|" + p] = maj; revMajLire(m);
+    envoyer({ code: pil.classe, pseudo: pil.pseudo, revoir: { jeu: j, maj: maj, c: c } });
+  }
+  /* En ouvrant un jeu (ou la tour de contrôle), l'élève de la classe récupère sa liste faite ailleurs. */
+  function revSynchro() {
+    var c = lire(), p = c.actif, pil = p && c.pilotes[p];
+    if (!pil || !pil.classe || !pil.pseudo || !/^https?:$/.test(location.protocol) || !window.fetch) return;
+    fetch("/api/suivi?code=" + encodeURIComponent(pil.classe) + "&pseudo=" + encodeURIComponent(pil.pseudo) + "&quoi=revoir")
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok && d.revoir && lire().actif === p) rev.recevoir(d.revoir, p); }, function () {});
+  }
+  setTimeout(revSynchro, 0);
+
   var TDC = window.TDC = {
-    jeu: jeu, JEUX: JEUX, vider: vider, rev: rev,
+    jeu: jeu, JEUX: JEUX, vider: vider, rev: rev, revSynchro: revSynchro,
     pilote: function () { return lire().actif || ""; },
     lire: lire, ecrire: ecrire, propre: propre,
     note: function (r) {

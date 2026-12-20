@@ -200,6 +200,7 @@ button,input{font:inherit}
   <div class="panneau" id="ens-contenu" hidden>
     <h1>👩‍🏫 Tous les pilotes de cet appareil</h1>
     <p class="note" style="margin-top:0">Les résultats sont gardés dans ce navigateur, sur cet appareil seulement. « Copier » met le bilan d'un élève dans le presse-papiers (pour le coller dans un document ou un message).</p>
+    <p class="note">🏫 Pour retrouver vos élèves sur <b>tous les appareils</b> (tablette, ordinateur, maison), créez votre classe en ligne dans l'<a href="/enseignant" target="_top">espace enseignant</a> : un compte sans e-mail, un animal par élève, aucun prénom en clair en ligne.</p>
     <div style="overflow:auto"><table><thead><tr><th>Pilote</th><th>Vols</th><th>Jeux</th><th>Dernier vol</th><th></th></tr></thead><tbody id="liste-pilotes"></tbody></table></div>
     <p class="msg" id="msg-ens"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
@@ -318,9 +319,12 @@ $("animaux").addEventListener("click", function(e){
     d.vols.forEach(function(v){ if(!vu[cle(v)]){ p.vols.push(v); vu[cle(v)] = 1; } });
     p.vols.sort(function(a,b){ return a.t-b.t; }); p.vols = p.vols.slice(-400);
     TDC.ecrire(c2);
+    try{ if(d.revoir) TDC.rev.recevoir(d.revoir, n); }catch(e){} // sa liste « à revoir » faite sur ses autres appareils
     if(c2.actif===n && !$("carnet").hidden) carnet();
   }, function(){});
 });
+// Liste « à revoir » arrivée du serveur (élève de la classe) : le carnet affiché est mis à jour.
+addEventListener("tdc-revoir", function(){ if(!$("carnet").hidden) carnet(); });
 
 /* ---------- Carnet de vol ---------- */
 function carnet(){

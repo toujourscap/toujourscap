@@ -6,6 +6,7 @@
 // 3 comptes créés par jour et par connexion internet au maximum (empreinte du jour, sans adresse IP).
 // Administrateur : pseudo « admin » + mot de passe ADMIN_PASSWORD.
 import { json, base, PSEUDO_RE, RESERVES, hacher, aleatoire, egal, memeOrigine, ouvrirSession, compteDe, lire, ajouter, turnstileOk, empreinteIp, limiteInscriptions } from "../../lib/comptes.js";
+import { base as baseSuivi, effacerClasse } from "../../lib/suivi.js";
 
 const MAX_ESSAIS_HEURE = 10;
 
@@ -76,6 +77,12 @@ export async function onRequestPost({ request, env }) {
   }
   if (action === "supprimer") {
     if (moi.admin) return json({ erreur: "Le compte administrateur ne se supprime pas." }, 400);
+    // Sa classe de l'espace enseignant (/enseignant), s'il en a une
+    try {
+      await baseSuivi(env);
+      const k = await db.prepare("SELECT id FROM suivi_classes WHERE compte = ?").bind(moi.id).first();
+      if (k) await effacerClasse(db, k.id, true);
+    } catch { /* pas de classe */ }
     await db.batch([
       db.prepare("DELETE FROM sessions WHERE compte = ?").bind(moi.id),
       db.prepare("DELETE FROM ia_quota WHERE cle = ? OR cle = ?").bind("cr:" + moi.id, "dem:" + moi.id),
