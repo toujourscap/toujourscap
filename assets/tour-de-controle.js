@@ -301,6 +301,7 @@
       ".tdc-qui{background:#fff;color:#14233a;border-radius:22px;padding:22px 20px 16px;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}" +
       ".tdc-qui h2{margin:0 0 4px;font-size:28px;line-height:1.15}" +
       ".tdc-qui p{margin:0 0 12px;color:#4a5a70}" +
+      ".tdc-qui [hidden]{display:none!important}" +
       ".tdc-qui form{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}" +
       ".tdc-qui input{flex:1 1 180px;min-width:0;padding:12px 14px;border-radius:999px;border:3px solid #7cc8ff;font:700 22px system-ui,sans-serif;text-align:center;color:#14233a}" +
       ".tdc-qui input:focus{outline:3px solid #ffd23f}" +
@@ -345,7 +346,7 @@
     voile.setAttribute("role", "dialog"); voile.setAttribute("aria-modal", "true"); voile.setAttribute("aria-label", "Qui joue ?");
     var boite = el("div", "tdc-qui");
     boite.appendChild(el("h2", "", "✈️ Qui joue ?"));
-    boite.appendChild(el("p", "", noms.length ? "Touche ton prénom : tes résultats iront dans ta tour de contrôle." : "Écris ton prénom : tes résultats iront dans ta tour de contrôle."));
+    boite.appendChild(el("p", "", noms.length ? "Tu as déjà joué ici ? Touche ton prénom :" : "Écris ton prénom : tes résultats iront dans ta tour de contrôle."));
     if (noms.length) {
       var bs = el("div", "tdc-badges");
       noms.forEach(function (n) {
@@ -355,7 +356,6 @@
         bs.appendChild(x);
       });
       boite.appendChild(bs);
-      boite.appendChild(el("p", "tdc-petit", "Ton prénom n'est pas là ? Écris-le :"));
     }
     var f = el("form"), inp = el("input"), ok = el("button", "tdc-b", "C'est parti !");
     f.autocomplete = "off";
@@ -368,6 +368,13 @@
       if (!choisir(inp.value)) { alert("Ce navigateur ne permet pas de garder les résultats (navigation privée ?)."); return; }
       fermer();
     });
+    if (noms.length) {
+      var nouveau = el("button", "tdc-b bleu", "➕ Je suis un nouvel élève");
+      nouveau.type = "button";
+      nouveau.addEventListener("click", function () { nouveau.remove(); f.hidden = false; try { inp.focus({ preventScroll: true }); } catch (e) {} });
+      f.hidden = true;
+      boite.appendChild(nouveau);
+    }
     boite.appendChild(f);
     var bas = el("div", "tdc-bas");
     var code = el("button", "tdc-lien", "🏫 J'ai un code de classe");
@@ -385,14 +392,11 @@
     if (!noms.length && (seul || document.hasFocus())) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
   function fermer() { if (voile) { voile.remove(); voile = null; } }
-  /* Au lancement d'un jeu : on demande qui joue si personne n'est inscrit, et à chaque fois
-     s'il y a plusieurs prénoms sur l'appareil (ordinateur partagé : un enfant touche son prénom). */
+  /* Au lancement de chaque jeu, on demande qui joue (ordinateur partagé : chaque enfant touche son prénom),
+     sauf si l'élève a choisi « Jouer sans prénom » pendant cette visite. */
   function auDepart() {
     if (sansUI()) return;
-    if (Object.keys(lire().pilotes).length < 2) {
-      if (TDC.pilote()) return;
-      try { if (sessionStorage.getItem(SANS)) return; } catch (e) {}
-    }
+    if (!TDC.pilote()) { try { if (sessionStorage.getItem(SANS)) return; } catch (e) {} }
     quiJoue();
   }
 
@@ -465,16 +469,18 @@
       b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483000;pointer-events:none;font:600 12px/1 system-ui,sans-serif;" +
         "background:rgba(15,40,70,.78);color:#fff;padding:6px 10px;border-radius:999px;opacity:.75;transition:transform .3s,opacity .3s,background .3s";
       /* Jeu ouvert seul (sans l'article et sa barre) : le badge mène à la tour de contrôle. */
-      if (seul) { b.style.pointerEvents = "auto"; b.style.cursor = "pointer"; b.title = "Ma tour de contrôle"; b.addEventListener("click", versTour); }
+      /* Toucher le badge : changer d'élève. */
+      b.style.pointerEvents = "auto"; b.style.cursor = "pointer"; b.removeAttribute("aria-hidden"); b.setAttribute("role", "button"); b.title = "Changer d'élève";
+      b.addEventListener("click", function (e) { e.stopPropagation(); quiJoue(); });
       document.body.appendChild(b);
     }
     b.style.display = "";
-    b.textContent = "✈️ " + p + (seul ? " · 📡" : "");
+    b.textContent = "✈️ " + p + " · changer";
     if (flash) {
       b.textContent = "✈️ " + p + " · vol enregistré";
       b.style.background = "rgba(30,130,70,.92)"; b.style.opacity = "1"; b.style.transform = "scale(1.15)";
       setTimeout(function () { b.style.transform = ""; }, 400);
-      setTimeout(function () { b.textContent = "✈️ " + p + (seul ? " · 📡" : ""); b.style.background = "rgba(15,40,70,.78)"; b.style.opacity = ".75"; }, 3500);
+      setTimeout(function () { b.textContent = "✈️ " + p + " · changer"; b.style.background = "rgba(15,40,70,.78)"; b.style.opacity = ".75"; }, 3500);
     }
   }
   function pret() { badge(false); auDepart(); }
