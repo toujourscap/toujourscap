@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=63339153">
+<link rel="stylesheet" href="/style.css?v=d3ad3905">
 </head>
 <body class="fond fond-riviere">
 <header class="site-header">
@@ -62,7 +62,7 @@
   <h1>Le puzzle du château des nombres</h1>
   <p class="meta">25 octobre 2026 · <span class="chip">Numération</span></p>
   <div class="reperes"><span class="niv">CP</span><span class="niv">CE1</span><span>👥 1 joueur, en binôme ou la classe</span><span title="À l'écran">🖥️ À l'écran</span><span title="À imprimer">🖨️ À imprimer</span><span title="Projetable">📽️ Projetable</span></div>
-  <div class="prose"><p>Le tableau des nombres du château est découpé en blocs de nombres, comme des pièces de puzzle. Pour reconstruire le château, il faut comprendre comment le tableau est organisé : les dizaines changent d&#x27;une ligne à l&#x27;autre, les unités d&#x27;une colonne à l&#x27;autre.</p><h2>Comment jouer</h2><ol><li>Choisir les nombres (0 à 29, 0 à 49 ou 0 à 99), la taille des pièces et l&#x27;aide affichée dans le château vide.</li><li>Faire glisser chaque pièce à sa place dans le château, à la souris ou au doigt sur une tablette ou un TBI.</li><li>Bonne place : la pièce se fixe. Mauvaise place : elle tremble et retourne dans le bac.</li><li>Quand tout est posé, les drapeaux se lèvent : le château est reconstruit !</li></ol><p>Le découpage est différent à chaque partie. Avec l&#x27;aide « Colonne des dizaines », les nombres 0, 10, 20… restent visibles comme repères ; « Aucune » est le niveau le plus difficile.</p><h2>Version à imprimer</h2><p>Le bouton « Imprimer » donne deux pages : les pièces à découper en suivant les traits épais, et le château vide pour les coller. Le découpage imprimé est celui affiché à l&#x27;écran.</p><p>Source : inspiré du <a href="https://www.fee-des-ecoles.fr/2016/07/le-jeu-du-chateau-tableau-des-nombres-cp-ce1.html#:~:text=%22Il%20%C3%A9tait%20une%20fois%20un%20tr%C3%A8s%20beau,un%20atelier%20autour%20du%20tableau%20des%20nombres." target="_blank" rel="noopener">jeu du château (tableau des nombres CP-CE1) de Fée des écoles</a>.</p><div class="embed"><div class="embed-bar"><button class="embed-pilote" type="button" onclick="tdcQuiJoue(this)" title="Qui joue ?" hidden>✈️ Qui joue ?</button><a class="embed-tdc" href="/post/la-tour-de-controle/" hidden>📡 Tour de contrôle</a><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/le-puzzle-du-chateau" style="height:1080px" title="Le puzzle du château des nombres" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Le tableau des nombres du château est découpé en blocs de nombres, comme des pièces de puzzle. Pour reconstruire le château, il faut comprendre comment le tableau est organisé : les dizaines changent d&#x27;une ligne à l&#x27;autre, les unités d&#x27;une colonne à l&#x27;autre.</p><h2>Comment jouer</h2><ol><li>Choisir les nombres (0 à 29, 0 à 49 ou 0 à 99), la taille des pièces et l&#x27;aide affichée dans le château vide.</li><li>Faire glisser chaque pièce à sa place dans le château, à la souris ou au doigt sur une tablette ou un TBI.</li><li>Bonne place : la pièce se fixe. Mauvaise place : elle tremble et retourne dans le bac.</li><li>Quand tout est posé, les drapeaux se lèvent : le château est reconstruit !</li></ol><p>Le découpage est différent à chaque partie. Avec l&#x27;aide « Colonne des dizaines », les nombres 0, 10, 20… restent visibles comme repères ; « Aucune » est le niveau le plus difficile.</p><h2>Version à imprimer</h2><p>Le bouton « Imprimer » donne deux pages : les pièces à découper en suivant les traits épais, et le château vide pour les coller. Le découpage imprimé est celui affiché à l&#x27;écran.</p><p>Source : inspiré du <a href="https://www.fee-des-ecoles.fr/2016/07/le-jeu-du-chateau-tableau-des-nombres-cp-ce1.html#:~:text=%22Il%20%C3%A9tait%20une%20fois%20un%20tr%C3%A8s%20beau,un%20atelier%20autour%20du%20tableau%20des%20nombres." target="_blank" rel="noopener">jeu du château (tableau des nombres CP-CE1) de Fée des écoles</a>.</p><div class="embed"><div class="embed-bar"><a class="embed-tdc" href="/post/la-tour-de-controle/" hidden>📡 Tour de contrôle</a><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/le-puzzle-du-chateau" style="height:1080px" title="Le puzzle du château des nombres" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
 /* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
    (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
@@ -87,29 +87,18 @@ function quitterJeu(b){
   if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
   if (history.state && history.state.jeuFixe) history.back();
 }
-/* Barre au-dessus du jeu : prénom du pilote (touche → « Qui joue ? ») et lien vers la tour de contrôle.
-   Montrée seulement pour les jeux qui notent leurs résultats (tour-de-controle.js). */
+/* Barre au-dessus du jeu : lien vers la tour de contrôle, montré seulement pour les jeux qui notent leurs résultats (tour-de-controle.js). */
 function tdcBarres(){
   document.querySelectorAll('.embed').forEach(function (e) {
-    var f = e.querySelector('iframe'), p = e.querySelector('.embed-pilote'), t = e.querySelector('.embed-tdc');
-    if (!f || !p || !t) return;
+    var f = e.querySelector('iframe'), t = e.querySelector('.embed-tdc');
+    if (!f || !t) return;
     var T = null, w = null; try { w = f.contentWindow; T = w && w.TDC; } catch (er) {}
-    var ok = !!(T && T.quiJoue && !w.TDC_SANS_UI && T.jeu !== 'la-tour-de-controle');
-    p.hidden = t.hidden = !ok;
-    if (!ok) return;
-    var n = T.pilote();
-    p.textContent = n ? '✈️ ' + n : '✈️ Qui joue ? Écris ton prénom';
-    p.classList.toggle('sans', !n);
+    t.hidden = !(T && T.quiJoue && !w.TDC_SANS_UI && T.jeu !== 'la-tour-de-controle');
   });
-}
-function tdcQuiJoue(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  try { f.contentWindow.TDC.quiJoue(); f.focus(); } catch (er) {}
 }
 document.querySelectorAll('.embed iframe').forEach(function (f) { if (!f.dataset.tdc) { f.dataset.tdc = 1; f.addEventListener('load', tdcBarres); } });
 if (!window.jeuFixeOk) {
   window.jeuFixeOk = 1;
-  addEventListener('storage', function (ev) { if (ev.key === 'tdc-carnet') tdcBarres(); });
   addEventListener('pageshow', tdcBarres);
   // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
   addEventListener('popstate', function () {

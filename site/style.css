@@ -218,13 +218,9 @@ html:has(.embed) { overscroll-behavior-y: none; }
 .embed-quitter { display: none; }
 .embed-bar { align-items: center; gap: 8px; flex-wrap: wrap; }
 .embed-bar [hidden] { display: none !important; }
-.embed-pilote { margin-right: auto; border: 2px solid #1e6fd9; background: #eaf3ff; color: #0f2846; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
-.embed-pilote.sans { background: #ffd23f; border-color: #c79a00; color: #1d2430; animation: tdc-appel 1.6s ease-in-out 3; }
-@keyframes tdc-appel { 50% { transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .embed-pilote.sans { animation: none; } }
 .embed-tdc { display: inline-block; color: var(--muted); text-decoration: none; font-weight: 600; font-size: .9rem; padding: 6px 10px; border-radius: 999px; }
 .embed-tdc:hover { color: inherit; text-decoration: underline; }
-.jeu-fixe .embed-pilote, .jeu-fixe .embed-tdc { font-size: .9rem; padding: 5px 12px; }
+.jeu-fixe .embed-tdc { font-size: .9rem; padding: 5px 12px; }
 .tour-accueil { display: flex; align-items: center; gap: 18px; background: #0f2846; color: #f4f8ff; border-radius: 22px; padding: 14px 20px 14px 14px; text-decoration: none; box-shadow: var(--shadow); }
 .tour-accueil img { width: 160px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; flex: none; }
 .tour-accueil strong { display: block; font-size: 1.3rem; color: #ffd23f; margin-bottom: 2px; }

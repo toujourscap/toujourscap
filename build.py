@@ -192,29 +192,18 @@ function quitterJeu(b){
   if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
   if (history.state && history.state.jeuFixe) history.back();
 }
-/* Barre au-dessus du jeu : prénom du pilote (touche → « Qui joue ? ») et lien vers la tour de contrôle.
-   Montrée seulement pour les jeux qui notent leurs résultats (tour-de-controle.js). */
+/* Barre au-dessus du jeu : lien vers la tour de contrôle, montré seulement pour les jeux qui notent leurs résultats (tour-de-controle.js). */
 function tdcBarres(){
   document.querySelectorAll('.embed').forEach(function (e) {
-    var f = e.querySelector('iframe'), p = e.querySelector('.embed-pilote'), t = e.querySelector('.embed-tdc');
-    if (!f || !p || !t) return;
+    var f = e.querySelector('iframe'), t = e.querySelector('.embed-tdc');
+    if (!f || !t) return;
     var T = null, w = null; try { w = f.contentWindow; T = w && w.TDC; } catch (er) {}
-    var ok = !!(T && T.quiJoue && !w.TDC_SANS_UI && T.jeu !== 'la-tour-de-controle');
-    p.hidden = t.hidden = !ok;
-    if (!ok) return;
-    var n = T.pilote();
-    p.textContent = n ? '✈️ ' + n : '✈️ Qui joue ? Écris ton prénom';
-    p.classList.toggle('sans', !n);
+    t.hidden = !(T && T.quiJoue && !w.TDC_SANS_UI && T.jeu !== 'la-tour-de-controle');
   });
-}
-function tdcQuiJoue(b){
-  var f = b.closest('.embed').querySelector('iframe');
-  try { f.contentWindow.TDC.quiJoue(); f.focus(); } catch (er) {}
 }
 document.querySelectorAll('.embed iframe').forEach(function (f) { if (!f.dataset.tdc) { f.dataset.tdc = 1; f.addEventListener('load', tdcBarres); } });
 if (!window.jeuFixeOk) {
   window.jeuFixeOk = 1;
-  addEventListener('storage', function (ev) { if (ev.key === 'tdc-carnet') tdcBarres(); });
   addEventListener('pageshow', tdcBarres);
   // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
   addEventListener('popstate', function () {
@@ -238,7 +227,6 @@ def embed(src, height, title, lazy=False, large=False):
     # hauteur "ecran" : le jeu prend la hauteur de la fenêtre (sous le menu) et s'y adapte, sans défilement
     style = "height:calc(100vh - 84px);min-height:460px;max-height:1000px" if str(height) == "ecran" else f"height:{int(height)}px"
     return (f'<div class="embed{" embed-large" if large else ""}"><div class="embed-bar">'
-            '<button class="embed-pilote" type="button" onclick="tdcQuiJoue(this)" title="Qui joue ?" hidden>✈️ Qui joue ?</button>'
             '<a class="embed-tdc" href="/post/la-tour-de-controle/" hidden>📡 Tour de contrôle</a><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div>'
             f'<iframe src="{esc(src)}" style="{style}" title="{esc(title)}"{" loading=\"lazy\"" if lazy else ""} '
             f'allow="microphone; fullscreen" allowfullscreen></iframe></div>{PLEIN_ECRAN_JS}')
