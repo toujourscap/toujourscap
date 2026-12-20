@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=c0c8eb4d">
+<link rel="stylesheet" href="/style.css?v=b93d5420">
 </head>
 <body class="fond fond-riviere">
 <header class="site-header">
@@ -62,7 +62,7 @@
   <h1>Les soustractions en colonne</h1>
   <p class="meta">7 décembre 2026 · <span class="chip">Calcul</span></p>
   <div class="reperes"><span class="niv">CE1</span><span class="niv">CE2</span><span class="niv">CM1</span><span>👥 1 joueur, ou jusqu&#x27;à 8 équipes sur tablettes</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="À imprimer">🖨️ À imprimer</span><span title="Plusieurs écrans">📱 Plusieurs écrans</span></div>
-  <div class="prose"><p>Le plus grand nombre en haut, les unités sous les unités… et quand le chiffre du haut est trop petit, il faut casser une dizaine ou compenser. Ici, chaque colonne a sa couleur et chaque retenue a sa petite case, comme sur les gabarits du Cartable fantastique pour les élèves dys.</p><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/les-soustractions-en-colonne" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="Les soustractions en colonne" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Le plus grand nombre en haut, les unités sous les unités… et quand le chiffre du haut est trop petit, il faut casser une dizaine ou compenser. Ici, chaque colonne a sa couleur et chaque retenue a sa petite case, comme sur les gabarits du Cartable fantastique pour les élèves dys.</p><div class="embed"><div class="embed-bar"><a class="embed-tdc" href="/post/la-tour-de-controle/" hidden>📡 Tour de contrôle</a><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/les-soustractions-en-colonne" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="Les soustractions en colonne" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
 /* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
    (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
@@ -87,8 +87,19 @@ function quitterJeu(b){
   if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
   if (history.state && history.state.jeuFixe) history.back();
 }
+/* Barre au-dessus du jeu : lien vers la tour de contrôle, montré seulement pour les jeux qui notent leurs résultats (tour-de-controle.js). */
+function tdcBarres(){
+  document.querySelectorAll('.embed').forEach(function (e) {
+    var f = e.querySelector('iframe'), t = e.querySelector('.embed-tdc');
+    if (!f || !t) return;
+    var T = null, w = null; try { w = f.contentWindow; T = w && w.TDC; } catch (er) {}
+    t.hidden = !(T && T.quiJoue && !w.TDC_SANS_UI && T.jeu !== 'la-tour-de-controle');
+  });
+}
+document.querySelectorAll('.embed iframe').forEach(function (f) { if (!f.dataset.tdc) { f.dataset.tdc = 1; f.addEventListener('load', tdcBarres); } });
 if (!window.jeuFixeOk) {
   window.jeuFixeOk = 1;
+  addEventListener('pageshow', tdcBarres);
   // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
   addEventListener('popstate', function () {
     if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}

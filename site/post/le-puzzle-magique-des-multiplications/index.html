@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=c0c8eb4d">
+<link rel="stylesheet" href="/style.css?v=b93d5420">
 </head>
 <body class="fond fond-riviere">
 <header class="site-header">
@@ -62,7 +62,7 @@
   <h1>Le puzzle magique des multiplications</h1>
   <p class="meta">7 novembre 2026 · <span class="chip">Calcul</span></p>
   <div class="reperes"><span class="niv">CE1</span><span class="niv">CE2</span><span>👥 La classe ensemble, jusqu&#x27;à 8 écrans (ou 1 joueur)</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="Plusieurs écrans">📱 Plusieurs écrans</span></div>
-  <div class="prose"><p>Un jeu coopératif pour réviser les tables de multiplication tous ensemble. Le tableau numérique montre un puzzle encore vide, sous un ciel étoilé. Sur les écrans des élèves apparaissent les calculs de la table choisie : chaque bonne réponse envoie une pièce au tableau, qui vient se poser à sa place, entourée de la couleur de l&#x27;élève. Chaque écran doit gagner 10 pièces. Quand le puzzle est complet, la photo d&#x27;un vrai animal apparaît : un éléphant, une baleine à bosse, un tigre, un caméléon, une tortue de mer ou un renard (six photos libres de droits, tirées au hasard).</p><div class="embed embed-large"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/le-puzzle-magique-des-multiplications" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="Le puzzle magique des multiplications" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Un jeu coopératif pour réviser les tables de multiplication tous ensemble. Le tableau numérique montre un puzzle encore vide, sous un ciel étoilé. Sur les écrans des élèves apparaissent les calculs de la table choisie : chaque bonne réponse envoie une pièce au tableau, qui vient se poser à sa place, entourée de la couleur de l&#x27;élève. Chaque écran doit gagner 10 pièces. Quand le puzzle est complet, la photo d&#x27;un vrai animal apparaît : un éléphant, une baleine à bosse, un tigre, un caméléon, une tortue de mer ou un renard (six photos libres de droits, tirées au hasard).</p><div class="embed embed-large"><div class="embed-bar"><a class="embed-tdc" href="/post/la-tour-de-controle/" hidden>📡 Tour de contrôle</a><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/le-puzzle-magique-des-multiplications" style="height:calc(100vh - 84px);min-height:460px;max-height:1000px" title="Le puzzle magique des multiplications" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
 /* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
    (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
@@ -87,8 +87,19 @@ function quitterJeu(b){
   if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
   if (history.state && history.state.jeuFixe) history.back();
 }
+/* Barre au-dessus du jeu : lien vers la tour de contrôle, montré seulement pour les jeux qui notent leurs résultats (tour-de-controle.js). */
+function tdcBarres(){
+  document.querySelectorAll('.embed').forEach(function (e) {
+    var f = e.querySelector('iframe'), t = e.querySelector('.embed-tdc');
+    if (!f || !t) return;
+    var T = null, w = null; try { w = f.contentWindow; T = w && w.TDC; } catch (er) {}
+    t.hidden = !(T && T.quiJoue && !w.TDC_SANS_UI && T.jeu !== 'la-tour-de-controle');
+  });
+}
+document.querySelectorAll('.embed iframe').forEach(function (f) { if (!f.dataset.tdc) { f.dataset.tdc = 1; f.addEventListener('load', tdcBarres); } });
 if (!window.jeuFixeOk) {
   window.jeuFixeOk = 1;
+  addEventListener('pageshow', tdcBarres);
   // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
   addEventListener('popstate', function () {
     if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}

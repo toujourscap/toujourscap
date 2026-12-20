@@ -192,8 +192,19 @@ function quitterJeu(b){
   if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
   if (history.state && history.state.jeuFixe) history.back();
 }
+/* Barre au-dessus du jeu : lien vers la tour de contrôle, montré seulement pour les jeux qui notent leurs résultats (tour-de-controle.js). */
+function tdcBarres(){
+  document.querySelectorAll('.embed').forEach(function (e) {
+    var f = e.querySelector('iframe'), t = e.querySelector('.embed-tdc');
+    if (!f || !t) return;
+    var T = null, w = null; try { w = f.contentWindow; T = w && w.TDC; } catch (er) {}
+    t.hidden = !(T && T.quiJoue && !w.TDC_SANS_UI && T.jeu !== 'la-tour-de-controle');
+  });
+}
+document.querySelectorAll('.embed iframe').forEach(function (f) { if (!f.dataset.tdc) { f.dataset.tdc = 1; f.addEventListener('load', tdcBarres); } });
 if (!window.jeuFixeOk) {
   window.jeuFixeOk = 1;
+  addEventListener('pageshow', tdcBarres);
   // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
   addEventListener('popstate', function () {
     if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
@@ -215,7 +226,8 @@ def embed(src, height, title, lazy=False, large=False):
     # demande au navigateur de revérifier les jeux à chaque visite.
     # hauteur "ecran" : le jeu prend la hauteur de la fenêtre (sous le menu) et s'y adapte, sans défilement
     style = "height:calc(100vh - 84px);min-height:460px;max-height:1000px" if str(height) == "ecran" else f"height:{int(height)}px"
-    return (f'<div class="embed{" embed-large" if large else ""}"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div>'
+    return (f'<div class="embed{" embed-large" if large else ""}"><div class="embed-bar">'
+            '<a class="embed-tdc" href="/post/la-tour-de-controle/" hidden>📡 Tour de contrôle</a><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div>'
             f'<iframe src="{esc(src)}" style="{style}" title="{esc(title)}"{" loading=\"lazy\"" if lazy else ""} '
             f'allow="microphone; fullscreen" allowfullscreen></iframe></div>{PLEIN_ECRAN_JS}')
 
@@ -1579,6 +1591,14 @@ def main():
       <img class="hero-img" fetchpriority="high" src="/images/accueil/saut-toujours-cap-titre.jpg" alt="Toujours cap ! Un enfant saute d'un ponton dans la mer, bras et jambes écartés" width="1170" height="780">
     </figure>
   </div>
+</section>
+<section class="wrap" style="padding-top:24px">
+  <a class="tour-accueil" href="/post/la-tour-de-controle/">
+    <img src="/images/tour-de-controle/decor.jpg" alt="" width="160" height="107" loading="lazy">
+    <span><strong>📡 Élèves&nbsp;: entrez dans la tour de contrôle&nbsp;!</strong>
+    Écris ton prénom avant de jouer&nbsp;: tes résultats et les choses à revoir sont gardés dans ton carnet de vol.</span>
+    <span class="btn">✈️ J'écris mon prénom</span>
+  </a>
 </section>
 <section class="wrap" style="padding-top:24px">
   <h2 style="margin-top:0">Par où commencer&nbsp;?</h2>

@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="/fonts/polices.css">
-<link rel="stylesheet" href="/style.css?v=c0c8eb4d">
+<link rel="stylesheet" href="/style.css?v=b93d5420">
 </head>
 <body class="fond fond-riviere">
 <header class="site-header">
@@ -62,7 +62,7 @@
   <h1>La tour des nombres</h1>
   <p class="meta">25 octobre 2026 · <span class="chip">Numération</span></p>
   <div class="reperes"><span class="niv">GS</span><span class="niv">CP</span><span class="niv">CE1</span><span>👥 1 joueur ou la classe</span><span title="À l'écran">🖥️ À l'écran</span><span title="Projetable">📽️ Projetable</span><span title="Avec le micro">🎤 Avec le micro</span></div>
-  <div class="prose"><p>Un jeu sur les nombres : chaque bonne réponse fait tomber un bloc sur la tour. Au 10ᵉ étage, le drapeau est hissé et c&#x27;est gagné !</p><h2>Comment jouer</h2><ol><li>Choisir l&#x27;intervalle des nombres, la hauteur de la tour (5, 10 ou 15 étages) et le nombre de propositions (3, 4 ou 6).</li><li>L&#x27;ordinateur dit un nombre à l&#x27;oral.</li><li>L&#x27;élève clique sur le bon nombre parmi les propositions. Le bouton « Réécouter » permet de l&#x27;entendre à nouveau.</li><li>Bonne réponse : un bloc s&#x27;empile. Erreur : la bonne réponse s&#x27;affiche, la tour tremble et le bloc du haut tombe.</li></ol><p>Les pièges sont choisis pour faire réfléchir : chiffres inversés (47 et 74), dizaine voisine, nombre qui suit ou qui précède.</p><h2>Les autres modes</h2><h3>L&#x27;ordinateur dit le nombre</h3><p>Pour travailler la lecture rapide : le nombre s&#x27;affiche pendant le temps choisi et l&#x27;élève le lit à voix haute. Puis l&#x27;ordinateur le dit à l&#x27;oral : l&#x27;élève vérifie sa lecture, puis on valide (✓ ou ✗).</p><h3>L&#x27;ordinateur écoute l&#x27;enfant</h3><p>Avec le micro, l&#x27;élève lit le nombre affiché et joue en autonomie : l&#x27;ordinateur écoute sa lecture et empile le bloc tout seul quand le nombre est juste. Si le micro a mal compris, le bouton « Oups, c&#x27;était juste » rend le bloc.</p><p class="note-nav" role="note">⚠️ <strong>Mode micro : Chrome, Edge ou Firefox à jour.</strong></p><div class="embed"><div class="embed-bar"><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/tour-des-nombres" style="height:860px" title="La tour des nombres" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
+  <div class="prose"><p>Un jeu sur les nombres : chaque bonne réponse fait tomber un bloc sur la tour. Au 10ᵉ étage, le drapeau est hissé et c&#x27;est gagné !</p><h2>Comment jouer</h2><ol><li>Choisir l&#x27;intervalle des nombres, la hauteur de la tour (5, 10 ou 15 étages) et le nombre de propositions (3, 4 ou 6).</li><li>L&#x27;ordinateur dit un nombre à l&#x27;oral.</li><li>L&#x27;élève clique sur le bon nombre parmi les propositions. Le bouton « Réécouter » permet de l&#x27;entendre à nouveau.</li><li>Bonne réponse : un bloc s&#x27;empile. Erreur : la bonne réponse s&#x27;affiche, la tour tremble et le bloc du haut tombe.</li></ol><p>Les pièges sont choisis pour faire réfléchir : chiffres inversés (47 et 74), dizaine voisine, nombre qui suit ou qui précède.</p><h2>Les autres modes</h2><h3>L&#x27;ordinateur dit le nombre</h3><p>Pour travailler la lecture rapide : le nombre s&#x27;affiche pendant le temps choisi et l&#x27;élève le lit à voix haute. Puis l&#x27;ordinateur le dit à l&#x27;oral : l&#x27;élève vérifie sa lecture, puis on valide (✓ ou ✗).</p><h3>L&#x27;ordinateur écoute l&#x27;enfant</h3><p>Avec le micro, l&#x27;élève lit le nombre affiché et joue en autonomie : l&#x27;ordinateur écoute sa lecture et empile le bloc tout seul quand le nombre est juste. Si le micro a mal compris, le bouton « Oups, c&#x27;était juste » rend le bloc.</p><p class="note-nav" role="note">⚠️ <strong>Mode micro : Chrome, Edge ou Firefox à jour.</strong></p><div class="embed"><div class="embed-bar"><a class="embed-tdc" href="/post/la-tour-de-controle/" hidden>📡 Tour de contrôle</a><button class="btn embed-fs" type="button" onclick="pleinEcran(this)">⛶ Plein écran</button><button class="embed-quitter" type="button" onclick="quitterJeu(this)">✕ Quitter le jeu</button></div><iframe src="/outils/tour-des-nombres" style="height:860px" title="La tour des nombres" loading="lazy" allow="microphone; fullscreen" allowfullscreen></iframe></div><script>
 /* Plein écran « verrouillé » : le jeu reste fixé à l'écran même après une mauvaise manipulation
    (glisser du bord, bouton retour, tirer vers le bas pour recharger…). Seul « ✕ Quitter le jeu » le referme. */
 function pleinEcran(b){
@@ -87,8 +87,19 @@ function quitterJeu(b){
   if ((document.fullscreenElement || document.webkitFullscreenElement) && x) try { x.call(document); } catch (er) {}
   if (history.state && history.state.jeuFixe) history.back();
 }
+/* Barre au-dessus du jeu : lien vers la tour de contrôle, montré seulement pour les jeux qui notent leurs résultats (tour-de-controle.js). */
+function tdcBarres(){
+  document.querySelectorAll('.embed').forEach(function (e) {
+    var f = e.querySelector('iframe'), t = e.querySelector('.embed-tdc');
+    if (!f || !t) return;
+    var T = null, w = null; try { w = f.contentWindow; T = w && w.TDC; } catch (er) {}
+    t.hidden = !(T && T.quiJoue && !w.TDC_SANS_UI && T.jeu !== 'la-tour-de-controle');
+  });
+}
+document.querySelectorAll('.embed iframe').forEach(function (f) { if (!f.dataset.tdc) { f.dataset.tdc = 1; f.addEventListener('load', tdcBarres); } });
 if (!window.jeuFixeOk) {
   window.jeuFixeOk = 1;
+  addEventListener('pageshow', tdcBarres);
   // Bouton ou geste « retour » pendant le jeu : on reste sur le jeu
   addEventListener('popstate', function () {
     if (document.querySelector('.jeu-fixe')) try { history.pushState({ jeuFixe: 1 }, ''); } catch (er) {}
