@@ -51,7 +51,7 @@ Jeux branchés : La course des additions et La course des multiplications (mode 
 
 `functions/admin/eleves.js` + `functions/api/suivi.js` + `lib/suivi.js` : page privée https://toujourscap.com/admin/eleves (mêmes identifiants que la modération).
 Chaque élève a un pseudo d'animal ; les vrais prénoms sont écrits sur la page et gardés seulement dans le navigateur de l'enseignant (localStorage `suivi-prenoms`), jamais envoyés.
-Les élèves saisissent le code de classe (un mot simple + un chiffre, ex. MOTO 7 ; les anciens codes de 5 lettres marchent encore) dans La tour de contrôle, puis choisissent leur animal : `tour-de-controle.js` envoie alors chaque résultat à `/api/suivi` (file d'attente `tdc-attente` sans réseau).
+Les élèves saisissent le code de classe (un mot simple + un chiffre, ex. MOTO7 ; les anciens codes de 5 lettres marchent encore) dans La tour de contrôle, puis choisissent leur animal : `tour-de-controle.js` envoie alors chaque résultat à `/api/suivi` (file d'attente `tdc-attente` sans réseau).
 Tables D1 `suivi_reglages`, `suivi_eleves`, `suivi_vols`, `suivi_revoir` (créées automatiquement ; résultats effacés après 400 jours). Aucun réglage Cloudflare supplémentaire.
 Plusieurs appareils : la liste « à revoir » (TDC.rev) d'un élève de la classe part aussi vers `/api/suivi` (`revoir: { jeu, maj, c }`, la version la plus récente gagne,
 date locale dans `tdc-revoir-maj`) et revient en ouvrant un jeu ou la tour de contrôle (`?quoi=revoir`). Les prénoms de l'enseignant peuvent suivre sur ses autres appareils :
