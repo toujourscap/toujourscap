@@ -221,12 +221,6 @@ html:has(.embed) { overscroll-behavior-y: none; }
 .embed-tdc { display: inline-block; color: #0f2846; background: #fff; border: 2px solid #b9cde6; text-decoration: none; font-weight: 700; font-size: 1rem; padding: 7px 14px; border-radius: 999px; }
 .embed-tdc:hover { border-color: #0f2846; }
 .jeu-fixe .embed-tdc { font-size: .9rem; padding: 5px 12px; }
-.tour-accueil { display: flex; align-items: center; gap: 18px; background: #0f2846; color: #f4f8ff; border-radius: 22px; padding: 14px 20px 14px 14px; text-decoration: none; box-shadow: var(--shadow); }
-.tour-accueil img { width: 160px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; flex: none; }
-.tour-accueil strong { display: block; font-size: 1.3rem; color: #ffd23f; margin-bottom: 2px; }
-.tour-accueil .btn { margin-left: auto; white-space: nowrap; background: #ffd23f; color: #1d2430; }
-.tour-accueil:hover .btn { filter: brightness(1.08); }
-@media (max-width: 620px) { .tour-accueil { flex-direction: column; text-align: center; } .tour-accueil img { width: 100%; } .tour-accueil .btn { margin: 0; } }
 .embed:fullscreen .embed-fs { display: none; }
 .embed.jeu-fixe { position: fixed; inset: 0; z-index: 9999; margin: 0; width: auto; left: 0; transform: none; background: #fff; display: flex; flex-direction: column; overscroll-behavior: none; }
 .jeu-fixe .embed-bar { margin: 0; padding: 4px 8px; }

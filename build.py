@@ -1593,14 +1593,6 @@ def main():
   </div>
 </section>
 <section class="wrap" style="padding-top:24px">
-  <a class="tour-accueil" href="/post/la-tour-de-controle/">
-    <img src="/images/tour-de-controle/decor.jpg" alt="" width="160" height="107" loading="lazy">
-    <span><strong>📡 Élèves&nbsp;: entrez dans la tour de contrôle&nbsp;!</strong>
-    Écris ton prénom avant de jouer&nbsp;: tes résultats et les choses à revoir sont gardés dans ton carnet de vol.</span>
-    <span class="btn">✈️ J'écris mon prénom</span>
-  </a>
-</section>
-<section class="wrap" style="padding-top:24px">
   <h2 style="margin-top:0">Par où commencer&nbsp;?</h2>
   {portes}
 </section>
