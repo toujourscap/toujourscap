@@ -51,7 +51,7 @@ button,input{font:inherit}
 .animal{border:1px solid var(--ligne);background:rgba(124,200,255,.14);color:var(--blanc);border-radius:14px;padding:8px 4px;cursor:pointer;font-weight:700;font-size:14px}
 .animal span{display:block;font-size:34px;line-height:1.15}
 .animal:hover,.animal:focus{background:rgba(124,200,255,.32);outline:none}
-.saisie input.code{font-size:22px;letter-spacing:6px;text-transform:uppercase;max-width:200px}
+.saisie input.code{font-size:26px;letter-spacing:3px;text-transform:uppercase;max-width:220px}
 .msg-classe{min-height:1.2em;color:var(--jaune);font-size:14px;margin:8px 0 0}
 .lien-ens{position:fixed;right:12px;bottom:10px;z-index:3}
 
@@ -148,7 +148,7 @@ button,input{font:inherit}
         <button class="btn sec" type="button" id="vers-code">🏫 Mon enseignant m'a donné un code</button>
         <form id="form-code" autocomplete="off" hidden>
           <label class="question" for="code">Écris le code de ta classe&nbsp;:</label>
-          <div class="saisie"><input id="code" class="code" maxlength="5" placeholder="ABCDE" spellcheck="false" autocapitalize="characters"><button class="btn" type="submit">OK</button></div>
+          <div class="saisie"><input id="code" class="code" maxlength="10" placeholder="MOTO 7" spellcheck="false" autocapitalize="characters" autocomplete="off"><button class="btn" type="submit">OK</button></div>
         </form>
       </div>
       <div id="classe-avec" hidden>
@@ -293,8 +293,8 @@ function classe(){
 }
 $("vers-code").addEventListener("click", function(){ $("vers-code").hidden = true; $("form-code").hidden = false; setTimeout(function(){ try{ $("code").focus(); }catch(e){} },50); });
 $("form-code").addEventListener("submit", function(e){ e.preventDefault();
-  var code = $("code").value.toUpperCase().replace(/[^A-Z]/g,"");
-  if(code.length!==5){ $("msg-classe").textContent = "Le code a 5 lettres."; return; }
+  var code = $("code").value.normalize("NFD").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!/^(?:[A-Z]{5}|[A-Z]{4,7}[1-9]{1,2})$/.test(code)){ $("msg-classe").textContent = /\d/.test(code) ? "Vérifie le mot et le chiffre avec ton enseignant." : "Écris le mot, puis le chiffre (par exemple MOTO 7)."; return; }
   fetch("/api/suivi?code="+code).then(function(r){ return r.json(); }).then(function(d){
     if(!d.ok){ $("msg-classe").textContent = "Ce code ne marche pas. Vérifie les lettres avec ton enseignant."; return; }
     codeLocal(code); $("code").value = ""; classe();

@@ -1,14 +1,14 @@
 // /api/suivi : résultats des élèves de la classe (pseudos d'animaux, aucun prénom).
-//   GET  ?code=ABCDE                 → animaux de la classe { ok, animaux: [{id, emoji, nom}] }
-//   GET  ?code=ABCDE&pseudo=lion     → + vols de cet élève (pour retrouver son carnet sur un autre appareil)
-//   GET  ?code=ABCDE&pseudo=lion&quoi=revoir → seulement sa liste « à revoir » { ok, revoir: { jeu: { maj, c } } }
+//   GET  ?code=MOTO7                 → animaux de la classe { ok, animaux: [{id, emoji, nom}] }
+//   GET  ?code=MOTO7&pseudo=lion     → + vols de cet élève (pour retrouver son carnet sur un autre appareil)
+//   GET  ?code=MOTO7&pseudo=lion&quoi=revoir → seulement sa liste « à revoir » { ok, revoir: { jeu: { maj, c } } }
 //   POST { code, pseudo, v }         → enregistre un résultat (même règle de remplacement que le carnet local)
 //   POST { code, pseudo, revoir: { jeu, maj, c } } → enregistre sa liste « à revoir » d'un jeu (la plus récente gagne)
 import { json } from "../../lib/commentaires.js";
-import { base, classeDuCode, ANIMAL, nettoieVol, volCarnet, MAX_VOLS, nettoieRevoir, garderRevoir, lireRevoir } from "../../lib/suivi.js";
+import { base, classeDuCode, nettoieCode, ANIMAL, nettoieVol, volCarnet, MAX_VOLS, nettoieRevoir, garderRevoir, lireRevoir } from "../../lib/suivi.js";
 
 async function verifier(env, code, pseudo) {
-  code = String(code || "").toUpperCase();
+  code = nettoieCode(code);
   const db = await base(env);
   const classe = await classeDuCode(db, code);
   if (classe == null) return { err: "code" };
