@@ -289,7 +289,7 @@ $("phrases").addEventListener("click",e=>{
 function suivant(){
   stopAuto();
   if(pos>=L.length-1){
-    show("end");
+    show("end");try{TCStats.fin()}catch(e){}
     $("endTitle").textContent=stars>=L.length*.8?"Bravo !":stars>=L.length*.5?"Bien joué !":"Continue, tu progresses !";
     $("endTxt").textContent=`Niveau ${level+1} : ${stars} image${stars>1?"s":""} sur ${L.length} trouvée${stars>1?"s":""} du premier coup.`;
     $("endStars").innerHTML="★".repeat(stars)+`<span>${"★".repeat(L.length-stars)}</span>`;

@@ -25,7 +25,10 @@ function temps(s) {
 }
 
 // Évolution par rapport à la période précédente.
+// comparer = false quand la période précédente n'a aucune visite (site trop récent) : on n'affiche rien.
+let comparer = true;
 function evol(a, b, inverse = false) {
+  if (!comparer) return "";
   a = Number(a || 0); b = Number(b || 0);
   if (!b) return a ? '<em class="ev">nouveau</em>' : "";
   const d = Math.round(((a - b) / b) * 100);
@@ -59,6 +62,18 @@ function csv(nom, entetes, lignes) {
   return new Response(txt, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${nom}.csv"`, "cache-control": "no-store" } });
 }
 
+// Pays, régions, heures et « déjà venu » ne sont mesurés que depuis cette date.
+const DEBUT_MESURE = "2026-11-26";
+const REGIONS_FR = { "Brittany": "Bretagne", "New Aquitaine": "Nouvelle-Aquitaine", "Nouvelle-Aquitaine": "Nouvelle-Aquitaine", "Normandy": "Normandie",
+  "Corsica": "Corse", "Centre": "Centre-Val de Loire", "Burgundy": "Bourgogne", "Bourgogne-Franche-Comte": "Bourgogne-Franche-Comté",
+  "Provence-Alpes-Cote d'Azur": "Provence-Alpes-Côte d'Azur", "Auvergne-Rhone-Alpes": "Auvergne-Rhône-Alpes", "Ile-de-France": "Île-de-France",
+  "Reunion": "La Réunion", "French Guiana": "Guyane", "Geneva": "Genève", "Bern": "Berne", "Fribourg": "Fribourg", "Neuchatel": "Neuchâtel",
+  "Grisons": "Grisons", "Ticino": "Tessin", "Valais": "Valais", "Lucerne": "Lucerne", "Basel-City": "Bâle-Ville", "Basel-Landschaft": "Bâle-Campagne",
+  "Flanders": "Flandre", "Wallonia": "Wallonie", "Brussels Capital": "Bruxelles-Capitale", "Quebec": "Québec", "New Brunswick": "Nouveau-Brunswick",
+  "British Columbia": "Colombie-Britannique", "Bavaria": "Bavière", "Catalonia": "Catalogne", "Andalusia": "Andalousie", "England": "Angleterre",
+  "Scotland": "Écosse", "Wales": "Pays de Galles", "Lombardy": "Lombardie", "Tuscany": "Toscane", "Piedmont": "Piémont", "Sicily": "Sicile" };
+const nomRegion = (r) => REGIONS_FR[r] || r;
+
 let nomsPays = null;
 function nomPays(code) {
   if (!code) return "Inconnu";
@@ -71,7 +86,7 @@ function analyse(lignes, f) {
   const plus = (m, k, n = 1) => m.set(k, (m.get(k) || 0) + n);
   const liste = (m, nom) => [...m].map(([k, n]) => ({ [nom]: k, n })).sort((a, b) => b.n - a.n);
   const tot = { vues: 0, visites: 0, duree: null };
-  const vis = { n: 0, une: 0, neufs: 0, connus: 0, pages: 0 };
+  const vis = { n: 0, une: 0, neufs: 0, connus: 0, pages: 0, mes: 0 };
   const jours = new Map(), pages = new Map(), sources = new Map(), pays = new Map(), regions = new Map(),
     heures = new Map(), semaine = new Map(), appareils = new Map(), entrees = new Map(), sorties = new Map(),
     avant = new Map(), apres = new Map();
@@ -106,7 +121,7 @@ function analyse(lignes, f) {
     if (nb === 1) vis.une++;
     if (e.nouveau != null) { vis.connus++; if (e.nouveau === 1) vis.neufs++; }
     plus(sources, e.source);
-    plus(pays, e.pays);
+    if (e.heure != null) { vis.mes++; plus(pays, e.pays); }
     plus(appareils, e.appareil);
     if (e.region != null) plus(regions, JSON.stringify([e.region, e.pays]));
     if (e.heure != null) plus(heures, e.heure);
@@ -179,7 +194,16 @@ export async function onRequestGet({ request, env }) {
   let titres = {}, jeux = {};
   try { titres = await (await env.ASSETS.fetch(new URL("/titres.json", url))).json(); } catch { /* indisponible */ }
   try { jeux = await (await env.ASSETS.fetch(new URL("/jeux.json", url))).json(); } catch { /* indisponible */ }
-  const nomPage = (p) => (p === "/" ? "Accueil" : titres[p] || p);
+  const memeTitre = {};
+  for (const t of Object.values(titres)) memeTitre[t] = (memeTitre[t] || 0) + 1;
+  const nomPage = (p) => {
+    if (p === "/") return "Accueil";
+    const t = titres[p];
+    if (!t) return p;
+    if (memeTitre[t] < 2) return t;
+    const r = p.split("/").filter(Boolean);
+    return r.length > 1 ? `${t} (${titres[`/${r[0]}/`] || r[0]})` : `${t} (menu du haut)`;
+  };
   const nomJeu = (j) => (jeux[j] ? jeux[j].titre : j.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()));
 
   const q = (sql, p) => base.prepare(sql).bind(...p).all().then((r) => r.results);
@@ -187,7 +211,9 @@ export async function onRequestGet({ request, env }) {
   const JF = jeuxDe ? ` AND jeu IN (${jeuxDe.map(() => "?").join(",") || "''"})` : "";
   const jf = jeuxDe || [];
 
-  const SQL_JEUX = `SELECT jeu, SUM(type = 'ouvert') AS o, SUM(type = 'commence') AS c, SUM(type = 'fin') AS f,
+  // c et f comptent des séances (ouverture du jeu) : une séance rejouée 5 fois = 1 partie commencée, 1 finie, 5 manches.
+  const SQL_JEUX = `SELECT jeu, SUM(type = 'ouvert') AS o, COUNT(DISTINCT CASE WHEN type = 'commence' THEN ses || visiteur END) AS c,
+  COUNT(DISTINCT CASE WHEN type = 'fin' THEN ses || visiteur END) AS f, SUM(type = 'fin') AS m,
   SUM(CASE WHEN type = 'duree' THEN valeur ELSE 0 END) AS d, SUM(type = 'doc') AS doc, SUM(type = 'word') AS w, SUM(type = 'impr') AS i
   FROM jeux_ev WHERE jour BETWEEN ? AND ?${JF}`;
 
@@ -201,6 +227,8 @@ export async function onRequestGet({ request, env }) {
     q(SQL_JEUX + HB[0], [pdebut, pfin, ...jf, ...HB[1]]),
   ]);
   const A = analyse(lignes, f), B = analyse(plignes, f);
+  comparer = B.tot.visites > 0;
+  const avantMesure = debut < DEBUT_MESURE;
   const tot = A.tot, ptot = B.tot, vis = A.vis, pvis = B.vis, parJour = A.parJour;
   const pagesL = f ? [] : A.pagesL.slice(0, 60), pagesP = f ? [] : B.pagesL;
   const sourcesL = A.sourcesL, paysL = A.paysL.slice(0, 15), regionsL = A.regionsL.slice(0, 15);
@@ -218,14 +246,15 @@ export async function onRequestGet({ request, env }) {
   const catsL = Object.entries(cats).sort((a, b) => b[1] - a[1]);
   const detailsL = Object.entries(details).sort((a, b) => b[1].n - a[1].n).slice(0, 25);
   const tj = jeuxL.reduce((s, j) => ({ c: s.c + j.c, f: s.f + j.f, d: s.d + j.d, o: s.o + j.o }), { c: 0, f: 0, d: 0, o: 0 });
+  const evJ = (a, b) => (pjeux?.c ? evol(a, b) : ""); // jeux mesurés depuis le 26/11 : pas de comparaison avant
 
   // Export CSV (séparateur « ; » pour Excel en français).
   const nomFic = (x) => `stats-${x}-${debut}-${fin}`;
   switch (sp.get("csv")) {
     case "pages": return csv(nomFic("pages"), ["Page", "Adresse", "Vues", "Visites", "Temps moyen (s)", "Vues période précédente"],
       pagesL.map((p) => [nomPage(p.page), p.page, p.vues, p.visites, Math.round(p.duree || 0), pagesP.find((x) => x.page === p.page)?.vues || 0]));
-    case "jeux": return csv(nomFic("jeux"), ["Jeu", "Ouvert", "Commencé", "Fini", "Temps de jeu (s)", "Documents ouverts", "Téléchargés", "Imprimés"],
-      jeuxL.map((j) => [nomJeu(j.jeu), j.o, j.c, j.f, j.d, j.doc, j.w, j.i]));
+    case "jeux": return csv(nomFic("jeux"), ["Jeu", "Ouvert", "Commencé", "Fini", "Manches finies", "Temps de jeu (s)", "Documents ouverts", "Téléchargés", "Imprimés"],
+      jeuxL.map((j) => [nomJeu(j.jeu), j.o, j.c, j.f, j.m, j.d, j.doc, j.w, j.i]));
     case "sources": return csv(nomFic("provenance"), ["Catégorie", "Site", "Visites"],
       Object.entries(details).sort((a, b) => b[1].n - a[1].n).map(([nom, d]) => [d.cat, nom, d.n]).concat([["Accès direct ou favori", "", cats["Accès direct ou favori"] || 0]]));
     case "jours": return csv(nomFic("jours"), ["Jour", "Visites"], parJour.sort((a, b) => (a.jour < b.jour ? -1 : 1)).map((j) => [j.jour, j.visites]));
@@ -270,7 +299,7 @@ export async function onRequestGet({ request, env }) {
 .ok-cp{background:#d8ebe5!important}
 </style>
 <h1>Statistiques</h1>
-<p class="m">Visites de toujourscap.com ${esc(libelle)}, ${h24 ? "comparées aux 24 h précédentes" : `comparées aux ${duree} jours précédents (du ${jourLong(pdebut)} au ${jourLong(pfin)})`}. Tes propres visites, depuis les appareils où tu as ouvert l'admin, ne sont pas comptées.</p>
+<p class="m">Visites de toujourscap.com ${esc(libelle)}${!comparer ? " (pas de comparaison : aucune visite enregistrée sur la période d'avant)" : h24 ? ", comparées aux 24 h précédentes" : `, comparées aux ${duree} jours précédents (du ${jourLong(pdebut)} au ${jourLong(pfin)})`}. Tes propres visites, depuis les appareils où tu as ouvert l'admin, ne sont pas comptées.</p>
 <nav class="adm" style="margin-top:16px">${choix}</nav>
 <form class="periode" method="get">${f ? `<input type="hidden" name="f" value="${esc(f)}">` : ""}
   Du <input type="date" name="du" value="${debut}" max="${aujourdhui}"> au <input type="date" name="au" value="${fin}" max="${aujourdhui}"> <button>Afficher</button></form>
@@ -281,16 +310,16 @@ ${filtre}
   ${f ? "" : tuile(nVis ? (vis.pages / nVis).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : "0", "pages par visite", evol(nVis && vis.pages / nVis, pvis.n && pvis.pages / pvis.n))}
   ${tuile(temps(tot.duree), f ? "temps moyen sur la page" : "temps moyen sur une page", evol(tot.duree, ptot.duree))}
   ${tuile(pct(vis.une, nVis), "visites d'une seule page", evol(nVis && vis.une / nVis, pvis.n && pvis.une / pvis.n, true))}
-  ${tuile(pct(vis.neufs, vis.connus), "nouveaux visiteurs", evol(vis.connus && vis.neufs / vis.connus, pvis.connus && pvis.neufs / pvis.connus))}
-  ${tuile(nb(tj.c), "parties de jeu commencées", evol(tj.c, pjeux?.c))}
-  ${tuile(nb(tj.f), "parties finies", evol(tj.f, pjeux?.f))}
-  ${tuile(temps(tj.d), "temps de jeu au total", evol(tj.d, pjeux?.d))}
+  ${tuile(pct(vis.neufs, vis.connus), avantMesure ? "nouveaux visiteurs (depuis le 26 nov.)" : "nouveaux visiteurs", evol(vis.connus && vis.neufs / vis.connus, pvis.connus && pvis.neufs / pvis.connus))}
+  ${tuile(nb(tj.c), "parties de jeu commencées", evJ(tj.c, pjeux?.c))}
+  ${tuile(nb(tj.f), "parties finies", evJ(tj.f, pjeux?.f))}
+  ${tuile(temps(tj.d), "temps de jeu au total", evJ(tj.d, pjeux?.d))}
 </div>
 
 <h2>Visites ${h24 ? "par heure" : mensuel ? "par mois" : "par jour"} ${exp("jours")}</h2>
 ${barres(cles, parCle, fmt)}
 <div class="axe"><span>${fmt(cles[0])}</span><span>${fmt(cles[cles.length - 1])}</span></div>
-<p class="m">Période précédente : ${nb(ptot.visites)} visites, ${nb(ptot.vues)} pages vues.</p>
+${comparer ? `<p class="m">Période précédente : ${nb(ptot.visites)} visites, ${nb(ptot.vues)} pages vues.</p>` : ""}
 
 ${f ? `<div class="deux"><div><h2>Venus de quelle page</h2>
 ${tableau(avantL.map((p) => ({ poids: p.n, libelle: lienPage(p.page), chiffres: [nb(p.n)] })), ["Page précédente", "Fois"], "Aucune : on arrive surtout directement sur cette page.")}</div>
@@ -298,8 +327,8 @@ ${tableau(avantL.map((p) => ({ poids: p.n, libelle: lienPage(p.page), chiffres: 
 ${tableau(apresL.map((p) => ({ poids: p.n, libelle: lienPage(p.page), chiffres: [nb(p.n)] })), ["Page suivante", "Fois"], "Aucune : on quitte le site depuis cette page.")}</div></div>`
     : `<h2>Pages les plus vues ${exp("pages")}</h2>
 <p class="m">Clique sur une page pour voir ses statistiques à elle seule (provenance, pages avant et après, jeux).</p>
-${tableau(pagesL.map((p) => ({ poids: p.vues, libelle: lienPage(p.page), chiffres: [nb(p.vues), evol(p.vues, pagesP.find((x) => x.page === p.page)?.vues), nb(p.visites), temps(p.duree)] })),
-    ["Page", "Vues", "Évolution", "Visites", "Temps moyen"], "Aucune visite pour l'instant.")}
+${tableau(pagesL.map((p) => ({ poids: p.vues, libelle: lienPage(p.page), chiffres: [nb(p.vues), ...(comparer ? [evol(p.vues, pagesP.find((x) => x.page === p.page)?.vues)] : []), nb(p.visites), temps(p.duree)] })),
+    ["Page", "Vues", ...(comparer ? ["Évolution"] : []), "Visites", "Temps moyen"], "Aucune visite pour l'instant.")}
 <div class="deux"><div><h2>Pages d'arrivée</h2>
 ${tableau(entreesL.map((p) => ({ poids: p.n, libelle: lienPage(p.page), chiffres: [nb(p.n), pct(p.une, p.n)] })), ["Page", "Arrivées", "Repartis aussitôt"], "Aucune donnée.")}</div>
 <div><h2>Pages de sortie</h2>
@@ -307,10 +336,10 @@ ${tableau(sortiesL.map((p) => ({ poids: p.n, libelle: lienPage(p.page), chiffres
 <p class="m">Visites de plusieurs pages seulement.</p></div></div>`}
 
 <h2>Jeux réellement joués ${exp("jeux")}</h2>
-<p class="m">Ouvert = le jeu s'affiche ; commencé = premier clic ou première touche ; fini = bilan de fin de partie. Temps de jeu = onglet visible, avec une action dans les 3 dernières minutes. Documents = fiches et bilans ouverts, téléchargés, imprimés.</p>
+<p class="m">Ouvert = le jeu s'affiche ; commencé = premier clic ou première touche ; fini = arrivé au moins une fois au bilan de fin (pour une évaluation : le compte rendu ; pour un diaporama : la dernière diapo). Un enfant qui rejoue sans recharger le jeu compte pour une partie : ses manches suivantes sont dans « Manches ». Temps de jeu = onglet visible, avec une action dans les 3 dernières minutes. Documents = fiches et bilans ouverts, téléchargés, imprimés.</p>
 ${tableau(jeuxL.map((j) => ({ poids: j.c, libelle: jeux[j.jeu]?.article ? `<a href="${lien({ f: jeux[j.jeu].article })}">${esc(nomJeu(j.jeu))}</a>` : esc(nomJeu(j.jeu)),
-    chiffres: [nb(j.o), nb(j.c), nb(j.f), pct(j.f, j.c), temps(j.c ? j.d / j.c : 0), `${nb(j.doc)} / ${nb(j.w)} / ${nb(j.i)}`] })),
-    ["Jeu", "Ouvert", "Commencé", "Fini", "Taux de fin", "Temps par partie", "Docs / ⬇ / 🖨"], "Aucune partie pour l'instant (mesure en place depuis le 26 novembre 2026).")}
+    chiffres: [nb(j.o), nb(j.c), nb(j.f), pct(Math.min(j.f, j.c), j.c), nb(j.m), temps(j.c ? j.d / j.c : 0), `${nb(j.doc)} / ${nb(j.w)} / ${nb(j.i)}`] })),
+    ["Jeu", "Ouvert", "Commencé", "Fini", "Taux de fin", "Manches", "Temps par partie", "Docs / ⬇ / 🖨"], "Aucune partie pour l'instant (mesure en place depuis le 26 novembre 2026).")}
 
 <div class="deux"><div><h2>D'où viennent les visiteurs ${exp("sources")}</h2>
 ${tableau(catsL.map(([c, n]) => ({ poids: n, libelle: esc(c), chiffres: [nb(n), pct(n, nVis)] })), ["Provenance", "Visites", "Part"], "Aucune donnée.")}</div>
@@ -319,9 +348,10 @@ ${tableau(detailsL.map(([nom, d]) => ({ poids: d.n, libelle: `${esc(nom)}${d.cat
 <p class="m">Les mots tapés dans Google ne sont pas transmis aux sites : ils sont dans la Search Console. Pour suivre une publication Pinterest ou Instagram, ajoute <code>?utm_source=pinterest</code> (ou instagram) à la fin du lien.</p>
 
 <div class="deux"><div><h2>Pays</h2>
-${tableau(paysL.map((p) => ({ poids: p.n, libelle: esc(nomPays(p.pays)), chiffres: [nb(p.n), pct(p.n, nVis)] })), ["Pays", "Visites", "Part"], "Aucune donnée (mesure en place depuis le 26 novembre 2026).")}</div>
+${tableau(paysL.map((p) => ({ poids: p.n, libelle: esc(nomPays(p.pays)), chiffres: [nb(p.n), pct(p.n, vis.mes)] })), ["Pays", "Visites", "Part"], "Aucune donnée (mesure en place depuis le 26 novembre 2026).")}
+${avantMesure ? `<p class="m">Mesuré depuis le 26 novembre 2026 : ${nb(vis.mes)} visites sur ${nb(nVis)}.</p>` : ""}</div>
 <div><h2>Régions</h2>
-${tableau(regionsL.map((r) => ({ poids: r.n, libelle: `${esc(r.region)}${r.pays && r.pays !== "FR" ? `<span class="m"> · ${esc(nomPays(r.pays))}</span>` : ""}`, chiffres: [nb(r.n)] })), ["Région", "Visites"], "Aucune donnée.")}</div></div>
+${tableau(regionsL.map((r) => ({ poids: r.n, libelle: `${esc(nomRegion(r.region))}${r.pays && r.pays !== "FR" ? `<span class="m"> · ${esc(nomPays(r.pays))}</span>` : ""}`, chiffres: [nb(r.n)] })), ["Région", "Visites"], "Aucune donnée.")}</div></div>
 
 <div class="deux"><div><h2>Heures de visite</h2>
 ${barres([...Array(24).keys()], heures, (h) => `${h} h – ${h + 1} h`, ["0 h", "", "", "", "", "", "6 h", "", "", "", "", "", "12 h", "", "", "", "", "", "18 h", "", "", "", "", "23 h"])}</div>
@@ -332,7 +362,8 @@ ${barres([0, 1, 2, 3, 4, 5, 6], semaine, (i) => SEMAINE[i], SEMAINE)}</div></div
 ${tableau(appareilsL.map((a) => ({ poids: a.n, libelle: esc(a.appareil.charAt(0).toUpperCase() + a.appareil.slice(1)), chiffres: [pct(a.n, nVis)] })), ["Appareil", "Part"], "Aucune donnée.")}</div>
 <div><h2>Nouveaux ou déjà venus</h2>
 ${tableau(vis.connus ? [{ poids: vis.neufs, libelle: "Première visite", chiffres: [nb(vis.neufs), pct(vis.neufs, vis.connus)] }, { poids: vis.connus - vis.neufs, libelle: "Déjà venus", chiffres: [nb(vis.connus - vis.neufs), pct(vis.connus - vis.neufs, vis.connus)] }] : [],
-    ["Visiteurs", "Visites", "Part"], "Aucune donnée (mesure en place depuis le 26 novembre 2026).")}</div></div>
+    ["Visiteurs", "Visites", "Part"], "Aucune donnée (mesure en place depuis le 26 novembre 2026).")}
+${avantMesure && vis.connus ? `<p class="m">Mesuré depuis le 26 novembre 2026 : ${nb(vis.connus)} visites sur ${nb(nVis)}.</p>` : ""}</div></div>
 
 <p class="m" style="margin-top:28px">Aucune adresse IP, aucun cookie de suivi, aucun prénom : un visiteur n'est reconnu que pendant une journée. « Déjà venu » est un simple repère gardé dans le navigateur, sans identifiant. Le pays et la région viennent de Cloudflare. Le temps passé, les jeux, la provenance détaillée, le pays et les heures sont mesurés depuis le 26 novembre 2026.</p>
 <script>

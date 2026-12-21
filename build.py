@@ -32,7 +32,7 @@ VUE_JS = ("(function(){try{var B=function(m){navigator.sendBeacon('/api/vue',JSO
           "v=Math.random().toString(36).slice(2,12),n=null,u='';"
           "try{n=!localStorage.getItem('tc_vu');localStorage.setItem('tc_vu','1')}catch(e){}"
           "try{u=new URLSearchParams(location.search).get('utm_source')||''}catch(e){}"
-          "B({p:location.pathname,r:document.referrer,u:u,v:v,n:n});"
+          "B({p:location.pathname,r:document.referrer,u:u,v:v,n:n,a:/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?1:0});"
           "var t=0,d=document.visibilityState=='visible'?Date.now():0,s=0;"
           "var f=function(){if(d){t+=Date.now()-d;d=0}var x=Math.round(t/1000);if(x>s){s=x;B({v:v,t:x})}};"
           "document.addEventListener('visibilitychange',function(){if(document.visibilityState=='visible')d=Date.now();else f()});"
@@ -1697,6 +1697,9 @@ def main():
         titre = html.unescape(re.sub(r"<[^>]+>", "", h1.group(1))).strip() if h1 else d
         for j in re.findall(r'<iframe[^>]+src="/outils/([a-z0-9-]+)', txt):
             jeux.setdefault(j, {"titre": titre, "article": f"/post/{d}/"})
+    # Versions à imprimer ouvertes depuis un jeu (ex. le-jour-du-marche-a-imprimer) : titre du jeu.
+    for j in [x for x in jeux if f"{x}-a-imprimer" not in jeux and os.path.exists(os.path.join(OUT, "outils", f"{x}-a-imprimer.html"))]:
+        jeux[f"{j}-a-imprimer"] = {"titre": f"{jeux[j]['titre']} (version à imprimer)", "article": jeux[j]["article"]}
     with open(os.path.join(OUT, "outils", "contes-voix.json"), "w") as f:  # liste du studio (contes du cercle conteur)
         json.dump(CONTES_VOIX, f, ensure_ascii=False)
     with open(os.path.join(OUT, "jeux.json"), "w") as f:

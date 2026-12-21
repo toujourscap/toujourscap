@@ -256,7 +256,7 @@ textarea{width:100%;min-height:150px;font-family:var(--text);font-size:17px;line
       if (budget >= left){ budget -= left; pos = i+1; }
       else { pos += budget / w; budget = 0; }
     }
-    if (pos >= spans.length){ pos = spans.length; draw(); stop(); done.hidden = false; return; }
+    if (pos >= spans.length){ pos = spans.length; draw(); stop(); done.hidden = false; try{TCStats.fin()}catch(e){} return; }
     draw(); raf = requestAnimationFrame(tick);
   }
 

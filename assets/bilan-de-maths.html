@@ -1071,6 +1071,7 @@ function niveau(p){return p>=80?['Acquis','p-a']:p>=50?['En cours','p-e']:['Non 
 const libItem=x=>String(x).replace(/ = …$/,'').replace(/ …/g,' ?').replace(/…$/,'');
 function bilan(){
  stopTimers();onKey=null;
+ try{TCStats.fin('bilan')}catch(e){}
  const ids=EPREUVES.map(e=>e.id).filter(id=>resultats[id]);
  const items=[],texteL=[];
  const age=PERIODES[reglages.periode];

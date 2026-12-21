@@ -37,7 +37,7 @@ button:focus-visible{outline:4px solid #4FC1B6;outline-offset:2px}
   function aller(k){
     if(k<1||k>N)return; i=k; img.src=src(i); img.alt=alts[i-1]; num.textContent=i+' / '+N;
     document.getElementById('prec').disabled=i==1; document.getElementById('suiv').disabled=i==N;
-    if(i<N){new Image().src=src(i+1)}
+    if(i<N){new Image().src=src(i+1)}else{try{TCStats.fin()}catch(e){}}
   }
   document.getElementById('prec').onclick=function(){aller(i-1)};
   document.getElementById('suiv').onclick=function(){aller(i+1)};

@@ -2,7 +2,7 @@
 // Respect de la vie privée : aucun cookie de suivi, aucune adresse IP enregistrée, aucun prénom.
 // Un visiteur est reconnu seulement le temps d'une journée, par une empreinte chiffrée qui change chaque jour.
 // Messages reçus :
-//   { p, r, u, v, n }  page vue (chemin, provenance, utm_source, identifiant de la vue, nouveau visiteur 1/0)
+//   { p, r, u, v, n, a }  page vue (chemin, provenance, utm_source, identifiant de la vue, nouveau visiteur 1/0, iPad 1)
 //   { v, t }           temps passé sur cette vue (secondes visibles, total depuis l'ouverture)
 //   { e, j, s, x }     événement de jeu (type, jeu, séance, valeur)
 import { db } from "../../lib/commentaires.js";
@@ -74,7 +74,9 @@ export async function onRequestPost({ request, env }) {
     const chemin = String(d.p || "/").split(/[?#]/)[0].slice(0, 200);
     if (!chemin.startsWith("/") || chemin.startsWith("/admin")) return vide;
     const source = provenance(d, request, ua);
-    const appareil = /iPad|Tablet/i.test(ua) ? "tablette" : /Mobi|Android|iPhone/i.test(ua) ? "téléphone" : "ordinateur";
+    // Tablettes : iPad (les iPad récents se disent « Macintosh » : la page envoie a = 1 s'il y a un écran tactile), Android sans « Mobile ».
+    const tablette = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobi/i.test(ua)) || (d.a === 1 && /Macintosh/.test(ua));
+    const appareil = tablette ? "tablette" : /Mobi|Android|iPhone/i.test(ua) ? "téléphone" : "ordinateur";
     const cf = request.cf || {};
     const pays = propre(cf.country, 2).toUpperCase() || null;
     const region = cf.region ? String(cf.region).slice(0, 60) : null;

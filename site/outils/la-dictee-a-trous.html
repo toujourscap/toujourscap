@@ -663,6 +663,7 @@ function verifier(){
   });
   const n = elInputs.length;
   const maj = elInputs.filter(i => i.classList.contains("maj")).length;
+  if (ok === n) try{TCStats.fin()}catch(e){}
   $("elRes").textContent = ok === n ? `Bravo ! ${n} mot${n>1?"s":""} sur ${n}, tout est juste. 🎉`
     : `${ok} mot${ok>1?"s":""} juste${ok>1?"s":""} sur ${n}.` + (maj ? " En orange : attention à la majuscule." : "") + " Corrige les mots en rouge et vérifie encore.";
   majBanque();
@@ -814,6 +815,7 @@ function haValider(){
 }
 function haFinir(){
   ha.cur = null;
+  try{TCStats.fin()}catch(e){}
   $("haJeu").hidden = true;
   const n = ha.mots.length, premier = ha.mots.filter(m => !m.err), revoir = ha.mots.filter(m => m.err);
   let h = `<h3>🎉 Bravo ! Les ${n} mot${n > 1 ? "s sont écrits" : " est écrit"} juste.</h3>`;
@@ -897,7 +899,7 @@ function enCorriger(){
   const ecr = motsDe($("enIn").value);
   if (!ecr.length){ $("enIn").focus(); return toast("Écris d'abord la dictée."); }
   try { synth.cancel(); } catch(e){}
-  en.essais++;
+  en.essais++; try{TCStats.fin()}catch(e){}
   const toks = decouper(en.d.x || ""), mots = toks.filter(t => t.word);
   const {res, fin} = aligner(mots.map(t => t.t.replace(/[’`]/g,"'")), ecr);
   let ok = 0, maj = 0; const erreurs = [];

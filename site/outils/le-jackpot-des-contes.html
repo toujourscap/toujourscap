@@ -416,6 +416,7 @@
     }
 
     function endSpin(p, l, o) {
+        try{TCStats.fin()}catch(e){}
         document.getElementById('spin-btn').disabled = false;
         document.getElementById('prompt-output').innerHTML = generatePrompt(p.name, l.name, o.name);
         document.getElementById('result-panel').style.display = 'block';
