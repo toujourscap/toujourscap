@@ -137,6 +137,7 @@ button,input{font:inherit}
         <input id="prenom" maxlength="20" placeholder="Ton prénom" spellcheck="false" autocapitalize="words">
         <button class="btn" type="submit">🛫 Décoller</button>
       </div>
+      <p class="question" id="deja" role="status" style="font-size:18px;margin:12px 0 0" hidden></p>
     </form>
     <div class="connus" id="connus" hidden>
       <p>Ou choisis ton badge&nbsp;:</p>
@@ -248,7 +249,7 @@ function accueil(){
   var c = TDC.lire(), noms = Object.keys(c.pilotes).sort(function(a,b){ return a.localeCompare(b,"fr"); });
   $("connus").hidden = !noms.length;
   $("badges").innerHTML = noms.map(function(n){ return '<button class="badge-pilote" type="button" data-n="'+esc(n)+'">✈️ '+esc(n)+'</button>'; }).join("");
-  $("prenom").value = "";
+  $("prenom").value = ""; $("deja").hidden = true; $("deja").dataset.n = "";
   classe();
   montre("accueil");
   setTimeout(function(){ try{ $("prenom").focus({preventScroll:true}); }catch(e){} }, 50);
@@ -259,8 +260,12 @@ $("form-pilote").addEventListener("submit", function(e){
   var n = TDC.propre($("prenom").value);
   if(!n){ $("prenom").focus(); return; }
   // même prénom écrit autrement (lea / Léa) → on garde le badge existant
-  var c = TDC.lire(), cle = function(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(); };
-  var existe = Object.keys(c.pilotes).filter(function(p){ return cle(p)===cle(n); })[0];
+  var existe = TDC.connu(n);
+  if(existe && $("deja").dataset.n !== existe){   // le même enfant, ou un autre qui a le même prénom ?
+    $("deja").dataset.n = existe; $("deja").hidden = false;
+    $("deja").textContent = existe + " a déjà un badge ici. Si c'est toi, touche encore « Décoller ». Sinon, ajoute la première lettre de ton nom, par exemple : " + existe + " M";
+    return;
+  }
   entrer(existe || n);
 });
 function entrer(n){

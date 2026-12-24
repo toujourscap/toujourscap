@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le petit train des sons</title>
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+  :root{--encre:#25323b;--carte:#fffaf0;--ok:#1f9a50;--ko:#d9552b;--or:#ffc52e;--bleu:#1f6fb8;--rouge:#c8362e;--wagon:#fffdf5;--bord:#15181c}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Andika",system-ui,sans-serif;color:var(--encre);min-height:100vh;overflow-x:hidden;background:#a5cb45}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/images/petit-train-des-sons/decor.jpg) center bottom/cover no-repeat}
+  h1{margin:.3em 0 .1em;text-align:center;font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.15}
+  .sous-titre{width:fit-content;margin:4px auto 10px;padding:4px 14px;text-align:center;font-size:1.05rem;background:var(--carte);border:3px solid #15181c;border-radius:12px}
+  .ecran{display:none;padding:10px 14px 24px;max-width:1000px;margin:0 auto}
+  .ecran.actif{display:block}
+  .bloc{background:var(--carte);border:3px solid #15181c;border-radius:14px;padding:12px 16px;margin:10px auto;max-width:880px;box-shadow:0 5px 16px #0003}
+  .bloc h2{font-size:1.15rem;margin:0 0 8px}
+  .choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .opt{font:inherit;text-align:left;display:flex;gap:10px;align-items:center;background:#f3efe6;border:3px solid transparent;border-radius:14px;padding:9px 12px;cursor:pointer;color:inherit}
+  .opt[aria-pressed=true]{border-color:var(--bleu);background:#dcecfa}
+  .opt .ico{font-size:1.6rem}
+  .opt b{display:block}
+  .opt small{display:block;font-size:.87rem;line-height:1.25}
+  .options{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:10px}
+  .options label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:36px}
+  .options input[type=checkbox]{width:20px;height:20px}
+  select{font:inherit;padding:4px 8px;border-radius:8px;border:2px solid #cfc7b3;background:#fff}
+  .btn{font:inherit;font-weight:700;font-size:1.2rem;border:none;border-radius:14px;padding:11px 24px;cursor:pointer;box-shadow:0 4px 0 #0004;color:#fff}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn-go{background:var(--rouge);display:block;margin:14px auto 6px;font-size:1.45rem;padding:14px 40px}
+  .btn-ok{background:var(--ok)} .btn-ko{background:var(--ko)} .btn-bleu{background:var(--bleu)}
+  .btn-gris{background:#ebe5d6;color:var(--encre);font-size:1rem;padding:9px 16px}
+  .ligne-btn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #111;outline-offset:2px}
+
+  /* Jeu */
+  .barre{display:flex;align-items:center;gap:8px;max-width:880px;margin:4px auto 0;font-weight:700;flex-wrap:wrap}
+  .pill{background:var(--carte);border-radius:999px;padding:5px 14px}
+  .gares{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;width:fit-content;max-width:880px;margin:8px auto 0;background:var(--carte);border-radius:999px;padding:6px 12px}
+  .gare{width:16px;height:16px;border-radius:50%;background:#d6d0c1}
+  .gare.ok{background:var(--ok)} .gare.non{background:var(--or)} .gare.ici{outline:3px solid var(--encre);outline-offset:1px}
+  .consigne{background:var(--carte);border:3px solid #15181c;border-radius:14px;max-width:880px;margin:10px auto 0;padding:10px 16px;box-shadow:0 5px 16px #0003;font-size:clamp(1.15rem,3vw,1.38rem);text-align:center;line-height:1.4}
+  .rond{font:inherit;font-size:1.3rem;border:none;background:var(--bleu);color:#fff;border-radius:50%;width:46px;height:46px;cursor:pointer;box-shadow:0 3px 0 #0003;vertical-align:middle;margin-left:6px}
+  .voie{position:relative;max-width:940px;height:clamp(200px,34vh,270px);margin:10px auto 0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:22px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .voie::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(#4a4f57 0 6px,transparent 6px),repeating-linear-gradient(90deg,#7a5230 0 16px,transparent 16px 38px) 0 6px/100% 12px no-repeat}
+  .train{display:flex;align-items:flex-end;--g:60px;transition:transform .9s ease-in}
+  .train.part{transform:translateX(-1100px)}
+  .train.arrive{animation:arrive .6s ease-out}
+  @keyframes arrive{from{transform:translateX(420px)}}
+  .loco{width:var(--loco);flex:none;display:block}
+  .w{font:inherit;font-weight:700;font-size:var(--fs);line-height:1;color:var(--encre);border:0;background:none;padding:0 0 .3em;margin-left:var(--g);position:relative;cursor:grab;transition:margin .25s}
+  .train.tire .w{transition:none;cursor:grabbing}
+  .caisse{display:flex;align-items:center;justify-content:center;min-width:1.15em;height:1.5em;padding:0 .2em .06em;background:var(--wagon);border:4px solid var(--bord);border-radius:.12em;box-shadow:inset 0 .14em 0 #2b7fc4,inset 0 calc(.14em + 3px) 0 #15181c}
+  /* roues et attelage */
+  .w::after{content:"";position:absolute;left:.12em;right:.12em;bottom:0;height:.34em;background:radial-gradient(circle at .17em 50%,#15181c 0 .03em,#ffc52e .04em .11em,#15181c .12em .16em,transparent .17em) left/50% 100% no-repeat,radial-gradient(circle at calc(100% - .17em) 50%,#15181c 0 .03em,#ffc52e .04em .11em,#15181c .12em .16em,transparent .17em) right/50% 100% no-repeat}
+  .w::before{content:"";position:absolute;right:100%;bottom:.42em;width:14px;height:7px;background:#333a42;border-radius:4px 0 0 4px}
+  .train.colle .w{margin-left:0}
+  .train.colle .w:first-of-type{margin-left:12px}
+  .train.colle .w:not(:first-of-type)::before{display:none}
+  .train.colle .caisse{padding:0 .03em .06em;min-width:0;border-left-width:0;border-right-width:0;border-radius:0}
+  .train.colle .w:first-of-type .caisse{border-left-width:4px;border-radius:.12em 0 0 .12em;padding-left:.18em}
+  .train.colle .w:last-of-type .caisse{border-right-width:4px;border-radius:0 .12em .12em 0;padding-right:.18em}
+  .w.parle .caisse{background:var(--or)}
+  .w.bon .caisse{background:#cdf3d8}
+  .train.non{animation:secoue .35s}
+  @keyframes secoue{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .cursive .caisse,.cursive .l{font-family:"Marelle",cursive;font-weight:400}
+  /* Segmenter : un seul grand wagon, on coupe entre les lettres */
+  .long{cursor:default}
+  .l{display:inline-block;padding:0 .05em}
+  .coupe{font:inherit;width:38px;height:1.9em;margin:0 -12px;border:0;background:none;padding:0;cursor:pointer;position:relative;z-index:1}
+  .coupe::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:4px dotted #9fb6bf;transform:translateX(-2px)}
+  .coupe:hover::before{border-color:var(--bleu)}
+  .coupe.on{margin:0 -4px}
+  .coupe.on::before{border-left:5px solid var(--rouge)}
+  .coupe.on::after{content:"✂️";position:absolute;left:50%;top:-1.15rem;transform:translateX(-50%);font-size:1.25rem;line-height:1}
+  .image{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:3rem;animation:pop .3s}
+  @keyframes pop{from{transform:translateX(-50%) scale(.3)}}
+  .retour{width:fit-content;max-width:880px;text-align:center;font-size:1.15rem;font-weight:700;margin:10px auto 0;background:var(--carte);border-radius:12px;padding:5px 14px}
+  .retour:empty{display:none}
+  .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px;min-height:54px}
+  .hp{display:flex;flex-direction:column;gap:8px;background:var(--carte);border-radius:16px;padding:10px;border:4px solid transparent}
+  .hp .ecoute{font-size:1.9rem;padding:8px 26px}
+  .hp.faux{opacity:.4} .hp.bon{border-color:var(--ok)}
+  #btnStop{margin:0 0 0 auto;padding:6px 14px;min-height:44px;font-size:1rem;background:#fff;color:#b3261e;border:3px solid #b3261e}
+
+  /* Fin */
+  .resultat{background:var(--carte);border-radius:22px;max-width:780px;margin:12px auto;padding:18px 22px;text-align:center;box-shadow:0 8px 24px #0003}
+  .resultat h2{margin:.1em 0;font-size:1.6rem}
+  .gros{font-size:clamp(3rem,11vw,5rem);font-weight:700;line-height:1;color:var(--rouge)}
+  .gros small{display:block;font-size:1.05rem;color:var(--encre);font-weight:400;margin-top:4px}
+  .message{font-weight:700;font-size:1.1rem;margin:10px 0}
+  table.res{border-collapse:collapse;margin:10px auto;font-size:1.02rem}
+  table.res td,table.res th{padding:5px 10px;border-bottom:1px solid #ddd5c2;text-align:left}
+  @media (max-width:480px){.btn{padding:11px 16px;font-size:1.08rem}.btn-go{font-size:1.3rem}.hp{padding:6px}.hp .ecoute{padding:8px 14px}.hp .btn-gris{padding:9px 8px;font-size:.93rem}.actions{gap:7px}}
+  @media (prefers-reduced-motion:reduce){.train,.train.arrive,.train.non,.image,.w{animation:none;transition:none}}
+</style>
+<script src="tour-de-controle.js"></script>
+<script src="voix.js"></script>
+<script src="document-ecrit.js"></script>
+<script src="sons-vus.js"></script>
+</head>
+<body>
+
+<!-- ============ Réglages ============ -->
+<div class="ecran actif" id="ecranReglages">
+  <h1>🚂 Le petit train des sons</h1>
+  <p class="sous-titre">Un wagon par son : accroche les wagons pour lire, décroche-les pour entendre chaque son.</p>
+
+  <div class="bloc">
+    <h2>1. Les sons déjà vus</h2>
+    <div id="sons"></div>
+  </div>
+
+  <div class="bloc">
+    <h2>2. Que fait l'enfant ?</h2>
+    <div class="choix" id="ateliers"></div>
+  </div>
+
+  <div class="bloc">
+    <h2>3. Quels trains ?</h2>
+    <div class="choix" id="formes"></div>
+  </div>
+
+  <div class="bloc">
+    <h2>4. Qui écoute l'enfant ?</h2>
+    <div class="choix" id="modes"></div>
+    <div class="options">
+      <label>Nombre de trains <select id="nb"><option>6</option><option>10</option><option>15</option></select></label>
+      <label>Écriture <select id="ecriture"><option value="script">script</option><option value="cursive">cursive</option></select></label>
+      <label><input type="checkbox" id="optBips"> Petits sons</label>
+    </div>
+  </div>
+
+  <p class="retour" id="alerte" role="status"></p>
+  <button class="btn btn-go" id="btnGo">🚂 En voiture !</button>
+  <div class="ligne-btn"><button class="btn btn-gris" id="btnCartes">🖨 Jeu de cartes à imprimer</button></div>
+</div>
+
+<!-- ============ Jeu ============ -->
+<div class="ecran" id="ecranJeu">
+  <div class="barre"><span class="pill" id="atelierJeu"></span><span class="pill" id="eleveJeu"></span><span class="pill" id="pos"></span><button class="btn" id="btnStop">■ Arrêter</button></div>
+  <div class="gares" id="gares"></div>
+  <div class="consigne"><span id="consigne"></span><button class="rond" id="btnEcoute" aria-label="Écouter">🔊</button></div>
+  <div class="voie" id="voie"></div>
+  <div class="retour" id="retour" aria-live="polite"></div>
+  <div class="actions" id="actions"></div>
+</div>
+
+<!-- ============ Fin ============ -->
+<div class="ecran" id="ecranFin">
+  <div class="resultat">
+    <h2 id="titreFin">🚉 Terminus !</h2>
+    <div class="gros"><span id="scoreFin">0</span><small>trains réussis du premier coup</small></div>
+    <p class="message" id="message"></p>
+    <table class="res" id="tableFin"></table>
+    <div class="ligne-btn" style="margin-top:14px">
+      <button class="btn btn-go" id="b-rejouer" style="margin:0">🔁 Rejouer</button>
+      <button class="btn btn-bleu" id="btnBilan">📄 Bilan</button>
+      <button class="btn btn-gris" id="btnReglages">⚙️ Réglages</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  /* ================= Les sons =================
+     Liste commune (sons-vus.js) : v = voyelle, s = son entendu (deux écritures du même son ont le même s). */
+  const G = Object.fromEntries(Object.entries(SonsVus.SONS).map(([x, [s]]) => [x, {v: SonsVus.VOYELLES.includes(x) ? 1 : 0, s}]));
+  /* Petits mots : un son par étiquette, sans lettre muette ; puis l'image montrée après la réussite. */
+  const MOTS = [
+    "a|m|i 🧑‍🤝‍🧑","p|a|p|a 👨","m|o|t|o 🏍️","v|é|l|o 🚲","l|a|m|a 🦙","j|u|d|o 🥋","r|a|d|i|o 📻","p|i|a|n|o 🎹","c|a|f|é ☕","b|é|b|é 👶","m|a|r|i 🤵","m|e|n|u 📋",
+    "s|a|c 👜","l|a|c 🏞️","m|u|r 🧱","f|i|l 🧵","b|o|l 🥣","s|o|l","v|o|l ✈️","c|a|r 🚌","b|a|l 💃","d|u|r","p|u|r","m|a|l 🤕","s|o|f|a 🛋️","z|é|r|o","k|i|l|o ⚖️","t|é|l|é 📺","n|u|m|é|r|o 🔢","d|o|m|i|n|o",
+    "a|n|i|m|a|l 🐾","c|a|n|a|l","ch|e|v|a|l 🐴","m|é|t|a|l","c|l|é 🔑","b|l|é 🌾","a|b|r|i","b|r|a|v|o 👏","c|a|b|r|i 🐐","c|r|i 😱",
+    "ch|ou 🥬","f|ou 🤪","c|ou","f|ou|r","j|ou|r ☀️","t|ou|r 🗼","c|l|ou 🔩","t|r|ou 🕳️","r|oi 🤴","l|oi","m|oi","p|oi|l","s|oi|f 🥤","s|oi|r 🌆","v|oi|r 👀",
+    "l|i|on 🦁","s|a|l|on 🛋️","m|e|l|on 🍈","s|a|v|on 🧼","ch|a|t|on 🐱","v|i|o|l|on 🎻","m|ou|t|on 🐑","b|ou|t|on 🔘","b|on|b|on 🍬","c|o|ch|on 🐷","p|an|t|a|l|on 👖","p|an|d|a 🐼",
+    "l|a|p|in 🐰","s|a|p|in 🌲","m|a|t|in 🌅","j|a|r|d|in 🌻","m|ou|l|in","r|e|qu|in 🦈","l|un|d|i 📅","m|a|r|d|i 📅","j|eu|d|i 📅","b|r|un 🟤",
+    "p|ain 🍞","m|ain ✋","b|ain 🛁","t|r|ain 🚂","b|a|t|eau ⛵","c|a|d|eau 🎁","ch|a|m|eau 🐫","m|an|t|eau 🧥","b|u|r|eau","t|a|b|l|eau 🖼️","m|oi|n|eau 🐦",
+    "f|eu 🔥","j|eu 🎲","p|eu|r 😨","s|eu|l","n|eu|f 9️⃣","b|l|eu 🔵","v|r|ai",
+    "s|t|y|l|o 🖊️","p|y|j|a|m|a","p|om|p|i|er 🚒","ch|am|p|i|on 🏆","b|am|b|ou 🎋","t|am|b|ou|r 🥁","g|r|im|p|er 🧗","em|p|l|oi","p|a|p|i|er 📄","p|a|n|i|er 🧺","ch|an|t|i|er 🚧","p|a|p|ill|on 🦋",
+    "l|oin","s|oin","c|oin","ch|ien 🐶","b|ien 👍","r|ien","p|l|ein","f|r|ein"
+  ].map(m => { const [t, e] = m.split(" "); return {g: t.split("|"), e: e || ""}; });
+  const ATELIERS = [
+    {id:"f", nom:"Fusionner", ico:"🔗", txt:"Accrocher les wagons, puis dire la syllabe : ch, a… cha."},
+    {id:"g", nom:"Segmenter", ico:"✂️", txt:"Dire chaque son et couper le train entre les sons : cha… ch, a."}
+  ];
+  const FORMES = [
+    {id:"2", nom:"Trains de 2 sons", ex:"cha, mi, al"},
+    {id:"3", nom:"Trains de 3 sons", ex:"char, cra, fil"},
+    {id:"m", nom:"Petits mots", ex:"moto, chou, lapin"}
+  ];
+  const MODES = [
+    {id:"adulte", nom:"Un adulte (ou un camarade)", ico:"👂", txt:"Il écoute l'enfant, puis touche « Bien dit » ou « À revoir »."},
+    {id:"seul", nom:"L'enfant joue seul", ico:"🎧", txt:"Il écoute trois voix et choisit la bonne. Le jeu corrige."}
+  ];
+
+  /* ================= Quelles syllabes ? ================= */
+  const commence = (v, l) => l.includes(v[0]);
+  // La consonne garde son bruit habituel et la syllabe s'écrit vraiment ainsi en français (pas de « ce », « gi », « queau »…).
+  function permis(c, v){
+    if(["om","am","em","im","er"].includes(v) || c === "ill") return false;   // seulement dans les petits mots
+    const AVEC = {eau:"b t p v d s m n r l ch", ei:"n r p v t b", en:"t v d p s l m r", ain:"b m p s t v r l d", un:"l r m d", ein:"r p t", oin:"c l f s p m", ien:"b ch m r s t v", y:"l m t p s"};
+    if(AVEC[v]) return AVEC[v].split(" ").includes(c);
+    if(c === "c" || c === "g") return commence(v, "aou");
+    if(c === "ç") return ["a","o","u","on","oi","ou"].includes(v);
+    if(c === "gu") return ["i","é","è","ê","e"].includes(v);
+    if(c === "qu") return ["a","i","é","è","ê","e","an","in","ai","eu"].includes(v);
+    if(c === "gn") return ["a","o","é","è","e","on","an","eau","ai","eu"].includes(v);
+    if(c === "ph") return ["a","i","o","é","è","e","on","in"].includes(v);
+    if(c === "k") return ["a","i","o","é","e","ou","an","in"].includes(v);
+    return true;
+  }
+  const EVITER = new Set(["con","cu","cul","fuc","nic","pet","bit"]);
+  function syllabes(vus, forme){
+    const vo = vus.filter(x => G[x].v), co = vus.filter(x => !G[x].v), a = x => vus.includes(x), r = [];
+    if(forme === "2"){
+      co.forEach(c => vo.forEach(v => { if(permis(c, v)) r.push([c, v]); }));
+      const VC = {a:"rlcfs", i:"rlcfs", o:"rlcfs", u:"rl", ou:"r"};
+      Object.keys(VC).filter(a).forEach(v => [...VC[v]].filter(a).forEach(c => r.push([v, c])));
+    } else {
+      const CC = {r:"bcdfgptv", l:"bcfgp"}, V = "a i o u é è ou on an in oi ai au eu".split(" ").filter(a);
+      Object.keys(CC).filter(a).forEach(l => [...CC[l]].filter(a).forEach(c => V.forEach(v => r.push([c, l, v]))));
+      const FIN = {a:"rlcf", i:"rlcf", o:"rlcf", u:"rlcf", ou:"rlf", oi:"rlf", eu:"rl"};
+      co.filter(c => !["ç","gn","ph","gu","qu","k"].includes(c)).forEach(c => Object.keys(FIN).filter(a).forEach(v => { if(permis(c, v))
+        [...FIN[v]].filter(f => a(f) && f !== c).forEach(f => r.push([c, v, f])); }));
+    }
+    return r.filter(g => !EVITER.has(g.join(""))).map(g => ({g, e:""}));
+  }
+  const possibles = (vus, forme) => forme === "m" ? MOTS.filter(m => m.g.every(x => vus.includes(x))) : syllabes(vus, forme);
+  const lettres = g => g.join("");
+  const memeSon = (a, b) => a.length === b.length && a.every((x, i) => G[x].s === G[b[i]].s);
+
+  /* ================= Mémoire ================= */
+  const lire = (k, d) => { try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
+  const ecrire = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  const R = Object.assign({at:["f","g"], fo:["2"], mode:"adulte", nb:10, ecriture:"script", bips:true}, lire("petit-train-reglages", {}));
+  const sauver = () => ecrire("petit-train-reglages", R);
+  const vus = () => SonsVus.vus().filter(x => G[x]);
+  const pilote = () => { try{ return (window.TDC && TDC.pilote()) || ""; }catch(e){ return ""; } };
+
+  /* ================= Voix et bruits ================= */
+  let ctx = null, jeton = 0;
+  function bip(f, d, type = "sine", delai = 0, vol = .1){
+    if(!R.bips) return;
+    try{ const a = ctx || (ctx = new (window.AudioContext || window.webkitAudioContext)()), t = a.currentTime + delai, o = a.createOscillator(), n = a.createGain();
+      o.type = type; o.frequency.value = f; n.gain.setValueAtTime(vol, t); n.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(n).connect(a.destination); o.start(t); o.stop(t + d + .02); }catch(e){}
+  }
+  const tchou = () => { [440, 554].forEach(f => bip(f, .22, "triangle", 0, .07)); [440, 554].forEach(f => bip(f, .4, "triangle", .28, .07)); };
+  function silence(){ jeton++; SonsVus.taire(); }
+  const attendre = ms => new Promise(ok => setTimeout(ok, ms));
+  // Dit un texte ; la promesse se termine à la fin (ou après 4 s si le navigateur ne prévient pas).
+  const parler = texte => new Promise(ok => {
+    if(!("speechSynthesis" in window)) return ok();
+    const u = new SpeechSynthesisUtterance(texte); u.lang = "fr-FR"; u.rate = .8; u.onend = u.onerror = () => ok(); setTimeout(ok, 4000);
+    speechSynthesis.speak(u);
+  });
+  const enregistre = k => { const m = window.VoixSite && VoixSite.manifeste; return m && m[k]; };
+  const direSon = x => SonsVus.direSon(x);
+  // Texte donné à la voix : la syllabe telle quelle si elle est enregistrée, sinon une écriture que la voix de l'ordinateur lit bien
+  // (« fan » serait lu « fane », « min » « minute »).
+  function aDire(it){
+    const g = it.g, t = lettres(g);
+    if(it.mot) return t;
+    if(!g.some(x => "eèê".includes(x)) && window.VoixSite && enregistre(VoixSite.cle(t))) return t;
+    const FINV = {an:"ant", en:"ant", "in":"ain", on:"ont", e:"eu", "è":"ait", "ê":"ait", ai:"ait", ei:"ait", ein:"ain", y:"i", o:"ô"};
+    const d = g[g.length - 1];
+    if(G[d].v) return g.slice(0, -1).join("") + (FINV[d] || d);
+    if(d === "s") return g.slice(0, -1).join("") + "sse";
+    return g.slice(0, -1).join("") + (d === "c" ? "que" : d + "e");
+  }
+  const direTout = it => parler(aDire(it));
+
+  /* ================= Réglages ================= */
+  const melanger = t => { t = t.slice(); for(let i = t.length - 1; i > 0; i--){ const j = Math.random()*(i+1)|0; [t[i], t[j]] = [t[j], t[i]]; } return t; };
+  const montrer = id => document.querySelectorAll(".ecran").forEach(e => e.classList.toggle("actif", e.id === id));
+  const carteOpt = (o, type, on, txt) => `<button class="opt" data-${type}="${o.id}" aria-pressed="${on}">${o.ico ? `<span class="ico">${o.ico}</span>` : ""}<span><b>${o.nom}</b><small>${txt}</small></span></button>`;
+  function dessinerReglages(){
+    const nb = {}; FORMES.forEach(f => nb[f.id] = possibles(vus(), f.id).length);
+    $("ateliers").innerHTML = ATELIERS.map(a => carteOpt(a, "at", R.at.includes(a.id), a.txt)).join("");
+    $("formes").innerHTML = FORMES.map(f => carteOpt(f, "fo", R.fo.includes(f.id), `${f.ex}<br>${nb[f.id] ? `<b style="display:inline">${nb[f.id]}</b> possible${nb[f.id] > 1 ? "s" : ""} avec ces sons` : "aucun avec ces sons"}`)).join("");
+    $("modes").innerHTML = MODES.map(m => carteOpt(m, "mo", R.mode === m.id, m.txt)).join("");
+    const total = R.fo.reduce((n, f) => n + nb[f], 0);
+    $("alerte").textContent = total ? "" : "Choisis au moins une voyelle et une consonne, ou un autre type de train.";
+    $("btnGo").disabled = $("btnCartes").disabled = !total;
+    $("nb").value = R.nb; $("ecriture").value = R.ecriture; $("optBips").checked = R.bips;
+    document.body.classList.toggle("cursive", R.ecriture === "cursive");
+  }
+  const basculer = (cle, v) => { R[cle] = R[cle].includes(v) ? R[cle].filter(x => x !== v) : [...R[cle], v]; if(!R[cle].length) R[cle] = [v]; };
+  $("ecranReglages").addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    const d = b.dataset;
+    if(d.at) basculer("at", d.at);
+    else if(d.fo) basculer("fo", d.fo);
+    else if(d.mo) R.mode = d.mo;
+    else return;
+    sauver(); dessinerReglages();
+  });
+  $("nb").onchange = () => { R.nb = +$("nb").value; sauver(); };
+  $("ecriture").onchange = () => { R.ecriture = $("ecriture").value; sauver(); dessinerReglages(); };
+  $("optBips").onchange = () => { R.bips = $("optBips").checked; sauver(); };
+  const P = {};   // la partie en cours
+  const montrerEleve = () => { $("eleveJeu").textContent = "👤 " + pilote(); $("eleveJeu").hidden = !pilote(); };
+  SonsVus.monter($("sons"), () => {   // si l'enfant change pendant ou après une partie, elle s'arrête : rien ne part au nom du suivant
+    const avant = P.pilote, partie = !$("ecranReglages").classList.contains("actif");
+    P.pilote = pilote(); montrerEleve();
+    if(partie && avant && avant !== P.pilote) reglages(); else dessinerReglages();
+  });
+  dessinerReglages();
+  /* Phase test au départ : les sons connus (test commun), puis la longueur des trains. Le jeu est réglé tout seul. */
+  const question = forme => { const l = possibles(vus(), forme); if(!l.length) return null;
+    const x = l[Math.random() * l.length | 0], it = {g: x.g, e: "", mot: forme === "m"};
+    return {t: lettres(x.g), dire: aDire(it), pieges: pieges(it).map(y => lettres(y.g))}; };
+  setTimeout(() => SonsVus.test({
+    avant: $("sons").closest(".bloc"),
+    niveaux: FORMES.map(f => ({nom: f.nom, q: () => question(f.id)})),
+    appliquer: i => { R.fo = [["2"], ["2","3"], ["3","m"]][i]; sauver(); dessinerReglages(); }
+  }), 0);
+
+  /* ================= Composer la partie ================= */
+  const cleExo = x => x.at + ":" + x.g.join("|");
+  function choisir(nb){   // nb trains variés : tous les types choisis, sons du jour dans un train sur deux, sons peu utilisés d'abord
+    const l = vus(), neufs = SonsVus.neufs(), util = {}, pris = new Set(), res = [];
+    const reserves = R.fo.map(f => ({f, l: melanger(possibles(l, f))})).filter(r => r.l.length);
+    if(!reserves.length) return [];
+    const total = reserves.reduce((n, r) => n + r.l.length, 0);
+    for(let i = 0; i < nb; i++){
+      if(pris.size >= total) pris.clear();
+      let r = reserves[i % reserves.length]; if(r.l.every(x => pris.has(x))) r = reserves.find(q => q.l.some(x => !pris.has(x)));
+      let c = r.l.filter(x => !pris.has(x));
+      if(neufs.length && i % 2 === 0){ const n = c.filter(x => x.g.some(y => neufs.includes(y))); if(n.length) c = n; }
+      const cout = x => x.g.reduce((n, y) => n + (util[y] || 0), 0) / x.g.length + Math.random() * .3;
+      const x = c.slice(0, 60).map(y => [cout(y), y]).sort((a, b) => a[0] - b[0])[0][1];
+      pris.add(x); x.g.forEach(y => util[y] = (util[y] || 0) + 1);
+      res.push({g: x.g, e: x.e, mot: r.f === "m"});
+    }
+    return res;
+  }
+  function composer(){
+    const ats = melanger(Array.from({length: R.nb}, (_, i) => R.at[i % R.at.length]));
+    const liste = melanger(choisir(R.nb)).map((x, i) => ({...x, at: ats[i]}));
+    // Révision espacée : les trains ratés aux parties précédentes reviennent (s'ils vont avec les réglages).
+    return window.TDC && TDC.rev ? TDC.rev.melanger(liste, cleExo, k => {
+      const at = k[0], cle = k.slice(2); if(!R.at.includes(at)) return null;
+      for(const f of R.fo){ const x = possibles(vus(), f).find(y => y.g.join("|") === cle); if(x) return {g: x.g, e: x.e, mot: f === "m", at}; }
+      return null; }) : liste;
+  }
+
+  /* ================= Partie ================= */
+  const LOCO = `<svg class="loco" viewBox="0 0 150 122" aria-hidden="true"><g stroke="#15181c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M27 12h20l-4 28H31z" fill="#3d4650"/><rect x="21" y="4" width="32" height="10" rx="3" fill="#ffc52e"/><path d="M60 40a12 12 0 0 1 24 0z" fill="#ffc52e"/><rect x="14" y="38" width="84" height="46" rx="12" fill="#e23b30"/><path d="M50 40v42M74 40v42" fill="none"/><path d="M92 22h50v62H92z" fill="#e23b30"/><rect x="84" y="11" width="64" height="12" rx="4" fill="#2b7fc4"/><rect x="103" y="33" width="27" height="24" rx="3" fill="#d6f0fa"/><path d="M109 51l10-13" stroke="#fff"/><circle cx="16" cy="56" r="8" fill="#ffc52e"/><path d="M4 99l15-16h123v15H8z" fill="#3d4650"/><g fill="#ffc52e"><circle cx="38" cy="104" r="14"/><circle cx="74" cy="104" r="14"/><circle cx="116" cy="100" r="18"/></g><g fill="#15181c"><circle cx="38" cy="104" r="3"/><circle cx="74" cy="104" r="3"/><circle cx="116" cy="100" r="4"/></g><path d="M38 104h78" fill="none" stroke-width="5"/></g><path d="M22 47h22" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></svg>`;
+  function lancer(){
+    const liste = composer(); if(!liste.length) return;
+    Object.assign(P, {liste, i: 0, res: [], joue: true, mode: R.mode});
+    $("gares").innerHTML = P.liste.map(() => '<span class="gare"></span>').join("");
+    P.pilote = pilote(); montrerEleve();
+    montrer("ecranJeu"); scrollTo(0, 0); tchou();
+    suivant();
+  }
+  const wagons = g => g.map((x, i) => `<button class="w" data-i="${i}" aria-label="son ${x}"><span class="caisse">${x}</span></button>`).join("");
+  function taille(E){   // le train tient toujours dans l'écran
+    const L = $("voie").clientWidth, loco = L < 560 ? 74 : 140, n = lettres(E.g).length, w = E.g.length;
+    const fs = Math.max(20, Math.min(84, (L - loco - 24 - w * 22) / (n * .6 + w * .6)));
+    const g0 = Math.max(16, Math.min(90, (L - loco - 44 - fs * (n * .6 + w * .55)) / w));
+    P.g0 = g0;
+    return `--loco:${loco}px;--fs:${fs}px;--g:${g0}px`;
+  }
+  const train = () => $("voie").querySelector(".train");
+  function suivant(){
+    if(!P.joue) return;
+    if(P.i >= P.liste.length) return terminer();
+    silence();
+    const E = P.e = P.liste[P.i];
+    Object.assign(P, {essais: 0, etat: "debut", coupes: new Set()});
+    const a = ATELIERS.find(x => x.id === E.at);
+    $("atelierJeu").textContent = a.ico + " " + a.nom; $("pos").textContent = `Train ${P.i + 1} / ${P.liste.length}`;
+    [...$("gares").children].forEach((c, i) => c.classList.toggle("ici", i === P.i));
+    $("retour").textContent = "";
+    $("btnEcoute").hidden = E.at === "f";   // pour fusionner, entendre la syllabe donnerait la réponse
+    if(E.at === "f"){
+      $("consigne").textContent = "Dis chaque son. Pousse les wagons vers la locomotive, puis lis !";
+      $("voie").innerHTML = `<div class="train arrive" style="${taille(E)}">${LOCO}${wagons(E.g)}</div>`;
+      boutons([["btn-bleu", "🔗 Accrocher les wagons", accrocher]]);
+    } else {
+      $("consigne").textContent = "Dis les sons un par un. Touche le train pour le couper entre chaque son.";
+      const l = [...lettres(E.g)];
+      $("voie").innerHTML = `<div class="train arrive" style="${taille(E)};--g:12px">${LOCO}<div class="w long"><span class="caisse">${l.map((x, i) => `<span class="l">${x}</span>` + (i < l.length - 1 ? `<button class="coupe" data-c="${i + 1}" aria-label="couper après ${x}" aria-pressed="false"></button>` : "")).join("")}</span></div></div>`;
+      boutons([["btn-ok", "✓ J'ai fini de couper", verifierCoupes]]);
+      setTimeout(() => { if(P.e === E && P.etat === "debut") direTout(E); }, 500);
+    }
+  }
+  function boutons(l){
+    $("actions").innerHTML = "";
+    l.forEach(([c, t, f]) => { const b = document.createElement("button"); b.className = "btn " + c; b.textContent = t; b.onclick = f; $("actions").append(b); });
+  }
+  $("btnEcoute").onclick = () => { if(P.joue){ silence(); direTout(P.e); } };
+
+  /* Toucher un wagon : son bruit. Pousser les wagons vers la gauche : on les accroche. */
+  async function sonner(i){
+    const w = $("voie").querySelectorAll(".w")[i]; if(!w) return;
+    w.classList.add("parle"); await direSon(P.e.g[i]); w.classList.remove("parle");
+  }
+  let glisse = null;
+  $("voie").addEventListener("pointerdown", e => {
+    if(!P.joue || !train() || e.target.closest(".coupe")) return;
+    const w = e.target.closest(".w:not(.long)");
+    glisse = {x: e.clientX, w, bouge: false};
+    try{ $("voie").setPointerCapture(e.pointerId); }catch(x){}
+  });
+  $("voie").addEventListener("pointermove", e => {
+    if(!glisse) return;
+    const dx = glisse.x - e.clientX;
+    if(Math.abs(dx) > 8) glisse.bouge = true;
+    if(P.e.at !== "f" || P.etat !== "debut" || !glisse.bouge) return;
+    const p = Math.max(0, Math.min(1, dx / 130)), t = train();
+    t.classList.add("tire"); t.style.setProperty("--g", P.g0 * (1 - p) + "px");
+    if(p >= .95){ glisse = null; accrocher(); }
+  });
+  const lacher = () => {
+    const g = glisse; glisse = null; if(!g || !train()) return;
+    train().classList.remove("tire");
+    if(P.e.at === "f" && P.etat === "debut") train().style.setProperty("--g", P.g0 + "px");
+    if(!g.bouge && g.w){ silence(); sonner(+g.w.dataset.i); }
+  };
+  $("voie").addEventListener("pointerup", lacher);
+  $("voie").addEventListener("pointercancel", lacher);
+  $("voie").addEventListener("click", e => {
+    const c = e.target.closest(".coupe");
+    if(c && P.etat === "debut"){ const k = +c.dataset.c, on = !P.coupes.has(k); on ? P.coupes.add(k) : P.coupes.delete(k);
+      c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); bip(on ? 700 : 400, .07, "square", 0, .04); $("retour").textContent = ""; return; }
+    const w = e.target.closest(".w:not(.long)");
+    if(w && e.detail === 0){ silence(); sonner(+w.dataset.i); }   // clavier
+  });
+
+  /* ----- Fusionner ----- */
+  function accrocher(){
+    if(P.etat !== "debut") return;
+    P.etat = "colle"; const t = train(); t.classList.remove("tire"); t.classList.add("colle"); bip(180, .12, "square", 0, .08);
+    $("consigne").textContent = P.mode === "seul" ? "Lis dans ta tête, puis écoute les trois voix. Laquelle dit ce qui est écrit ?" : "Lis à voix haute ce que dit le train !";
+    if(P.mode === "seul") voixAuChoix(); else demanderAdulte();
+  }
+  function demanderAdulte(){ boutons([["btn-ok", "✓ Bien dit", () => reussi()], ["btn-ko", "↺ À revoir", rate]]); }
+  // Deux voix pièges : un seul son change (parmi les sons déjà vus d'abord), et la syllabe s'entend autrement.
+  const PROCHES = {a:"o an", o:"a ou", u:"i ou", i:"u é", "é":"i è", ou:"on u o", on:"ou an", an:"on a", en:"on a", "in":"an i", oi:"ou a", b:"d p", d:"b t", p:"b t", t:"d p", f:"v s", v:"f z", s:"ch z f", z:"s j", ch:"s j", j:"ch z", m:"n l", n:"m l", l:"r m", r:"l f", c:"g t", g:"c d", eu:"u ou", ai:"é i", au:"ou a", eau:"ou a"};
+  function pieges(E){
+    const l = vus(), bons = [], ok = g => g.every((x, i) => !i || G[x].v !== 1 || G[g[i-1]].v === 1 || permis(g[i-1], x));
+    E.g.forEach((x, i) => Object.keys(G).forEach(y => {
+      if(y === x || !!G[y].v !== !!G[x].v || G[y].s === G[x].s) return;
+      if(!G[x].v && i && !G[E.g[i-1]].v && !"rl".includes(y)) return;            // cra → cla, pas « cpa »
+      if(!G[x].v && i + 1 < E.g.length && !G[E.g[i+1]].v && !(E.g[i+1] === "r" ? "bcdfgptv" : "bcfgp").includes(y)) return;
+      if(!G[x].v && i === E.g.length - 1 && !"rlcfs".includes(y)) return;        // consonne finale qui s'entend
+      if(G[x].v && i + 1 < E.g.length && !["a","i","o","u","ou"].includes(y)) return;
+      const g = E.g.slice(); g[i] = y; if(EVITER.has(lettres(g)) || !ok(g)) return;
+      bons.push({g, mot: false, p: (l.includes(y) ? 0 : 2) + ((PROCHES[x] || "").split(" ").includes(y) ? 0 : 1) + Math.random()});
+    }));
+    const res = [];
+    bons.sort((a, b) => a.p - b.p).forEach(b => { if(res.length < 2 && !res.some(r => memeSon(r.g, b.g))) res.push(b); });
+    return res;
+  }
+  function voixAuChoix(){
+    const E = P.e; $("actions").innerHTML = "";
+    melanger([E, ...pieges(E)]).forEach((c, k) => {
+      const d = document.createElement("div"); d.className = "hp";
+      d.innerHTML = `<button class="btn btn-bleu ecoute" aria-label="Écouter la voix ${k + 1}">🔊</button><button class="btn btn-gris" disabled>C'est elle !</button>`;
+      const [ec, ch] = d.children;
+      ec.onclick = () => { silence(); direTout(c); ch.disabled = false; };
+      ch.onclick = () => { if(P.etat !== "colle") return;
+        if(c === E){ d.classList.add("bon"); reussi(); } else { d.classList.add("faux"); ch.disabled = ec.disabled = true; rate(); } };
+      $("actions").append(d);
+    });
+  }
+
+  /* ----- Segmenter ----- */
+  const bonnesCoupes = E => { const r = []; let n = 0; E.g.slice(0, -1).forEach(x => r.push(n += x.length)); return r; };
+  function verifierCoupes(){
+    if(P.etat !== "debut") return;
+    const E = P.e, b = bonnesCoupes(E), trop = [...P.coupes].some(c => !b.includes(c));
+    if(!trop && b.length === P.coupes.size){
+      detacher();
+      if(P.mode === "seul"){ P.etat = "colle"; $("retour").textContent = ""; actionsVides(); epeler(E).then(ok => ok && reussi()); }
+      else { P.etat = "colle"; $("consigne").textContent = "Dis le son de chaque wagon !"; demanderAdulte(); }
+      return;
+    }
+    train().classList.remove("non"); void train().offsetWidth; train().classList.add("non"); bip(200, .2, "sawtooth", 0, .05);
+    if(++P.essais >= 2) return solution();
+    $("retour").textContent = trop ? "Attention : parfois, plusieurs lettres font un seul son. Elles restent ensemble." : "Il reste des sons collés. Redis lentement et écoute bien.";
+    silence(); direTout(E);
+  }
+  const actionsVides = () => { $("actions").innerHTML = ""; };
+  function detacher(){ const E = P.e; $("voie").innerHTML = `<div class="train" style="${taille(E)}">${LOCO}${wagons(E.g)}</div>`; bip(520, .1, "square", 0, .05); }
+  // Dit les sons l'un après l'autre, de plus en plus proches si serrer ; renvoie faux si on a changé de train entre-temps.
+  async function epeler(E, serrer){
+    silence(); const moi = jeton;
+    for(let i = 0; i < E.g.length; i++){ await sonner(i); if(moi !== jeton || P.e !== E) return false; await attendre(serrer ? 40 : 220); if(moi !== jeton) return false; }
+    return true;
+  }
+
+  /* ----- Réussi, raté, solution ----- */
+  function noter(ok){
+    const E = P.e; P.res.push({at: E.at, g: E.g, ok, rep: !!E.rep});
+    $("gares").children[P.i]?.classList.add(ok ? "ok" : "non");
+    try{ TDC.rev[ok ? "bon" : "rate"](cleExo(E), lettres(E.g)); }catch(e){}
+  }
+  async function reussi(){
+    if(P.etat !== "colle") return;
+    P.etat = "fini"; const E = P.e;
+    noter(P.essais === 0); actionsVides(); $("retour").textContent = P.essais ? "Oui, c'est ça !" : "Bravo !";
+    train().querySelectorAll(".w").forEach(w => w.classList.add("bon"));
+    if(E.e) $("voie").insertAdjacentHTML("beforeend", `<span class="image">${E.e}</span>`);
+    [660, 880].forEach((f, k) => bip(f, .14, "triangle", k * .1, .07));
+    if(E.at === "g") train().classList.add("colle");
+    silence(); await direTout(E); await attendre(250);
+    if(P.e !== E || !P.joue) return;
+    tchou(); train().classList.add("part"); await attendre(850);
+    if(P.e === E && P.joue){ P.i++; suivant(); }
+  }
+  async function rate(){
+    if(P.etat !== "colle") return;
+    if(++P.essais >= 2) return solution();
+    const E = P.e; bip(200, .2, "sawtooth", 0, .05);
+    $("retour").textContent = "Écoute chaque son, puis essaie encore.";
+    if(E.at === "f") await epeler(E, true); else { silence(); direTout(E); }
+  }
+  async function solution(){
+    const E = P.e; P.etat = "fini"; noter(false);
+    $("retour").textContent = "Écoute bien, puis répète.";
+    if(!E.rep){   // ce train revient trois trains plus loin
+      P.liste.splice(Math.min(P.i + 4, P.liste.length), 0, {...E, rep: true});
+      $("gares").insertAdjacentHTML("beforeend", '<span class="gare"></span>');
+    }
+    if(E.at === "g") detacher();
+    boutons([["btn-ok", "Continuer ➜", () => { P.i++; suivant(); }]]);
+    if(await epeler(E, E.at === "f") && P.e === E){ train().classList.add("colle"); await direTout(E); }
+  }
+  function arreter(){ P.joue = false; silence(); }
+
+  /* ================= Fin de partie ================= */
+  function parAtelier(){
+    return ATELIERS.map(a => { const r = P.res.filter(x => x.at === a.id && !x.rep);
+      return {a, n: r.length, ok: r.filter(x => x.ok).length, rates: r.filter(x => !x.ok).map(x => x.g)}; }).filter(x => x.n);
+  }
+  const ecrit = (at, g) => at === "g" ? g.join(" - ") : lettres(g);
+  function terminer(stop){   // stop : partie arrêtée avant la fin, on garde ce qui a été fait
+    arreter();
+    const prem = P.res.filter(r => !r.rep), ok = prem.filter(r => r.ok).length, pa = P.pa = parAtelier();
+    $("titreFin").textContent = stop ? "■ Partie arrêtée" : "🚉 Terminus !";
+    $("scoreFin").textContent = ok + " / " + prem.length;
+    $("message").textContent = stop ? "Ce qui est fait est gardé." + (ok < prem.length ? " Les trains à revoir reviendront à la prochaine partie." : "") : ok === prem.length ? "🏆 Tous les trains sont arrivés du premier coup !" : ok / prem.length >= .8 ? "⭐ Très bien ! Les trains à revoir reviendront la prochaine fois." : "Les trains à revoir reviendront à la prochaine partie.";
+    $("tableFin").innerHTML = "<tr><th>Atelier</th><th>Du premier coup</th><th>À revoir</th></tr>" +
+      pa.map(x => `<tr><td>${x.a.ico} ${x.a.nom}</td><td>${x.ok} / ${x.n}</td><td>${x.rates.map(g => ecrit(x.a.id, g)).join(", ") || "–"}</td></tr>`).join("");
+    if(!stop) [523,659,784,1047].forEach((f, i) => bip(f, .2, "triangle", i*.12, .07));
+    try{ TDC.note({s: ok, n: prem.length, g: !stop && ok === prem.length,
+      d: `${ok} / ${prem.length} trains réussis du premier coup${stop ? ", partie arrêtée" : ""} (${pa.map(x => x.a.nom.toLowerCase() + " " + x.ok + "/" + x.n).join(", ")})`}); }catch(e){}
+    montrer("ecranFin");
+  }
+
+  /* ================= Documents ================= */
+  $("btnBilan").onclick = () => {
+    const rappel = document.querySelector(".tdc-rappel.vu .tdc-x"); if(rappel) rappel.click();   // il cacherait les boutons du document
+    DocEcrit.ouvrir({titre: "Bilan", jeu: "Le petit train des sons", nom: "Bilan petit train des sons", prenom: true,
+      html: prenom => `<h2>Fusionner et segmenter les sons, avec les lettres</h2>
+        ${prenom ? `<p>Élève : <b>${prenom}</b></p>` : ""}
+        <table><tr><th>Atelier</th><th>Réussi du premier coup</th><th>À revoir</th></tr>
+        ${(P.pa || []).map(x => `<tr><td>${x.a.nom}</td><td>${x.ok} / ${x.n}</td><td>${x.rates.map(g => ecrit(x.a.id, g)).join(", ") || "–"}</td></tr>`).join("")}</table>
+        <p><b>Sons déjà vus :</b> ${vus().join(", ") || "–"}${SonsVus.neufs().length ? "<br><b>Sons travaillés aujourd'hui :</b> " + SonsVus.neufs().join(", ") : ""}</p>
+        <p>${P.mode === "seul" ? "L'enfant a joué seul : pour fusionner, il a choisi la bonne voix parmi trois ; pour segmenter, le jeu a vérifié les coupes." : "Un adulte ou un camarade a écouté l'enfant et validé ses réponses."}</p>
+        <p style="font-size:13px;color:#555">Fusionner : dire les sons, les rapprocher et lire la syllabe ou le mot (ch, a : cha). Segmenter : dire un par un les sons d'une syllabe ou d'un mot (cha : ch, a). Les lettres restent toujours sous les yeux de l'enfant.</p>`});
+    const i = document.querySelector("#docEcrit .de-prenom");
+    if(i && pilote() && (!i.value || i.value === P.prenomBilan)){ i.value = P.prenomBilan = pilote(); i.dispatchEvent(new Event("input")); }
+  };
+  /* Jeu de cartes : seulement avec les sons déjà vus ; la réponse est à l'envers en bas de la carte. */
+  $("btnCartes").onclick = () => {
+    const boite = x => `<span style="display:inline-block;border:3px solid #2d5f73;padding:2px 10px;font-size:32px;font-weight:bold;background:#fff3d9">${x}</span>`;
+    const src = choisir(16), cartes = src.map((x, i) => { const at = R.at[i % R.at.length], n = i + 1;
+      return at === "f"
+        ? {coul: "#1f6fb8", tete: "Fusionner", num: n, haut: `<div style="margin:26px 0 14px">${x.g.map(boite).join(" &nbsp; ")}</div>Dis chaque son, puis lis tout ensemble.`, bas: `Réponse : <b>${lettres(x.g)}</b> ${x.e}`}
+        : {coul: "#c8362e", tete: "Segmenter", num: n, haut: `<div style="margin:26px 0 14px">${boite(lettres(x.g))}</div>Dis les sons un par un.`, bas: `Réponse : <b>${x.g.join(" - ")}</b> (${x.g.length} sons) ${x.e}`}; });
+    const et = [...new Set(src.flatMap(x => x.g))].sort((a, b) => a.localeCompare(b, "fr")).flatMap(x => [x, x]); while(et.length % 6) et.push("");
+    const grille = `<table style="border-collapse:collapse;width:100%;table-layout:fixed">${Array.from({length: et.length / 6}, (_, k) => `<tr>${et.slice(k*6, k*6+6).map(x => `<td style="border:2px dashed #999;text-align:center;font-size:26px;font-weight:bold;height:44px;padding:0">${x}</td>`).join("")}</tr>`).join("")}</table>`;
+    DocEcrit.cartes({jeu: "Le petit train des sons", nom: "Cartes petit train des sons",
+      intro: `<h2>Les cartes du petit train des sons</h2><p>${cartes.length} cartes, seulement avec les sons déjà vus : ${vus().join(", ")}.</p>`,
+      regle: `<ol><li>Mélangez les cartes et posez la pioche face cachée. Étalez les wagons (les étiquettes) sur la table.</li>
+        <li>Le joueur prend une carte et la pose devant lui. Carte « Fusionner » : il dit chaque son, puis lit tout ensemble. Carte « Segmenter » : il dit les sons un par un et pose un wagon par son.</li>
+        <li>Le joueur assis en face lit la réponse, écrite à l'envers en bas de la carte.</li>
+        <li>Juste du premier coup : il garde la carte. Sinon, on refait le train ensemble avec les wagons et la carte repart sous la pioche.</li>
+        <li>À la fin, celui qui a le plus long train de cartes a gagné.</li></ol>
+        <h2>Les wagons à découper</h2>${grille}`, cartes});
+  };
+
+  /* ================= Boutons et clavier ================= */
+  $("btnGo").onclick = lancer;
+  $("b-rejouer").onclick = lancer;
+  const reglages = () => { arreter(); dessinerReglages(); montrer("ecranReglages"); };
+  $("btnStop").onclick = () => P.res.some(r => !r.rep) ? terminer(true) : reglages();   // rien de fait : retour aux réglages
+  $("btnReglages").onclick = reglages;
+  addEventListener("resize", () => { if(P.joue && P.e && train()){ const s = taille(P.e); train().style.cssText = s + (P.e.at === "g" && P.etat === "debut" ? ";--g:12px" : ""); } });
+
+  /* Liste pour le studio voix : sons isolés pas encore demandés ailleurs, syllabes simples, petits mots. */
+  window.STUDIO_TRAIN = () => ({
+    sons: [["on","ballon"],["an","maman"],["in","lapin"],["un","lundi"],["oi","roi"],["ai","balai"],["eu","feu"],["gn","montagne"]].map(([s, m]) => ({cle: "son-" + s, texte: `[${s}] (comme dans ${m})`, dire: "tiens le son environ une seconde"})),
+    syllabes: syllabes(SonsVus.DEPARTS[2][1].split(" ").filter(x => !"eèê".includes(x)), "2").map(x => lettres(x.g)),
+    mots: MOTS.map(m => lettres(m.g))
+  });
+  window.__train = {P, G, MOTS, possibles, pieges, aDire, choisir, lettres, vus};
+})();
+</script>
+</body>
+</html>

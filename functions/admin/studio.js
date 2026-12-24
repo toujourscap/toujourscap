@@ -179,6 +179,12 @@ const LISTES = [
       { titre:"Pièges entendus dans « Pareil ou pas pareil » : consonne oubliée (pa, la pour pla)", mots:true, items:phrases(sans) },
     ];
   }},
+  { id:"ferme", titre:"Maths – La ferme des dix œufs (petits problèmes, consignes)", charger: async () => {
+    const P = await donnees("la-ferme-des-dix-oeufs", "PROBLEMES", "\\n};");
+    return [{ titre:"Morceaux des petits problèmes (le jeu ajoute les nombres)", mots:true, items:phrases(Object.values(P).flat().flatMap((x) => x.split(/\\{[abt]\\}/)).filter((x) => /[a-zà-ÿ]/i.test(x))) },
+      { titre:"Consignes", mots:true, items:phrases(["Combien y a-t-il d'œufs ? Touche-les pour les compter.", "Regarde vite ! Combien d'œufs as-tu vus ?", "Touche le nombre :", "Range les œufs par dix, puis compte.",
+        "Touche les nombres du plus petit au plus grand.", "Combien d'œufs manque-t-il pour remplir la boîte de 10 ?", "Quel schéma raconte cette histoire ?", "Le dernier mot dit donne le total :"]) }];
+  }},
   { id:"lanternes", titre:"Lecture – Les lanternes des sons (aide après une erreur)", charger: async () => {
     const SONS = await donnees("les-lanternes-des-sons", "SONS", "\\n  };");
     return [{ titre:"Dis le son, puis le mot : « ou, comme dans loup » (le son tenu, sans épeler les lettres)", mots:true,
@@ -190,6 +196,21 @@ const LISTES = [
     return [{ titre:"Les vrais mots (un mot par case)", mots:true, items:phrases(mots(MOTS)) },
       { titre:"Les mots de dragon, inventés (lis-les comme ils s'écrivent)", mots:true, items:phrases(mots(FAUX)) }];
   }},
+  { id:"moulin", titre:"Lecture – Le moulin à lire (facultatif : sinon la voix de l'ordinateur dit les mots)", charger: async () => {
+    const MOTS = await donnees("le-moulin-a-lire", "MOTS", String.fromCharCode(96) + ";");
+    return [{ titre:"Les mots du jeu (un mot par case ; ceux déjà enregistrés pour d'autres jeux servent aussi ici)", mots:true,
+      items:phrases(MOTS.trim().split(/\\s+/).map((m) => m.replace(/[^a-zà-ÿœ]/g, ""))) }];
+  }},
+  { id:"petit-train", titre:"Lecture – Le petit train des sons (sons isolés, syllabes, petits mots)", charger: () => new Promise((ok, ko) => {
+    // Listes calculées par le jeu lui-même (window.STUDIO_TRAIN), ouvert dans un cadre caché.
+    const f = document.createElement("iframe"); f.style.display = "none"; f.src = "/outils/le-petit-train-des-sons.html";
+    const t = setTimeout(() => { f.remove(); ko(new Error("page du jeu trop lente")); }, 15000);
+    f.onload = () => { try { const d = f.contentWindow.STUDIO_TRAIN(); clearTimeout(t); f.remove();
+      ok([{ titre:"Sons isolés qui manquent encore : tiens le son environ une seconde", mots:true, items:d.sons },
+        { titre:"Petits mots", mots:true, items:phrases(d.mots) }, { titre:"Syllabes de 2 sons (facultatif : sinon la voix de l'ordinateur les dit)", mots:true, items:phrases(d.syllabes) }]); }
+      catch(e){ clearTimeout(t); f.remove(); ko(e); } };
+    document.body.appendChild(f);
+  })},
   { id:"fabrique", titre:"Lecture – La fabrique des mots (consignes, puis les mots)", charger: async () => {
     const MOTS = await donnees("la-fabrique-des-mots", "MOTS", "\\n  };");
     return [

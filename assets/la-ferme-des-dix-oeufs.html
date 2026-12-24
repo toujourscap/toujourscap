@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- Six étapes avec un seul matériel : des œufs et des boîtes de 10 (2 rangées de 5).
+     Aucune boucle d'animation : tout est du HTML et du SVG redessinés seulement quand l'enfant agit. -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La ferme des dix œufs</title>
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+  :root{--encre:#2b2a33;--noir:#1d1a16;--carte:#fffaf0;--ok:#1f8a4a;--ko:#c9491f;--bleu:#1f6fb8;--violet:#6a4bc4;--or:#f2c14e}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Andika",system-ui,sans-serif;color:var(--encre);min-height:100vh;overflow-x:hidden;background:linear-gradient(#a9d8ee,#dff1f5 45%,#8fc36a 45%,#5f9a45)}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/images/ferme-des-dix-oeufs/decor.jpg) center/cover no-repeat}
+  h1{margin:.3em 0 .1em;text-align:center;font-size:clamp(1.6rem,4vw,2.4rem);color:var(--noir);text-shadow:0 0 10px #fff,0 0 4px #fff,0 0 4px #fff}
+  .sous{text-align:center;margin:0 auto 10px;width:fit-content;max-width:100%;font-weight:700;background:var(--carte);border:2px solid var(--noir);border-radius:16px;padding:4px 16px}
+  .ecran{display:none;padding:8px 12px 24px;max-width:1000px;margin:0 auto}
+  .ecran.actif{display:block}
+  .bloc{background:var(--carte);border:3px solid var(--noir);border-radius:22px;padding:12px 16px;margin:10px auto;max-width:900px;box-shadow:0 6px 18px rgba(40,50,10,.25)}
+  .bloc h2{font-size:1.12rem;margin:0 0 10px}
+  .etapes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .etape{font:inherit;text-align:left;color:inherit;background:#f3eee0;border:3px solid transparent;border-radius:16px;padding:8px 10px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+  .etape[aria-pressed=true]{border-color:var(--violet);background:#efeafd}
+  .etape .num{flex:0 0 38px;height:46px;border-radius:50% 50% 48% 48%/58% 58% 42% 42%;background:#fff;border:3px solid var(--noir);display:grid;place-items:center;font-weight:700;font-size:1.25rem}
+  .etape.faite .num{background:var(--or)}
+  .etape b{display:block;line-height:1.2}
+  .etape small{display:block;font-size:.86rem;line-height:1.25;margin-top:2px}
+  .etape em{font-style:normal;font-size:.82rem;font-weight:700;color:#7a4d00}
+  .options{display:flex;flex-wrap:wrap;gap:8px 22px}
+  label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  input[type=checkbox]{width:21px;height:21px}
+  select{font:inherit;padding:4px 8px;border-radius:8px;border:2px solid #cfc4a8;background:#fff}
+  .btn{font:inherit;font-weight:700;font-size:1.15rem;border:none;border-radius:16px;padding:10px 22px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);color:#fff;background:var(--bleu)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn:focus-visible,.etape:focus-visible,.rep:focus-visible{outline:3px solid #111;outline-offset:2px}
+  .go{background:#c4511b;display:block;margin:12px auto 10px;font-size:1.4rem;padding:13px 40px}
+  .vert{background:var(--ok)}
+  .stop{background:#fff;color:#b3261e;border:3px solid #b3261e;font-size:1.05rem;padding:6px 16px;min-height:44px;margin-left:auto}
+  .gris{background:#efe8d6;color:var(--encre);font-size:1rem;padding:9px 15px}
+  .rang{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+
+  .haut{display:flex;align-items:center;gap:10px;max-width:900px;margin:0 auto 8px;flex-wrap:wrap}
+  .pill{background:var(--carte);border:2px solid var(--noir);border-radius:999px;padding:3px 13px;font-weight:700}
+  .avance{display:grid;grid-template-columns:repeat(5,17px);gap:3px;background:#b9c4a0;border:2px solid var(--noir);border-radius:9px;padding:4px}
+  .avance i{height:20px;border-radius:50% 50% 48% 48%/58% 58% 42% 42%;background:#8d9977}
+  .avance i.b{background:var(--or)} .avance i.a{background:#fff3cf} .avance i.r{background:#6f665a} .avance i.ici{outline:2px solid var(--noir)}
+  .carte{max-width:900px;margin:0 auto;background:var(--carte);border-radius:26px;border:4px solid var(--noir);box-shadow:0 8px 24px rgba(40,50,10,.3);padding:12px 14px 16px;text-align:center}
+  .consigne{font-size:clamp(1.1rem,2.6vw,1.4rem);font-weight:700;margin:0 0 8px;line-height:1.35}
+  .ecoute{font:inherit;border:2px solid var(--noir);background:#fff;border-radius:50%;width:42px;height:42px;cursor:pointer;vertical-align:middle;margin-right:6px}
+  .vis{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:60px;margin:4px 0 8px}
+  svg.nid{width:min(100%,700px);height:auto;max-height:56vh;display:block}
+  svg.boite{width:min(100%,400px);height:auto;display:block}
+  svg.boite.mini{width:148px} svg.poule{width:130px;height:auto} svg.un{width:30px;height:auto;display:block}
+  .tapable .oe{cursor:pointer}
+  .grand{font-size:clamp(2.4rem,9vw,4rem);font-weight:700;line-height:1.1}
+  .reps{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .rep{font:inherit;font-weight:700;font-size:1.7rem;min-width:78px;min-height:64px;padding:6px 14px;border-radius:16px;border:3px solid var(--noir);background:#fff;cursor:pointer;color:inherit}
+  .rep svg.nid{width:min(42vw,385px)} .rep svg.boite{width:min(36vw,280px)} .rep svg.boite.mini{width:min(33vw,148px)}
+  .rep.mot{font-size:1.3rem}
+  .rep.faux{opacity:.35;border-color:var(--ko)} .rep.juste{border-color:var(--ok);box-shadow:0 0 0 4px var(--ok)} .rep.pris{background:var(--or)}
+  .rep:disabled{cursor:default}
+  .calcul{font-size:clamp(1.5rem,5.5vw,2.2rem);font-weight:700;display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;align-items:center;margin:6px 0}
+  .calcul small{font-size:1.05rem}
+  .case{line-height:1;padding-bottom:.08em;display:inline-grid;place-items:center;min-width:1.9em;height:1.55em;border:3px dashed #a99c80;border-radius:12px;background:#fff}
+  .case.actif{border:3px solid var(--violet);background:#efeafd}
+  .case.juste{border:3px solid var(--ok);background:#e7f4e4} .case.donnee{border:3px solid #d08a00;background:#fff3cf}
+  .clavier{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:440px;margin:8px auto 0}
+  .clavier button{font:inherit;font-weight:700;font-size:1.35rem;min-height:46px;border-radius:12px;border:2px solid var(--noir);background:#fff;color:inherit;cursor:pointer}
+  .clavier .va{background:var(--ok);color:#fff}
+  .aide{display:none;margin:10px auto 0;padding:10px 12px;border-radius:14px;font-size:1.1rem;line-height:1.4;max-width:760px}
+  .aide.non{display:block;background:#fff0db;border-left:7px solid #e69a28}
+  .aide.oui{display:block;background:#e7f4e4;border-left:7px solid var(--ok)}
+  .aide.sol{display:block;background:#e8f1fb;border-left:7px solid var(--bleu)}
+  .aide .vis{margin:6px 0 2px;min-height:0}
+  .aide svg.boite{width:min(100%,300px)} .aide svg.boite.mini{width:120px} .aide .vrac svg.un{width:34px}
+  .tdc-test div:has(>svg.nid){max-width:480px!important} .tdc-test svg.nid{max-height:none!important}
+  .aide .btn{margin-top:8px}
+  .panier{flex:1 1 240px;max-width:400px;min-height:180px;border:3px solid var(--noir);border-radius:14px 14px 44px 44px;background:#e6bd7c;padding:8px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;justify-content:center}
+  .panier button{border:0;background:none;padding:3px;cursor:pointer} .panier svg.un{width:50px}
+  .panier.b{background:#cfa06a}
+  .cpt{flex-basis:100%;font-size:1.4rem;font-weight:700;line-height:1}
+  .trouve{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:40px;margin:6px 0}
+  .trouve span{background:#e7f4e4;border:2px solid var(--ok);border-radius:12px;padding:2px 12px;font-weight:700;font-size:1.15rem}
+  .vrac{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:640px} .vrac svg.un{width:46px}
+  .boites{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:800px}
+  svg.ligne{width:100%;max-width:760px;height:auto;cursor:pointer;touch-action:manipulation;display:block;margin:0 auto}
+  .schema{display:grid;gap:4px;width:min(100%,360px);font-weight:700;font-size:1.25rem;margin:4px auto}
+  .schema div{border:3px solid var(--noir);border-radius:8px;padding:4px;text-align:center;background:#ffe9a8;min-width:0}
+  .schema .parts{display:flex;gap:4px;border:0;padding:0;background:none}
+  .schema .pa{background:#f7c99b} .schema .pb{background:#a9d3e6} .schema .x{background:#fff;color:var(--violet)}
+  .rep .schema{width:min(74vw,250px);font-size:1.1rem}
+  .resultat h2{margin:.1em 0;font-size:1.6rem}
+  .poussins{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px auto;max-width:420px} .poussins svg{width:58px;height:auto}
+  .liens a{color:#174f86;font-weight:700}
+  @media (max-width:760px){.etapes{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.etapes{grid-template-columns:1fr}.vis{gap:8px}.rep{min-width:66px}svg.poule{width:104px}svg.boite.mini,.aide svg.boite.mini{width:100px}.vrac svg.un{width:35px}.rep svg.nid{width:74vw}.rep{padding:5px 8px}.rep svg.boite{width:33vw}.avance{grid-template-columns:repeat(5,11px);gap:2px;padding:3px}.avance i{height:12px}.haut .btn{padding:4px 9px}.haut .pill{padding:3px 9px;font-size:.92rem}.haut{gap:6px}svg.ligne text{font-size:30px}.panier{flex-basis:44%}.panier svg.un{width:40px}.carte{padding:10px 8px 14px}}
+  @media print{body{background:none}body::before{display:none}}
+</style>
+<script src="tour-de-controle.js"></script>
+<script src="test-niveau.js"></script>
+<script src="voix.js"></script>
+<script src="document-ecrit.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-oeuf" viewBox="0 0 30 38"><path d="M15 2 C23 2 28 15 28 23 A13 13 0 0 1 2 23 C2 15 7 2 15 2Z" fill="currentColor" stroke="#1d1a16" stroke-width="2.4"/><path d="M9 14 q2 -5 5 -6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/></symbol>
+  <symbol id="s-poule" viewBox="0 0 130 110">
+    <g stroke="#1d1a16" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M22 58 C4 48 4 26 14 16 C20 24 24 22 28 14 C34 26 40 34 48 38Z" fill="#7a3f1d"/>
+      <path d="M20 56 C22 90 44 98 66 98 C94 98 106 78 104 52 C104 40 104 30 98 24 C90 14 74 18 74 34 C72 46 60 46 46 44 C34 42 22 44 20 56Z" fill="#d9803a"/>
+      <path d="M80 20 C76 8 84 6 87 12 C89 3 98 5 97 13 C104 10 107 18 100 25Z" fill="#d6322c"/>
+      <path d="M104 34 L122 40 L104 46Z" fill="#f2b632"/><path d="M102 47 q8 8 0 14 q-7 -4 -5 -13Z" fill="#d6322c"/>
+      <path d="M36 60 C42 82 68 84 78 64 C66 66 52 64 36 60Z" fill="#b8622a"/></g>
+    <circle cx="94" cy="33" r="4" fill="#1d1a16"/>
+    <path d="M8 92 q58 -12 112 0 q-6 16 -22 16 H30 q-18 0 -22 -16Z" fill="#e8c25a" stroke="#1d1a16" stroke-width="3.4"/><path d="M22 98 l18 -4 M48 100 l22 -5 M80 99 l22 -3" stroke="#9a7418" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="s-poussin" viewBox="0 0 60 60"><g stroke="#1d1a16" stroke-width="2.6" stroke-linejoin="round"><path d="M24 50 v7 M36 50 v7" stroke="#d07a10"/><circle cx="30" cy="34" r="19" fill="#ffd94a"/><path d="M14 36 q8 12 16 3" fill="#f2b632"/><path d="M47 28 l10 4 l-10 4Z" fill="#ee8a1c"/><path d="M28 15 q0 -8 5 -9 q-1 5 1 8" fill="#ffd94a"/></g><circle cx="39" cy="28" r="2.8" fill="#1d1a16"/></symbol>
+</svg>
+
+<div class="ecran actif" id="e-reglages">
+  <h1>La ferme des dix œufs</h1>
+  <p class="sous">La poule pond, tu ranges les œufs par dix, et ils deviennent des poussins !</p>
+  <div id="test"></div>
+  <div class="bloc">
+    <h2>Choisis une étape</h2>
+    <div class="etapes" id="etapes"></div>
+  </div>
+  <button class="btn go" id="b-jouer">À la ferme !</button>
+  <div class="bloc">
+    <div class="options">
+      <label>Questions <select id="nb"><option>5</option><option selected>10</option><option>15</option></select></label>
+      <label><input type="checkbox" id="o-voix" checked> 🔊 Lire les consignes</label>
+      <label><input type="checkbox" id="o-pb" checked> Un petit problème oral à chaque étape</label>
+    </div>
+    <div class="rang" style="margin-top:12px"><button class="btn gris" id="b-cartes">🖨 Jeu de cartes à imprimer</button><button class="btn gris" id="b-fiche">🖨 Fiche d'exercices et corrigé</button></div>
+  </div>
+</div>
+
+<div class="ecran" id="e-jeu">
+  <div class="haut"><span class="pill" id="titre"></span><div class="avance" id="avance" aria-hidden="true"></div><button class="btn stop" id="b-quitter">■ Arrêter</button></div>
+  <div class="carte"><p class="consigne"><button class="ecoute" id="b-ecoute" aria-label="Écouter la consigne">🔊</button><span id="consigne"></span></p>
+    <div id="zone"></div><div class="aide" id="aide" aria-live="polite"></div></div>
+</div>
+
+<div class="ecran" id="e-fin"><div class="carte resultat" id="fin"></div></div>
+
+<script>
+/* ---------- outils ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const hasard=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),un=l=>l[hasard(0,l.length-1)];
+const melanger=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=hasard(0,i);[l[i],l[j]]=[l[j],l[i]];}return l;};
+const suite=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const pl=(n,m)=>n+" "+m+(n>1?"s":"");
+const oeufs=n=>n+(n>1?" œufs":" œuf");
+const autres=(r,l)=>{const s=[r];melanger(l).forEach(x=>{if(s.length<4&&x>0&&!s.includes(x))s.push(x);});return melanger(s);};
+const UN=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
+const DIX={2:"vingt",3:"trente",4:"quarante",5:"cinquante",6:"soixante",8:"quatre-vingt"};
+function mot(n){
+  if(n<20)return UN[n];if(n===100)return "cent";
+  let d=Math.floor(n/10),u=n%10;if(d===7||d===9){d--;u+=10;}
+  if(!u)return DIX[d]+(d===8?"s":"");
+  return DIX[d]+(d!==8&&(u===1||u===11)?"-et-":"-")+UN[u];
+}
+
+/* ---------- dessins ---------- */
+const BL="#f6c48c",BB="#8cc7e0",BV="#fff7e6"; // œufs orange clair, œufs bleus, œufs blancs
+const oeufSvg=(c=BL)=>`<svg class="un" viewBox="0 0 30 38" style="color:${c}"><use href="#s-oeuf"/></svg>`;
+const poule=()=>`<svg class="poule" viewBox="0 0 130 110" role="img" aria-label="une poule"><use href="#s-poule"/></svg>`;
+/* boîte de 10 : a œufs orange, puis b œufs bleus ; barres = nombre d'œufs barrés (retirés) en partant de la fin */
+function boite(a,b=0,o={}){
+  let h=`<svg class="boite${o.mini?" mini":""}" viewBox="0 0 216 104" role="img" aria-label="boîte de dix œufs"><rect x="3" y="3" width="210" height="98" rx="14" fill="#a9b894" stroke="#1d1a16" stroke-width="4"/>`;
+  for(let i=0;i<10;i++){const x=12+(i%5)*39+(i%5>4?4:0),y=9+(i>4?45:0);
+    h+=`<ellipse cx="${x+18}" cy="${y+21}" rx="16" ry="19" fill="#7f8f6b"/>`;
+    if(i<a+b){h+=`<svg x="${x+3}" y="${y+2}" width="30" height="38" viewBox="0 0 30 38" style="color:${i<a?BL:BB}"><use href="#s-oeuf"/></svg>`;
+      if(o.barres&&i>=a+b-o.barres)h+=`<path d="M${x+4} ${y+38} L${x+32} ${y+4}" stroke="#c9491f" stroke-width="5" stroke-linecap="round"/>`;}}
+  return h+"</svg>";
+}
+/* n œufs dans des boîtes de 10 (a orange puis b bleus) */
+function boites(a,b=0,o={}){let h="",t=a+b;for(let k=0;k<Math.max(1,Math.ceil(t/10));k++){
+  const n=Math.min(10,t-10*k),o1=Math.max(0,Math.min(n,a-10*k)),reste=t-10*k-n;
+  h+=boite(o1,n-o1,{mini:o.mini,barres:o.barres?Math.max(0,Math.min(n,o.barres-reste)):0});}return h;}
+/* nid : œufs éparpillés ; serre = petits et serrés, sinon étalés */
+function nid(n,o={}){
+  const tel=innerWidth<560&&!o.large,HT=tel&&!o.duo?300:178,C=o.serre?5:tel&&!o.duo?4:n>10?6:5,L=tel&&!o.duo?(n>9?5:4):n>10?4:3; // sur téléphone, un nid plus haut que large
+  const W=(o.serre?42:300/C),H=(o.serre?(L>3?39:48):(HT-22)/L),x0=(330-C*W)/2,y0=(HT-L*H)/2,t=Math.min((W-(o.serre?6:9))/30,(H-(o.serre?2:5))/38);
+  const jx=Math.max(0,(W-30*t)/2-1),jy=Math.max(0,(H-38*t)/2-1);
+  const p=melanger(suite(0,C*L-1)).slice(0,n);
+  let h=`<svg class="nid${o.tap?" tapable":""}" viewBox="0 0 330 ${HT}" role="img" aria-label="des œufs dans la paille"><rect x="3" y="3" width="324" height="${HT-6}" rx="44" fill="#efd078" stroke="#1d1a16" stroke-width="3"/>`;
+  p.forEach((c,i)=>{const x=x0+(c%C)*W+(W-30*t)/2+(Math.random()*2-1)*jx,y=y0+Math.floor(c/C)*H+(H-38*t)/2+(Math.random()*2-1)*jy;
+    h+=`<g class="oe" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${t})" style="color:${BV}"><rect x="-3" y="-3" width="36" height="44" fill="transparent"/><svg width="30" height="38" viewBox="0 0 30 38"><use href="#s-oeuf"/></svg><text x="15" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1d1a16"></text></g>`;});
+  return h+"</svg>";
+}
+/* schéma en barres : le tout au-dessus, les deux parties au-dessous ; x = "t", "a" ou "b" (ce qu'on cherche) */
+function schema(t,a,b,x){const v=(k,n)=>x===k?"?":n,g=n=>Math.max(n/t,.24);
+  return `<div class="schema"><div class="${x==="t"?"x":""}">${v("t",t)}</div><div class="parts"><div class="pa ${x==="a"?"x":""}" style="flex:${g(a)}">${v("a",a)}</div><div class="pb ${x==="b"?"x":""}" style="flex:${g(b)}">${v("b",b)}</div></div></div>`;}
+const vis=h=>`<div class="vis">${h}</div>`;
+
+/* ---------- voix ---------- */
+const R={etape:1};let dernierDit="";
+function dire(t){dernierDit=t;if(!$("#o-voix").checked)return;parler(t);}
+function parler(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<br>/g," ").replace(/<[^>]+>/g,""));u.lang="fr-FR";u.rate=.88;speechSynthesis.speak(u);}catch(e){}}
+$("#b-ecoute").onclick=()=>parler(dernierDit);
+
+/* ---------- les six étapes ---------- */
+const ETAPES=[
+  {nom:"Les quantités",ico:"compter",d:"Compter sans se tromper, relier les œufs, le mot et le chiffre.",jeux:["combien","prendre","relier","eclair"],suite:[]},
+  {nom:"Comparer et situer",d:"Où y en a-t-il le plus ? Ranger, placer sur une ligne.",jeux:["plus","ranger","ligne"],suite:[["les-noisettes-de-l-ecureuil","Les noisettes de l'écureuil"],["la-chasse-au-tresor-des-nombres","La chasse au trésor des nombres"]]},
+  {nom:"Décomposer jusqu'à 10",d:"7, c'est 5 et 2, ou 6 et 1.",jeux:["cachee","paniers","paire"],suite:[["la-grande-roue-des-complements","La grande roue des compléments"]]},
+  {nom:"Dizaines et unités",d:"Remplir des boîtes de 10. Dans 34, le 3 vaut 30.",jeux:["grouper","commande","vaut","nom"],suite:[["le-bal-masque-des-nombres","Le bal masqué des nombres"],["les-nombres-farceurs","Les nombres farceurs"]]},
+  {nom:"Calcul mental",d:"Compléments à 10, doubles, puis passer par 10.",jeux:["compl","double","passage"],suite:[["les-jumeaux-des-doubles","Les jumeaux des doubles"],["la-grande-roue-des-complements","La grande roue des compléments"]]},
+  {nom:"Les problèmes",d:"Ajouter, retirer, chercher une partie : avec les œufs, puis un schéma.",jeux:["probleme"],suite:[["l-atelier-des-barres","L'atelier des barres"],["le-jour-du-marche","Le jour du marché"]]}
+];
+
+/* Les petits problèmes : {a} et {b} = les deux parties, {t} = le tout. */
+const PROBLEMES = {
+  ajouter:["Il y a {a} œufs dans le panier. La poule en pond encore {b}. Combien y a-t-il d'œufs maintenant ?",
+    "Tu ramasses {a} œufs le matin et {b} œufs le soir. Combien d'œufs as-tu ramassés en tout ?",
+    "{a} poussins picorent dans la cour. {b} autres poussins arrivent. Combien y a-t-il de poussins maintenant ?"],
+  retirer:["Il y a {t} œufs dans le panier. Tu en donnes {a} à la voisine. Combien d'œufs reste-t-il ?",
+    "La fermière a {t} œufs. Elle en utilise {a} pour ses gâteaux. Combien d'œufs reste-t-il ?",
+    "{t} poussins sont dans la cour. {a} poussins rentrent au poulailler. Combien de poussins restent dans la cour ?"],
+  partie:["Il y a {t} œufs dans le nid : {a} sont blancs, les autres sont marron. Combien d'œufs sont marron ?",
+    "Il faut {t} œufs pour les crêpes. Tu en as déjà {a}. Combien d'œufs manque-t-il ?",
+    "Deux fermières ont ramassé {t} œufs en tout. La première en a ramassé {a}. Combien la deuxième en a-t-elle ramassé ?"]
+};
+
+/* Chaque jeu reçoit le palier (1 à 3) et renvoie une question :
+   c = consigne, dit = texte lu (sinon c), q = libellé du bilan, r = réponse du bilan, h = dessin, puis au choix
+   choix:[{h,v}] + rep, ou cases:[{av,rep,ap,c}] (clavier), ou jouer(zone, juger) pour les jeux à manipuler ;
+   aide(v) = coup de pouce après une erreur, sol = explication, k = clé de révision. */
+const JEUX={
+  /* 1. quantités */
+  combien(p){const n=hasard(...[[3,5],[5,10],[10,16]][p-1]);
+    return {c:"Combien y a-t-il d'œufs ? Touche-les pour les compter.",q:`Compter ${oeufs(n)}`,r:n,h:nid(n,{tap:1}),choix:autres(n,[n-1,n+1,n+2,n-2]).map(v=>({v})),rep:n,
+      apres:z=>z.querySelectorAll(".oe").forEach(e=>e.onclick=()=>{const m=e.dataset.m;e.dataset.m=m?"":"1";e.style.color=m?BV:BL;}),
+      aide:()=>"Touche chaque œuf une seule fois : il change de couleur quand il est compté. Le dernier mot que tu dis donne le total.",
+      sol:`On compte ensemble. Le dernier mot dit donne le total : <b>${mot(n)}</b>, ${n}.`,compter:n};},
+  prendre(p){const n=hasard(...[[3,5],[6,10],[11,16]][p-1]),m=Math.random()<.5;
+    return {c:`Mets <b>${m?mot(n):n}</b> œufs dans ${n>10?"les boîtes":"la boîte"}.`,q:`Prendre ${oeufs(n)}`,r:n,sans:1,jouer:(z,juger)=>plateau(z,n>10?20:10,v=>juger(v===n,v)),
+      aide:v=>`Tu as mis ${oeufs(v)}. ${v<n?"Il en faut plus":"Il en faut moins"} : recompte en posant un doigt sur chaque œuf.`,sol:`Voici ${mot(n)} œufs : ${n}.`+vis(boites(n))};},
+  relier(p){const n=hasard(...[[2,5],[5,10],[11,16]][p-1]),l=autres(n,[n-1,n+1,n+2,n-2,n-3]),s=p>1?un(["om","mc","cq"]):un(["mc","cq"]);
+    const x={q:`Relier ${mot(n)} et ${n}`,r:n,rep:n,aide:()=>s==="cq"?"Compte les œufs. Une rangée pleine, c'est 5.":s==="mc"?"Compte depuis un jusqu'au mot entendu, un doigt à la fois.":"Compte les œufs, puis cherche le mot que tu as dit en dernier.",sol:`${oeufs(n)}, <b>${mot(n)}</b>, <b>${n}</b> : c'est le même nombre.`+vis(boites(n))};
+    if(s==="mc")return Object.assign(x,{c:"Touche le nombre que tu entends.",dit:"Touche le nombre : "+mot(n),h:`<span class="grand">${mot(n)}</span>`,choix:l.map(v=>({v}))});
+    if(s==="cq")return Object.assign(x,{c:"Touche les œufs qui vont avec ce nombre.",h:`<span class="grand">${n}</span>`,choix:l.map(v=>({v,h:p>2?vis(boites(v,0,{mini:1})):boite(v)}))});
+    return Object.assign(x,{c:"Touche le mot qui dit combien il y a d'œufs.",h:boites(n),choix:l.map(v=>({v,h:mot(v),m:1}))});},
+  eclair(p){const n=hasard(...[[2,5],[4,7],[6,10]][p-1]);
+    return {c:"Regarde vite ! Combien d'œufs as-tu vus ?",q:`Voir ${oeufs(n)} d'un coup d'œil`,r:n,h:`<div id="flash">${boite(n)}</div><button class="btn gris" id="revoir">👀 Revoir</button>`,choix:autres(n,[n-1,n+1,n+2,n-2]).map(v=>({v})),rep:n,
+      apres:z=>{const f=z.querySelector("#flash"),go=()=>{f.style.visibility="";plusTard(()=>{f.style.visibility="hidden";},1500);};z.querySelector("#revoir").onclick=go;go();},
+      aide:()=>"Une rangée pleine, c'est 5. Touche « Revoir » : combien y en a-t-il dans l'autre rangée ?",sol:(n>5?`${n}, c'est 5 et ${n-5}.`:`Il y avait ${oeufs(n)}.`)+vis(boite(n))};},
+  /* 2. comparer et situer */
+  plus(p){const pl=Math.random()<.65;let a,b;
+    if(p===3){a=hasard(21,98);const s=String(a),i=Number(s[1]+s[0]);b=i>9&&i!==a&&Math.random()<.6?i:Math.min(99,Math.max(11,a+un([-9,-1,1,10])));if(b===a)b=a+1;}
+    else{a=hasard(p===1?2:5,p===1?6:9);b=a+(p===1?hasard(2,3):un([1,1,2]));if(p===2)b=Math.min(b,11);}
+    const g=Math.max(a,b),pt=Math.min(a,b),rep=pl?g:pt,l=melanger([a,b]);
+    return {c:p===3?`Touche le nombre le plus <b>${pl?"grand":"petit"}</b>.`:`Touche le nid où il y a le <b>${pl?"plus":"moins"}</b> d'œufs.`,q:`Le ${pl?"plus":p===3?"plus petit":"moins"}${pl&&p===3?" grand":""} : ${l.join(" ou ")}`,r:rep,
+      choix:l.map(v=>({v,h:p===3?v:nid(v,{serre:v===g&&p===2,duo:1})})),rep,duo:1,
+      aide:()=>p===3?"Regarde d'abord les dizaines : combien de boîtes de 10 dans chaque nombre ?":"Ne regarde pas la place que prennent les œufs : compte-les dans chaque nid.",
+      sol:p===3?`${g} a ${pl2(g)}, ${pt} a ${pl2(pt)} : ${g} est plus grand que ${pt}.`:`${g}, c'est plus que ${pt}.`+vis(boites(g,0,{mini:1})+"<b>et</b>"+boites(pt,0,{mini:1}))};},
+  ranger(p){const k=p===1?3:4,M=[10,20,99][p-1],s=new Set();
+    if(p===3){const x=hasard(2,9),y=x>2?hasard(1,x-1):1;s.add(x*10+y);s.add(y*10+x);}
+    while(s.size<k)s.add(hasard(p===2?6:1,M));
+    const l=melanger([...s]),o=l.slice().sort((a,b)=>a-b);
+    return {c:"Touche les nombres du plus <b>petit</b> au plus <b>grand</b>.",q:"Ranger "+l.join(", "),r:o.join(" < "),
+      jouer:(z,juger)=>{let i=0;z.innerHTML=`<div class="calcul">${o.map((_,j)=>(j?"&lt;":"")+`<span class="case"></span>`).join("")}</div><div class="reps">${l.map(v=>`<button class="rep" data-v="${v}">${v}</button>`).join("")}</div>`;
+        const cs=z.querySelectorAll(".case");cs[0].classList.add("actif");
+        z.querySelectorAll(".rep").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(b.disabled)return;
+          if(v!==o[i]){juger(false,v);return;}
+          cs[i].textContent=v;cs[i].className="case juste";b.disabled=true;b.classList.add("pris");i++;if(i<o.length)cs[i].classList.add("actif");else juger(true);});},
+      aide:v=>v?`Il reste un nombre plus petit que ${v}. ${p===3?"Compare d'abord les dizaines.":"Compte depuis 1 : lequel dis-tu en premier ?"}`:"",sol:`Du plus petit au plus grand : <b>${o.join(" &lt; ")}</b>.`};},
+  ligne(p){const M=[10,20,100][p-1],pas=p===3?5:1,rep=[0,M/2,M];let n;do n=hasard(1,M/pas-1)*pas;while(rep.includes(n));
+    return {c:`Conduis la poule jusqu'au nombre <b>${n}</b>.`,q:`Placer ${n} sur la ligne de 0 à ${M}`,r:n,
+      sans:1,jouer:(z,juger)=>{let v=0;const X=x=>30+x/M*580,des=()=>{z.innerHTML=ligne(M,pas,rep,v)+`<div class="rang"><button class="btn gris" data-d="-1" aria-label="Reculer">◀</button><button class="btn vert" id="val">Valider</button><button class="btn gris" data-d="1" aria-label="Avancer">▶</button></div>`;
+          z.querySelector("svg").onclick=e=>{const r=z.querySelector("svg").getBoundingClientRect(),x=(e.clientX-r.left)/r.width*640;v=Math.max(0,Math.min(M,Math.round((x-30)/580*M/pas)*pas));des();};
+          z.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{v=Math.max(0,Math.min(M,v+pas*b.dataset.d));des();});
+          z.querySelector("#val").onclick=()=>juger(v===n,v);};des();},
+      aide:v=>`${n>M/2?`${n} est après ${M/2}`:`${n} est avant ${M/2}`}. ${v<n?"Il faut avancer encore.":"Il faut reculer."}${p===3?" Ici, chaque petit trait compte 5.":""}`,
+      sol:`Le nombre ${n} est ici.`+ligne(M,pas,rep,n,1)};},
+  /* 3. décomposer */
+  cachee(p,cle){let t=hasard(...[[3,5],[6,8],[9,10]][p-1]),a=hasard(1,t-1);if(cle)[t,a]=cle.slice(1).split("-").map(Number);const b=t-a;
+    return {k:`d${t}-${a}`,c:`Il y a <b>${oeufs(t)}</b> en tout. Combien sont cachés sous la poule ?`,q:`${t}, c'est ${a} et …`,r:b,h:`<div class="vrac">${oeufSvg().repeat(a)}</div>`+poule(),cases:[{av:`${t}, c'est ${a} et`,rep:b}],
+      aide:()=>`Voici la boîte des ${oeufs(t)}. Les œufs orange sont ceux que tu vois. Et les bleus ?`+vis(boite(a,b)),sol:`${t}, c'est ${a} et ${b}.`+vis(boite(a,b))};},
+  paniers(p){const t=hasard(...[[4,5],[6,8],[9,10]][p-1]),but=p===1?2:p===2?3:4;
+    return {c:`Partage les <b>${t} œufs</b> dans les deux paniers. Trouve <b>${but} façons</b> différentes.`,q:`Trouver ${but} façons de faire ${t}`,r:"",
+      jouer:(z,juger,S)=>{let a=t;const tr=[];const des=m=>{z.innerHTML=`<div class="vis" style="flex-wrap:nowrap">${[a,t-a].map((n,k)=>`<div class="panier ${k?"b":""}"><span class="cpt">${n}</span>${`<button data-k="${k}" aria-label="déplacer un œuf">${oeufSvg(k?BB:BL)}</button>`.repeat(n)}</div>`).join("")}</div><p style="margin:2px 0">${m||"Touche un œuf : il change de panier."}</p><button class="btn vert" id="val">C'est une façon !</button><div class="trouve">${tr.map(x=>`<span>${x[0]} et ${x[1]}</span>`).join("")}</div>`;
+          z.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{a+=b.dataset.k==="0"?-1:1;des();});
+          z.querySelector("#val").onclick=()=>{if(!a||a===t)return des("Mets au moins un œuf dans chaque panier.");const g=Math.max(a,t-a);if(tr.some(x=>Math.max(...x)===g))return des(tr.some(x=>x[0]===a)?"Tu as déjà trouvé cette façon. Déplace encore un œuf.":`${a} et ${t-a}, c'est la même façon, à l'envers. Cherches-en une autre.`);
+            tr.push([a,t-a]);S.r=tr.map(x=>x.join(" et ")).join(", ");S.sol=`${t}, c'est ${tr.map(x=>`<b>${x[0]} et ${x[1]}</b>`).join(", ")}.`;if(tr.length===but){des("");z.querySelectorAll("button").forEach(b=>b.disabled=true);juger(true);}else{dire(`${t}, c'est ${a} et ${t-a}`);des(`Oui ! ${t}, c'est ${a} et ${t-a}. Trouve une autre façon.`);}};};des();},
+      aide:()=>"",sol:""};},
+  paire(p){const t=hasard(...[[4,5],[6,8],[9,10]][p-1]);const a=hasard(1,Math.ceil(t/2)-1),b=t-a,l=[a,b];
+    melanger(suite(1,Math.max(t-1,6))).forEach(x=>{if(l.length<5&&!l.includes(x)&&!l.includes(t-x))l.push(x);});
+    return {k:`d${t}-${b}`,c:`Touche les deux cartes qui font <b>${t}</b> ensemble.`,q:`Deux cartes pour faire ${t}`,r:`${a} et ${b}`,
+      jouer:(z,juger)=>{let s=[];z.innerHTML=`<div class="reps" style="margin:14px 0">${melanger(l).map(v=>`<button class="rep" data-v="${v}">${v}</button>`).join("")}</div>`;
+        z.querySelectorAll(".rep").forEach(e=>e.onclick=()=>{if(s.includes(e)){s=[];e.classList.remove("pris");return;}s.push(e);e.classList.add("pris");
+          if(s.length===2){const v=s.map(x=>+x.dataset.v),ok=v[0]+v[1]===t;if(!ok)s.forEach(x=>x.classList.remove("pris"));s=[];juger(ok,v);}});},
+      aide:v=>`${v[0]} et ${v[1]} font ${v[0]+v[1]}. Il faut ${t} : prends une carte et cherche combien il manque.`+vis(boite(v[0])),sol:`${a} et ${b} font ${t}.`+vis(boite(b,a))};},
+  /* 4. dizaines et unités */
+  grouper(p){const n=p===1?hasard(11,19):p===2?hasard(21,46):un([hasard(70,79),hasard(90,99)]),d=Math.floor(n/10),u=n%10;
+    let bo=p===3?d-1:0,vr=n-10*bo;
+    return {c:p===3?"Des boîtes sont déjà pleines. Range encore 10 œufs, puis compte.":"Range les œufs par dix, puis compte.",q:`Grouper ${n} œufs par 10`,r:n,h:`<div id="grp"></div>`,
+      apres:z=>{const g=z.querySelector("#grp"),des=()=>{g.innerHTML=`<div class="vis">${bo?`<div class="boites">${boite(10,0,{mini:1}).repeat(bo)}</div>`:""}<div class="vrac">${oeufSvg().repeat(vr)}</div></div><button class="btn" id="rem" ${vr<10?"disabled":""}>📦 Remplir une boîte de 10</button>`;g.querySelector("#rem").onclick=()=>{bo++;vr-=10;des();};};des();},
+      cases:[{av:"<small>boîtes de 10</small>",rep:d},{av:"<small>œufs seuls</small>",rep:u},{av:"<small>en tout</small>",rep:n}],
+      aide:()=>`Remplis des boîtes tant qu'il y a 10 œufs. Une boîte, c'est une dizaine : 10 œufs.`,sol:`${pl2(n)} et ${oeufs(u)} : ${10*d} + ${u} = <b>${n}</b>, ${mot(n)}.${n>69&&d%2?` On dit ${mot(10*d-10)} et ${mot(u+10)} : ${10*d-10} + ${u+10}.`:""}`};},
+  commande(p){const n=p===1?hasard(11,19):p===2?hasard(21,69):hasard(70,99),d=Math.floor(n/10),u=n%10;
+    return {c:`On te commande <b>${Math.random()<.5?n:mot(n)}</b> œufs. Prépare-les.`,q:`Préparer ${n} œufs`,r:`${d} boîte${d>1?"s":""} et ${u}`,
+      sans:1,jouer:(z,juger)=>{let b=0,o=0;const des=m=>{z.innerHTML=`<div class="vis" style="min-height:96px"><div class="boites">${boite(10,0,{mini:1}).repeat(b)}</div><div class="vrac">${oeufSvg().repeat(o)}</div></div>${m?`<p style="margin:2px 0 8px">${m}</p>`:""}<div class="rang"><button class="btn gris" data-b="-1">− boîte</button><button class="btn" data-b="1">+ une boîte de 10</button><button class="btn" data-o="1">+ un œuf</button><button class="btn gris" data-o="-1">− œuf</button></div><button class="btn vert" id="val" style="margin-top:10px">C'est prêt !</button>`;
+          z.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>{b=Math.max(0,Math.min(10,b+ +e.dataset.b));des();});z.querySelectorAll("[data-o]").forEach(e=>e.onclick=()=>{o=Math.max(0,Math.min(19,o+ +e.dataset.o));des();});
+          z.querySelector("#val").onclick=()=>{if(10*b+o===n&&o>9)return des("Le compte est bon, mais 10 œufs seuls peuvent aller dans une boîte. Échange-les !");juger(10*b+o===n,[b,o]);};};des();},
+      aide:v=>`Tu as mis ${pl2(10*v[0])} et ${oeufs(v[1])} : cela fait ${10*v[0]+v[1]}. ${n>69&&d!==8?`Dans « ${mot(n)} », écoute ${mot(d%2?10*d-10:10*d)} et ${mot(d%2?u+10:u)}.`:`Dans ${n}, combien y a-t-il de dizaines ?`}`,
+      sol:`${n}, c'est ${pl2(n)} et ${oeufs(u)}.`+vis(`<div class="boites">${boite(10,0,{mini:1}).repeat(d)}</div><div class="vrac">${oeufSvg().repeat(u)}</div>`)};},
+  vaut(p){let d,u;do{d=p===1?1:p===2?hasard(2,6):hasard(7,9);u=hasard(2,9);}while(d===u);const n=10*d+u,z=Math.random()<.75,r=z?10*d:u;
+    return {c:`Dans <b>${n}</b>, combien d'œufs représente le chiffre <b>${z?d:u}</b> ?`,q:`Dans ${n}, le ${z?d:u} vaut…`,r,h:`<span class="grand">${z?`<span style="color:var(--violet);text-decoration:underline">${d}</span>${u}`:`${d}<span style="color:var(--violet);text-decoration:underline">${u}</span>`}</span>`,
+      choix:melanger([10*d,d,u,10*u]).map(v=>({v,h:oeufs(v),m:1})),rep:r,aide:()=>z?`Le ${d} compte les boîtes de 10. Combien d'œufs dans ${pl2(n)} ?`:`Le ${u} est à droite : il compte les œufs seuls, pas les boîtes.`,
+      sol:`${n} = ${10*d} + ${u}. Le ${d} vaut ${10*d}, le ${u} vaut ${u}.`+vis(`<div class="boites">${boite(10,0,{mini:1}).repeat(d)}</div><div class="vrac">${oeufSvg().repeat(u)}</div>`)};},
+  nom(p){const n=p===1?hasard(11,16):p===2?hasard(21,69):hasard(70,99),d=Math.floor(n/10),u=n%10,inv=10*u+d;
+    const pi=p===1?[n+1,n-1,10*u,inv,u+20]:p===2?[inv,n+10,n-10,n+1]:[n-10,n+10>99?n-20:n+10,inv,d%2?Number(`${10*d-10}${u+10}`):Number(`${10*d}${u}`)];
+    const x=p===1?`${mot(n)}, c'est 10 et ${n-10}. Le mot ne le dit pas, il faut l'apprendre.`:d===7||d===9?`${mot(n)}, c'est ${mot(10*d-10)} et ${mot(u+10)} : ${10*d-10} + ${u+10} = ${n}.`:`${mot(n)}, c'est ${10*d}${u?` et ${u}`:""}.`;
+    return {c:"Écoute et touche le bon nombre.",dit:"Touche le nombre : "+mot(n),q:`Lire « ${mot(n)} »`,r:n,h:`<span class="grand" style="font-size:clamp(1.8rem,7vw,3rem)">${mot(n)}</span>`,choix:autres(n,pi).map(v=>({v})),rep:n,
+      aide:()=>p===1?`Pense à la boîte pleine : 10, et combien d'œufs encore ?`+vis(boites(n,0,{mini:1})):d===7||d===9?`Tu entends « ${mot(10*d-10)} » puis « ${mot(u+10)} ». ${10*d-10} œufs et encore ${u+10} œufs : une nouvelle boîte se remplit !`:`Tu entends d'abord ${10*d}. Combien de boîtes de 10 ?`,sol:x};},
+  /* 5. calcul mental */
+  compl(p,cle){const n=cle?+cle.slice(1):hasard(p===1?4:1,9),b=10-n;
+    return {k:"c"+n,c:"Combien d'œufs manque-t-il pour remplir la boîte de 10 ?",q:`${n} + … = 10`,r:b,h:p===1?boite(n):"",cases:[{av:`${n} +`,rep:b,ap:"= 10"}],aide:()=>"Regarde les places vides de la boîte."+vis(boite(n)),sol:`${n} + ${b} = 10`+vis(boite(n,b))};},
+  double(p,cle){const n=cle?+cle.slice(1):hasard(...[[2,5],[5,8],[6,10]][p-1]);
+    return {k:"o"+n,c:`Deux poules pondent chacune ${oeufs(n)}. Combien d'œufs en tout ?`,q:`${n} + ${n}`,r:2*n,h:p===1?boite(n)+boite(n):"",cases:[{av:`${n} + ${n} =`,rep:2*n}],
+      aide:()=>(n>5?`5 et 5 font déjà 10. Combien y a-t-il encore ?`:"Compte les œufs des deux boîtes.")+vis(boite(n,0)+boite(n,0)),sol:n>5&&n<10?`${n} + ${n} : 5 + 5 = 10, et ${n-5} + ${n-5} = ${2*n-10}. Cela fait <b>${2*n}</b>.`:`${n} + ${n} = <b>${2*n}</b>`};},
+  passage(p,cle){if(p===1&&!cle)return JEUX[un(["compl","double"])](1);
+    let a,b;if(cle)[a,b]=cle.slice(1).split("-").map(Number);else{a=hasard(6,9);do b=hasard(11-a,p===2?Math.min(a,6):9);while(a===b);}
+    const m=10-a,r=b-m,s=a+b,ex=`${a} + ${b} = ${a} + ${m} + ${r} = 10 + ${r} = <b>${s}</b>`;
+    if(p===3)return {k:`p${a}-${b}`,c:`Calcule en passant par 10.`,dit:`Combien font ${a} plus ${b} ? Passe par 10.`,q:`${a} + ${b}`,r:s,cases:[{av:`${a} + ${b} =`,rep:s}],aide:()=>`Remplis d'abord la boîte de ${a} : il manque ${m}. Que reste-t-il des ${b} œufs bleus ?`+vis(boite(a,m)+boite(0,r)),sol:ex+(r?vis(boite(a,m)+boite(0,r)):"")};
+    return {k:`p${a}-${b}`,c:`Ajoute les ${b} œufs bleus. Remplis d'abord la boîte !`,q:`${a} + ${b} en passant par 10`,r:s,h:`<div id="pas" class="vis">${boite(a)}<div class="vrac">${oeufSvg(BB).repeat(b)}</div></div>`,
+      cases:[{av:`${a} +`,rep:m,c:"Combien d'œufs bleus pour finir la boîte ?"},{av:"+",rep:r,c:"Combien d'œufs bleus reste-t-il ?"},{av:"=",rep:s,c:"Combien d'œufs en tout ?"}],
+      caseOk:i=>{if(i===0)$("#pas").innerHTML=boite(a,m)+`<div class="vrac">${oeufSvg(BB).repeat(r)}</div>`;if(i===1)$("#pas").innerHTML=boite(a,m)+boite(0,r);},
+      aide:(v,i)=>i===0?`La boîte a 10 places et ${a} œufs. Compte les places vides.`:i===1?`Tu avais ${b} œufs bleus, ${m} ${m>1?"sont":"est"} dans la boîte.`:`Une boîte pleine, c'est 10. Ajoute ${r}.`,sol:ex};},
+  /* 6. problèmes */
+  probleme(p,cle,et){const E=et||6,B=[[5,8,10],[6,8,10],[6,8,10],[14,16,19],[10,14,18],[10,18,60]][E-1][p-1],ty=un(["ajouter","retirer","partie"]);let a,b,t;
+    if(B===60){t=hasard(3,6)*10+hasard(1,9);b=hasard(1,Math.floor(t/10)-1)*10;a=t-b;if(ty!=="ajouter"&&Math.random()<.5)[a,b]=[b,a];}
+    else{t=hasard(B>10?11:4,B);a=hasard(2,t-2);b=t-a;if(a===b&&t>5){a++;b--;}}
+    const mat=B<=20&&!(E===6&&p>1),rep=ty==="ajouter"?t:b,x=ty==="ajouter"?"t":"b",txt=un(PROBLEMES[ty]).replace("{a}",a).replace("{b}",b).replace("{t}",t),s=schema(t,a,b,x);
+    const eq=ty==="ajouter"?`${a} + ${b} = <b>${t}</b>`:ty==="retirer"?`${t} − ${a} = <b>${b}</b>`:`${a} + <b>${b}</b> = ${t}`;
+    const dessin=B>20?s:vis(ty==="retirer"?boites(b,a,{barres:a}):ty==="ajouter"?boites(a,b):boites(a,b));
+    const ex={ajouter:"On ajoute : on cherche le tout.",retirer:"On retire : on connaît le tout, on cherche ce qui reste.",partie:"On connaît le tout et une partie, on cherche l'autre partie."}[ty];
+    const S={pb:ty,c:txt,q:txt,r:rep,cases:[{av:"<small>Réponse :</small>",rep}],aide:()=>B>20?`${ex} Regarde le schéma.`+s:`Regarde l'histoire avec les œufs.`+(ty==="ajouter"?` Les œufs orange, puis les bleus.`:ty==="retirer"?` Les œufs barrés sont partis.`:` Les orange sont ceux que tu connais. Compte les bleus.`)+dessin,sol:`${ex}<br>${eq}`+schema(t,a,b)};
+    if(mat){S.h=`<div id="mat"></div>`;S.apres=z=>plateau(z.querySelector("#mat"),B>10?20:10,null,"Tu peux raconter l'histoire avec les œufs.");}
+    if(E===6&&p>1){const faux=ty==="ajouter"?[Math.max(a,b),Math.min(a,b)]:[t+a,t];
+      S.avant={c:txt+"<br>Quel schéma raconte cette histoire ?",choix:melanger([{v:1,h:s},{v:0,h:ty==="ajouter"?schema(faux[0]===faux[1]?faux[0]+1:faux[0],faux[1],Math.max(1,faux[0]-faux[1]),"b"):schema(t+a,a,t,"t")}]),aide:ex+" La barre du haut, c'est le tout."};S.garde=s;}
+    return S;}
+};
+const pl2=n=>{const d=Math.floor(n/10);return d+(d>1?" boîtes":" boîte")+" de 10";};
+
+function ligne(M,pas,rep,v,fin){const X=x=>30+x/M*580;let h=`<svg class="ligne" viewBox="0 0 640 118" role="img" aria-label="ligne graduée de 0 à ${M}" ${fin?'style="cursor:default"':""}><rect width="640" height="112" fill="transparent"/><path d="M30 78 H610" stroke="#1d1a16" stroke-width="5" stroke-linecap="round"/>`;
+  for(let i=0;i<=M;i+=pas){const g=rep.includes(i),m=M===100&&i%10===0;h+=`<path d="M${X(i)} ${g?64:m?68:71} V${g?92:m?88:85}" stroke="#1d1a16" stroke-width="${g?5:3}"/>`;if(g&&!(fin&&Math.abs(i-v)<M*.09))h+=`<text x="${X(i)}" y="112" text-anchor="middle" font-size="19" font-weight="700">${i}</text>`;}
+  h+=`<path d="M${X(v)} 62 V78" stroke="#c4511b" stroke-width="5"/><svg x="${X(v)-30}" y="10" width="60" height="51" viewBox="0 0 130 110"><use href="#s-poule"/></svg>`;
+  if(fin)h+=`<text x="${X(v)}" y="112" text-anchor="middle" font-size="19" font-weight="700" fill="#c4511b">${v}</text>`;return h+"</svg>";}
+/* boîte vide à remplir : − et + un œuf */
+function plateau(z,max,valider,note){let n=0;const des=()=>{z.innerHTML=(note?`<p style="margin:0 0 4px;font-size:.95rem">${note}</p>`:"")+vis((max>10?boite(Math.min(n,10))+boite(Math.max(0,n-10)):boite(n)))+`<div class="rang"><button class="btn gris" data-d="-1">− un œuf</button><button class="btn" data-d="1">+ un œuf</button>${valider?`<button class="btn vert" id="val">J'ai fini</button>`:""}</div>`;
+    z.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{n=Math.max(0,Math.min(max,n+ +b.dataset.d));des();});if(valider)z.querySelector("#val").onclick=()=>valider(n);};des();}
+
+/* ---------- partie ---------- */
+let P=null,S=null,jeton=0;
+const plusTard=(f,ms)=>{const j=jeton;setTimeout(()=>{if(j===jeton)f();},ms);};
+const qui=()=>{try{return TDC.pilote()||"·";}catch(e){return "·";}};
+const CLE="tdc-ferme";
+function memo(m){try{const t=JSON.parse(localStorage.getItem(CLE)||"{}"),g=t[qui()]||(t[qui()]={});if(m){Object.assign(g,m);localStorage.setItem(CLE,JSON.stringify(t));}return g;}catch(e){return {};}}
+function ecran(id){$$(".ecran").forEach(e=>e.classList.toggle("actif",e.id===id));try{window.scrollTo(0,0);}catch(e){}}
+function dessinerEtapes(){const g=memo();$("#etapes").innerHTML=ETAPES.map((e,i)=>{const m=g["e"+(i+1)];return `<button type="button" class="etape${m&&m.ok?" faite":""}" data-e="${i+1}" aria-pressed="${R.etape===i+1}"><span class="num">${i+1}</span><span><b>${e.nom}</b><small>${e.d}</small>${m?`<em>${m.ok?"🐣 réussie":"en cours"} · dernier : ${m.s}/${m.n}</em>`:""}</span></button>`;}).join("");
+  $$(".etape").forEach(b=>b.onclick=()=>choisir(+b.dataset.e));}
+function choisir(e){R.etape=e;dessinerEtapes();}
+
+function preparer(){const nb=+$("#nb").value,E=ETAPES[R.etape-1],l=[];
+  while(l.length<nb){const m=melanger(E.jeux);if(l.length&&m.length>1&&m[0]===l[l.length-1])m.push(m.shift());l.push(...m);}
+  l.length=nb;
+  if(R.etape<6&&$("#o-pb").checked){l[Math.floor(nb/2)]="probleme";if(nb>5)l[nb-1]="probleme";}
+  const L=l.map(j=>({j}));
+  // révision espacée : les faits ratés aux parties précédentes reviennent
+  if(R.etape===3||R.etape===5)try{const M={d:"cachee",c:"compl",o:"double",p:"passage"},ok=R.etape===3?"d":"cop";
+    TDC.rev.dus(3,k=>ok.includes(k[0])).forEach((k,i)=>{const pos=1+i*3;if(L[pos]&&L[pos].j!=="probleme")L[pos]={j:M[k[0]],cle:k};});}catch(e){}
+  return L;}
+function jouer(){const g=memo()["e"+R.etape];P={L:preparer(),i:0,log:[],pal:g&&g.pal||1,serie:0,e:R.etape};
+  $("#titre").textContent=P.e+". "+ETAPES[P.e-1].nom;ecran("e-jeu");question();}
+function avance(){$("#avance").innerHTML=P.L.map((_,i)=>`<i class="${P.log[i]?P.log[i].res:i===P.i?"ici":""}"></i>`).join("");}
+
+function question(){jeton++;clavierFin();avance();$("#aide").className="aide";$("#aide").innerHTML="";
+  if(P.i>=P.L.length)return fin();
+  const x=P.L[P.i],pal=x.cle&&x.j==="passage"?2:P.pal;
+  let q,n=0;do q=JEUX[x.j](pal,x.cle,P.e);while(!x.cle&&P.log.some(l=>l.q===q.q)&&n++<12);
+  S=q;S.j=x.j;S.err=0;S.fini=false;S.pal=P.pal;
+  if(S.avant)return poserAvant();
+  poser();}
+/* étape 6 : d'abord choisir le schéma */
+function poserAvant(){const A=S.avant;consigne(A.c);const z=$("#zone");z.innerHTML=`<div class="reps">${A.choix.map(c=>`<button class="rep" data-v="${c.v}">${c.h}</button>`).join("")}</div>`;
+  z.querySelectorAll(".rep").forEach(b=>b.onclick=()=>{if(b.dataset.v==="1"){$("#aide").className="aide";poser(S.garde);}else{S.err++;b.disabled=true;b.classList.add("faux");aide(A.aide);}});}
+function consigne(c,dit){$("#consigne").innerHTML=c.replace(/ ([?!:])/g,"\u00a0$1");dire(dit||c);}
+function poser(garde){consigne(S.c,garde?"Oui, c'est ce schéma ! Maintenant, trouve la réponse.":S.dit);const z=$("#zone");
+  if(S.jouer){z.innerHTML="";S.jouer(z,juger,S);return;}
+  z.innerHTML=(garde||"")+(S.h?vis(S.h):"")+`<div id="saisie"></div>`;const s=$("#saisie");
+  if(S.choix){s.className="reps";s.innerHTML=S.choix.map(c=>`<button class="rep${c.m?" mot":""}" data-v="${c.v}">${c.h!=null?c.h:c.v}</button>`).join("");
+    s.querySelectorAll(".rep").forEach(b=>b.onclick=()=>{if(S.fini)return;const v=+b.dataset.v,ok=v===S.rep;b.classList.add(ok?"juste":"faux");if(!ok)b.disabled=true;juger(ok,v);});}
+  else cases(s);
+  S.apres&&S.apres(z);}
+
+/* clavier : une ou plusieurs cases à remplir l'une après l'autre */
+let K=null;
+function cases(s){s.innerHTML=`<div class="calcul">${S.cases.map(c=>`<span>${c.av||""}</span><span class="case"></span>${c.ap?`<span>${c.ap}</span>`:""}`).join("")}</div><div class="clavier">${[1,2,3,4,5,"e",6,7,8,9,0,"v"].map(d=>`<button data-d="${d}" class="${d==="v"?"va":""}" aria-label="${d==="v"?"Valider":d==="e"?"Effacer":d}">${d==="v"?"OK":d==="e"?"⌫":d}</button>`).join("")}</div>`;
+  K={i:0,t:"",err:0,c:[...s.querySelectorAll(".case")]};s.querySelectorAll(".clavier button").forEach(b=>b.onclick=()=>touche(b.dataset.d));caseActive();}
+function caseActive(){K.t="";K.err=0;K.c[K.i].classList.add("actif");const c=S.cases[K.i].c;if(c){$("#consigne").innerHTML=(K.i?c:S.c+"<br>"+c).replace(/ ([?!:])/g,"\u00a0$1");dire(K.i?c:S.c+" "+c);}}
+function clavierFin(){K=null;}
+function touche(d){if(!K||S.fini)return;const c=K.c[K.i];
+  if(d==="e")K.t=K.t.slice(0,-1);else if(d==="v"){if(!K.t)return;return validerCase(+K.t);}else if(K.t.length<3)K.t+=d;c.textContent=K.t;}
+function validerCase(v){const i=K.i,c=K.c[i],ok=v===S.cases[i].rep;
+  if(!ok&&K.err===0){K.err++;S.err++;K.t="";c.textContent="";aide(S.aide(v,i));return;}
+  if(!ok){S.err++;S.donne=true;}
+  c.textContent=S.cases[i].rep;c.className="case "+(ok?"juste":"donnee");$("#aide").className="aide";
+  S.caseOk&&S.caseOk(i);K.i++;if(K.i<S.cases.length)return caseActive();clavierFin();conclure();}
+addEventListener("keydown",e=>{if(!$("#e-jeu").classList.contains("actif")||document.querySelector("#docEcrit[style*=flex]"))return;
+  if(K&&/^\d$/.test(e.key))touche(e.key);else if(K&&e.key==="Backspace"){e.preventDefault();touche("e");}else if(e.key==="Enter"){const b=$("#suite");if(b){e.preventDefault();b.click();}else if(K){e.preventDefault();touche("v");}}});
+
+function aide(h){const a=$("#aide");a.className="aide non";a.innerHTML=h;const t=h.replace(/<(svg|div)[\s\S]*$/,"");if(t)dire(t);a.scrollIntoView&&a.getBoundingClientRect().bottom>innerHeight&&a.scrollIntoView({block:"nearest"});}
+/* 1re erreur : coup de pouce ; 2e : explication */
+function juger(ok,v){if(S.fini)return;if(ok)return conclure();S.err++;if(S.err>=2){S.donne=true;return conclure();}aide(S.aide(v));}
+function conclure(){S.fini=true;const res=S.donne?"r":S.err?"a":"b";P.log[P.i]={j:S.j,q:S.q,r:S.r,res,pal:S.pal,pb:S.pb};
+  if(S.k)try{res==="b"?TDC.rev.bon(S.k,S.q):TDC.rev.rate(S.k,S.q);}catch(e){}
+  $$("#zone button").forEach(b=>b.disabled=true);const cl=$("#zone .clavier");if(cl)cl.remove();
+  if(S.choix)$$("#saisie .rep").forEach(b=>+b.dataset.v===S.rep&&b.classList.add("juste"));
+  // le palier s'adapte : 2 réussites de suite du premier coup = plus difficile, un échec = plus facile
+  if(res==="b"){if(++P.serie>=2&&P.pal<3){P.pal++;P.serie=0;}}else{P.serie=0;if(res==="r"&&P.pal>1)P.pal--;}
+  avance();const a=$("#aide");a.className="aide "+(res==="r"?"sol":"oui");
+  a.innerHTML=(res==="b"?"<b>"+un(["Bravo !","Bien joué !","La poule est contente !","C'est ça !"])+"</b> ":res==="a"?"<b>Oui, tu as corrigé ton erreur !</b> ":"<b>Regarde bien :</b> ")+(res==="b"&&S.sans?S.sol.replace(/<(svg|div)[\s\S]*$/,""):S.sol)+`<div><button class="btn vert" id="suite">Suivant ▶</button></div>`;
+  const dit=S.sol.replace(/<(svg|div)[\s\S]*$/,"");
+  if(res==="r"&&S.compter)compter(S.compter);else dire(res==="r"?dit:a.querySelector("b").textContent);
+  const b=$("#suite");b.onclick=()=>{P.i++;question();};b.focus({preventScroll:true});if(b.getBoundingClientRect().bottom>innerHeight)b.scrollIntoView({block:"end"});}
+/* on compte les œufs un par un, à voix haute */
+function compter(n){const l=$$("#zone .oe");l.forEach(e=>{e.style.color=BV;});l.sort((a,b)=>{const p=x=>x.getBoundingClientRect(),c=p(a),d=p(b);return Math.abs(c.top-d.top)>c.height*.6?c.top-d.top:c.left-d.left;});
+  l.forEach((e,i)=>plusTard(()=>{e.style.color=BL;e.querySelector("text").textContent=i+1;dire(mot(i+1));},i*750));plusTard(()=>dire(`Le dernier mot dit donne le total : ${mot(n)}.`),n*750+200);}
+
+const LIB={combien:"Compter les œufs",prendre:"Prendre le bon nombre d'œufs",relier:"Relier quantité, mot et chiffre",eclair:"Voir d'un coup d'œil",plus:"Comparer",ranger:"Ranger",ligne:"Placer sur une ligne graduée",cachee:"Trouver la partie cachée",paniers:"Trouver plusieurs décompositions",paire:"Faire un nombre avec deux cartes",grouper:"Grouper par 10",commande:"Préparer dizaines et unités",vaut:"Valeur d'un chiffre",nom:"Lire le nom d'un nombre",compl:"Compléments à 10",double:"Doubles",passage:"Passer par 10",probleme:"Petits problèmes"};
+function fin(){const n=P.L.length,b=P.log.filter(l=>l.res==="b").length,a=P.log.filter(l=>l.res==="a").length,ok=!P.stop&&b>=Math.ceil(n*.8)&&P.pal>=2,m=memo()["e"+P.e];
+  memo({["e"+P.e]:{s:b,n,pal:P.pal,ok:ok||!!(m&&m.ok)}});const E=ETAPES[P.e-1];
+  try{TDC.note({s:b,n,d:`${E.nom} : ${b} réussite${b>1?"s":""} du premier coup, ${a} avec aide`,g:ok,niv:"Étape "+P.e});}catch(e){}
+  const conseil=P.stop?"Tes réponses sont gardées. Tu pourras rejouer quand tu veux.":ok?(P.e<6?`L'étape ${P.e} est réussie. Tu peux passer à l'étape ${P.e+1} : ${ETAPES[P.e].nom.toLowerCase()}.`:"Tu as réussi la dernière étape de la ferme !"):b<n*.4&&P.e>1?`C'était difficile. Tu peux reprendre l'étape ${P.e-1}, puis revenir ici.`:"Rejoue cette étape : les œufs qui restent vont éclore.";
+  const pous=P.log.map(l=>l.res==="r"?`<svg viewBox="-14 -10 58 58" style="color:${BV}"><use href="#s-oeuf" width="30" height="38"/></svg>`:`<svg viewBox="0 0 60 60"><use href="#s-poussin"/></svg>`).join("");
+  $("#fin").innerHTML=`${P.stop?`<h2>■ Partie arrêtée</h2>`:""}<h2>${b+a} poussin${b+a>1?"s sont nés":" est né"} !</h2><div class="poussins">${pous}</div><p><b>${b}</b> du premier coup, <b>${a}</b> avec un coup de pouce, sur ${n}.</p><p style="font-weight:700">${conseil}</p>
+    <div class="rang">${ok&&P.e<6?`<button class="btn vert" id="b-apres">Étape ${P.e+1} ▶</button>`:""}<button class="btn" id="b-rejouer">Rejouer</button><button class="btn gris" id="b-menu">Choisir une étape</button><button class="btn gris" id="b-bilan">📄 Bilan</button></div>
+    ${E.suite.length?`<p class="liens">Pour s'entraîner encore : ${E.suite.map(s=>`<a href="/post/${s[0]}/" target="_top">${s[1]}</a>`).join(" · ")}</p>`:""}`;
+  ecran("e-fin");dire(`${b+a} poussins sont nés ! ${conseil}`);
+  if($("#b-apres"))$("#b-apres").onclick=()=>{choisir(P.e+1);jouer();};
+  $("#b-rejouer").onclick=jouer;$("#b-menu").onclick=menu;$("#b-bilan").onclick=bilan;}
+function menu(){jeton++;clavierFin();try{speechSynthesis.cancel();}catch(e){}dessinerEtapes();ecran("e-reglages");}
+$("#b-jouer").onclick=jouer;/* Arrêter en cours de partie : les questions déjà faites sont gardées (poussins, bilan) ; aucune réponse encore : retour au menu */
+$("#b-quitter").onclick=()=>{const n=P.log.filter(Boolean).length;if(!n)return menu();jeton++;clavierFin();P.stop=n<P.L.length;P.L.length=n;P.log.length=n;fin();};
+
+/* ---------- documents ---------- */
+const NOM="La ferme des dix œufs";
+function bilan(){const E=ETAPES[P.e-1],par={};P.log.forEach(l=>{const x=par[l.j]||(par[l.j]={b:0,a:0,r:0});x[l.res]++;});
+  const T={b:"réussi du premier coup",a:"réussi avec un coup de pouce",r:"non réussi (réponse expliquée)"};
+  DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:NOM,nom:"Bilan ferme des dix oeufs",html:()=>`<p>Étape ${P.e} : <b>${E.nom}</b>. Palier atteint : ${P.pal} sur 3.</p><h2>Par exercice</h2><table><tr><th>Exercice</th><th>1er coup</th><th>Avec aide</th><th>Non réussi</th></tr>${Object.keys(par).map(k=>`<tr><td>${LIB[k]}</td><td>${par[k].b}</td><td>${par[k].a}</td><td>${par[k].r}</td></tr>`).join("")}</table>
+    <h2>Question par question</h2><table><tr><th>Question</th><th>Réponse attendue</th><th>Résultat</th></tr>${P.log.map(l=>`<tr><td>${l.q}</td><td>${l.r}</td><td>${T[l.res]}</td></tr>`).join("")}</table>`});}
+/* boîte de 10 en tableau : lisible à l'écran, à l'impression et dans Word */
+const bt=(a,b=0)=>`<table style="border-collapse:collapse;margin:4px auto">${[0,5].map(k=>`<tr>${[0,1,2,3,4].map(i=>`<td style="border:1px solid #555;width:22px;height:22px;text-align:center;padding:0;font-size:16px;line-height:20px">${i+k<a?"●":i+k<a+b?"○":"&nbsp;"}</td>`).join("")}</tr>`).join("")}</table>`;
+const bts=n=>{let h="";for(let k=0;k<n;k+=10)h+=bt(Math.min(10,n-k));return h;};
+const G=(t,s=44)=>`<div style="font-size:${s}px;font-weight:bold;line-height:1.25;margin-top:14px">${t}</div>`;
+/* cartes par étape : [au-dessus, réponse écrite à l'envers] */
+function lesCartes(e){const nb=(l,f)=>l.map(f);
+  if(e===1)return suite(1,10).map(n=>["Combien d'œufs ?"+bt(n),`${n} · ${mot(n)}`]).concat(suite(1,10).map(n=>[G(n),mot(n)]),suite(11,14).map(n=>["Combien d'œufs ?"+bts(n),`${n} · ${mot(n)}`]));
+  if(e===2)return [3,5,6,8,9,11,12,14,16,17,19,20,21,26,34,37,43,48,62,73,84,87,91,98].map(n=>[G(n),mot(n)]);
+  if(e===3)return [[5,4],[5,3],[5,2],[6,5],[6,4],[6,3],[7,6],[7,5],[7,4],[8,7],[8,6],[8,5],[8,4],[9,8],[9,7],[9,6],[9,5],[10,9],[10,8],[10,7],[10,6],[10,5],[4,3],[4,2]].map(([t,a])=>[`${bt(a)}${G(`${t}, c'est ${a} et …`,24)}`,`${t}, c'est ${a} et ${t-a}`]);
+  if(e===4)return [11,12,13,14,15,16,24,30,34,42,58,67,70,71,73,76,79,80,84,88,90,92,95,99].map(n=>[G(mot(n),25)+"<p>Combien de dizaines ? Combien d'unités ?</p>",`${n} = ${Math.floor(n/10)} dizaine${n>19?"s":""} et ${n%10} unité${n%10>1?"s":""}`]);
+  if(e===5)return suite(1,9).map(n=>[G(`${n} + … = 10`,32)+bt(n),`${n} + ${10-n} = 10`]).concat(suite(3,9).map(n=>[G(`${n} + ${n}`,36),`${n} + ${n} = ${2*n}`]),[[8,5],[9,4],[7,5],[8,4],[9,6],[7,6],[8,7],[9,7]].map(([a,b])=>[G(`${a} + ${b}`,36)+bt(a,10-a),`${a} + ${10-a} + ${a+b-10} = ${a+b}`]));
+  const r=[];for(const ty of ["ajouter","retirer","partie"])PROBLEMES[ty].forEach((x,i)=>[[5,3],[8,5]].forEach(([a,b])=>{a+=i;const t=a+b;r.push([`<p style="font-size:16px;text-align:left">${x.replace("{a}",a).replace("{b}",b).replace("{t}",t)}</p>`,ty==="ajouter"?`${a} + ${b} = ${t}`:`${t} − ${a} = ${b}`]);}));return r;}
+const REGLES=["Une carte est posée : le premier qui dit le bon nombre la gagne, puis on vérifie avec la réponse écrite à l'envers. Variante : retrouver les cartes qui montrent le même nombre (œufs et chiffre).",
+  "La bataille : chacun retourne une carte, le plus grand nombre gagne. Variante : tirer 4 cartes et les ranger du plus petit au plus grand.",
+  "Un joueur montre la carte, l'autre complète. Les points noirs sont les œufs visibles. On vérifie avec la réponse écrite à l'envers. Bonne réponse : la carte est gagnée.",
+  "Un joueur lit le nombre, l'autre l'écrit sur l'ardoise en chiffres et dit les dizaines et les unités. On vérifie, et la carte est gagnée.",
+  "Un joueur montre le calcul, l'autre répond. Pour les cartes avec des ronds blancs, on finit d'abord la boîte de 10. Bonne réponse : la carte est gagnée.",
+  "Un joueur lit le problème à voix haute. Les autres le jouent avec des jetons, dessinent le schéma, puis donnent la réponse."];
+$("#b-cartes").onclick=()=>{const e=R.etape,C=["#c4511b","#1f6fb8","#6a4bc4","#1f8a4a","#a8327a","#8a5200"][e-1],l=lesCartes(e);
+  DocEcrit.cartes({jeu:NOM,nom:"Cartes ferme des dix oeufs etape "+e,intro:`<p>Étape ${e} : <b>${ETAPES[e-1].nom}</b>. ${l.length} cartes à découper.</p>`,regle:`<p>${REGLES[e-1]}</p>`,cartes:l.map((x,i)=>({coul:C,tete:ETAPES[e-1].nom,num:i+1,haut:x[0],bas:x[1]}))});};
+function laFiche(e){const T=(l)=>`<table style="border:none"><tr>${l.map(x=>`<td style="border:none;padding:6px 12px;text-align:center">${x}</td>`).join("")}</tr></table>`,li=l=>`<p style="line-height:2.1">${l.join("<br>")}</p>`,Pz="……",X=(l,k)=>melanger(l).slice(0,k);
+  let q=[],r=[];
+  if(e===1){const a=X(suite(3,10),4),b=X(suite(3,10),4),c=X(suite(2,16),5);q=[["Combien d'œufs ?",T(a.map(n=>bt(n)+Pz))],["Dessine les œufs dans la boîte.",T(b.map(n=>`<b>${mot(n)}</b>`+bt(0)))],["Écris le nombre en chiffres.",li(c.map(n=>`${mot(n)} : ${Pz}`))]];r=[a.join(" ; "),b.join(" ; "),c.join(" ; ")];}
+  if(e===2){const a=X(suite(3,10),4),b=[X(suite(1,20),4),X(suite(11,99),4)],c=X([1,2,3,4,6,7,8,9],3);q=[["Entoure, dans chaque paire, la boîte où il y a le plus d'œufs.",T([bt(a[0]),bt(a[1]),"&nbsp;",bt(a[2]),bt(a[3])])],["Range du plus petit au plus grand.",li(b.map(l=>`${l.join(" ; ")} : ${[1,2,3,4].map(()=>Pz).join(" &lt; ")}`))],[`Place les nombres ${c.join(", ")} sous la ligne.`,`<table style="border-collapse:collapse;width:100%;table-layout:fixed"><tr>${suite(0,10).map(()=>`<td style="border:none;border-top:3px solid #333;border-left:2px solid #333;height:14px;padding:0"></td>`).join("")}</tr><tr>${suite(0,10).map(i=>`<td style="border:none;text-align:left;padding:0;font-weight:bold">${i%5?"&nbsp;":i}</td>`).join("")}</tr></table>`]];r=[Math.max(a[0],a[1])+" ; "+Math.max(a[2],a[3]),b.map(l=>l.slice().sort((x,y)=>x-y).join(" < ")).join(" ; "),"un trait = 1, en partant de 0"];}
+  if(e===3){const a=X([5,6,7,8,9,10],5).map(t=>[t,hasard(1,t-1)]),t=hasard(7,9);q=[["Complète.",li(a.map(([t,x])=>`${t}, c'est ${x} et ${Pz}`))],[`Trouve 4 façons de faire ${t}. Tu peux colorier les œufs de deux couleurs.`,T([1,2,3,4].map(()=>bt(0)+`${Pz} et ${Pz}`))]];r=[a.map(([t,x])=>t-x).join(" ; "),suite(0,Math.floor(t/2)).map(x=>`${t-x} et ${x}`).join(" ; ")];}
+  if(e===4){const a=X(suite(11,69),3).concat(X(suite(70,99),2)),b=X([11,12,13,14,15,16],2).concat(X(suite(70,79),2),X(suite(90,99),2)),c=X([34,52,47,63,28,85],3);q=[["Complète.",li(a.map(n=>`${n} : ${Pz} boîtes de 10 et ${Pz} œufs seuls. ${n} = ${Pz} + ${Pz}`))],["Écris en chiffres.",li(b.map(n=>`${mot(n)} : ${Pz}`))],["Combien d'œufs représente le premier chiffre ?",li(c.map(n=>`Dans ${n}, le ${Math.floor(n/10)} vaut ${Pz}`))]];r=[a.map(n=>`${Math.floor(n/10)} et ${n%10}, ${n-n%10} + ${n%10}`).join(" ; "),b.join(" ; "),c.map(n=>n-n%10).join(" ; ")];}
+  if(e===5){const a=X(suite(1,9),5),b=X(suite(3,9),4),c=X([[8,5],[9,4],[7,5],[8,6],[9,7],[7,6]],4);q=[["Complète pour faire 10.",li(a.map(n=>`${n} + ${Pz} = 10`))],["Calcule les doubles.",li(b.map(n=>`${n} + ${n} = ${Pz}`))],["Passe par 10.",li(c.map(([x,y])=>`${x} + ${y} = ${x} + ${Pz} + ${Pz} = ${Pz}`))]];r=[a.map(n=>10-n).join(" ; "),b.map(n=>2*n).join(" ; "),c.map(([x,y])=>`${x} + ${10-x} + ${x+y-10} = ${x+y}`).join(" ; ")];}
+  if(e===6){["ajouter","retirer","partie"].forEach(ty=>{const a=hasard(3,9),b=hasard(3,8),t=a+b,V=`<table style="border-collapse:collapse;width:300px"><tr><td colspan="2" style="height:26px"></td></tr><tr><td style="height:26px;width:50%"></td><td></td></tr></table>`;q.push([un(PROBLEMES[ty]).replace("{a}",a).replace("{b}",b).replace("{t}",t),`<p>Complète le schéma : le tout en haut, les deux parties en bas.</p>${V}<p>Calcul : ……………………… Réponse : ………</p>`]);r.push(ty==="ajouter"?`${a} + ${b} = ${t}`:`${t} − ${a} = ${b}`);});}
+  return {q:q.map((x,i)=>`<h2>${i+1}. ${x[0]}</h2>${x[1]}`).join(""),r:r.map((x,i)=>`<p><b>${i+1}.</b> ${x}</p>`).join("")};}
+$("#b-fiche").onclick=()=>{const e=R.etape,f=laFiche(e);DocEcrit.ouvrir({titre:`Fiche d'exercices, étape ${e} : ${ETAPES[e-1].nom.toLowerCase()}`,jeu:NOM,nom:"Fiche ferme des dix oeufs etape "+e,html:()=>f.q+`<div class="saut"><h2>Corrigé</h2>${f.r}</div>`});};
+
+/* ---------- test de départ : 2 questions par étape ---------- */
+dessinerEtapes();
+const TN=(b,l)=>[b].concat(autres(b,l).filter(x=>x!==b));
+const testDepart=()=>TDC_TEST({ou:"#test",appliquer:i=>choisir(i+1),niveaux:ETAPES.map((e,i)=>({nom:`Étape ${i+1} · ${e.nom}`,q:[
+  k=>{const n=k?hasard(8,10):hasard(5,7);return {image:nid(n),consigne:"Combien d'œufs ?",choix:TN(n,[n-1,n+1,n+2,n-2]),dire:"Combien y a-t-il d'œufs ?"};},
+  k=>{if(k){const l=[34,43,29,38];return {consigne:"Quel est le plus grand nombre ?",choix:[43,34,29,38],dire:"Quel est le plus grand nombre ?"};}const n=hasard(6,9);return {consigne:"Quel nombre vient juste avant ?",q:`… , ${n} , ${n+1}`,choix:TN(n-1,[n+1,n+2,n-2,n-3]),dire:"Quel nombre vient juste avant "+mot(n)+" ?"};},
+  k=>{const t=k?hasard(8,9):hasard(6,7),a=hasard(2,t-2);return {consigne:"Complète.",q:`${t}, c'est ${a} et …`,choix:TN(t-a,[t-a+1,t-a-1,t,t-a+2]),dire:`${t}, c'est ${a} et combien ?`};},
+  k=>{if(k){const n=un([72,73,75,76,92,94,96]);return {consigne:"Touche le bon nombre.",q:mot(n),choix:TN(n,[n-10,n+(n>90?-20:10),Number(String(n)[1]+String(n)[0])]),dire:mot(n)};}const d=hasard(3,6),u=d+un([1,2,3]);return {consigne:"Combien d'œufs en tout ?",q:`${d} boîtes de 10 et ${u} œufs`,taille:26,choix:TN(10*d+u,[d+u,10*u+d,10*d+u+10]),dire:`${d} boîtes de 10 et ${u} œufs. Combien d'œufs en tout ?`};},
+  k=>{const [a,b]=k?un([[8,5],[9,4],[7,5],[8,6]]):un([[6,6],[7,7],[8,8]]),s=a+b;return {q:`${a} + ${b}`,choix:TN(s,[s-1,s+1,s+2,s-2]),dire:`${a} plus ${b}`};},
+  k=>{const [t,a]=k?[15,9]:[12,8],x=PROBLEMES[k?"partie":"retirer"][1].replace("{t}",t).replace("{a}",a);return {q:x,taille:20,choix:TN(t-a,[t+a,t-a+1,t-a-1,a]),dire:x};}
+][i]}))});
+testDepart();
+// changement d'enfant (« Qui joue ? ») : ses étapes et son test à lui
+let vuQui=qui();document.addEventListener("click",()=>setTimeout(()=>{if(qui()===vuQui)return;vuQui=qui();$("#test").innerHTML="";R.etape=1;dessinerEtapes();testDepart();},60),true);
+window.__ferme={JEUX,etat:()=>({P,S,K,R}),mot};
+</script>
+</body>
+</html>

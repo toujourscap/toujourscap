@@ -17,6 +17,70 @@
   function lire() { try { var c = JSON.parse(localStorage.getItem(CLE) || "null"); if (c && c.pilotes) return c; } catch (e) {} return { actif: "", pilotes: {} }; }
   function ecrire(c) { try { localStorage.setItem(CLE, JSON.stringify(c)); return true; } catch (e) { return false; } }
   function propre(p) { p = String(p || "").replace(/[<>"&]/g, "").replace(/\s+/g, " ").trim().slice(0, 20); return p ? p.charAt(0).toUpperCase() + p.slice(1) : ""; }
+  /* Même élève : « Léa », « léa », « LÉA », « Lea » ; « Léa M » et « Léa B » restent deux élèves. */
+  function cleNom(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.\-'’_\s]+/g, " ").trim(); }
+  function connu(n, c) { return Object.keys((c || lire()).pilotes).filter(function (p) { return cleNom(p) === cleNom(n); })[0] || ""; }
+  /* Doublons déjà présents sur l'appareil (« Léa » et « LÉA ») : tout est regroupé sous le prénom qui a le plus joué.
+     Ne fait rien s'il n'y en a pas. Les élèves reliés à une classe (animaux) ne sont jamais regroupés. */
+  function regrouper() {
+    var c = lire(), vus = {}, change = false;
+    Object.keys(c.pilotes).forEach(function (n) {
+      var k = cleNom(n), a = vus[k];
+      if (!k || c.pilotes[n].classe) return;
+      if (!a) { vus[k] = n; return; }
+      var nb = function (p) { return (c.pilotes[p].vols || []).length; };
+      var garde = nb(n) > nb(a) ? n : a, parti = garde === n ? a : n, G = c.pilotes[garde], X = c.pilotes[parti];
+      G.vols = (G.vols || []).concat(X.vols || []).sort(function (x, y) { return x.t - y.t; });
+      G.depuis = Math.min(G.depuis || Date.now(), X.depuis || Date.now());
+      delete c.pilotes[parti];
+      if (c.actif === parti) c.actif = garde;
+      vus[k] = garde; change = true;
+      suivre(garde, parti);
+    });
+    if (change) ecrire(c);
+  }
+  // Ce que les jeux gardent par prénom, à côté du carnet de vol
+  function suivre(garde, parti) {
+    function modifier(cle, f) { try { var t = JSON.parse(localStorage.getItem(cle) || "null"); if (t && typeof t === "object") { f(t); localStorage.setItem(cle, JSON.stringify(t)); } } catch (e) {} }
+    function recent(g) { if (g && g[parti]) { if (!g[garde] || (g[parti].d || 0) > (g[garde].d || 0)) g[garde] = g[parti]; delete g[parti]; } }
+    modifier("tdc-revoir", function (t) {   // liste « à revoir » de chaque jeu
+      Object.keys(t).forEach(function (j) {
+        var x = t[j] && t[j][parti]; if (!x) return;
+        var g = t[j][garde] || (t[j][garde] = {});
+        Object.keys(x).forEach(function (k) { if (!g[k] || x[k].d > g[k].d) g[k] = x[k]; });
+        delete t[j][parti];
+      });
+    });
+    modifier("tdc-test-niveau", function (t) { Object.keys(t).forEach(function (j) { recent(t[j]); }); });
+    modifier("tdc-test-sons", recent);
+    modifier("tdc-ferme", function (t) {   // étapes de la ferme des dix œufs : le palier le plus haut, « réussie » si elle l'a été une fois
+      var x = t[parti]; if (!x) return;
+      var g = t[garde] || (t[garde] = {});
+      Object.keys(x).forEach(function (e) {
+        var ok = !!(x[e].ok || (g[e] && g[e].ok));
+        if (!g[e] || (x[e].pal || 1) > (g[e].pal || 1)) g[e] = x[e];
+        g[e].ok = ok;
+      });
+      delete t[parti];
+    });
+    function reunir(debut, f) {   // une clé par prénom
+      try {
+        var x = JSON.parse(localStorage.getItem(debut + parti) || "null"), g = JSON.parse(localStorage.getItem(debut + garde) || "null");
+        if (!x) return;
+        localStorage.setItem(debut + garde, JSON.stringify(g ? f(g, x) : x)); localStorage.removeItem(debut + parti);
+      } catch (e) {}
+    }
+    reunir("tdc-sons-vus-p-", function (g, x) { for (var k in x) if (!g[k]) g[k] = x[k]; return g; });
+    reunir("dragon-village-p-", function (g, x) { g.libres = g.libres || {}; for (var k in x.libres) g.libres[k] = Math.max(g.libres[k] || 0, x.libres[k]); return g; });
+    reunir("lanternes-carnet-p-", function (g, x) {
+      g.s = g.s || {}; x.s = x.s || {};
+      for (var k in x.s) if (!g.s[k] || x.s[k].b > g.s[k].b) g.s[k] = x.s[k];
+      g.sess = Math.max(g.sess || 0, x.sess || 0);
+      if (x.depart > (g.depart || 0)) g.depart = x.depart;
+      return g;
+    });
+  }
+  regrouper();
   function niveauAuto() {
     var r = document.querySelector("input[name=niveau]:checked");
     if (r) { var t = r.closest("label"); var b = t && t.querySelector("b"); return (b ? b.textContent : /^\d+$/.test(r.value) ? "Niveau " + r.value : r.value).trim().slice(0, 40); }
@@ -78,6 +142,8 @@
     ["la-minute-des-syllabes","La minute des syllabes","la-minute-des-syllabes"],
     ["le-dragon-qui-a-avale-les-sons","Le dragon qui a avalé les sons","le-dragon-qui-a-avale-les-sons"],
     ["les-lanternes-des-sons","Les lanternes des sons","les-lanternes-des-sons"],
+    ["le-petit-train-des-sons","Le petit train des sons","le-petit-train-des-sons"],
+    ["le-moulin-a-lire","Le moulin à lire","le-moulin-a-lire"],
     ["la-fabrique-des-mots","La fabrique des mots","la-fabrique-des-mots"],
     ["puissance-4-syllabique","Puissance 4 syllabique","puissance-4-syllabiques"],
     ["le-chemin-des-sons","Le chemin des sons","le-chemin-des-sons"],
@@ -98,6 +164,7 @@
     ["la-machine-a-conjuguer","La machine à conjuguer","la-machine-a-conjuguer"]
   ]],
   ["Maths", [
+    ["la-ferme-des-dix-oeufs","La ferme des dix œufs","la-ferme-des-dix-oeufs"],
     ["tour-des-nombres","La tour des nombres","la-tour-des-nombres"],
     ["le-chateau-des-nombres","Le château des nombres","le-chateau-des-nombres"],
     ["le-pont-des-nombres","Le pont des nombres","le-pont-des-nombres"],
@@ -292,7 +359,7 @@
   var TDC = window.TDC = {
     jeu: jeu, JEUX: JEUX, vider: vider, rev: rev, revSynchro: revSynchro,
     pilote: function () { return lire().actif || ""; },
-    lire: lire, ecrire: ecrire, propre: propre,
+    lire: lire, ecrire: ecrire, propre: propre, connu: connu,
     note: function (r) {
       r = r || {};
       try { if (window.TCStats) TCStats.fin(r.cle); } catch (e) {} // statistiques du site (anonymes)
@@ -319,7 +386,6 @@
   var dansJeu = jeu !== "la-tour-de-controle";
   var seul = (function () { try { return window.top === window; } catch (e) { return false; } })(); // jeu ouvert seul, pas dans un article
   function sansUI() { return !dansJeu || window.TDC_SANS_UI; }
-  function cleNom(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
   function prevenir() { try { if (!seul && parent.tdcBarres) parent.tdcBarres(); } catch (e) {} } // barre au-dessus du jeu, dans l'article
   function versTour() {
     try { rev.fin(); } catch (e) {}
@@ -340,8 +406,8 @@
   function choisir(n) {
     n = propre(n);
     if (!n) return "";
-    var c = lire(), ex = Object.keys(c.pilotes).filter(function (p) { return cleNom(p) === cleNom(n); })[0];
-    n = ex || n;
+    var c = lire();
+    n = connu(n, c) || n;
     if (!c.pilotes[n]) c.pilotes[n] = { depuis: Date.now(), vols: [] };
     c.actif = n;
     if (!ecrire(c)) return "";
@@ -369,6 +435,7 @@
       ".tdc-qui form{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}" +
       ".tdc-qui input{flex:1 1 180px;min-width:0;padding:12px 14px;border-radius:999px;border:3px solid #7cc8ff;font:700 22px system-ui,sans-serif;text-align:center;color:#14233a}" +
       ".tdc-qui input:focus{outline:3px solid #ffd23f}" +
+      ".tdc-deja{flex-basis:100%}.tdc-qui .tdc-deja p{margin:8px 0;color:#14233a;font-weight:600}" +
       ".tdc-b{border:0;border-radius:999px;padding:12px 20px;font:700 18px system-ui,sans-serif;cursor:pointer;background:#ffd23f;color:#1d2430;box-shadow:0 3px 0 #c79a00}" +
       ".tdc-b.bleu{background:#1e6fd9;color:#fff;box-shadow:0 3px 0 #134a94}" +
       ".tdc-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}" +
@@ -381,7 +448,7 @@
       ".tdc-rappel{position:fixed;left:50%;top:10px;transform:translate(-50%,-20px);opacity:0;transition:transform .35s,opacity .35s;z-index:2147483500;" +
       "width:max-content;max-width:calc(100% - 20px);background:#0f2846;color:#fff;border:2px solid #ffd23f;border-radius:18px;padding:10px 40px 10px 14px;" +
       "font:16px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.35);text-align:left}" +
-      ".tdc-rappel.vu{transform:translate(-50%,0);opacity:1}" +
+      ".tdc-rappel:not(.vu){pointer-events:none}.tdc-rappel.vu{transform:translate(-50%,0);opacity:1}" +
       ".tdc-rappel b{color:#ffd23f}" +
       ".tdc-rappel .tdc-b{font-size:15px;padding:7px 14px;margin-top:8px}" +
       ".tdc-rappel .tdc-x{position:absolute;right:6px;top:4px;border:0;background:none;color:#fff;font:700 22px system-ui;cursor:pointer;padding:2px 8px;opacity:.8}" +
@@ -426,9 +493,22 @@
     inp.maxLength = 20; inp.placeholder = "Ton prénom"; inp.spellcheck = false; inp.setAttribute("autocapitalize", "words"); inp.setAttribute("aria-label", "Ton prénom");
     ok.type = "submit";
     f.appendChild(inp); f.appendChild(ok);
+    // Prénom déjà pris : est-ce le même enfant, ou un autre qui a le même prénom ?
+    var deja = el("div", "tdc-deja"); deja.setAttribute("role", "status"); f.appendChild(deja);
+    inp.addEventListener("input", function () { deja.textContent = ""; });
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!propre(inp.value)) { inp.focus(); return; }
+      var ex = connu(propre(inp.value));
+      if (ex) {
+        deja.textContent = "";
+        deja.appendChild(el("p", "", ex + " joue déjà ici. C'est toi ?"));
+        var oui = el("button", "tdc-b bleu", "Oui, je suis " + ex); oui.type = "button";
+        oui.addEventListener("click", function () { choisir(ex); fermer(); });
+        deja.appendChild(oui);
+        deja.appendChild(el("p", "", "Sinon, ajoute la première lettre de ton nom, par exemple : " + ex + " M"));
+        return;
+      }
       if (!choisir(inp.value)) { alert("Ce navigateur ne permet pas de garder les résultats (navigation privée ?)."); return; }
       fermer();
     });
@@ -565,10 +645,13 @@
     "la-minute-des-syllabes": { b: "#btnRejouer" },
     "le-dragon-qui-a-avale-les-sons": { b: "#b-rejouer" },
     "les-lanternes-des-sons": { b: "#b-rejouer" },
+    "le-petit-train-des-sons": { b: "#b-rejouer" },
+    "le-moulin-a-lire": { b: "#b-rejouer" },
     "la-fabrique-des-mots": { b: "#b-rejouer" },
     "la-roue-du-magicien": { b: "#b-rejouer" },
     "le-sous-marin-des-syllabes": { b: "#b-rejouer" },
     "le-papillon-et-l-abeille": { b: "#b-rejouer" },
+    "la-ferme-des-dix-oeufs": { b: "#b-rejouer" },
     "le-pont-des-nombres": { b: "#b-rejouer" },
     "les-noisettes-de-l-ecureuil": { b: "#b-rejouer" },
     "la-chasse-au-tresor-des-nombres": { b: "#b-rejouer" },

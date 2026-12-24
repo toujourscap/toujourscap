@@ -447,7 +447,20 @@ textarea{width:100%;box-sizing:border-box;min-height:160px;font-family:var(--tex
     sel.value = l.includes(eleve) ? eleve : "";
     if (!l.includes(eleve)) eleve = "";
   }
+  const cleNom = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.\-'’_\s]+/g, " ").trim();
+  // Doublons déjà enregistrés (« Léa » et « LÉA ») : regroupés sous le premier prénom.
+  function regrouper(){
+    const d = lire(), vus = {}; let change = false;
+    for (const n of Object.keys(d.eleves)){
+      const k = cleNom(n), g = vus[k];
+      if (!k || !g){ vus[k] = n; continue; }
+      d.eleves[g] = d.eleves[g].concat(d.eleves[n]); delete d.eleves[n]; change = true;
+      if (eleve === n) eleve = g;
+    }
+    if (change) ecrire(d);
+  }
   function choisirEleve(n){
+    n = noms().find(x => cleNom(x) === cleNom(n)) || n;   // même prénom avec ou sans majuscule : même élève
     const d = lire(); if (!d.eleves[n]) d.eleves[n] = []; ecrire(d);
     eleve = n; try{ localStorage.setItem("tpe-eleve", n); }catch(e){}
     remplirEleves(); if (!$("resultats").hidden) afficherResultats();
@@ -502,6 +515,7 @@ textarea{width:100%;box-sizing:border-box;min-height:160px;font-family:var(--tex
   $("nouveau").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); ajouter(); } });
   $("voirRes").addEventListener("click", ()=>{ const r=$("resultats"); r.hidden=!r.hidden; if(!r.hidden) afficherResultats(); });
   try{ eleve = localStorage.getItem("tpe-eleve") || ""; }catch(e){}
+  regrouper();
   remplirEleves();
 
   function clicMot(i){
