@@ -180,12 +180,18 @@ const LISTES = [
     ];
   }},
   { id:"lanternes", titre:"Lecture – Les lanternes des sons (aide après une erreur)", charger: async () => {
-    const SONS = await donnees("les-lanternes-des-sons", "SONS", "\n  };");
+    const SONS = await donnees("les-lanternes-des-sons", "SONS", "\\n  };");
     return [{ titre:"Dis le son, puis le mot : « ou, comme dans loup » (le son tenu, sans épeler les lettres)", mots:true,
-      items:phrases(Object.keys(SONS).map((g) => g + ", comme dans " + SONS[g].mot.replace(/[\[\]]/g, ""))) }];
+      items:phrases(Object.keys(SONS).map((g) => g + ", comme dans " + SONS[g].mot.replace(/[\\[\\]]/g, ""))) }];
+  }},
+  { id:"dragon", titre:"Lecture – Le dragon qui a avalé les sons (mots, mots de dragon)", charger: async () => {
+    const pg = "le-dragon-qui-a-avale-les-sons", MOTS = await donnees(pg, "MOTS", "\\n  };"), FAUX = await donnees(pg, "FAUX", "\\n  };");
+    const mots = (B) => [...new Set(Object.values(B).join(" ").split(" ").map((m) => m.split("|")[0].replace(/[.()]/g, "")))];
+    return [{ titre:"Les vrais mots (un mot par case)", mots:true, items:phrases(mots(MOTS)) },
+      { titre:"Les mots de dragon, inventés (lis-les comme ils s'écrivent)", mots:true, items:phrases(mots(FAUX)) }];
   }},
   { id:"fabrique", titre:"Lecture – La fabrique des mots (consignes, puis les mots)", charger: async () => {
-    const MOTS = await donnees("la-fabrique-des-mots", "MOTS", "\n  };");
+    const MOTS = await donnees("la-fabrique-des-mots", "MOTS", "\\n  };");
     return [
       { titre:"Morceaux de consignes (le jeu les assemble : « Tu as » + « sac » + « Change le premier son pour faire » + « lac »)", mots:true,
         items:phrases(["Tu as", "Change le premier son pour faire", "Change le dernier son pour faire", "Change un son pour faire",

@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le dragon qui a avalé les sons</title><link rel="canonical" href="https://toujourscap.com/post/le-dragon-qui-a-avale-les-sons/"><meta name="description" content="Un dragon a avalé les sons du village : l&#x27;élève lit des sons, fabrique des syllabes, démasque les mots inventés, écrit des mots et suit des phrases-missions…">
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+  :root{--encre:#23304a;--carte:#fffaf0;--ok:#1f9a4e;--ko:#d9572d;--or:#ffc83d;--bleu:#2f74d8;--violet:#7a4fd0;--muet:#a3a3a3}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Andika",system-ui,sans-serif;color:var(--encre);min-height:100vh;overflow-x:hidden;background:#24386e}
+  #decor{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+  button{font:inherit;color:inherit}
+  h1{margin:.3em 0 .1em;text-align:center;font-size:clamp(1.45rem,4vw,2.2rem);color:#fff;text-shadow:0 2px 8px #0008;line-height:1.15}
+  .sous-titre{text-align:center;margin:0 0 8px;color:#ffe9a8}
+  .ecran{display:none;padding:8px 14px 56px;max-width:1060px;margin:0 auto}
+  .ecran.actif{display:block}
+  .bloc{background:var(--carte);border-radius:22px;padding:12px 16px;margin:10px auto;max-width:920px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .bloc h2{font-size:1.12rem;margin:0 0 8px}
+  .choix2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{text-align:left;display:flex;gap:12px;align-items:center;background:#f3f0e8;border:3px solid transparent;border-radius:16px;padding:9px 12px;cursor:pointer}
+  .opt[aria-pressed=true]{border-color:var(--violet);background:#f1ecff}
+  .opt .ico{font-size:1.8rem}
+  .opt b{display:block}
+  .opt small{display:block;opacity:.8;font-size:.86rem;line-height:1.25}
+  .options{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:10px}
+  .options label{display:flex;align-items:center;gap:7px;cursor:pointer}
+  .options input{width:20px;height:20px}
+  select{font:inherit;padding:3px 8px;border-radius:8px;border:2px solid #d8d0bd;background:#fff}
+  .info{font-size:.88rem;margin:8px 0 0;line-height:1.35;color:#4d5669}
+  details summary{cursor:pointer;font-weight:700;margin-top:10px}
+  .puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .puce{min-width:48px;padding:4px 10px;border-radius:12px;border:2px solid #d8d0bd;background:#fff;cursor:pointer;font-weight:700;font-size:1.15rem}
+  .puce[aria-pressed=true]{background:#f1ebff;border-color:var(--violet)}
+  .btn{font-weight:700;font-size:1.15rem;border:none;border-radius:16px;padding:11px 22px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);color:#fff;background:var(--bleu)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .btn-go{background:#cf4a1c;font-size:1.35rem;padding:13px 34px}
+  .btn-ok{background:var(--ok)} .btn-ko{background:var(--ko)}
+  .btn-gris{background:#e8e3d6;color:var(--encre);font-size:1rem;padding:8px 16px}
+  .ligne-btn{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+  button:focus-visible,summary:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
+
+  /* Village */
+  .village{display:grid;grid-template-columns:repeat(9,1fr);gap:6px 4px}
+  .maison{border:3px solid transparent;border-radius:14px;background:none;padding:2px;cursor:pointer;position:relative}
+  .maison svg{display:block;width:100%;height:auto;max-height:92px}
+  .maison.jour{border-color:var(--or);background:#fff3c9}
+  .maison text{font:700 27px "Andika",sans-serif;text-anchor:middle}
+  @media (max-width:680px){.village{grid-template-columns:repeat(6,1fr)}.choix2{grid-template-columns:1fr}}
+
+  /* Jeu */
+  .plateau{display:grid;grid-template-columns:minmax(180px,270px) 1fr;gap:14px;align-items:center;margin-top:8px}
+  .antre{text-align:center}
+  #dragon{width:100%;height:auto;max-height:min(62vh,430px);overflow:visible}
+  .barre{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#fff;font-weight:700}
+  .pill{background:#0d1a3f99;border-radius:999px;padding:5px 14px}
+  .points{display:flex;gap:5px;flex-wrap:wrap}
+  .points i{width:14px;height:14px;border-radius:50%;background:#ffffff40;border:2px solid #ffffff70}
+  .points i.bon{background:#5fe08b;border-color:#5fe08b}.points i.non{background:#ffa27f;border-color:#ffa27f}.points i.ici{border-color:var(--or);transform:scale(1.25)}
+  .table{background:var(--carte);border-radius:26px;padding:16px;min-height:min(60vh,410px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center}
+  .consigne{font-size:1.15rem;font-weight:700;margin:0;line-height:1.3}
+  .grand{font-size:clamp(3.4rem,11vw,7rem);font-weight:700;line-height:1.1;margin:0}
+  .grand.mot{font-size:clamp(2.6rem,8.5vw,5rem);letter-spacing:.02em}
+  .muet{color:var(--muet)}
+  .retour{min-height:1.7em;font-weight:700;font-size:1.1rem;margin:0;line-height:1.3}
+  .retour.ok{color:#14713a}.retour.ko{color:#a83c14}
+  .style-voix{background:#ece4ff;border-radius:999px;padding:5px 16px;font-weight:700}
+  .fioles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .fiole{width:72px;height:88px;border:none;cursor:pointer;color:#fff;font-size:1.75rem;font-weight:700;padding-top:18px;position:relative;border-radius:14px 14px 30px 30px;background:linear-gradient(transparent 26%,var(--c) 26%),#dfe9f5;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+  .fiole::before{content:"";position:absolute;left:50%;top:-8px;width:26px;height:14px;margin-left:-13px;border-radius:5px;background:#9a6a3a}
+  .fiole.v{--c:#b3355c}.fiole.k{--c:#2766b8}
+  .fiole.prise{transform:translateY(8px) rotate(-14deg);opacity:.55}
+  .chaudron{width:210px;height:112px;position:relative}
+  .chaudron svg{width:100%;height:100%;overflow:visible}
+  .chaudron b{position:absolute;inset:42px 0 0;text-align:center;font-size:2.6rem;color:#fff;line-height:1.2}
+  .bout{border:3px solid #cfc6b1;background:#fff;border-radius:18px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:1.9rem;min-width:62px;box-shadow:0 4px 0 #cfc6b1}
+  .bout:disabled{opacity:.28;box-shadow:none;cursor:default}
+  .bout.syl{font-size:2.6rem;min-width:110px;padding:10px 18px}
+  .cases{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+  .case{min-width:58px;height:66px;border:3px dashed #b7a98a;border-radius:14px;background:#fff7e2;font-size:2rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 8px;cursor:pointer}
+  .case.pleine{border-style:solid;border-color:var(--violet)}
+  .case.fixe{border-color:transparent;background:none;color:var(--muet);min-width:30px;padding:0;cursor:default}
+  .case.juste{border-color:var(--ok);background:#e2f7e9}
+  .cadenas{font-size:1.9rem;letter-spacing:4px}
+  .image-mot{font-size:3.6rem;line-height:1}
+  .scenes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .scene{border:4px solid #cfe3ff;background:linear-gradient(#e8f4ff 62%,#d5ecc4 62%);border-radius:20px;padding:16px 12px;font-size:clamp(2rem,5.5vw,3rem);line-height:1.1;cursor:pointer;min-width:132px;white-space:nowrap;box-shadow:0 4px 0 #b6cfee}
+  .scene.juste{border-color:var(--ok);background:#dff6e6}.scene:disabled{opacity:.3;cursor:default}.scene.juste:disabled{opacity:1}
+  .phrase{font-size:clamp(1.7rem,4.6vw,2.7rem);font-weight:700;margin:0;line-height:1.3}
+  .adulte{font-size:.95rem}
+  .secoue{animation:secoue .4s}
+  @keyframes secoue{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+  .entre{animation:entre .3s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes entre{from{transform:translateY(20px) scale(.92);opacity:0}}
+  @media (max-width:680px){.plateau{grid-template-columns:1fr;gap:4px}#dragon{max-height:150px}.table{min-height:0;padding:14px 8px}.fiole{width:60px;height:78px;font-size:1.5rem}.scene{min-width:104px;padding:12px 8px}}
+
+  /* Dragon */
+  .d-corps{animation:souffle 3.2s ease-in-out infinite;transform-origin:200px 420px}
+  @keyframes souffle{50%{transform:scale(1.015,.985)}}
+  .d-ouvert,.d-gueule,.d-fume{display:none}
+  .eveille .d-ouvert{display:inline}.eveille .d-ferme,.eveille .d-zzz{display:none}
+  .rote .d-gueule{display:inline}.rote .d-sourire{display:none}.rote .d-fume{display:inline}
+  #d-son{transition:transform .9s cubic-bezier(.4,1.5,.5,1)}
+  #d-son circle{fill:#fff6cf;stroke:#ffc83d;stroke-width:5}
+  #d-son text{font:700 40px "Andika",sans-serif;text-anchor:middle;fill:#23304a}
+  .content .d-corps{animation:content .5s}
+  @keyframes content{40%{transform:translateY(-12px) rotate(-2deg)}70%{transform:rotate(2deg)}}
+  .d-zzz text{animation:zzz 2.4s infinite;opacity:0}
+  .d-zzz text:nth-child(2){animation-delay:.8s}
+  @keyframes zzz{30%{opacity:1}100%{opacity:0;transform:translate(14px,-22px)}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.d-zzz text{opacity:1}}
+
+  .resultat{background:var(--carte);border-radius:26px;padding:18px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+  .resultat h2{margin:.1em 0;font-size:1.55rem}
+  .resultat .maison-fin svg{width:120px}
+  .maison-fin text{font:700 27px "Andika",sans-serif;text-anchor:middle}
+  .message{font-weight:700;font-size:1.1rem;margin:8px 0;color:#5a34ab}
+</style>
+<script src="tour-de-controle.js"></script>
+<script src="voix.js"></script>
+<script src="document-ecrit.js"></script>
+</head>
+<body>
+<svg id="decor" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2b62"/><stop offset=".6" stop-color="#5a4a8e"/><stop offset="1" stop-color="#e08a6b"/></linearGradient></defs>
+  <rect width="1200" height="700" fill="url(#ciel)"/>
+  <g fill="#fff"><circle cx="90" cy="70" r="2.5"/><circle cx="230" cy="130" r="2"/><circle cx="380" cy="50" r="2.5"/><circle cx="560" cy="110" r="2"/><circle cx="720" cy="45" r="2.5"/><circle cx="860" cy="150" r="2"/><circle cx="1130" cy="190" r="2.5"/><circle cx="60" cy="240" r="2"/></g>
+  <circle cx="1040" cy="100" r="46" fill="#fff1c4"/><circle cx="1026" cy="90" r="8" fill="#ecd9a0"/><circle cx="1052" cy="114" r="11" fill="#ecd9a0"/>
+  <path d="M0 470 L150 300 L270 430 L430 250 L600 450 L780 290 L930 430 L1080 310 L1200 420 V700 H0Z" fill="#3d3a78"/>
+  <path d="M0 540 Q200 440 430 520 T860 500 T1200 530 V700 H0Z" fill="#2f5d62"/>
+  <path d="M0 610 Q260 530 560 600 T1200 590 V700 H0Z" fill="#234a43"/>
+</svg>
+
+<!-- ============ Village et réglages ============ -->
+<div class="ecran actif" id="ecranReglages">
+  <h1>🐉 Le dragon qui a avalé les sons</h1>
+  <p class="sous-titre">Le dragon a avalé les sons du village. Lis bien, et il les recrachera un par un !</p>
+  <div class="bloc">
+    <h2 id="titreVillage">Le village</h2>
+    <div class="village" id="village"></div>
+    <p class="info" id="infoSon"></p>
+    <div class="ligne-btn"><button class="btn btn-go" id="btnGo">🐉 Réveiller le dragon</button></div>
+  </div>
+  <div class="bloc">
+    <h2>Pour l'adulte</h2>
+    <div class="choix2">
+      <button class="opt" data-val="adulte"><span class="ico">🧑‍🏫</span><span><b>Avec un adulte</b><small>L'élève lit les cartes à voix haute, l'adulte dit si c'est bien lu.</small></span></button>
+      <button class="opt" data-val="seul"><span class="ico">🎧</span><span><b>Tout seul</b><small>La voix dit une syllabe, l'élève touche la bonne carte. Le son doit être activé.</small></span></button>
+    </div>
+    <div class="options">
+      <label>Joueurs <select id="joueurs"><option value="1">1 élève</option><option value="2">2, chacun son tour</option><option value="3">3, chacun son tour</option><option value="4">4, chacun son tour</option></select></label>
+      <label><input type="checkbox" id="optVoix"> Voix</label>
+      <label><input type="checkbox" id="optBips"> Petits sons</label>
+      <label><input type="checkbox" id="optMuet"> Lettres muettes en gris</label>
+    </div>
+    <details id="detSons"><summary>Adapter les sons déjà vus à ma classe</summary>
+      <p class="info">Par défaut, le jeu utilise les sons des maisons placées avant le son choisi. Vous pouvez cocher ici ceux que votre classe connaît vraiment. Les voyelles a, e, é, i, o, u et les lettres l et r sont toujours utilisées.</p>
+      <div class="puces" id="puces"></div>
+      <p class="info" id="infoConnus"></p>
+      <button class="btn btn-gris" id="btnAuto" style="margin-top:8px">↺ Suivre l'ordre du village</button>
+    </details>
+    <div class="ligne-btn"><button class="btn btn-gris" id="btnZero">↺ Recommencer le village</button></div>
+  </div>
+</div>
+
+<!-- ============ Jeu ============ -->
+<div class="ecran" id="ecranJeu">
+  <div class="barre"><span class="pill" id="titreEp"></span><span class="pill" id="tour" hidden></span><span class="points" id="points"></span><button class="btn btn-gris" id="btnStop">■ Village</button></div>
+  <div class="plateau">
+    <div class="antre">
+<svg id="dragon" viewBox="20 0 360 440" role="img" aria-label="Le dragon">
+  <g class="d-corps">
+    <path d="M262 378 Q352 392 352 322 Q352 292 334 270 L318 292 L306 262 L346 236 L366 280 Q386 410 262 414Z" fill="#2f8f5b"/>
+    <path d="M118 232 Q30 150 28 252 Q52 238 62 268 Q82 250 92 284 Q108 270 126 296Z" fill="#e8743b"/><path d="M282 232 Q370 150 372 252 Q348 238 338 268 Q318 250 308 284 Q292 270 274 296Z" fill="#e8743b"/>
+    <path d="M200 150 Q286 156 296 300 Q302 424 200 424 Q98 424 104 300 Q114 156 200 150Z" fill="#3aa76d"/>
+    <path d="M200 176 Q258 184 264 306 Q266 404 200 404 Q134 404 136 306 Q142 184 200 176Z" fill="#ffe3a1"/>
+    <path d="M150 240 Q200 252 250 240 M140 286 Q200 300 260 286 M138 332 Q200 348 262 332 M146 374 Q200 390 254 374" fill="none" stroke="#efc474" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="142" cy="418" rx="42" ry="19" fill="#2f8f5b"/><ellipse cx="258" cy="418" rx="42" ry="19" fill="#2f8f5b"/>
+    <g fill="#fff6e0"><circle cx="112" cy="420" r="6"/><circle cx="132" cy="426" r="6"/><circle cx="268" cy="426" r="6"/><circle cx="288" cy="420" r="6"/></g>
+    <path d="M112 268 Q86 300 112 326" fill="none" stroke="#2f8f5b" stroke-width="22" stroke-linecap="round"/><path d="M288 268 Q314 300 288 326" fill="none" stroke="#2f8f5b" stroke-width="22" stroke-linecap="round"/>
+    <path d="M138 58 L118 8 L166 38Z M262 58 L282 8 L234 38Z" fill="#fff0c8"/>
+    <path d="M182 30 L200 2 L218 30Z" fill="#e8743b"/>
+    <path d="M118 82 L84 72 L108 106Z M282 82 L316 72 L292 106Z" fill="#2f8f5b"/>
+    <path d="M200 24 Q290 24 290 98 Q300 176 200 178 Q100 176 110 98 Q110 24 200 24Z" fill="#3aa76d"/>
+    <ellipse cx="200" cy="138" rx="74" ry="36" fill="#5cc48c"/>
+    <g class="d-ferme" fill="none" stroke="#1d4a35" stroke-width="6" stroke-linecap="round"><path d="M142 82 Q158 96 174 82"/><path d="M226 82 Q242 96 258 82"/></g>
+    <g class="d-ouvert"><circle cx="158" cy="78" r="21" fill="#fff"/><circle cx="242" cy="78" r="21" fill="#fff"/><circle cx="162" cy="81" r="10" fill="#1b2540"/><circle cx="238" cy="81" r="10" fill="#1b2540"/><circle cx="166" cy="77" r="3.5" fill="#fff"/><circle cx="242" cy="77" r="3.5" fill="#fff"/></g>
+    <circle cx="178" cy="120" r="5" fill="#1d4a35"/><circle cx="222" cy="120" r="5" fill="#1d4a35"/>
+    <path class="d-sourire" d="M160 144 Q200 170 240 144" fill="none" stroke="#1d4a35" stroke-width="5" stroke-linecap="round"/>
+    <ellipse class="d-gueule" cx="200" cy="148" rx="42" ry="25" fill="#7b2036"/>
+    <circle cx="124" cy="122" r="11" fill="#f29a8e" opacity=".7"/><circle cx="276" cy="122" r="11" fill="#f29a8e" opacity=".7"/>
+  </g>
+  <g id="d-son" style="transform:translate(200px,350px)"><circle r="37"/><text y="13"></text></g>
+  <g class="d-fume" fill="#fff" opacity=".85"><circle cx="268" cy="40" r="15"/><circle cx="296" cy="22" r="20"/><circle cx="326" cy="38" r="13"/></g>
+  <g class="d-zzz" fill="#fff" font-family="Andika,sans-serif" font-weight="700"><text x="296" y="56" font-size="30">z</text><text x="318" y="34" font-size="42">Z</text></g>
+</svg>
+    </div>
+    <div class="table" id="table" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- ============ Fin ============ -->
+<div class="ecran" id="ecranFin">
+  <h1 id="titreFin"></h1>
+  <div class="resultat">
+    <div class="maison-fin" id="maisonFin"></div>
+    <h2 id="scoreFin"></h2>
+    <p class="message" id="message"></p>
+    <p id="coinces" class="retour"></p>
+    <div class="ligne-btn">
+      <button class="btn btn-go" id="btnSuivant">Son suivant ➜</button>
+      <button class="btn" id="b-rejouer">🔁 Rejouer ce son</button>
+      <button class="btn btn-gris" id="btnBilan">📄 Bilan</button>
+      <button class="btn btn-gris" id="btnReglages">🏘️ Le village et les réglages</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  /* ================= Contenu =================
+     Le point sépare les sons (graphèmes) ; les lettres muettes sont entre parenthèses : « r.o.b.o.(t) ».
+     Un mot n'est proposé que si tous ses sons ont déjà été vus. Pour changer l'ordre des sons : changer ORDRE. */
+  const BASE = ["a", "e", "é", "i", "o", "u", "l", "r"];
+  const ORDRE = ["m", "s", "t", "f", "p", "ou", "n", "ch", "v", "on", "d", "b", "c", "j", "g", "oi", "an", "in"]; // les 10 premiers : même ordre que le kit à imprimer
+  /* Vrais mots, rangés par le son qu'ils font travailler : mot|image (l'image est facultative). */
+  const MOTS = {
+    m: "l.a.m.a|🦙 m.u.r|🧱 m.a.m.i.(e)|👵 l.a.r.m.(e)|💧 m.o.m.i.(e)|🧟 a.m.i m.a.r.i r.a.m.(e) m.u.l.(e) l.i.m.(e)",
+    p: "p.a.p.a|👨 p.a.p.i|👴 p.i.l.(e)|🔋 p.i.l.u.l.(e)|💊 p.i.r.a.t.(e)|🏴‍☠️ t.u.l.i.p.(e)|🌷 p.o.r.t.(e)|🚪 p.a.t.a.t.(e)|🥔 p.o.l.i p.a.r.o.l.(e)",
+    t: "m.o.t.o|🏍️ t.o.m.a.t.(e)|🍅 t.a.r.t.(e)|🥧 t.o.r.t.u.(e)|🐢 t.r.i.s.t.(e)|😢 a.r.t.i.s.t.(e)|👩‍🎨 l.i.s.t.(e)|📝 t.o.t.a.l m.i.t.(e) t.i.r.e.l.i.r.(e)",
+    s: "o.s|🦴 s.a.l.é|🧂 s.o.l s.u.r s.a.l.i s.a.l.i.r s.a.l.u.(t)|👋 s.a.l.a.m.i s.o.l.o",
+    n: "l.u.n.(e)|🌙 a.n.a.n.a.(s)|🍍 n.a.r.i.n.(e)|👃 p.i.a.n.o|🎹 t.a.r.t.i.n.(e)|🍞 a.n.i.m.a.l m.i.n.u.t.(e) f.a.r.i.n.(e) m.e.n.u n.u.m.é.r.o",
+    v: "v.é.l.o|🚲 n.a.v.i.r.(e)|🚢 l.i.v.r.(e)|📖 v.a.ch.(e)|🐄 ch.e.v.a.l|🐴 v.o.m.i|🤮 v.i.t.r.(e) o.l.i.v.(e) l.a.v.é a.v.r.i.l",
+    f: "f.r.i.t.(e)|🍟 f.i.l|🧵 f.i.l.m|🎬 f.u.m.é.(e)|💨 f.é.(e)|🧚 f.o.r.m.(e) f.o.r.(t) f.u.m.é f.a.r.f.e.l.u f.i.l.é",
+    d: "s.a.l.a.d.(e)|🥗 m.a.d.a.m.(e)|👩 m.a.l.a.d.(e)|🤒 t.o.r.n.a.d.(e)|🌪️ d.a.t.(e)|📅 d.ou.ch.(e)|🚿 r.a.d.i.(s) d.o.r.m.i.r m.i.d.i s.a.r.d.i.n.(e)",
+    b: "r.o.b.o.(t)|🤖 b.a.n.a.n.(e)|🍌 b.é.b.é|👶 b.u.s|🚌 b.o.l|🥣 r.o.b.(e)|👗 a.r.b.r.(e)|🌳 b.on.b.on|🍬 b.ou.ch.(e)|👄 b.i.ch.(e)|🦌 l.a.v.a.b.o",
+    c: "c.a.n.a.r.(d)|🦆 é.c.o.l.(e)|🏫 c.a.f.é|☕ s.a.c|🎒 c.a.c.t.u.s|🌵 c.r.a.b.(e)|🦀 c.a.n.a.p.é|🛋️ a.v.o.c.a.(t)|🥑 c.o.ch.on|🐷 ch.o.c.o.l.a.(t)|🍫",
+    j: "j.u.(s)|🧃 j.u.p.(e)|👗 j.u.d.o|🥋 b.i.j.ou|💍 j.o.l.i j.ou.r j.ou.é j.u.r.é j.o.l.i.(e) t.ou.j.ou.r.(s)",
+    g: "t.i.g.r.(e)|🐯 g.a.r.(e)|🚉 g.o.l.f|⛳ c.a.r.g.o|🚢 g.r.u.(e)|🏗️ d.r.a.g.on|🐉 f.r.i.g.o é.g.a.l l.é.g.u.m.(e) r.é.g.a.l",
+    ch: "ch.a.(t)|🐱 ch.ou|🥬 m.a.r.ch.(e)|🚶 m.ou.ch.(e) n.i.ch.(e) p.o.ch.(e) r.u.ch.(e) ch.u.t.(e) m.a.ch.i.n.(e) t.a.ch.(e)",
+    ou: "l.ou.(p)|🐺 p.ou.l.(e)|🐔 s.ou.r.i.(s)|🐭 l.ou.p.(e)|🔍 f.ou.r.m.i|🐜 r.ou.(e)|🎡 r.ou.t.(e)|🛣️ s.ou.p.(e)|🍲 f.ou.r t.ou.p.i.(e)",
+    on: "m.ou.t.on|🐑 m.e.l.on|🍈 p.on.(t)|🌉 l.i.on|🦁 a.v.i.on|✈️ s.a.v.on|🧼 m.on.t.r.(e)|⌚ s.a.l.on t.a.l.on ch.a.t.on",
+    oi: "r.oi|🤴 p.oi.r.(e)|🍐 é.t.oi.l.(e)|⭐ v.oi.t.u.r.(e)|🚗 n.oi.r b.oi.r.(e) t.oi.(t) s.oi.r a.r.m.oi.r.(e) m.i.r.oi.r",
+    an: "m.a.m.an|👩 g.an.(t)|🧤 p.an.t.a.l.on|👖 r.u.b.an|🎀 d.i.a.m.an.(t)|💎 d.an.s.(e)|💃 s.an.d.a.l.(e)|👡 b.l.an.(c) b.r.an.ch.(e) t.an.t.(e)",
+    in: "l.a.p.in|🐰 s.a.p.in|🌲 d.in.d.(e)|🦃 j.a.r.d.in|🌻 m.a.t.in|🌅 l.u.t.in|🧝 m.ou.l.in ch.e.m.in p.a.t.in m.a.r.in"
+  };
+  /* Mots de dragon (inventés). */
+  const FAUX = {
+    m: "l.a.m.u m.é.l.u.r m.i.r.o.l r.u.l.a.m i.m.u.r.o",
+    p: "r.o.p.u t.a.p.i.m.o p.u.m.i.r.a f.u.p.o r.é.p.a.l.u",
+    t: "t.o.m.u r.u.t.a.m.o u.l.o.t.a m.i.s.t.u.r.o l.i.t.a.m.u",
+    s: "s.i.l.u.m.o s.u.l.a.r.i l.i.s.m.u s.o.m.é.l.u r.a.s.m.i.l",
+    n: "n.i.p.o.l.u n.i.l.o t.a.n.o.p.i m.o.n.i.l.u f.ou.n.a",
+    v: "v.a.n.o.t.u l.i.v.u.m.a ch.a.v.u n.u.v.a.l.o p.i.r.u.v.o",
+    f: "m.a.f.i.t.u f.i.l.o.t.u l.u.f.o.r.é t.a.f.i.l.o r.i.f.u.s.t.o",
+    d: "d.u.p.a.n.o m.a.d.i.l.u r.o.d.a.f.i d.a.l.é.m.o s.i.d.u.v.a",
+    b: "b.a.t.u.l.i n.o.b.i.r.a d.é.b.a.l.u t.o.b.i.d.a b.u.f.a.n.o",
+    c: "c.a.v.o.d.u b.a.c.o.l.u m.o.c.a.d.i o.c.a.l.u.r d.u.c.a.b.o",
+    j: "j.a.m.o.r.u b.a.j.i.l.o j.o.d.a.r.u m.i.j.u.t.a r.o.j.u.l.i",
+    g: "g.a.d.o.l.i m.i.g.o.p.u g.u.l.a.d.o r.a.g.o.b.i l.o.g.a.d.u",
+    ch: "ch.a.m.o.l.u ch.i.p.a.l.o r.u.ch.i.t.a t.u.ch.o.r l.ou.ch.i.n.é",
+    ou: "m.ou.r.a.l.o p.ou.r.i.f.a l.ou.f.i t.ou.m.i.p.a s.ou.r.a.t.u",
+    on: "m.on.l.a.t.a t.on.l.i.m.o r.on.v.i.p.o s.on.t.a.v.u r.a.v.i.l.on",
+    oi: "m.oi.ch.a.l.u b.oi.r.a.d.o v.oi.l.u.m.a s.oi.r.a.t.u ch.oi.d.a.l.o",
+    an: "t.an.v.oi.l.u b.an.ch.o.m.u r.an.d.ou.l.i m.an.d.o.v.i s.an.l.ou.b.i",
+    in: "l.in.ch.a.d.ou b.in.d.o.l.é r.in.t.a.b.ou m.in.ch.a.l.ou v.in.d.a.r.o"
+  };
+  /* Missions : phrase | bonne scène | deux autres scènes (une change le personnage, l'autre change la suite). */
+  const MISSIONS = {
+    m: ["Le lama rame.|🦙🛶|👵🛶|🦙💧", "Mamie a une larme.|👵💧|🦙💧|👵🛶", "Le lama a mal.|🦙🤕|👵🤕|🦙🛶"],
+    p: ["Papa a une pile.|👨🔋|👵🔋|👨💊", "Le pirate a une patate.|🏴‍☠️🥔|🐢🥔|🏴‍☠️🌷", "Papi répare la porte.|👴🔧🚪|👵🔧🚪|👴🔧🏍️"],
+    t: ["La tortue a une tomate.|🐢🍅|🦙🍅|🐢🥧", "Le lama est triste.|🦙😢|🐢😢|🦙😀", "Mamie a une moto.|👵🏍️|🐢🏍️|👵🍅"],
+    s: ["Le lama a un os.|🦙🦴|👵🦴|🦙💧", "Mamie a mal.|👵🤕|🦙🤕|👵🛶", "Le lama salue.|🦙👋|👵👋|🦙🦴"],
+    n: ["Le loup a un ananas.|🐺🍍|🐢🍍|🐺🍅", "Mamie a une tartine.|👵🍞|👨🍞|👵🍍", "La tortue est sur la lune.|🐢🌙|🦙🌙|🐢🌷"],
+    v: ["Le cheval a un vélo.|🐴🚲|🐄🚲|🐴📖", "La vache a un livre.|🐄📖|🐴📖|🐄🚲", "Papa a vomi.|👨🤮|👵🤮|👨😢"],
+    f: ["La tortue a une frite.|🐢🍟|🦙🍟|🐢🍅", "Mamie a un film.|👵🎬|🦙🎬|👵🏍️", "Le lama a filé sur la moto.|🦙🏍️|🐢🏍️|🦙🛶"],
+    d: ["Le lion est malade.|🦁🤒|🐑🤒|🦁😀", "Mamie dévore la salade.|👵🥗|👨🥗|👵🍟", "Le loup est sous la douche.|🐺🚿|🐭🚿|🐺🌙"],
+    b: ["Le robot a une banane.|🤖🍌|👶🍌|🤖🍍", "Le bébé est dans le bus.|👶🚌|🤖🚌|👶🚲", "Le mouton a un bonbon.|🐑🍬|🦁🍬|🐑🍌"],
+    c: ["Le canard est sur le canapé.|🦆🛋️|🦀🛋️|🦆🌳", "Le crabe a un sac.|🦀🎒|🦆🎒|🦀🍌", "Le cochon a du chocolat.|🐷🍫|🐄🍫|🐷☕"],
+    j: ["Le canard a bu le jus.|🦆🧃|🦀🧃|🦆☕", "Le robot a une jolie robe.|🤖👗|🦆👗|🤖🎒", "Le crabe adore le judo.|🦀🥋|👶🥋|🦀🏍️"],
+    g: ["Le tigre est sur la grue.|🐯🏗️|🦆🏗️|🐯🛋️", "Le tigre a avalé un cactus.|🐯🌵|🤖🌵|🐯🍌", "Le crabe est à la gare.|🦀🚉|🐯🚉|🦀🌳"],
+    ch: ["Le chat est sur la moto.|🐱🏍️|🐺🏍️|🐱🌙", "Le chat est sur la roue.|🐱🎡|🐔🎡|🐱🛣️", "Le chat marche sur la lune.|🐱🌙|🐔🌙|🐱🛣️"],
+    ou: ["Le loup a une loupe.|🐺🔍|🐭🔍|🐺🥔", "La souris a la soupe.|🐭🍲|🐺🍲|🐭🍟", "La poule est sur la route.|🐔🛣️|🐜🛣️|🐔🛶"],
+    on: ["Le mouton a un melon.|🐑🍈|🐴🍈|🐑🍟", "Le lion a un savon.|🦁🧼|🐑🧼|🦁📖", "Le loup est dans un avion.|🐺✈️|🦁✈️|🐺🚲"],
+    oi: ["Le roi a une poire.|🤴🍐|🐑🍐|🤴🍬", "Le loup voit une étoile.|🐺⭐|🤴⭐|🐺🌙", "Le roi est dans la voiture.|🤴🚗|🐷🚗|🤴✈️"],
+    an: ["Le mouton a un pantalon.|🐑👖|🦁👖|🐑🧤", "Le roi a un diamant.|🤴💎|👩💎|🤴🎀", "Maman a un gant.|👩🧤|🐺🧤|👩👖"],
+    in: ["Le lapin est dans le jardin.|🐰🌻|🦃🌻|🐰🚗", "La dinde a un ruban.|🦃🎀|🐰🎀|🦃👖", "Le lapin dort sous le sapin.|🐰😴🌲|🦃😴🌲|🐰😴🛋️"]
+  };
+  /* Missions pour de vrai (avec un adulte) : l'élève lit la phrase tout bas, puis la fait. */
+  const ACTIONS = {
+    m: ["Mime la mule.", "Rame, rame, rame !", "Mime le mur."], s: ["Salue un ami.", "Rame sur le sol.", "Salue le mur."], t: ["Imite la tortue.", "Imite une moto.", "Imite un rire."],
+    f: ["Imite une fée.", "Filme un ami.", "Forme un mur."], p: ["Tape sur le sol.", "Imite le pirate.", "Répare la moto."], ou: ["Imite la poule.", "Mime la toupie.", "Sale la soupe."],
+    n: ["Imite un animal.", "Tourne la roue.", "Salue la lune."], ch: ["Marche sur la lune.", "Imite la mouche.", "Touche le mur."], v: ["Va vite à la porte.", "Lave la vache.", "Avale la purée."],
+    on: ["Touche ton talon.", "Imite un mouton.", "Avale un melon."], d: ["Dors sur le sol.", "Dévore la salade.", "Imite un malade."], b: ["Imite un robot.", "Touche ta bouche.", "Imite un bébé."],
+    c: ["Imite un canard.", "Avale un café.", "Imite un crabe."], j: ["Joue du piano.", "Joue un solo.", "Imite un joli chat."], g: ["Imite un tigre.", "Imite un dragon.", "Regarde le mur."],
+    oi: ["Imite le roi.", "Imite une étoile.", "Imite une voiture."], an: ["Danse sur place.", "Chante une chanson.", "Imite maman."], in: ["Imite un lapin.", "Imite un lutin.", "Marche sur le chemin."]
+  };
+  /* Syllabes à ne pas proposer (mal lues hors d'un mot, ou qui feraient trop rire). */
+  const INTERDITES = ["con", "cu", "ci", "cé", "cin", "gi", "gé", "gin", "goi", "jin", "nin", "chin", "din", "chi"];
+  /* La voix de l'ordinateur lit mal certaines syllabes seules : on lui donne un mot qui se dit pareil. */
+  const DIRE_SYL = {man:"ment", pan:"paon", tan:"temps", san:"sang", van:"vent", fan:"faon", dan:"dent", ban:"banc", can:"quand", jan:"gens", gan:"gant", lan:"lent", ran:"rang", chan:"champ",
+    pon:"pont", von:"vont", fon:"font", jon:"jonc", gon:"gond", lon:"long", ron:"rond", poi:"pois", noi:"noix", voi:"voix", doi:"doigt", boi:"bois", coi:"quoi", joi:"joie", choi:"choix",
+    tou:"tout", nou:"nous", vou:"vous", dou:"doux", bou:"boue", jou:"joue", gou:"goût", lou:"loup", rou:"roue", min:"main", tin:"thym", sin:"saint", bin:"bain", rin:"rein",
+    ma:"mât", pa:"pas", ba:"bas", ca:"cas", ga:"gars", cha:"chat", ra:"rat", vi:"vie", di:"dit", li:"lit", ri:"riz", mo:"mot", po:"pot", to:"tôt", so:"seau", no:"nos", vo:"vos", fo:"faux", do:"dos", bo:"beau", lo:"l'eau", cho:"chaud", ru:"rue", ju:"jus"};
+
+  const parse = (t, son) => { const [m, e] = t.split("|"), g = [], muet = [];
+    m.split(".").forEach(x => { const k = /^\((.+)\)$/.exec(x); g.push(k ? k[1] : x); muet.push(!!k); });
+    return {cle: g.join(""), g, muet, e: e || "", son, sons: g.filter((_, i) => !muet[i])}; };
+  const banque = B => Object.keys(B).flatMap(s => B[s].split(" ").map(t => parse(t, s)));
+  const VRAIS = banque(MOTS), INVENTES = banque(FAUX);
+  const parCle = Object.fromEntries(VRAIS.concat(INVENTES).map(m => [m.cle, m]));
+  const INV = new Set(INVENTES.map(m => m.cle));
+  const VOYELLES = ["a", "i", "o", "u", "é"], VOY2 = ["ou", "on", "oi", "an", "in"];
+  const estVoyelle = g => VOYELLES.includes(g) || VOY2.includes(g);
+
+  /* ================= Mémoire ================= */
+  const lire = (k, d) => { try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
+  const ecrire = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  const R = Object.assign({val: "adulte", joueurs: 1, voix: true, bips: true, muet: true, connus: null}, lire("dragon-reglages", {}));
+  const garder = () => ecrire("dragon-reglages", R);
+  const pilote = () => { try{ return (window.TDC && TDC.pilote()) || ""; }catch(e){ return ""; } };
+  const cleCarnet = () => "dragon-village" + (pilote() ? "-p-" + pilote() : "");
+  let carnet = {libres: {}}, jour = "m";
+  const chargerCarnet = () => { carnet = lire(cleCarnet(), null) || {libres: {}}; };
+  const libre = s => carnet.libres[s] === 1;
+  const prochain = () => ORDRE.find(s => !libre(s)) || ORDRE[0];
+  const rev = () => { try{ return TDC.rev; }catch(e){ return null; } };
+  /* Sons utilisables dans la partie : ceux d'avant dans l'ordre du village, ou ceux cochés par l'adulte. */
+  const connus = () => new Set(BASE.concat(R.connus || ORDRE.slice(0, ORDRE.indexOf(jour)), jour));
+
+  /* ================= Voix et petits sons ================= */
+  let ctx = null;
+  function bip(f, d, type = "sine", delai = 0, vol = .1, vers){
+    if(!R.bips) return;
+    try{ ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); const t = ctx.currentTime + delai, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); if(vers) o.frequency.exponentialRampToValueAtTime(vers, t + d);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .02); }catch(e){}
+  }
+  const bienJoue = () => { bip(620, .12, "triangle"); bip(930, .16, "triangle", .1); };
+  const rate = () => bip(240, .2, "sine", 0, .08);
+  const rot = () => { bip(150, .7, "sawtooth", 0, .13, 55); bip(95, .7, "square", .05, .07, 40); };
+  const voixPossible = () => "speechSynthesis" in window;
+  /* force : la voix est nécessaire à la question (mot à écrire, syllabe à trouver). */
+  function dire(texte, force){
+    if((!R.voix && !force) || !voixPossible()) return;
+    const u = new SpeechSynthesisUtterance(texte); u.lang = "fr-FR"; u.rate = .8;
+    try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+  }
+  const taire = () => { try{ speechSynthesis.cancel(); }catch(e){} };
+  const direSyl = s => dire(DIRE_SYL[s] || s, true);
+
+  /* ================= Outils ================= */
+  const melanger = t => { t = t.slice(); for(let i = t.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [t[i], t[j]] = [t[j], t[i]]; } return t; };
+  const montrer = id => { document.querySelectorAll(".ecran").forEach(e => e.classList.toggle("actif", e.id === id)); scrollTo(0, 0); };
+  const motHtml = m => m.g.map((x, i) => m.muet[i] && R.muet ? `<span class="muet">${x}</span>` : x).join("");
+  const el = (tag, cls, html) => { const x = document.createElement(tag); if(cls) x.className = cls; if(html != null) x.innerHTML = String(html).replace(/ ([?!:»])/g, "\u00a0$1").replace(/« /g, "«\u00a0"); return x; };
+  const bouton = (txt, cls, fn) => { const b = el("button", cls, txt); b.type = "button"; b.onclick = fn; return b; };
+  const maisonSvg = (s, etat) => { // 1 = libre, .5 = presque sorti, 0 = avalé
+    const mur = etat === 1 ? "#ffe08a" : etat ? "#cdbf9f" : "#9aa0b5", toit = etat === 1 ? "#d8512f" : etat ? "#a77a63" : "#6b7190";
+    return `<svg viewBox="0 0 80 84" aria-hidden="true">${etat === 1 ? '<circle cx="62" cy="9" r="5" fill="#dfe6f2"/><circle cx="69" cy="3" r="3" fill="#dfe6f2"/>' : ""}<path d="M54 14h10v20H54z" fill="#8b5a44"/><path d="M10 40h60v42H10z" fill="${mur}"/><path d="M2 42 40 8l38 34z" fill="${toit}"/>
+      <text x="40" y="72" fill="${etat === 1 ? "#7a2d10" : "#23304a"}">${s}</text></svg>`; };
+
+  /* ================= Village et réglages ================= */
+  function dessiner(){
+    $("village").innerHTML = "";
+    ORDRE.forEach(s => {
+      const e = carnet.libres[s] || 0, b = bouton(maisonSvg(s, e), "maison" + (s === jour ? " jour" : ""), () => { jour = s; dessiner(); });
+      b.setAttribute("aria-label", "Son " + s + (e === 1 ? ", libéré" : e ? ", presque sorti" : ", avalé par le dragon")); b.setAttribute("aria-pressed", s === jour);
+      $("village").append(b);
+    });
+    const n = ORDRE.filter(libre).length;
+    $("titreVillage").textContent = `Le village${pilote() ? " de " + pilote() : ""} : ${n} son${n > 1 ? "s" : ""} libéré${n > 1 ? "s" : ""} sur ${ORDRE.length}`;
+    $("infoSon").innerHTML = `Son du jour : <b>${jour}</b>. Touchez une autre maison pour changer de son. Une partie dure environ 10 minutes.`;
+    $("puces").innerHTML = "";
+    const c = connus();
+    ORDRE.forEach(s => { const b = bouton(s, "puce", () => {
+        const l = R.connus || ORDRE.slice(0, ORDRE.indexOf(jour)); R.connus = l.includes(s) ? l.filter(x => x !== s) : l.concat(s); garder(); dessiner(); });
+      b.setAttribute("aria-pressed", c.has(s)); b.disabled = s === jour; $("puces").append(b); });
+    $("btnAuto").hidden = !R.connus;
+    const p = compter();
+    $("infoConnus").textContent = !R.connus ? "" : p.ok ? "Le jeu utilisera seulement ces sons." : "Avec ces sons, il n'y a pas assez de mots : le jeu en ajoutera quelques-uns avec d'autres sons de la progression.";
+    if(!voixPossible()){ R.val = "adulte"; document.querySelector("[data-val=seul]").disabled = true; } // pas de voix sur ce navigateur : l'adulte dicte
+    document.querySelectorAll("[data-val]").forEach(b => b.setAttribute("aria-pressed", b.dataset.val === R.val));
+    $("joueurs").value = R.joueurs; $("optVoix").checked = R.voix; $("optBips").checked = R.bips; $("optMuet").checked = R.muet;
+  }
+  const lisible = (m, c) => m.sons.every(x => c.has(x) || (x === "è" || x === "à"));
+  const missionLisible = (ph, c) => { // découpe chaque mot avec les sons connus (petits mots outils admis)
+    const OUTILS = ["le", "la", "un", "une", "a", "à", "est", "dans", "sur", "sous", "du", "l'", "se"];
+    const lus = (w, i, l) => i >= w.length || (l && /^(e|t|s|d|p|c)$/.test(w.slice(i))) || [2, 1].some(k => c.has(w.slice(i, i + k)) && i + k <= w.length && lus(w, i + k, true));
+    return ph.toLowerCase().replace(/[.!]/g, "").replace("l'", "l' ").split(" ").every(w => OUTILS.includes(w) || lus(w, 0, false)); };
+  const compter = () => { const c = connus();
+    const vrais = VRAIS.filter(m => lisible(m, c)), faux = INVENTES.filter(m => lisible(m, c)), mis = MISSIONS[jour].filter(x => missionLisible(x.split("|")[0], c));
+    return {vrais, faux, mis, ok: vrais.length >= 6 && faux.length >= 3 && mis.length >= 2}; };
+  function accueil(garderSon){ arreter(); chargerCarnet(); if(!garderSon) jour = prochain(); dessiner(); montrer("ecranReglages"); }
+  document.querySelectorAll("[data-val]").forEach(b => b.onclick = () => { R.val = b.dataset.val; garder(); dessiner(); });
+  $("joueurs").onchange = () => { R.joueurs = +$("joueurs").value; garder(); };
+  [["optVoix", "voix"], ["optBips", "bips"], ["optMuet", "muet"]].forEach(([id, k]) => $(id).onchange = () => { R[k] = $(id).checked; garder(); });
+  $("btnAuto").onclick = () => { R.connus = null; garder(); dessiner(); };
+  $("btnZero").onclick = () => { const b = $("btnZero");
+    if(b.dataset.sur){ delete b.dataset.sur; b.textContent = "↺ Recommencer le village"; carnet = {libres: {}}; ecrire(cleCarnet(), carnet); jour = prochain(); dessiner(); return; }
+    b.dataset.sur = 1; b.textContent = "Sûr ? Toucher encore : le dragon avale de nouveau tous les sons";
+    setTimeout(() => { delete b.dataset.sur; b.textContent = "↺ Recommencer le village"; }, 4000); };
+  /* Prénom choisi ou changé dans « Qui joue ? » : on montre le bon village. */
+  let dernierPilote = pilote();
+  const verifPilote = () => { if(pilote() !== dernierPilote){ dernierPilote = pilote(); if($("ecranReglages").classList.contains("actif")) accueil(); } };
+  ["click", "keydown"].forEach(t => document.addEventListener(t, () => setTimeout(verifPilote, 0), true));
+  addEventListener("storage", verifPilote);
+
+  /* ================= Composition d'une partie ================= */
+  const EPREUVES = [
+    {nom: "Réveiller le dragon", ico: "😴", adulte: "Lis chaque carte à voix haute, avec la voix demandée. À la dernière carte, le dragon se réveille !", seul: "Écoute la syllabe, puis touche la bonne carte. À la dernière carte, le dragon se réveille !"},
+    {nom: "La potion", ico: "🧪", txt: "Verse une fiole bleue et une fiole rose pour fabriquer la syllabe. Ensuite, lis des mots : vrai mot ou mot de dragon ?"},
+    {nom: "Le message secret", ico: "🔐", txt: "Écris les mots avec les lettres. Chaque mot bien écrit ouvre un cadenas du coffre."},
+    {nom: "La mission", ico: "📜", txt: "Lis la phrase tout seul, mime-la si tu veux, puis touche la bonne image."}
+  ];
+  const sylOk = (k, v) => !INTERDITES.includes(k + v);
+  function composer(){
+    const c = connus(), p = compter(), dJour = ORDRE.indexOf(jour);
+    const secours = new Set(BASE.concat(ORDRE.slice(0, dJour + 1)));
+    const completer = (l, B, n) => l.length >= n ? l : l.concat(B.filter(m => !l.includes(m) && lisible(m, secours)));
+    const vrais = completer(p.vrais, VRAIS, 6), faux = completer(p.faux, INVENTES, 3);
+    const duJour = (l) => { const a = melanger(l.filter(m => m.sons.includes(jour))), b = melanger(l.filter(m => !m.sons.includes(jour))); return a.concat(b); };
+    const dus = (pre) => { try{ return rev().dus(null, k => k.startsWith(pre)).map(k => k.slice(pre.length)); }catch(e){ return []; } };
+    const etapes = [];
+    // 1. Sons déjà vus (les plus récents d'abord, et ceux qui étaient restés coincés) + le son du jour, deux fois.
+    const vus = [...c].filter(s => s !== jour && s !== "e");
+    const recents = vus.filter(s => ORDRE.includes(s)).slice(-4), revoir = dus("s:").filter(s => c.has(s) && s !== jour).slice(0, 2);
+    let cartes = [...new Set(revoir.concat(melanger(recents).slice(0, 3), melanger(vus)))].slice(0, 4);
+    cartes = [jour].concat(cartes); cartes.splice(3, 0, jour);
+    cartes.forEach(s => etapes.push({ep: 0, type: R.val === "adulte" ? "carte" : "entendre", s}));
+    // 2. Trois syllabes à fabriquer, puis six mots à trier.
+    const cons = [...c].filter(s => !estVoyelle(s) && s !== "e"), voys = [...c].filter(estVoyelle);
+    const paires = melanger(cons.flatMap(k => voys.filter(v => sylOk(k, v)).map(v => [k, v]))), aJour = paires.filter(x => x.includes(jour));
+    const syl = []; aJour.concat(paires).forEach(x => { if(syl.length < 3 && !syl.some(y => y.join() === x.join() || (y[1] === x[1] && y[0] === x[0]))) syl.push(x); });
+    syl.forEach(([k, v]) => etapes.push({ep: 1, type: "potion", k, v, cons, voys}));
+    const motsDus = dus("m:").map(k => parCle[k]).filter(m => m && lisible(m, c)).slice(0, 2);
+    const nF = 2 + (Math.random() * 2 | 0);
+    const f = [...new Set(motsDus.filter(m => INV.has(m.cle)).concat(duJour(faux)))].slice(0, nF), v = [...new Set(motsDus.filter(m => !INV.has(m.cle)).concat(duJour(vrais)))].slice(0, 6 - nF);
+    melanger(f.concat(v)).forEach(m => etapes.push({ep: 1, type: "tri", m}));
+    // 3. Trois mots à écrire : d'abord ceux qui ont une image.
+    const pris = new Set(v.map(m => m.cle)), dictee = duJour(vrais.filter(m => !/[àèy]/.test(m.cle) && m.sons.length > 1));
+    const ordre = dictee.filter(m => m.e && m.sons.includes(jour) && !pris.has(m.cle)).concat(dictee.filter(m => m.e && m.sons.includes(jour)), dictee);
+    [...new Set(ordre)].slice(0, 3).sort((a, b) => a.sons.length - b.sons.length).forEach(m => etapes.push({ep: 2, type: "ecrire", m, c}));
+    // 4. Deux missions.
+    const mis = p.mis.length >= 2 ? p.mis : MISSIONS[jour];
+    melanger(mis).slice(0, 2).forEach(x => { const [ph, bon, a, b] = x.split("|"); etapes.push({ep: 3, type: "mission", ph, bon, scenes: melanger([bon, a, b])}); });
+    if(R.val === "adulte") etapes.push({ep: 3, type: "faire", ph: melanger(ACTIONS[jour])[0]});
+    return etapes;
+  }
+
+  /* ================= Partie ================= */
+  let P = {};
+  const HAUTEURS = [350, 300, 245, 195, 148];
+  const placerSon = i => { $("d-son").style.transform = `translate(200px,${HAUTEURS[i]}px)`; };
+  function lancer(){
+    arreter(); chargerCarnet();
+    P = {joue: true, etapes: composer(), i: -1, ep: -1, res: [], son: jour, minuteurs: []};
+    $("d-son").querySelector("text").textContent = jour; $("d-son").style.opacity = 1; placerSon(0);
+    $("dragon").setAttribute("class", "");
+    try{ ctx && ctx.resume(); }catch(e){}
+    montrer("ecranJeu"); suivant();
+  }
+  const plusTard = (fn, ms) => { const p = P; p.minuteurs.push(setTimeout(() => { if(p === P && p.joue) fn(); }, ms)); };
+  function arreter(){ if(P.minuteurs) P.minuteurs.forEach(clearTimeout); P.joue = false; taire(); }
+  function points(){
+    const l = P.etapes.map((x, i) => [x, i]).filter(([x]) => x.ep === P.ep);
+    $("points").innerHTML = l.map(([x, i]) => `<i class="${x.fait ? (x.rate ? "non" : "bon") : i === P.i ? "ici" : ""}"></i>`).join("");
+  }
+  function suivant(){
+    const e = P.etapes[P.i + 1];
+    if(!e) return terminer();
+    if(e.ep !== P.ep) return annoncer(e.ep);
+    P.i++; P.verrou = false; points();
+    const t = $("tour"); t.hidden = R.joueurs < 2;
+    t.textContent = "Au tour du joueur " + ["🔵", "🔴", "🟢", "🟡"][P.i % R.joueurs];
+    const z = $("table"); z.innerHTML = ""; z.classList.remove("entre"); void z.offsetWidth; z.classList.add("entre");
+    JEUX[e.type](e, z);
+  }
+  function annoncer(ep){
+    P.ep = ep; placerSon(ep); taire();
+    if(ep > 0) $("dragon").setAttribute("class", "eveille");
+    const E = EPREUVES[ep], txt = E.txt || E[R.val], z = $("table"); z.innerHTML = ""; $("tour").hidden = true;
+    $("titreEp").textContent = `${ep + 1}. ${E.nom}`; points();
+    z.append(el("div", "image-mot", E.ico), el("p", "consigne", `Épreuve ${ep + 1} : ${E.nom}`), el("p", "", txt));
+    if(ep > 0) z.append(el("p", "message", ["", "Le dragon ouvre un œil… Le son commence à remonter !", "Le son monte encore dans son ventre !", "Le son est dans sa gorge !"][ep]));
+    const b = bouton("C'est parti !", "btn btn-go", suivant); z.append(b); b.focus({preventScroll: true});
+    dire(txt);
+  }
+  const retour = (z, txt, ok) => { let r = z.querySelector(".retour"); if(!r){ r = el("p", "retour"); z.append(r); } r.className = "retour " + (ok ? "ok" : "ko"); r.innerHTML = txt.replace(/ ([?!:])/g, "\u00a0$1"); };
+  /* Fin d'une question. juste = réussie du premier coup ; cle = clé de révision (s:son ou m:mot). */
+  function noter(juste, cle, lib){
+    const e = P.etapes[P.i]; e.fait = true; e.rate = !juste;
+    if(!e.reprise) P.res.push({ep: e.ep, type: e.type, juste, cle, lib});
+    try{ if(cle && rev()) rev()[juste ? "bon" : "rate"](cle, lib); }catch(x){}
+    if(juste){ const d = $("dragon"); d.classList.add("content"); setTimeout(() => d.classList.remove("content"), 550); }
+    // Carte ou mot raté : il revient une fois, à la fin de l'épreuve.
+    if(!juste && !e.reprise && (e.type === "carte" || e.type === "entendre" || e.type === "tri")){
+      const { fait, rate: _r, ...copie } = e;
+      let k = P.i + 1; while(P.etapes[k] && P.etapes[k].ep === e.ep) k++;
+      P.etapes.splice(k, 0, {...copie, reprise: true});
+    }
+    points();
+  }
+  const continuer = z => { const b = bouton("Continuer ➜", "btn btn-ok", suivant); z.append(b); b.focus({preventScroll: true}); };
+
+  const STYLES = ["🤫 en chuchotant", "🐲 avec une grosse voix de dragon", "🤖 avec une voix de robot", "🐭 avec une petite voix de souris", "🎵 en chantant", "😮 d'un air très étonné"];
+  const exemple = s => VRAIS.find(m => m.e && m.sons.includes(s)) || VRAIS.find(m => m.sons.includes(s));
+  const JEUX = {
+    /* 1. Avec un adulte : l'élève lit le son, l'adulte valide. */
+    carte(e, z){
+      z.append(el("span", "style-voix", "Lis " + STYLES[P.i % STYLES.length]), el("p", "grand", e.s));
+      const l = el("div", "ligne-btn"); z.append(l);
+      const juger = ok => { if(P.verrou) return; P.verrou = true; l.remove(); noter(ok, "s:" + e.s, "son " + e.s);
+        if(ok){ bienJoue(); retour(z, "Bien lu !", true); plusTard(suivant, 700); }
+        else { rate(); const m = exemple(e.s); retour(z, `Le son est encore coincé : <b>${e.s}</b>, comme dans <b>${motHtml(m)}</b> ${m.e}. On le relit ensemble !`, false); dire("comme dans " + m.cle); continuer(z); } };
+      P.juger = juger;
+      l.append(bouton("✗ Encore coincé", "btn btn-ko", () => juger(false)), bouton("✓ Bien lu", "btn btn-ok", () => juger(true)));
+      z.append(el("small", "info", "L'adulte touche le bouton (ou flèches ← et → du clavier)."));
+    },
+    /* 1. Tout seul : la voix dit une syllabe avec ce son, trois cartes. */
+    entendre(e, z){
+      const c = [...connus()], cs = c.filter(s => !estVoyelle(s) && s !== "e"), vs = c.filter(estVoyelle);
+      const paires = melanger(estVoyelle(e.s) ? cs.map(k => [k, e.s]) : vs.map(v => [e.s, v])).filter(([k, v]) => sylOk(k, v));
+      const [k, v] = paires[0], bon = k + v;
+      // Les autres cartes changent la consonne ou la voyelle ; jamais deux syllabes qui se disent pareil (cé et sé, gi et ji).
+      const autres = melanger(cs.filter(x => x !== k).map(x => x + v).concat(vs.filter(x => x !== v).map(x => k + x))).filter(s => !INTERDITES.includes(s)).slice(0, 2);
+      z.append(el("p", "consigne", "Écoute, puis touche la bonne carte."), bouton("🔊 Réécouter", "btn", () => direSyl(bon)));
+      const l = el("div", "ligne-btn"); let essais = 0; z.append(l);
+      melanger([bon].concat(autres)).forEach(s => l.append(bouton(s, "bout syl", ev => { if(P.verrou) return;
+        if(s === bon){ P.verrou = true; bienJoue(); noter(!essais, "s:" + e.s, "son " + e.s); retour(z, `Oui, <b>${bon}</b> !`, true); plusTard(suivant, 900); }
+        else { essais++; rate(); ev.currentTarget.disabled = true; retour(z, `Ici, on lit <b>${s}</b>. Réécoute bien.`, false); direSyl(bon); } })));
+      direSyl(bon);
+    },
+    /* 2a. La potion : une consonne + une voyelle = la syllabe demandée. */
+    potion(e, z){
+      const bon = e.k + e.v; let k = "", v = "", essais = 0;
+      const autresV = melanger(e.voys.filter(x => x !== e.v && sylOk(e.k, x))).slice(0, 3), vs = melanger([e.v].concat(autresV));
+      const ks = melanger([e.k].concat(melanger(e.cons.filter(x => x !== e.k && vs.every(y => sylOk(x, y)))).slice(0, 3)));
+      z.append(el("p", "consigne", "Fabrique la syllabe que tu entends."));
+      const ecoute = el("div", "ligne-btn"); ecoute.style.margin = "0"; ecoute.append(bouton("🔊 Réécouter", "btn", () => direSyl(bon))); aideAdulte(ecoute, bon); z.append(ecoute);
+      const ch = el("div", "chaudron", '<svg viewBox="0 0 210 112"><ellipse cx="105" cy="40" rx="86" ry="17" fill="#7fd36b"/><circle cx="70" cy="30" r="9" fill="#a5e88f"/><circle cx="126" cy="24" r="12" fill="#a5e88f"/><circle cx="98" cy="16" r="6" fill="#a5e88f"/><path d="M16 38 Q14 108 105 108 Q196 108 194 38 Q170 58 105 58 Q40 58 16 38Z" fill="#3b3f58"/></svg><b></b>');
+      const f = el("div", "fioles"); z.append(f, ch);
+      const verser = () => { ch.querySelector("b").textContent = k + v;
+        if(!k || !v) return; P.verrou = true;
+        if(k + v === bon){ bienJoue(); bip(300, .4, "sine", .15, .06, 700); noter(!essais, "s:" + (e.k === P.son || e.v === P.son ? P.son : e.k), "son " + (e.k === P.son || e.v === P.son ? P.son : e.k)); retour(z, `<b>${e.k}</b> et <b>${e.v}</b>, ça fait <b>${bon}</b> !`, true); direSyl(bon); plusTard(suivant, 1700); return; }
+        essais++; rate(); ch.classList.add("secoue");
+        retour(z, essais > 1 ? `Il faut <b>${e.k}</b> et <b>${e.v}</b> pour faire <b>${bon}</b>.` : `Tu as fabriqué <b>${k + v}</b>. Réécoute la syllabe demandée.`, false);
+        plusTard(() => { k = v = ""; ch.classList.remove("secoue"); ch.querySelector("b").textContent = ""; f.querySelectorAll(".prise").forEach(x => x.classList.remove("prise")); P.verrou = false; direSyl(bon); }, 1500); };
+      ks.forEach(x => f.append(fiole(x, "k"))); vs.forEach(x => f.append(fiole(x, "v")));
+      function fiole(x, t){ return bouton(x, "fiole " + t, ev => { if(P.verrou) return; f.querySelectorAll("." + t + ".prise").forEach(y => y.classList.remove("prise")); ev.currentTarget.classList.add("prise"); if(t === "k") k = x; else v = x; bip(420, .08); verser(); }); }
+      direSyl(bon);
+    },
+    /* 2b. Vrai mot ou mot de dragon ? */
+    tri(e, z){
+      const faux = INV.has(e.m.cle);
+      z.append(el("p", "consigne", "Lis le mot. Vrai mot ou mot de dragon ?"), el("p", "grand mot", motHtml(e.m)));
+      const l = el("div", "ligne-btn"); z.append(l);
+      const rep = ok => { if(P.verrou) return; P.verrou = true; l.remove(); noter(ok, "m:" + e.m.cle, e.m.cle);
+        const sens = faux ? `<b>${e.m.cle}</b> ne veut rien dire : c'est un mot de dragon 🐉.` : `<b>${motHtml(e.m)}</b> est un vrai mot ${e.m.e}.`;
+        dire(e.m.cle);
+        if(ok){ bienJoue(); retour(z, "Oui ! " + sens, true); plusTard(suivant, 1500); } else { rate(); retour(z, "Relis bien : " + sens, false); continuer(z); } };
+      l.append(bouton("🏘️ Vrai mot", "btn", () => rep(!faux)), bouton("🐉 Mot de dragon", "btn btn-ok", () => rep(faux)));
+    },
+    /* 3. Le message secret : écrire le mot avec des étiquettes. */
+    ecrire(e, z){
+      const m = e.m, n = P.etapes.filter(x => x.ep === 2), fait = n.filter(x => x.fait).length; let essais = 0;
+      z.append(el("div", "cadenas", n.map((_, i) => i < fait ? "🔓" : "🔒").join("")), el("p", "consigne", "Écris le mot."));
+      if(m.e) z.append(el("div", "image-mot", m.e));
+      const l = el("div", "ligne-btn"); l.style.margin = "0"; l.append(bouton("🔊 Réécouter", "btn", () => dire(m.cle, true))); aideAdulte(l, m.cle); z.append(l);
+      const cases = el("div", "cases"), etiq = el("div", "cases"); z.append(cases, etiq);
+      const mis = m.g.map((g, i) => m.muet[i] ? {fixe: g} : null);
+      const pareil = {c: ["s"], s: ["c"], g: ["j"], j: ["g"]}; // pas d'intrus qui pourrait se dire pareil
+      const intrus = melanger([...e.c].filter(x => x !== "e" && !m.sons.includes(x) && !m.sons.some(y => (pareil[y] || []).includes(x)))).slice(0, 3);
+      const lettres = melanger(m.sons.concat(intrus)).map(g => { const b = bouton(g, "bout", () => { if(P.verrou) return; const i = mis.findIndex(x => !x); if(i < 0) return; mis[i] = {g, b}; b.disabled = true; bip(480, .07); dessine(); if(mis.every(Boolean)) verifier(); }); etiq.append(b); return b; });
+      function dessine(){ cases.innerHTML = ""; mis.forEach((x, i) => { const c = bouton(x ? x.fixe || x.g : "", "case" + (x ? x.fixe ? " fixe" : " pleine" : "") + (x && x.ok ? " juste" : ""), () => { if(P.verrou || !x || x.fixe || x.ok) return; x.b.disabled = false; mis[i] = null; dessine(); });
+        c.setAttribute("aria-label", x ? (x.fixe ? "lettre muette " + x.fixe : x.g) : "case vide"); cases.append(c); }); }
+      function verifier(){ P.verrou = true;
+        if(mis.every((x, i) => x.fixe || x.g === m.g[i])){ mis.forEach(x => x.ok = true); dessine(); etiq.remove(); bienJoue(); bip(1200, .1, "square", .3, .05); noter(!essais, "m:" + m.cle, m.cle);
+          z.querySelector(".cadenas").textContent = n.map((_, i) => i <= fait ? "🔓" : "🔒").join(""); retour(z, fait === n.length - 1 ? "Clic ! Le coffre est ouvert !" : "Clic ! Un cadenas s'ouvre !", true); plusTard(suivant, 1600); return; }
+        essais++; rate(); cases.classList.add("secoue");
+        plusTard(() => { cases.classList.remove("secoue"); P.verrou = false;
+          mis.forEach((x, i) => { if(!x || x.fixe) return; if(x.g === m.g[i]) x.ok = true; else { x.b.disabled = false; mis[i] = null; } });
+          if(essais > 1){ const i = mis.findIndex(x => !x), b = lettres.find(y => !y.disabled && y.textContent === m.g[i]); if(b){ b.disabled = true; mis[i] = {g: m.g[i], b, ok: true}; } }
+          dessine(); retour(z, essais > 1 ? "Je te donne une lettre. Continue !" : "Les lettres vertes sont bien placées. Réécoute et complète.", false); dire(m.cle, true);
+          if(mis.every(Boolean)) verifier(); }, 700); }
+      dessine(); dire(m.cle, true);
+    },
+    /* 4. La mission : lire une phrase et trouver la bonne scène. */
+    mission(e, z){
+      let essais = 0;
+      z.append(el("p", "consigne", "Lis la phrase, puis touche la bonne image."), el("p", "phrase", e.ph));
+      const l = el("div", "scenes"); z.append(l);
+      e.scenes.forEach(s => l.append(bouton(s, "scene", ev => { if(P.verrou) return; const b = ev.currentTarget;
+        if(s === e.bon){ P.verrou = true; bienJoue(); b.classList.add("juste"); l.querySelectorAll("button").forEach(x => x.disabled = true); noter(!essais, "", ""); retour(z, "Mission réussie !", true); dire(e.ph); plusTard(suivant, 2300); }
+        else { essais++; rate(); b.disabled = true; retour(z, "Pas cette image. Relis la phrase : qui ? et quoi ?", false); } })));
+    },
+    /* 4. Avec un adulte : lire une phrase et la faire pour de vrai. */
+    faire(e, z){
+      z.append(el("p", "consigne", "Mission pour de vrai ! Lis la phrase dans ta tête, puis fais ce qu'elle dit."), el("div", "image-mot", "🎭"), el("p", "phrase", e.ph));
+      const l = el("div", "ligne-btn"); z.append(l);
+      const fin = ok => { if(P.verrou) return; P.verrou = true; l.remove(); noter(ok, "", ""); if(ok){ bienJoue(); retour(z, "Mission réussie !", true); plusTard(suivant, 1200); } else { rate(); retour(z, "On relit la phrase ensemble, puis on la fait.", false); dire(e.ph); continuer(z); } };
+      l.append(bouton("✗ On relit", "btn btn-ko", () => fin(false)), bouton("✓ C'est ça !", "btn btn-ok", () => fin(true)));
+      z.append(el("small", "info", "L'adulte regarde : si l'action est la bonne, la phrase est comprise."));
+    }
+  };
+  /* Avec un adulte : le mot à dicter peut s'afficher un instant (voix coupée, ou pour le dire soi-même). */
+  function aideAdulte(l, mot){ if(R.val !== "adulte") return; const b = bouton("👁 Adulte : le voir", "btn btn-gris", () => { b.textContent = mot; plusTard(() => { b.textContent = "👁 Adulte : le voir"; }, 1500); }); l.append(b); }
+
+  /* ================= Fin de partie ================= */
+  function terminer(){
+    const bons = P.res.filter(r => r.juste).length, n = P.res.length, gagne = bons / n >= .7;
+    const z = $("table"); z.innerHTML = ""; $("points").innerHTML = ""; $("tour").hidden = true;
+    P.bons = bons; P.gagne = gagne; P.neuf = gagne && !libre(P.son);
+    if(gagne) carnet.libres[P.son] = 1; else if(!libre(P.son)) carnet.libres[P.son] = .5;
+    ecrire(cleCarnet(), carnet);
+    try{ TDC.note({s: bons, n, g: gagne, niv: "Son " + P.son, d: `Son ${P.son} ${gagne ? "libéré" : "presque sorti"} : ${bons} / ${n} réussis du premier coup`}); }catch(e){}
+    z.append(el("p", "consigne", gagne ? "Le ventre du dragon gargouille…" : "Le dragon ouvre la bouche…"));
+    placerSon(4);
+    plusTard(() => { $("dragon").setAttribute("class", "eveille rote"); rot();
+      if(gagne){ $("d-son").style.transform = "translate(330px,-10px) scale(1.7)"; z.innerHTML = ""; z.append(el("p", "grand", "BEUUURP !"), el("p", "consigne", `Le dragon a recraché le son <b>${P.son}</b> !`)); dire("Beurp !"); }
+      else { z.innerHTML = ""; z.append(el("p", "grand", "Hic !"), el("p", "consigne", `Le son <b>${P.son}</b> est presque sorti !`)); plusTard(() => placerSon(3), 500); }
+      plusTard(bilan, 2600); }, 1300);
+  }
+  function bilan(){
+    const coinces = [...new Set(P.res.filter(r => !r.juste && r.lib).map(r => r.lib))];
+    $("titreFin").textContent = P.gagne ? "🎉 Un son de retour au village !" : "💪 Le son est presque sorti !";
+    $("maisonFin").innerHTML = maisonSvg(P.son, carnet.libres[P.son] || 0);
+    $("scoreFin").textContent = `${P.bons} sur ${P.res.length} du premier coup`;
+    const n = ORDRE.filter(libre).length;
+    $("message").textContent = n === ORDRE.length ? "Tout le village a retrouvé ses sons. Le dragon n'a plus rien dans le ventre !" : P.gagne ? `La maison du son « ${P.son} » s'allume. ${n} maison${n > 1 ? "s" : ""} sur ${ORDRE.length}.` : "Encore une partie avec ce son, et le dragon le recrachera.";
+    $("coinces").textContent = coinces.length ? "Encore coincés, ils reviendront : " + coinces.slice(0, 5).join(", ") + (coinces.length > 5 ? "…" : "") : "Rien n'est resté coincé !";
+    $("btnSuivant").hidden = !P.gagne || n === ORDRE.length;
+    montrer("ecranFin");
+  }
+  $("btnBilan").onclick = () => {
+    const L = [["carte", "Lire les sons à voix haute"], ["entendre", "Reconnaître une syllabe entendue"], ["potion", "Fabriquer une syllabe"], ["tri", "Lire un mot : vrai mot ou mot inventé"], ["ecrire", "Écrire un mot avec des étiquettes"], ["mission", "Lire une phrase et trouver l'image"], ["faire", "Lire une phrase et la faire"]];
+    DocEcrit.ouvrir({titre:"Bilan", jeu: "Le dragon qui a avalé les sons", nom: "Bilan dragon des sons", prenom: true,
+      html: () => `<h2>Son travaillé : ${P.son}</h2><p>${R.val === "adulte" ? "Avec un adulte" : "En autonomie"}${R.joueurs > 1 ? " · en groupe (" + R.joueurs + " joueurs, résultats du groupe)" : ""} · réussites du premier coup : <b>${P.bons} / ${P.res.length}</b></p>
+        <table><tr><th>Activité</th><th>Du premier coup</th><th>À revoir</th></tr>${L.map(([t, nom]) => { const r = P.res.filter(x => x.type === t); return r.length ? `<tr><td>${nom}</td><td>${r.filter(x => x.juste).length} / ${r.length}</td><td>${[...new Set(r.filter(x => !x.juste).map(x => x.lib).filter(Boolean))].join(", ") || "–"}</td></tr>` : ""; }).join("")}</table>
+        <p>Sons libérés dans le village : ${ORDRE.filter(libre).join(", ") || "aucun pour l'instant"}.</p>`});
+    const i = document.querySelector("#docEcrit .de-prenom"); if(i && !i.value && pilote()){ i.value = pilote(); i.dispatchEvent(new Event("input")); }
+  };
+
+  /* ================= Boutons et clavier ================= */
+  $("btnGo").onclick = lancer;
+  $("b-rejouer").onclick = () => { jour = P.son; lancer(); };
+  $("btnSuivant").onclick = () => { jour = prochain(); lancer(); };
+  $("btnStop").onclick = () => accueil(true);
+  $("btnReglages").onclick = () => accueil();
+  document.addEventListener("keydown", e => {
+    if(!$("ecranJeu").classList.contains("actif")) return;
+    const x = P.etapes && P.etapes[P.i];
+    if(x && x.type === "carte" && !P.verrou && (e.key === "ArrowRight" || e.key === "ArrowLeft") && $("table").querySelector(".btn-ko")){ e.preventDefault(); P.juger(e.key === "ArrowRight"); }
+  });
+  accueil();
+  window.__dragon = {ORDRE, BASE, ACTIONS, VRAIS, INVENTES, MISSIONS, INTERDITES, DIRE_SYL, lisible, missionLisible, composer, compter, P: () => P, son: s => { jour = s; dessiner(); }};
+})();
+</script>
+</body>
+</html>
