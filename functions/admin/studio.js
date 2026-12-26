@@ -185,6 +185,26 @@ const LISTES = [
       { titre:"Consignes", mots:true, items:phrases(["Combien y a-t-il d'œufs ? Touche-les pour les compter.", "Regarde vite ! Combien d'œufs as-tu vus ?", "Touche le nombre :", "Range les œufs par dix, puis compte.",
         "Touche les nombres du plus petit au plus grand.", "Combien d'œufs manque-t-il pour remplir la boîte de 10 ?", "Quel schéma raconte cette histoire ?", "Le dernier mot dit donne le total :"]) }];
   }},
+  { id:"premiere-bd", titre:"Écriture – Ma première BD (débuts et fins de phrases, mots, consignes)", charger: () => new Promise((ok, ko) => {
+    // Listes calculées par le jeu lui-même (window.STUDIO_BD), ouvert dans un cadre caché.
+    const f = document.createElement("iframe"); f.style.display = "none"; f.src = "/outils/ma-premiere-bd.html";
+    const t = setTimeout(() => { f.remove(); ko(new Error("page du jeu trop lente")); }, 15000);
+    f.onload = () => { try { const d = f.contentWindow.STUDIO_BD(); clearTimeout(t); f.remove();
+      ok(d.map((l) => ({ titre:l.titre, mots:true, items:phrases(l.textes) }))); }
+      catch(e){ clearTimeout(t); f.remove(); ko(e); } };
+    document.body.appendChild(f);
+  })},
+  { id:"cloche", titre:"Compréhension – Ça va ou ça cloche ? (phrases, mots, explications)", charger: () => new Promise((ok, ko) => {
+    // Listes calculées par le jeu lui-même (window.STUDIO_CLOCHE), ouvert dans un cadre caché.
+    const f = document.createElement("iframe"); f.style.display = "none"; f.src = "/outils/ca-va-ou-ca-cloche.html";
+    const t = setTimeout(() => { f.remove(); ko(new Error("page du jeu trop lente")); }, 15000);
+    f.onload = () => { try { const d = f.contentWindow.STUDIO_CLOCHE(); clearTimeout(t); f.remove();
+      ok([{ titre:"Consignes et aides", mots:true, items:phrases(d.consignes) }]
+        .concat(d.textes.map((l, i) => ({ titre:"Phrases de l'étape " + (i + 1) + " (celles qui clochent se lisent sérieusement, sans donner la réponse avec la voix)", mots:true, items:phrases(l) })),
+          [{ titre:"Mots pour réparer les phrases", mots:true, items:phrases(d.mots) }, { titre:"Explications après la réponse", mots:true, items:phrases(d.explications) }])); }
+      catch(e){ clearTimeout(t); f.remove(); ko(e); } };
+    document.body.appendChild(f);
+  })},
   { id:"lanternes", titre:"Lecture – Les lanternes des sons (aide après une erreur)", charger: async () => {
     const SONS = await donnees("les-lanternes-des-sons", "SONS", "\\n  };");
     return [{ titre:"Dis le son, puis le mot : « ou, comme dans loup » (le son tenu, sans épeler les lettres)", mots:true,

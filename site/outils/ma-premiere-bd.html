@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma première BD</title><link rel="canonical" href="https://toujourscap.com/post/ma-premiere-bd/"><meta name="description" content="Étape 3, après Le petit train des sons et Le moulin à lire. L&#x27;enfant écrit un mot, finit une phrase, écrit une phrase dictée, puis invente la sienne. Chaque…">
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+  :root{--encre:#1f2430;--trait:#15181c;--carte:#fffdf6;--ok:#1f8747;--ko:#c04a22;--bleu:#1f6fb8;--rouge:#d9342b;--jaune:#ffcf33}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Andika",system-ui,sans-serif;color:var(--encre);min-height:100vh;overflow-x:hidden;background:#8fd0f2;touch-action:manipulation}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/images/ma-premiere-bd/decor.jpg) center bottom/cover no-repeat}
+  .ecran h1{margin:.3em 0 .15em;text-align:center;font-size:clamp(1.6rem,4vw,2.5rem);color:#fff;-webkit-text-stroke:7px var(--trait);paint-order:stroke fill;letter-spacing:.5px}
+  .sous-titre{text-align:center;margin:0 auto 10px;width:fit-content;max-width:100%;font-weight:700;background:#fff;border:3px solid var(--trait);border-radius:16px;padding:4px 16px}
+  .ecran{display:none;padding:8px 14px 24px;max-width:1080px;margin:0 auto}
+  .ecran.actif{display:block}
+  .bloc{background:var(--carte);border:4px solid var(--trait);border-radius:16px;padding:12px 16px;margin:10px auto;max-width:900px;box-shadow:6px 6px 0 rgba(0,0,0,.25)}
+  .bloc h2{font-size:1.15rem;margin:0 0 10px} .bloc h2+*{margin-top:0}
+  .choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+  .opt{font:inherit;text-align:left;background:#eef3f8;border:3px solid transparent;border-radius:12px;padding:10px 12px;cursor:pointer;color:inherit}
+  .opt[aria-pressed=true]{border-color:var(--rouge);background:#fff0c9}
+  .opt b{display:block;font-size:1.05rem}
+  .opt small{display:block;font-size:.88rem;line-height:1.3}
+  .regles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 16px;margin-bottom:12px}
+  label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  input[type=checkbox]{width:21px;height:21px;flex-shrink:0}
+  select{font:inherit;padding:4px 8px;border-radius:8px;border:2px solid #b8c2cc;background:#fff}
+  .options{display:flex;flex-wrap:wrap;gap:10px 22px}
+  .info{font-size:.92rem;margin:0 0 10px;line-height:1.35}
+  .compte{font-weight:700;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#e0f4e4}
+  .compte.peu{background:#ffe3d2}
+  details{margin-top:10px} summary{cursor:pointer;font-weight:700;min-height:32px}
+  .btn{font:inherit;font-weight:700;font-size:1.1rem;border:3px solid var(--trait);border-radius:14px;padding:9px 18px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 var(--trait);color:#fff;background:var(--bleu)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--trait)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  button:focus-visible,summary:focus-visible{outline:4px solid #7a1fd0;outline-offset:2px}
+  .btn-go{background:var(--rouge);display:block;margin:16px auto 12px;font-size:1.45rem;padding:12px 40px}
+  .btn-ok{background:var(--ok)} .btn-gris{background:#fff;color:var(--encre)}
+  .ligne-btn{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  .haut{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .pill{background:#fff;border:3px solid var(--trait);border-radius:999px;padding:3px 14px;font-weight:700}
+  .cases{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+  .cases i{width:34px;height:26px;border:3px dashed var(--trait);background:#ffffff90;border-radius:4px}
+  .cases i.ici{background:var(--jaune);border-style:solid} .cases i.on{background:#43b56a;border-style:solid} .cases i.aide{background:#9bdcf5;border-style:solid}
+  .arret{font:inherit;font-weight:700;font-size:1.05rem;white-space:nowrap;min-height:48px;padding:8px 14px;border-radius:14px;border:3px solid #b3261e;background:#fff;color:#b3261e;cursor:pointer}
+  .planche{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:#fff;border:5px solid var(--trait);box-shadow:7px 7px 0 rgba(0,0,0,.28)}
+  .planche canvas{width:100%;height:auto;align-self:start;display:block;border-bottom:5px solid var(--trait);margin-bottom:-5px;border-right:5px solid var(--trait)}
+  .texte{padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .consigne{font-size:1.15rem;font-weight:700;margin:0;line-height:1.35}
+  .msg{margin:0;font-weight:700;min-height:1.4em;line-height:1.35;color:#8a3412} .msg.bon{color:#14683a}
+  .ligne{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;min-height:70px;padding:6px 0;font-size:clamp(1.6rem,3.6vw,2.2rem);font-weight:700}
+  .cursive .ligne,.cursive .modele b{font-family:"MarelleBaton","Marelle",cursive;font-weight:400}
+  .m{font:inherit;color:inherit;border:0;background:none;padding:0 6px;min-width:58px;min-height:54px;line-height:1.35;border-bottom:4px solid #9aa5b1;border-radius:6px 6px 0 0;cursor:pointer;text-align:left}
+  .m.act{border-color:var(--bleu);background:#e2f0fd} .m.act::after{content:"";display:inline-block;width:3px;height:1em;background:var(--bleu);vertical-align:-.12em;margin-left:2px;animation:cl 1.1s steps(1) infinite}
+  @keyframes cl{50%{opacity:0}}
+  .m.fixe{border-color:#43b56a;color:#14683a;cursor:default} .m.donne{border-color:transparent;color:inherit;min-width:0;cursor:default}
+  .m.faux{border-color:var(--ko);background:#fdeadf} .m.son{border-color:#c98a00;background:#fff4cf}
+  .m.touche{border:3px dashed var(--ko);border-radius:8px;text-decoration:line-through}
+  .phase-maj .m.fixe{cursor:pointer}
+  .modele{background:#fff4cf;border:3px solid var(--trait);border-radius:12px;padding:6px 14px;font-size:1.05rem;width:fit-content}
+  .modele b{font-size:1.9rem;line-height:1.4;margin-right:12px}
+  .sons{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center} .sons span{display:flex;gap:5px;align-items:center} .sons u{width:17px;height:17px;border-radius:50%;border:3px solid var(--trait);background:var(--jaune)}
+  .petits{display:flex;gap:8px;flex-wrap:wrap} .petits .btn{font-size:1rem;padding:6px 12px;box-shadow:0 3px 0 var(--trait)}
+  .clav{margin:12px auto 0;background:#fffdf6ee;border:4px solid var(--trait);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .rang{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  .t{font:inherit;font-weight:700;font-size:1.45rem;line-height:1;min-width:50px;height:50px;padding:0 10px;border-radius:11px;border:3px solid var(--trait);background:#d8ebfb;color:var(--encre);cursor:pointer;touch-action:manipulation}
+  .t.v{background:#ffd9d3} .t.mot{background:#e2f5df;font-size:1.2rem} .t.f{background:#fff;font-size:1.05rem} .t.f.on{background:var(--jaune)} .t.esp{min-width:150px}
+  .dense .t{min-width:42px;height:42px;font-size:1.25rem;padding:0 7px} .dense{padding:7px;gap:6px} .dense .rang{gap:5px} .dense .t.f{font-size:1rem} .dense .t.mot{font-size:1.1rem} .dense .t.esp{min-width:130px}
+  .t:active{transform:scale(.94)}
+  .rang small{align-self:center;font-weight:700}
+
+  #compoD{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 24px}
+  .vig{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+  .vig button{font:inherit;font-size:.95rem;padding:4px;border:3px solid #b8c2cc;border-radius:12px;background:#fff;cursor:pointer;color:inherit}
+  .vig button[aria-pressed=true]{border-color:var(--rouge);background:#fff0c9}
+  .vig img{width:100%;height:66px;object-fit:contain;display:block} .vig.ph img{object-fit:cover;height:80px;border-radius:7px}
+  .crit{display:grid;gap:6px}
+
+  .bd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:12px 0}
+  .bd figure{margin:0;border:4px solid var(--trait);background:#fff} .bd canvas{width:100%;display:block;border-bottom:4px solid var(--trait)}
+  .bd figcaption{padding:6px 12px;font-size:1.25rem;font-weight:700;min-height:2.2em;overflow-wrap:anywhere}
+  .cursive .bd figcaption{font-family:"MarelleBaton","Marelle",cursive;font-weight:400}
+  #titreFin{text-align:center;font-size:1.6rem} .score{text-align:center;font-weight:700;margin:6px 0}
+  @media(max-width:760px){.planche{grid-template-columns:1fr}.planche canvas{height:22vh;object-fit:contain;background:#fff;border-right:0;margin:0}.texte{padding:8px 12px;gap:7px}.haut{flex-wrap:wrap}.cases{order:9;flex-basis:100%}.arret{margin-left:auto}
+    .t{min-width:42px;height:46px;font-size:1.3rem;padding:0 8px}.rang{gap:6px}.ligne{min-height:58px}.clav{padding:8px 4px}.t.esp{min-width:110px}.cases i{width:28px;height:20px}.petits{gap:6px}.petits .btn{padding:4px 9px;font-size:.95rem;min-height:44px}.dense .t{min-width:36px;height:42px;padding:0 6px}}
+  @media print{body{background:#fff}body::before{display:none}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<script src="tour-de-controle.js"></script><script src="voix.js"></script><script src="document-ecrit.js"></script><script src="sons-vus.js"></script>
+</head>
+<body>
+<div class="ecran actif" id="ecranReglages">
+  <h1>Ma première BD</h1>
+  <p class="sous-titre">Écris un mot, puis une phrase. Chaque réussite dessine une case de ta BD !</p>
+
+  <div class="bloc">
+    <h2>1. Que veux-tu écrire ?</h2>
+    <div class="choix" id="cEt">
+      <button class="opt" data-v="1"><b>① Un mot</b><small>L'enfant voit l'image, écoute le mot et l'écrit.</small></button>
+      <button class="opt" data-v="2"><b>② La fin d'une phrase</b><small>Léa a un … : il ne reste qu'un mot à écrire.</small></button>
+      <button class="opt" data-v="3"><b>③ Une phrase dictée</b><small>Tous les mots, les espaces, la majuscule et le point.</small></button>
+      <button class="opt" data-v="4"><b>④ Ma phrase à moi</b><small>L'enfant compose sa case, puis invente sa phrase.</small></button>
+      <button class="opt" data-v="5"><b>Un peu de tout</b><small>Un mot, une fin de phrase, une dictée, puis une phrase inventée.</small></button>
+    </div>
+    <h2>Où écrit l'enfant ?</h2>
+    <div class="choix" id="cOu">
+      <button class="opt" data-v="ecran"><b>À l'écran</b><small>Avec les étiquettes ou le clavier. Le jeu corrige et aide.</small></button>
+      <button class="opt" data-v="cahier"><b>Sur l'ardoise ou le cahier</b><small>L'enfant écrit à la main. Le modèle s'affiche ensuite pour corriger.</small></button>
+    </div>
+    <div class="options">
+      <label>Nombre de cases <select id="nb"><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+      <label>Étiquettes <select id="cla"><option value="peu">quelques sons</option><option value="vus">tous les sons vus</option><option value="abc">l'alphabet</option></select></label>
+      <label><input type="checkbox" id="cur"> Écriture cursive</label>
+      <label><input type="checkbox" id="bips"> Petits sons</label>
+    </div>
+    <p class="compte" id="compte" aria-live="polite"></p>
+  </div>
+
+  <button class="btn btn-go" id="btnGo">Je commence ma BD !</button>
+
+  <div class="bloc">
+    <h2>2. Les sons déjà vus</h2>
+    <p class="info">Les mots à écrire sont faits seulement avec ces sons. La liste est la même que dans Le petit train des sons et Le moulin à lire.</p>
+    <div id="sons"></div>
+    <details><summary>Réglages plus fins</summary>
+      <h2 style="margin-top:10px">Les petits mots que l'enfant sait écrire</h2>
+      <p class="info">Les autres sont donnés sur une étiquette.</p>
+      <div class="options" id="petits" style="margin-bottom:12px"></div>
+      <h2>Les syllabes</h2>
+      <div class="choix" id="cNiv">
+        <button class="opt" data-v="1"><b>lune, moto</b><small>Une consonne et une voyelle.</small></button>
+        <button class="opt" data-v="2"><b>+ sac, canard</b><small>La syllabe peut finir par une consonne.</small></button>
+        <button class="opt" data-v="3"><b>+ dragon, citron</b><small>Deux consonnes peuvent se suivre.</small></button>
+      </div>
+      <h2>Ce que l'enfant sait déjà</h2>
+      <div class="regles" id="regles"></div>
+      <p class="info">Mots à écrire : <span id="apercu"></span></p>
+    </details>
+  </div>
+  <div class="ligne-btn"><button class="btn btn-gris" id="btnCartes">🖨 Jeu de cartes</button><button class="btn btn-gris" id="btnFiche">🖨 Fiche d'écriture</button><button class="btn btn-gris" id="btnAlbum">📚 Mon album</button></div>
+</div>
+
+<div class="ecran" id="ecranJeu">
+  <div class="haut"><span class="pill" id="phase"></span><div class="cases" id="cases"></div><button type="button" class="arret" id="btnStop">■ Arrêter</button></div>
+  <div class="planche">
+    <canvas id="scene" width="800" height="500" role="img"></canvas>
+    <div class="texte" id="zTexte">
+      <p class="consigne" id="consigne"></p>
+      <div class="ligne" id="ligne"></div>
+      <div class="sons" id="aideSons" hidden></div>
+      <div class="modele" id="modele" hidden></div>
+      <div class="crit" id="crit" hidden></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="petits"><button class="btn" id="btnDire">🔊 Écouter</button><button class="btn btn-gris" id="btnLent">🐢 Doucement</button><button class="btn btn-gris" id="btnBoite">💡 Boîte à mots</button><button class="btn btn-gris" id="btnVoir">👁 Pour l'adulte</button><button class="btn btn-gris" id="btnPasser">Passer</button><button class="btn btn-ok" id="btnFini">✓ J'ai fini</button></div>
+    </div>
+  </div>
+  <div class="bloc" id="compo" style="max-width:none" hidden>
+    <div id="compoD"><div><h2>Qui ?</h2><div class="vig" id="vQui"></div></div><div><h2>Avec quoi ?</h2><div class="vig" id="vQuoi"></div></div></div>
+    <div id="compoP" hidden><h2>Choisis une photo</h2><div class="vig ph" id="vPhoto"></div></div>
+    <div class="ligne-btn" style="margin-top:12px"><button class="btn btn-gris" id="btnAutres">🎲 D'autres images</button><button class="btn btn-gris" id="btnPhoto">📷 Des photos</button><button class="btn btn-gris" id="btnScene">🔀 Changer la scène</button><button class="btn btn-ok" id="btnEcrire">✏️ J'écris ma phrase</button></div>
+  </div>
+  <div class="clav" id="clav"></div>
+</div>
+
+<div class="ecran" id="ecranFin">
+  <div class="bloc" style="max-width:none">
+    <h2 id="titreFin"></h2><p class="score" id="scoreFin"></p>
+    <div class="bd" id="bd"></div>
+    <div id="revoir"></div>
+    <div class="ligne-btn" style="margin-top:12px"><button class="btn btn-ok" id="b-rejouer">Rejouer</button><button class="btn" id="btnMaBD">🖨 Imprimer ma BD</button><button class="btn" id="btnBilan">📄 Bilan</button><button class="btn btn-gris" id="btnReglages">Réglages</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id), DOS = "/images/ma-premiere-bd/";
+
+  /* ================= Les mots =================
+     clé de l'image : [mot découpé, genre, rôles, adjectif de couleur]
+     Mot : tirets = syllabes, (parenthèses) = lettre muette, [crochets] = un seul son (notation du Moulin à lire).
+     Rôles : q = personnage · o = objet que l'on peut avoir · s = on peut être dessus · d = on peut être dessous · P = prénom · a = se dit seulement avec « aime » (un chocolat) · e = élision (l'étoile) */
+  const MOTS = {
+    lea:["lé-a","f","qP"], milo:["mi-lo","m","qP"], lou:["lou","f","qP"], sami:["sa-mi","m","qP"],
+    lama:["la-ma","m","q"], lapin:["la-pin","m","q"], loup:["lou(p)","m","q","gri(s)"], puma:["pu-ma","m","q"], panda:["pan-da","m","q"], robot:["ro-bo(t)","m","q","bleu"],
+    pirate:["pi-ra-t(e)","m","q"], bebe:["bé-bé","m","q"], canard:["ca-nar(d)","m","q","jau-n(e)"], tortue:["tor-tu(e)","f","q","ver-t(e)"], dragon:["dra-gon","m","q","ver(t)"], girafe:["gi-ra-f(e)","f","q"],
+    mouton:["mou-ton","m","q"], dauphin:["dau-phin","m","q","bleu"], pingouin:["pin-gou-in","m","q"], phoque:["pho-qu(e)","m","q"], pompier:["pom-pi[er]","m","q"], requin:["re-quin","m","q","bleu"],
+    serpent:["ser-pen(t)","m","q","ver(t)"], poisson:["poi-sson","m","q"], papillon:["pa-p[ill]-on","m","q"], dindon:["din-don","m","q"], souris:["sou-ri(s)","f","q","gri-s(e)"], mouche:["mou-ch(e)","f","q"],
+    velo:["vé-lo","m","os","bleu"], moto:["mo-to","f","os","rou-g(e)"], bus:["bus","m","os","jau-n(e)"], sac:["sac","m","o","bleu"], bol:["bol","m","o"], ski:["ski","m","","rou-g(e)"], lune:["lu-n(e)","f","sd","jau-n(e)"],
+    jupe:["ju-p(e)","f","o"], cube:["cu-b(e)","m","os","ro-s(e)"], tulipe:["tu-li-p(e)","f","o","rou-g(e)"], tomate:["to-ma-t(e)","f","o","rou-g(e)"], salade:["sa-la-d(e)","f","o","ver-t(e)"], de:["dé","m","os","rou-g(e)"],
+    cafe:["ca-fé","m",""], epee:["é-pé(e)","f",""], canape:["ca-na-pé","m","os"], tapis:["ta-pi(s)","m","os"], radis:["ra-di(s)","m","o","ro-s(e)"], domino:["do-mi-no","m","o"], lavabo:["la-va-bo","m","s"],
+    banane:["ba-na-n(e)","f","o","jau-n(e)"], carotte:["ca-ro-tt(e)","f","o"], bonbon:["bon-bon","m","o"], citron:["ci-tron","m","o","jau-n(e)"], bateau:["ba-teau","m","os"], cadeau:["ca-deau","m","os"],
+    chapeau:["cha-peau","m","o","bleu"], couteau:["cou-teau","m",""], masque:["mas-qu(e)","m","o"], loupe:["lou-p(e)","f","o"], moulin:["mou-lin","m","o"], cactus:["cac-tus","m","o","ver(t)"], maison:["mai-son","f","os"],
+    gateau:["gâ-teau","m","o","ro-s(e)"], parapluie:["pa-ra-plui(e)","m","od"], etoile:["é-toi-l(e)","f","oe"], trompette:["trom-pe-tt(e)","f","o"], balai:["ba-lai","m","os"], drapeau:["dra-peau","m","o","rou-g(e)"],
+    casquette:["cas-que-tt(e)","f","o","rou-g(e)"], chocolat:["cho-co-la(t)","m","a"], tracteur:["trac-teur","m","os","ver(t)"], barque:["bar-qu(e)","f","os"], sapin:["sa-pin","m","od","ver(t)"], champignon:["cham-pi-gnon","m","os"],
+    pomme:["po-mm(e)","f","o","rou-g(e)"], chou:["chou","m","os","ver(t)"], mur:["mur","m","s"], roue:["rou(e)","f","os"], lit:["li(t)","m","os"], os:["os","m","oe"], riz:["ri(z)","m",""], fusee:["fu-sé(e)","f","os"], fil:["fil","m","o","bleu"]
+  };
+  const PHOTOS = {pe:"dents frere lecture bibliotheque velo-bleu velo-blanc feutres dessin cuisinier tablier promenade calin ponton flaque bulles glace bassine arrosage balancoire cordes".split(" "),
+    qp:"anniversaire automne-parapluie cadeaux-noel cane-canetons chat-carton chat-chien-herbe chat-sous-table chateau-sable chatons-panier chien-canape deux-ballons deux-chiens dort-couverture enfant-porte moutons neige-luge oiseau-branche".split(" ")};
+  const urlPhoto = p => "/images/" + (p.slice(0, 2) === "pe" ? "phrase-en-desordre/" : "quelle-phrase/") + p.slice(3) + ".webp";
+  const PETITS = ["le", "la", "un", "une", "a", "est", "sur", "sous", "aime"], BOITE = PETITS.concat(["il", "elle", "et", "dans", "avec", "mange", "veut", "va"]);
+
+  // Découpage d'un mot en sons : même code que dans Le moulin à lire (toute correction est à faire dans les deux).
+  const MULTI = /^(eau|ain|ein|oin|ien|ill|ou|on|an|en|in|un|om|am|em|im|oi|ai|ei|au|eu|ch|gn|ph|qu|ff|ll|mm|nn|pp|rr|ss|tt)/;
+  const VOY = "aàâeéèêiîoôuûy", SON = {eau:"o",au:"o",ai:"E",ei:"E","è":"E","ê":"E",ain:"5",ein:"5",in:"5",im:"5",un:"5",on:"4",om:"4",an:"3",en:"3",am:"3",em:"3",ou:"U",oi:"wa",oin:"w5",ien:"j5",ill:"ij",er:"é",eu:"2",e:"2",y:"i","à":"a","â":"a","î":"i","ô":"o","û":"u",ch:"C",gn:"N",ph:"f",qu:"k",gu:"g",c:"k","ç":"s"};
+  const BASE = {"à":"a","â":"a","î":"i","ô":"o","û":"u"};
+  function lire(mot){
+    const brut = mot.replace(/[-()\[\]]/g, ""); let p = 0; const syl = [];
+    for(const s of mot.split("-")){
+      const r = []; let i = 0;
+      while(i < s.length){
+        const c = s[i]; let g, muet = false;
+        if(c === "(" || c === "["){ const f = s.indexOf(c === "(" ? ")" : "]", i); g = s.slice(i + 1, f); muet = c === "("; i = f + 1; }
+        else { const m = s.slice(i).match(MULTI); g = m ? m[0] : c === "g" && brut[p+1] === "u" && s[i+1] === "u" && /^\(?[eéèêi]/.test(s.slice(i + 2)) ? "gu" : c; i += g.length; if(g === "h") muet = true; }
+        r.push({g, muet, v: !muet && (VOY.includes(g[0]) || g === "ou"), p}); p += g.length;
+      }
+      syl.push(r);
+    }
+    const plat = syl.flat();
+    syl.forEach((r, k) => r.forEach((t, i) => {
+      const suiv = brut[t.p + t.g.length] || "", av = plat[plat.indexOf(t) - 1];
+      t.son = t.muet ? "" : SON[t.g] || t.g[0]; t.need = [];
+      if(t.muet){ t.need = [t.g === "e" ? "#e" : "#muet"]; return; }
+      if(/^(.)\1$/.test(t.g)){ t.need = [t.g[0], "#double"]; return; }
+      t.need = [BASE[t.g] || t.g];
+      if((t.g === "c" || t.g === "g") && suiv && "eéèêiîy".includes(suiv)){ t.need.push("#doux"); t.son = t.g === "c" ? "s" : "j"; }
+      if(t.g === "s" && av && av.v && !/[nm]$/.test(av.g) && suiv && VOY.includes(suiv)){ t.need.push("#sz"); t.son = "z"; }
+      if(t.g === "e"){ const n = r[i + 1], d = syl[k + 1]; if((n && !n.muet && !n.v) || (!n && d && /^(.)\1$/.test(d[0].g))){ t.need.push("#eo"); t.son = "E"; } }
+    }));
+    return {mot: brut, syl, plat, need: [...new Set(plat.flatMap(t => t.need))], son: plat.map(t => t.son).join("|"), niv: Math.max(...syl.map(nivSyl))};
+  }
+  // 1 = la, lune · 2 = sac, il (syllabe fermée) · 3 = bra, livre (deux consonnes qui se suivent)
+  function nivSyl(r){
+    const c = r.filter(t => !t.muet).map(t => t.v ? "V" : "C").join("");
+    return /^CC/.test(c) || /CC$/.test(c) ? 3 : /VC/.test(c) ? 2 : 1;
+  }
+
+  const M = {};
+  Object.keys(MOTS).forEach(k => { const [n, g, r, c] = MOTS[k], m = lire(n); m.k = k; m.f = g === "f"; m.r = r; m.P = r.includes("P"); if(m.P) m.mot = m.mot[0].toUpperCase() + m.mot.slice(1); if(c) m.c = lire(c); M[k] = m; });
+  const DE = {}; Object.values(M).forEach(m => { DE[m.mot.toLowerCase()] = m; if(m.c) DE[m.c.mot] = m.c; });
+  const info = mot => DE[mot.toLowerCase()] || (DE[mot.toLowerCase()] = lire(mot.toLowerCase()));
+
+  /* Une scène : {t: mot|coul|a|aime|sur|sous|photo, q: personnage, o: objet, p: photo} ; clé « a/lama/velo » */
+  const cleS = s => s.t === "photo" ? "photo/" + s.p : s.t + "/" + s.q + (s.o ? "/" + s.o : "");
+  const deCle = k => { const [t, q, o] = k.split("/"); return t === "photo" ? {t, p: q} : M[q] && (!o || M[o]) ? Object.assign({t, q}, o ? {o} : {}) : null; };
+  const defini = m => m.P ? [m.mot] : [m.f ? "la" : "le", m.mot];
+  function motsDe(s){
+    const q = M[s.q], o = M[s.o];
+    if(s.t === "mot") return [q.mot];
+    const l = defini(q).concat(s.t === "coul" ? ["est", q.c.mot] : s.t === "a" ? ["a", o.f ? "une" : "un", o.mot] : s.t === "aime" ? ["aime"].concat(defini(o)) : ["est", s.t].concat(defini(o)));
+    l[0] = l[0][0].toUpperCase() + l[0].slice(1); return l;
+  }
+  const texteDe = s => s.t === "mot" ? M[s.q].mot : motsDe(s).join(" ") + ".";
+
+  /* ================= Réglages ================= */
+  const REGLES = [["#e", "le e muet à la fin : lun<b>e</b>"], ["#muet", "les autres lettres muettes : robo<b>t</b>"], ["#double", "les consonnes doubles : po<b>mm</b>e"],
+    ["#sz", "s qui se lit « z » : ro<b>s</b>e"], ["#doux", "c et g devant e, i, y : <b>c</b>itron, <b>g</b>irafe"], ["#eo", "e qui se lit « è » : s<b>e</b>rpent"]];
+  const lireLS = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } };
+  const ecrireLS = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  const pilote = () => { try{ return (window.TDC && TDC.pilote()) || ""; }catch(e){ return ""; } };
+  const cle = b => b + (pilote() ? "-p-" + pilote() : "");
+  const DEFAUT = {et: 1, ou: "ecran", nb: 4, cla: "peu", cur: false, bips: true, niv: 2, regles: ["#e"], petits: ["le", "la", "un", "une", "a"]};
+  const parle = "speechSynthesis" in window;
+  let R, eleve = pilote();
+  const garder = () => ecrireLS(cle("bd-reglages"), R);
+  function relireR(){
+    // Un autre enfant est choisi : la partie de l'ancien s'arrête, pour que ses résultats ne portent pas le nouveau prénom.
+    if(pilote() !== eleve){ eleve = pilote(); versReglages(); }
+    R = Object.assign({}, DEFAUT, lireLS(cle("bd-reglages"), lireLS("bd-reglages", {}))); peindre();
+  }
+  let ok = () => false, mots = [];
+  function peindre(){
+    [["cEt","et"], ["cOu","ou"], ["cNiv","niv"]].forEach(([id, k]) => $(id).querySelectorAll(".opt").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === String(R[k]))));
+    $("nb").value = R.nb; $("cla").value = R.cla; $("cur").checked = R.cur; $("bips").checked = R.bips;
+    document.body.classList.toggle("cursive", !!R.cur);
+    $("regles").querySelectorAll("input").forEach(i => i.checked = R.regles.includes(i.value));
+    $("petits").querySelectorAll("input").forEach(i => i.checked = R.petits.includes(i.value));
+    const S = new Set([...SonsVus.vus(), ...R.regles]);
+    ok = m => m.niv <= R.niv && m.need.every(x => S.has(x));
+    mots = Object.values(M).filter(ok);
+    const n = mots.length, p = scenes(3).length, assez = R.et === 1 ? n : R.et === 2 ? scenes(2).length : R.et === 3 ? p : R.et === 4 ? 99 : Math.min(n, p);
+    $("compte").className = "compte" + (assez < R.nb ? " peu" : "");
+    $("compte").textContent = `Avec les sons déjà vus : ${n} mot${n > 1 ? "s" : ""} et ${p} phrase${p > 1 ? "s" : ""} à écrire.` + (assez < R.nb ? " Ajoutez un son ou une règle ci-dessous pour en avoir plus." : "");
+    $("apercu").textContent = mots.map(m => m.mot).join(", ") || "aucun";
+    $("btnGo").disabled = !assez; $("btnCartes").disabled = !p; $("btnFiche").disabled = !n;
+    const a = album().length; $("btnAlbum").hidden = !a; $("btnAlbum").textContent = `📚 Mon album (${a} case${a > 1 ? "s" : ""})`;
+  }
+  $("regles").innerHTML = REGLES.map(([v, t]) => `<label><input type="checkbox" value="${v}"><span>${t}</span></label>`).join("");
+  $("petits").innerHTML = PETITS.map(v => `<label><input type="checkbox" value="${v}">${v}</label>`).join("");
+  const coches = id => [...$(id).querySelectorAll("input:checked")].map(i => i.value);
+  ["regles", "petits"].forEach(id => $(id).onchange = () => { R[id] = coches(id); garder(); peindre(); });
+  [["cEt","et"], ["cOu","ou"], ["cNiv","niv"]].forEach(([id, k]) => $(id).onclick = e => { const b = e.target.closest(".opt"); if(!b) return; R[k] = k === "ou" ? b.dataset.v : +b.dataset.v; garder(); peindre(); });
+  $("nb").onchange = () => { R.nb = +$("nb").value; garder(); peindre(); };
+  $("cla").onchange = () => { R.cla = $("cla").value; garder(); };
+  ["cur", "bips"].forEach(k => $(k).onchange = () => { R[k] = $(k).checked; garder(); peindre(); });
+
+  /* ================= Outils ================= */
+  const melanger = t => { t = t.slice(); for(let i = t.length - 1; i > 0; i--){ const j = Math.random()*(i+1)|0; [t[i], t[j]] = [t[j], t[i]]; } return t; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const montrer = id => document.querySelectorAll(".ecran").forEach(e => e.classList.toggle("actif", e.id === id));
+  let ctx = null;
+  function bip(f, d, delai = 0, vol = .1){
+    if(!R.bips) return;
+    try{ ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); const t = ctx.currentTime + delai, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + .02); }catch(e){}
+  }
+  const taire = () => { try{ speechSynthesis.cancel(); }catch(e){} };
+  function dire(l, vite = .8){
+    if(!parle) return; taire();
+    [].concat(l).forEach(t => { const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; u.rate = vite; speechSynthesis.speak(u); });
+  }
+  // Ce que l'on entend en lisant un mot écrit par l'enfant : « bato » se dit comme « bateau ».
+  const net = s => s.replace(/E/g, "é").replace(/(.)\1+/g, "$1");
+  const entendu = t => net(t.plat.map(x => x.son).join(""));
+  const sansE = s => s.replace(/(.)2$/, "$1");
+  function memeSon(ecrit, cible){
+    const e = ecrit.toLowerCase(), but = entendu(info(cible)), v = [e, e + "e", e.replace(/e/g, "é"), e.replace(/e$/, ""), e.replace(/[tdspxz]$/, ""), e.replace(/es?$/, ""), e.replace(/er$/, "é")];
+    return v.some(x => { if(!x || /[^a-zàâçéèêëîïôûù]/.test(x)) return false; try{ return sansE(entendu(lire(x.replace(/([aeiouy])([nm])(?=[aeiouyéèêh])/g, "$1-$2")))) === sansE(but); }catch(err){ return false; } });
+  }
+  function ecart(a, b){
+    let l = [...b].map((_, j) => j).concat(b.length);
+    for(let i = 1; i <= a.length; i++){ const n = [i]; for(let j = 1; j <= b.length; j++) n[j] = Math.min(l[j] + 1, n[j-1] + 1, l[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); l = n; }
+    return l[b.length];
+  }
+
+  /* ================= Dessin d'une case ================= */
+  const IMG = {};
+  const charger = u => IMG[u] || (IMG[u] = new Promise(f => { const i = new Image(); i.onload = () => f(i); i.onerror = () => { delete IMG[u]; f(null); }; i.src = u; }));
+  const FONDS = [["#ffe27a","#f6b93b"], ["#a8e6cf","#57b894"], ["#ffc2b4","#ef8a72"], ["#c8d7ff","#8aa4ec"], ["#f7c8ee","#d98cc9"], ["#bfeaf7","#63b9d9"]];
+  // cv : canvas 800 × 500 · nom : écrire le prénom sous le personnage
+  async function dessiner(cv, s, fond = 0, nom = false){
+    const jeton = cv.jeton = (cv.jeton || 0) + 1, src = s.t === "photo" ? [urlPhoto(s.p)] : [s.q, s.o].filter(Boolean).map(k => DOS + k + ".webp");
+    const [a, b] = await Promise.all(src.map(charger)); if(cv.jeton !== jeton) return;
+    const g = cv.getContext("2d"), [c1, c2] = FONDS[fond % FONDS.length]; g.setTransform(cv.width / 800, 0, 0, cv.height / 500, 0, 0);
+    g.fillStyle = c1; g.fillRect(0, 0, 800, 500);
+    if(s.t === "photo"){ if(a){ const k = Math.max(800 / a.width, 500 / a.height); g.drawImage(a, 400 - a.width * k / 2, 250 - a.height * k / 2, a.width * k, a.height * k); } return; }
+    g.fillStyle = "#ffffff66"; for(let y = 0; y < 14; y++) for(let x = 0; x < 34; x++){ g.beginPath(); g.arc(x * 24 + (y % 2) * 12, y * 24, 9 - y * .6, 0, 7); g.fill(); }
+    g.fillStyle = c2; g.fillRect(0, 410, 800, 90);
+    // image posée : cx = milieu, bas = bas ; renvoie son cadre
+    const pose = (im, cx, bas, L, H) => { if(!im) return null; const k = Math.min(L / im.width, H / im.height), w = im.width * k, h = im.height * k;
+      if(bas > 420){ g.fillStyle = "#00000022"; g.beginPath(); g.ellipse(cx, bas - 4, w * .45, 13, 0, 0, 7); g.fill(); } g.drawImage(im, cx - w / 2, bas - h, w, h); return {x: cx - w / 2, y: bas - h, w, h}; };
+    const etiq = (m, cx) => { if(!nom || !m.P) return; g.font = "bold 34px Andika, sans-serif"; const w = g.measureText(m.mot).width + 30; g.fillStyle = "#fff"; g.strokeStyle = "#15181c"; g.lineWidth = 4; g.fillRect(cx - w / 2, 448, w, 46); g.strokeRect(cx - w / 2, 448, w, 46); g.fillStyle = "#15181c"; g.textAlign = "center"; g.fillText(m.mot, cx, 483); };
+    if(!s.o){ pose(a, 400, 460, 560, 400); etiq(M[s.q], 400); }
+    else if(s.t === "a"){ pose(a, 250, 465, 330, 390); pose(b, 580, 465, 320, 270); etiq(M[s.q], 250); }
+    else if(s.t === "aime"){
+      pose(a, 215, 465, 320, 370); etiq(M[s.q], 215);
+      g.fillStyle = "#fff"; g.strokeStyle = "#15181c"; g.lineWidth = 6;
+      [[378, 300, 13], [410, 265, 20]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); });
+      g.beginPath(); g.ellipse(590, 185, 188, 150, 0, 0, 7); g.fill(); g.stroke(); pose(b, 610, 295, 210, 190);
+      g.fillStyle = "#e5322d"; g.beginPath(); g.moveTo(480, 150); g.bezierCurveTo(425, 105, 452, 62, 480, 90); g.bezierCurveTo(508, 62, 535, 105, 480, 150); g.fill(); g.lineWidth = 5; g.stroke();
+    }
+    else if(s.t === "sur"){
+      const plat = {tapis: .55, lit: .5, canape: .55, barque: .55, balai: .5, lune: .3, bateau: .3, velo: .45, moto: .45, lavabo: .12, mur: .08, fusee: .2}[s.o], H = {tapis: 150, mur: 200, lune: 250, fusee: 270, maison: 270}[s.o] || 230;
+      const w = b ? Math.min(430 / b.width, H / b.height) * b.width : 0, h = b ? w * b.height / b.width : H, yo = s.o === "lune" ? 430 : 470;
+      pose(b, 400, yo, 430, H); pose(a, 400, yo - h * (1 - (plat == null ? .13 : plat)) , 300, Math.min(250, yo - h * (1 - (plat || .13)) - 10));
+    }
+    else if(s.o === "sapin"){ pose(b, 400, 455, 520, 430); pose(a, 400, 485, 260, 190); }
+    else if(s.o === "lune"){ pose(b, 560, 220, 200, 190); pose(a, 330, 465, 320, 270); }
+    else { pose(b, 400, 300, 430, 285); pose(a, 400, 470, 300, 265); }
+  }
+
+  /* ================= Choisir les cases ================= */
+  let toutes = null;
+  function toutesScenes(){
+    if(toutes) return toutes; toutes = [];
+    const Q = Object.values(M).filter(m => m.r.includes("q")), O = Object.values(M).filter(m => m.r && !m.r.includes("q"));
+    Object.values(M).forEach(m => { if(m.c && !m.P) toutes.push({t: "coul", q: m.k}); });
+    Q.forEach(q => O.forEach(o => {
+      if(o.r.includes("o")) toutes.push({t: "a", q: q.k, o: o.k});
+      if(!o.r.includes("e") && !/^(mur|lavabo|roue|cube|fil|de)$/.test(o.k)) toutes.push({t: "aime", q: q.k, o: o.k});
+      if(o.r.includes("s")) toutes.push({t: "sur", q: q.k, o: o.k});
+      if(o.r.includes("d")) toutes.push({t: "sous", q: q.k, o: o.k}); }));
+    toutes.forEach(s => { const q = M[s.q]; s.fin = s.o ? M[s.o] : q.c; s.tous = [q, s.fin]; });
+    return toutes;
+  }
+  const scenes = et => toutesScenes().filter(s => et === 2 ? ok(s.fin) : s.tous.every(ok));
+  const duJour = l => { const n = SonsVus.neufs(); return l.some(m => m.need.some(x => n.includes(x))); };
+  // Scènes variées : on évite de reprendre le même personnage, le même objet ou la même tournure ; les sons du jour et les mots à revoir passent devant.
+  function choisir(et, n){
+    const base = et === 1 ? mots.map(m => ({t: "mot", q: m.k, tous: [m]})) : scenes(et), vus = {}, res = [];
+    let dus = []; try{ dus = TDC.rev.dus(Math.ceil(n / 3), k => k.slice(0, 2) === et + ":" && base.some(s => et + ":" + cleS(s) === k)); }catch(e){}
+    const mettre = s => { res.push(s); [s.t + "!", s.q, s.o].forEach(x => { if(x) vus[x] = (vus[x] || 0) + 1; }); };
+    dus.forEach(k => mettre(base.find(s => et + ":" + cleS(s) === k)));
+    while(res.length < n && base.length){
+      let top = -1e9, m = null;
+      base.forEach(s => { const p = Math.random() * 2 - (res.includes(s) ? 50 : 0) - 4 * (vus[s.q] || 0) - 4 * (vus[s.o] || 0) - (et > 1 ? 1.2 * (vus[s.t + "!"] || 0) : 0) - (dejaVus.has(cleS(s)) ? 3 : 0) + (duJour(s.tous) ? 1.5 : 0); if(p > top){ top = p; m = s; } });
+      mettre(m);
+    }
+    res.forEach(s => dejaVus.add(cleS(s)));
+    return res.sort((a, b) => texteDe(a).length - texteDe(b).length);
+  }
+  const dejaVus = new Set();
+
+  /* ================= Partie ================= */
+  const P = {joue: false};
+  let E = null;   // la case en cours
+  function lancer(){
+    peindre(); if($("btnGo").disabled) return;
+    let l;
+    if(R.et === 4) l = Array.from({length: R.nb}, () => ({et: 4, s: null}));
+    else if(R.et === 5){
+      const par = [1, 2, 3].map(e => choisir(e, Math.ceil(R.nb / 4)));
+      l = []; for(let i = 0; i < R.nb; i++) l.push(R.nb === 2 ? (i ? {et: 4, s: null} : {et: 3, s: par[2][0]}) : i % 4 === 3 ? {et: 4, s: null} : {et: i % 4 + 1, s: par[i % 4][i / 4 | 0]});
+    } else l = choisir(R.et, R.nb).map(s => ({et: R.et, s}));
+    if(!l.length) return;
+    Object.assign(P, {liste: l, i: 0, res: [], joue: true, arret: false});
+    $("cases").innerHTML = l.map(() => "<i></i>").join("");
+    montrer("ecranJeu"); scrollTo(0, 0); suivant();
+  }
+  const NOMS = ["", "Un mot", "La fin de la phrase", "La dictée", "Ma phrase à moi"];
+  const dit = t => { $("consigne").textContent = t; };
+  const msg = (t, bon) => { $("msg").textContent = t || ""; $("msg").className = "msg" + (bon ? " bon" : ""); };
+  function suivant(){
+    if(!P.joue) return;
+    if(P.i >= P.liste.length) return terminer();
+    const x = P.liste[P.i];
+    E = {et: x.et, s: x.s, essai: 0, mots: [], a: 0, maj: false, abc: R.cla === "abc", boite: false, phase: "ecrit", f: P.i};
+    $("phase").textContent = NOMS[E.et];
+    [...$("cases").children].forEach((c, k) => c.classList.toggle("ici", k === P.i));
+    ["aideSons", "modele", "crit", "compo"].forEach(i => $(i).hidden = true); $("zTexte").className = "texte"; msg("");
+    if(E.et === 4) return composer();
+    dessiner($("scene"), E.s, E.f, E.et === 2);
+    const cib = motsDe(E.s);
+    if(R.ou === "cahier"){ E.phase = "main"; }
+    else if(E.et === 3) E.mots = [{t: ""}];
+    else E.mots = cib.map((c, k) => k < cib.length - 1 ? {t: c, cible: c, fixe: true, donne: true} : {t: "", cible: c});
+    E.a = E.mots.length - 1; E.cib = cib;
+    $("scene").setAttribute("aria-label", "Image de la case " + (P.i + 1));
+    dit(E.phase === "main" ? (E.et === 1 ? "Écoute le mot et écris-le sur ton cahier." : E.et === 2 ? "Écoute la phrase et écris le dernier mot sur ton cahier." : "Écoute la phrase et écris-la sur ton cahier.")
+      : E.et === 1 ? "Écoute le mot, puis écris-le." : E.et === 2 ? "Écoute la phrase, puis écris le mot qui manque." : "Écoute la phrase, puis écris-la.");
+    peindreE(); setTimeout(() => { if(P.joue && E && E.essai === 0 && P.liste[P.i] === x) ecouter(); }, 450);
+  }
+  function ecouter(){ if(E.et === 4) return dire(phraseE() || ""); dire(texteDe(E.s)); }
+  function lentement(){
+    if(E.et === 1) return dire(M[E.s.q].syl.map(r => r.filter(t => !t.muet).map(t => t.g).join("")).concat(texteDe(E.s)), .6);
+    dire(motsDe(E.s), .6);
+  }
+
+  /* ---------- Affichage de l'écriture ---------- */
+  const phraseE = () => E.mots.map(m => m.t).filter(Boolean).join(" ");
+  function peindreE(){
+    const main = E.phase === "main" || E.phase === "corrige", ecrit = E.phase === "ecrit", libre = E.et === 4;
+    $("zTexte").classList.toggle("phase-maj", E.phase === "maj");
+    $("ligne").hidden = E.phase === "compose" || (E.phase === "main" && E.et !== 2);
+    if(E.phase === "main" && E.et === 2) $("ligne").innerHTML = E.cib.slice(0, -1).map(c => `<span class="m donne">${esc(c)}</span>`).join("") + '<span class="m">…</span>';
+    else if(E.phase === "corrige") $("ligne").innerHTML = E.mots.map((m, k) => `<button type="button" class="m${m.donne ? " donne" : m.faux ? " touche" : " fixe"}" data-k="${k}">${esc(m.t)}</button>`).join("");
+    else $("ligne").innerHTML = E.mots.map((m, k) => `<button type="button" class="m${m.donne ? " donne" : m.fixe ? " fixe" : ecrit && k === E.a ? " act" : ""}${m.etat && !m.fixe ? " " + m.etat : ""}" data-k="${k}" aria-label="${esc(m.t || "mot à écrire")}">${esc(m.t)}</button>`).join("") + (E.et === 2 && E.phase !== "main" ? '<span class="m donne">.</span>' : "");
+    $("btnDire").hidden = !parle || (libre && (!phraseE() || main)) || E.phase === "compose"; $("btnDire").textContent = libre ? "🔊 Écouter ma phrase" : "🔊 Écouter";
+    $("btnLent").hidden = !parle || libre || E.phase === "corrige"; $("btnBoite").hidden = !libre || E.phase === "compose" || E.phase === "relit"; $("btnBoite").setAttribute("aria-pressed", E.boite);
+    $("btnVoir").hidden = libre || !(E.phase === "main" || (!parle && ecrit));
+    $("btnPasser").hidden = E.phase !== "ecrit" || (!libre && E.essai < 2);
+    $("btnFini").hidden = E.phase === "maj" || E.phase === "point" || E.phase === "compose" || E.phase === "attend";
+    $("btnFini").textContent = E.phase === "corrige" ? "Continuer ➜" : E.phase === "relit" ? "✓ Je garde ma phrase" : "✓ J'ai fini";
+    $("btnFini").disabled = ecrit && !E.mots.some(m => !m.fixe && m.t);
+    clavier();
+  }
+  const ALPHA = "a b c d e f g h i j k l m n o p q r s t u v w x y z é è ê à ç".split(" "), VOY1 = new Set("a e i o u y é è ê à".split(" ").concat(SonsVus.VOYELLES));
+  const touche = (x, cl, d) => `<button type="button" class="t ${cl || ""}" data-${d || "c"}="${esc(x)}">${esc(E.maj && d !== "m" && x.length < 5 && !cl.includes("f") ? x[0].toUpperCase() + x.slice(1) : x)}</button>`;
+  function clavier(){
+    const z = $("clav"), montre = (E.phase === "ecrit" || E.phase === "point"); z.hidden = !montre; if(!montre) return;
+    let l;
+    if(E.abc) l = ALPHA;
+    else {
+      const vus = SonsVus.vus(), S = new Set();
+      if(E.et !== 4) E.cib.forEach((c, k) => { if(E.et === 2 && k < E.cib.length - 1) return; if(!PETITS.includes(c.toLowerCase()) || R.petits.includes(c.toLowerCase())) info(c).plat.forEach(t => /^(.)\1$/.test(t.g) ? S.add(t.g[0]) : t.g === "ill" || t.g.length < 4 ? S.add(t.g) : 0); });
+      if(R.cla === "vus" || E.et === 4) vus.forEach(x => S.add(x));
+      else { if(!E.pieges){ // au moins 3 voyelles et 4 consonnes à choisir, pour que les étiquettes ne donnent pas la réponse
+        const lib = melanger(vus.filter(x => !S.has(x))), v = lib.filter(x => VOY1.has(x)), c = lib.filter(x => !VOY1.has(x)), nv = [...S].filter(x => VOY1.has(x)).length;
+        E.pieges = v.slice(0, Math.max(2, 4 - nv)).concat(c.slice(0, Math.max(2, 5 - S.size + nv))); } E.pieges.forEach(x => S.add(x)); }
+      const ordre = SonsVus.LISTE.concat(ALPHA); l = [...S].sort((a, b) => ordre.indexOf(a) - ordre.indexOf(b));
+    }
+    const donnes = E.et === 3 ? [...new Set(E.cib.map(c => c.toLowerCase()).filter(c => PETITS.includes(c) && !R.petits.includes(c)))] : [];
+    const boite = E.et === 4 && E.boite ? (E.s.t === "photo" ? [] : [s => s.q, s => s.o].map(f => f(E.s)).filter(Boolean).map(k => M[k].mot)).concat(BOITE) : [];
+    z.classList.toggle("dense", l.length > 24); const phr = E.et > 2, v = l.filter(x => VOY1.has(x)), c = l.filter(x => !VOY1.has(x));
+    z.innerHTML = (donnes.length ? `<div class="rang"><small>Mots donnés :</small>${donnes.map(x => touche(x, "mot", "m")).join("")}</div>` : "")
+      + (boite.length ? `<div class="rang">${boite.map(x => touche(x, "mot", "m")).join("")}</div>` : "")
+      + `<div class="rang">${v.map(x => touche(x, "v")).join("")}</div><div class="rang">${c.map(x => touche(x, "")).join("")}</div>`
+      + `<div class="rang"><button type="button" class="t f${E.maj ? " on" : ""}" data-f="maj" aria-pressed="${E.maj}">Aa majuscule</button>${phr ? '<button type="button" class="t f esp" data-f="esp">espace</button><button type="button" class="t f" data-f="pt" aria-label="point">.</button>' : ""}${E.et === 4 ? '<button type="button" class="t f" data-c="!">!</button><button type="button" class="t f" data-c="\'">\'</button>' : ""}<button type="button" class="t f" data-f="eff">⌫ effacer</button><button type="button" class="t f" data-f="abc">${E.abc ? "les sons" : "a b c"}</button></div>`;
+  }
+  // Les étiquettes « sons » s'effacent d'un coup : chaque mot garde la liste de ce qui a été touché.
+  function taper(x, mot){
+    if(E.phase === "point" && x === ".") return finPoint();
+    if(E.phase !== "ecrit") return;
+    let m = E.mots[E.a]; if(!m || m.fixe) return;
+    if(mot && E.et > 2 && m.t && !m.fin){ espace(); m = E.mots[E.a]; if(m.fixe || m.t) return; }
+    if((m.t + x).length > 22) return;
+    if(E.maj && /[a-zà-ÿ]/.test(x[0])) x = x[0].toUpperCase() + x.slice(1);
+    E.maj = false; m.l = m.l || []; m.l.push(x); m.t += x; m.etat = ""; peindreE();
+  }
+  function espace(){
+    if(E.phase !== "ecrit" || E.et < 3) return;
+    if(E.slots){ const n = E.mots.findIndex((m, k) => k > E.a && !m.fixe); if(n >= 0) E.a = n; }
+    else if(E.mots[E.a].t){ if(E.a < E.mots.length - 1 && !E.mots[E.a + 1].t) E.a++; else if(E.mots.length < 16){ E.mots.splice(E.a + 1, 0, {t: ""}); E.a++; } }
+    peindreE();
+  }
+  function effacer(){
+    if(E.phase !== "ecrit") return;
+    const m = E.mots[E.a];
+    if(m.t){ const d = m.l && m.l.length ? m.l.pop() : m.t.slice(-1); m.t = m.t.slice(0, m.t.length - d.length); m.etat = ""; }
+    else if(!E.slots && E.mots.length > 1){ E.mots.splice(E.a, 1); E.a = Math.max(0, E.a - 1); }
+    peindreE();
+  }
+  $("clav").addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
+    if(d.c) taper(d.c); else if(d.m) taper(d.m, true);
+    else if(d.f === "esp") espace(); else if(d.f === "eff") effacer(); else if(d.f === "pt") taper(".");
+    else { if(d.f === "maj") E.maj = !E.maj; else E.abc = !E.abc; peindreE(); }
+  });
+  $("ligne").onclick = e => {
+    const b = e.target.closest("[data-k]"); if(!b) return; const k = +b.dataset.k, m = E.mots[k];
+    if(E.phase === "ecrit" && !m.fixe){ E.a = k; peindreE(); }
+    else if(E.phase === "corrige" && !m.donne){ m.faux = !m.faux; peindreE(); }
+    else if(E.phase === "maj"){
+      if(veutMaj(m, k)){ m.t = m.t[0].toUpperCase() + m.t.slice(1); bip(700, .12); peindreE(); apresMots(); }
+      else msg("Ce mot n'a pas besoin de majuscule. Cherche le début de la phrase, ou un prénom.");
+    }
+  };
+  const sansPt = t => t.replace(/[.!?]+$/, "");
+
+  /* ---------- Correction à l'écran (étapes 1 à 3) ---------- */
+  // Associe les mots de l'enfant aux mots attendus, même s'il en manque ou s'il y en a trop.
+  function aligner(l){
+    const c = E.cib.map(x => x.toLowerCase()), a = l.map(x => x.toLowerCase()), n = c.length, k = a.length;
+    const cout = (x, y) => x === y ? 0 : Math.min(1.4, .4 + ecart(x, y) / Math.max(x.length, y.length)), T = Array.from({length: n + 1}, () => Array(k + 1).fill(0));
+    for(let i = 0; i <= n; i++) for(let j = 0; j <= k; j++) T[i][j] = !i ? j * .8 : !j ? i * .8 : Math.min(T[i-1][j] + .8, T[i][j-1] + .8, T[i-1][j-1] + cout(c[i-1], a[j-1]));
+    const r = Array(n).fill(""); let i = n, j = k;
+    while(i > 0){ if(j > 0 && Math.abs(T[i][j] - T[i-1][j-1] - cout(c[i-1], a[j-1])) < 1e-9){ r[i-1] = l[j-1]; i--; j--; } else if(Math.abs(T[i][j] - T[i-1][j] - .8) < 1e-9) i--; else j--; }
+    return r;
+  }
+  function verifier(){
+    E.essai++; $("modele").hidden = true;
+    let colle = false;
+    if(E.et === 3 && !E.slots){
+      const l = E.mots.map(m => m.t).filter(Boolean); E.brut = l.join(" ");
+      E.point = /[.!?]$/.test(E.brut);
+      const nets = l.map(sansPt).filter(Boolean), but = E.cib.join("").toLowerCase();
+      colle = nets.length !== E.cib.length && nets.join("").toLowerCase() === but; E.espaces = nets.length === E.cib.length;
+      // Les lettres sont bonnes : seuls les espaces sont à revoir, sans compter de mot faux.
+      if(colle && E.essai === 1){ E.essai = 0; if(!E.dit){ E.dit = true; msg("Toutes les lettres sont là ! Il y a " + E.cib.length + " mots : où faut-il un espace ?"); lentement(); return peindreE(); } }
+      const r = colle ? E.cib.map(x => x) : aligner(nets);
+      E.mots = r.map((t, k) => ({t, cible: E.cib[k], l: [...t]})); E.slots = true;
+      E.bonneMaj = E.mots.every((m, k) => !veutMaj(m, k));
+    }
+    const rates = [];
+    E.mots.forEach(m => {
+      if(m.fixe) return; m.t = sansPt(m.t);
+      const bon = m.t.toLowerCase() === m.cible.toLowerCase();
+      if(m.premier == null){ m.premier = m.t; m.bon1 = bon; m.son1 = !bon && !!m.t && memeSon(m.t, m.cible); }
+      if(bon){ m.fixe = true; m.etat = ""; } else { m.etat = m.t && memeSon(m.t, m.cible) ? "son" : "faux"; rates.push(m); }
+    });
+    if(!rates.length) return apresMots();
+    bip(260, .16, 0, .07);
+    E.a = E.mots.indexOf(rates[0]);
+    const son = rates.filter(m => m.etat === "son");
+    if(E.essai === 1){
+      msg((son.length ? (son.length === rates.length ? "On entend bien " + (son.length > 1 ? "les mots" : "le mot") + ", bravo ! Mais " + (son.length > 1 ? "ils s'écrivent" : "il s'écrit") + " un peu autrement." : "Corrige les mots colorés.") : E.et === 3 ? "Presque ! Les mots verts sont justes. Écoute et corrige les autres." : "Écoute encore. Entends-tu tous les sons ?"));
+      montrerSons(rates);
+    } else {
+      // Copie différée : le modèle se montre, puis se cache. Au troisième essai raté, il reste visible.
+      const reste = E.essai > 2; $("aideSons").hidden = true;
+      $("modele").innerHTML = (reste ? "Recopie : " : "Regarde bien, le mot va se cacher : ") + rates.map(m => `<b>${esc(m.cible)}</b>`).join(""); $("modele").hidden = false; msg("");
+      rates.forEach(m => { m.t = ""; m.l = []; m.vu = true; });
+      if(!reste){ E.phase = "attend"; const x = E; E.tM = setTimeout(() => { if(E !== x || !P.joue) return; $("modele").hidden = true; E.phase = "ecrit"; msg("À toi, écris-le de mémoire."); peindreE(); }, 2500 + 1500 * rates.length); }
+    }
+    peindreE();
+  }
+  // Une pastille par son du mot.
+  function montrerSons(l){
+    $("aideSons").hidden = false;
+    $("aideSons").innerHTML = l.map(m => { const n = info(m.cible).plat.filter(t => !t.muet).length; return `<span>${l.length > 1 ? "Mot " + (E.mots.indexOf(m) + 1) + " : " : ""}${n} son${n > 1 ? "s" : ""} ${"<u></u>".repeat(n)}</span>`; }).join("");
+  }
+  const veutMaj = (m, k) => !!m.cible && /^[A-ZÉ]/.test(m.cible) && !!m.t && m.t[0] === m.t[0].toLowerCase();
+  function apresMots(){
+    $("aideSons").hidden = $("modele").hidden = true;
+    if(E.mots.some(veutMaj)){ E.phase = "maj"; msg(E.et === 1 ? "Tous les sons y sont ! C'est un prénom : touche-le pour lui mettre sa majuscule." : "Les mots sont justes ! Touche le mot à qui il manque une majuscule."); return peindreE(); }
+    if(E.et === 3 && !E.point){ E.phase = "point"; msg("Que faut-il mettre à la fin de la phrase ?"); return peindreE(); }
+    reussi();
+  }
+  function finPoint(){ E.point = true; reussi(); }
+  function reussi(){
+    const ecrits = E.mots.filter(m => !m.donne), premier = ecrits.every(m => m.bon1), modele = ecrits.some(m => m.vu);
+    if(E.et === 3){ const d = E.mots[E.mots.length - 1]; d.t += "."; }
+    noter({premier, modele, mots: ecrits.map(m => ({c: m.cible, p: m.premier, bon: m.bon1, son: m.son1, vu: !!m.vu})), brut: E.et === 3 ? E.brut : ecrits[0].premier,
+      crit: E.et === 3 ? {"mots séparés": E.espaces, "majuscule": E.bonneMaj, "point": /[.!?]$/.test(E.brut)} : null, phrase: texteDe(E.s)});
+    msg(premier ? "Bravo, tout est juste du premier coup !" : "Bravo, tu as réussi !", true);
+  }
+  function noter(r){
+    E.phase = "attend"; taire();
+    Object.assign(r, {et: E.et, s: E.s}); P.res.push(r);
+    const c = $("cases").children[P.i]; c.className = r.premier === false ? "aide" : "on";
+    if(E.et < 4) try{ TDC.rev[r.premier ? "bon" : "rate"](E.et + ":" + cleS(E.s), r.phrase); }catch(e){}
+    bip(620, .14); if(r.premier !== false) bip(930, .16, .09);
+    peindreE(); if(E.et !== 4) dire(r.phrase); P.i++; P.t = setTimeout(suivant, 2300);
+  }
+  function passer(){
+    taire(); clearTimeout(E.tM);
+    if(E.et === 4){ P.i++; return suivant(); }
+    noter({premier: false, modele: true, mots: E.mots.filter(m => !m.donne).map(m => ({c: m.cible || "", p: m.premier || "", bon: !!m.bon1, son: !!m.son1, vu: !m.bon1})), brut: E.brut || (E.mots[E.a] || {}).premier || "", crit: null, phrase: texteDe(E.s), passe: true});
+    $("modele").innerHTML = `Le modèle : <b>${esc(texteDe(E.s))}</b>`; $("modele").hidden = false; msg("");
+  }
+
+  /* ---------- Écriture à la main : le modèle s'affiche, on touche ce qui est à corriger ---------- */
+  function corriger(){
+    E.phase = "corrige"; $("modele").hidden = true;
+    E.mots = E.cib.map((c, k) => ({t: c, donne: E.et === 2 && k < E.cib.length - 1}));
+    dit("Compare avec le modèle. Touche les mots à corriger, puis corrige-les sur ton cahier.");
+    if(E.et === 3) criteres([["maj", "La majuscule est là", true], ["pt", "Le point est là", true], ["esp", "Les mots sont séparés", true]]);
+    peindreE();
+  }
+  function criteres(l){ $("crit").hidden = false; $("crit").innerHTML = l.map(([k, t, c]) => `<label><input type="checkbox" data-k="${k}"${c ? " checked" : ""}> ${t}</label>`).join(""); }
+  const coche = k => { const i = $("crit").querySelector(`[data-k="${k}"]`); return !!(i && i.checked); };
+  function finCorrige(){
+    const e = E.mots.filter(m => !m.donne), bon = e.every(m => !m.faux);
+    noter({premier: bon, modele: false, main: true, mots: e.map(m => ({c: m.t, p: null, bon: !m.faux})), brut: null, crit: E.et === 3 ? {"mots séparés": coche("esp"), "majuscule": coche("maj"), "point": coche("pt")} : null, phrase: texteDe(E.s)});
+    msg(bon ? "Bravo, tout est juste !" : "Bien corrigé !", true);
+  }
+
+  /* ---------- Étape 4 : je compose ma case, puis j'écris ma phrase ---------- */
+  function composer(){
+    E.phase = "compose"; E.s = {t: "a", q: "", o: ""}; $("compo").hidden = false; $("compoP").hidden = true; $("compoD").hidden = false;
+    dit("Compose ta case : choisis un personnage et un objet."); tirage(true); peindreE();
+  }
+  function tirage(debut){
+    if(!$("compoP").hidden){
+      E.ph = melanger([].concat(PHOTOS.pe.map(p => "pe-" + p), PHOTOS.qp.map(p => "qp-" + p))).slice(0, 5); E.s = {t: "photo", p: E.ph[0]};
+    } else {
+      // D'abord les images dont le nom s'écrit avec les sons déjà vus.
+      const l = r => melanger(Object.values(M).filter(m => r === "q" ? m.r.includes("q") : /[osda]/.test(m.r) && !m.r.includes("q"))).sort((a, b) => ok(b) - ok(a)).map(m => m.k);
+      const q = l("q"), o = l("o"); E.vq = melanger(q.slice(0, 4).concat(q.slice(-1))); E.vo = melanger(o.slice(0, 4).concat(o.slice(-1)));
+      E.s = {t: "a", q: E.vq[0], o: E.vo[0]}; E.s.t = possibles(E.s)[0];
+    }
+    peindreCompo();
+  }
+  const possibles = s => { const o = M[s.o].r; return [o.includes("o") && "a", o.includes("s") && "sur", o.includes("d") && "sous", !o.includes("e") && "aime"].filter(Boolean); };
+  function peindreCompo(){
+    const v = (k, on) => `<button type="button" data-k="${k}" aria-pressed="${on}"><img src="${DOS + k}.webp" alt="">${esc(M[k].mot)}</button>`, ph = E.s.t === "photo";
+    if(ph) $("vPhoto").innerHTML = E.ph.map(p => `<button type="button" data-k="${p}" aria-pressed="${p === E.s.p}"><img src="${urlPhoto(p)}" alt="Photo à raconter"></button>`).join("");
+    else { $("vQui").innerHTML = E.vq.map(k => v(k, k === E.s.q)).join(""); $("vQuoi").innerHTML = E.vo.map(k => v(k, k === E.s.o)).join(""); }
+    $("btnScene").hidden = ph || possibles(E.s).length < 2; $("btnPhoto").textContent = ph ? "🎨 Des dessins" : "📷 Des photos";
+    dessiner($("scene"), E.s, E.f, true);
+  }
+  $("vQui").onclick = $("vQuoi").onclick = $("vPhoto").onclick = e => {
+    const b = e.target.closest("button"); if(!b) return; const k = b.dataset.k, z = b.parentNode.id;
+    if(z === "vPhoto") E.s = {t: "photo", p: k}; else { E.s = Object.assign({}, E.s, z === "vQui" ? {q: k} : {o: k}); if(!possibles(E.s).includes(E.s.t)) E.s.t = possibles(E.s)[0]; dire(M[k].mot); }
+    peindreCompo();
+  };
+  $("btnAutres").onclick = () => tirage();
+  $("btnPhoto").onclick = () => { const p = $("compoP").hidden; $("compoP").hidden = !p; $("compoD").hidden = p; dit(p ? "Choisis la photo que tu veux raconter." : "Compose ta case : choisis un personnage et un objet."); tirage(); };
+  $("btnScene").onclick = () => { const l = possibles(E.s); E.s = Object.assign({}, E.s, {t: l[(l.indexOf(E.s.t) + 1) % l.length]}); peindreCompo(); };
+  $("btnEcrire").onclick = () => {
+    $("compo").hidden = true; E.cib = []; E.phase = R.ou === "cahier" ? "main" : "ecrit"; E.mots = E.phase === "main" ? [] : [{t: ""}]; E.a = 0;
+    const t = (E.s.t === "photo" ? "Que se passe-t-il ? " : "") + "Dis ta phrase à voix haute, puis écris-la" + (R.ou === "cahier" ? " sur ton cahier." : ".");
+    dit(t); dire(t); peindreE(); scrollTo(0, 0);
+  };
+  $("btnBoite").onclick = () => { E.boite = !E.boite; E.boiteVue = true; peindreE(); };
+  function verifierLibre(){
+    const l = E.mots.map(m => m.t).filter(Boolean), t = l.join(" "); if(E.brut == null) E.brut = t;
+    const maj = /^[A-ZÀ-Ý]/.test(t), pt = /[.!?]$/.test(t), nets = l.map(sansPt).filter(Boolean);
+    // Un mot de l'image, ou un petit mot, écrit comme on l'entend : on donne son écriture.
+    const connus = (E.s.t === "photo" ? [] : [E.s.q, E.s.o].map(k => M[k].mot)).concat(BOITE.filter(x => x.length > 2)), conseils = [];
+    nets.forEach(x => { if(connus.concat(BOITE, Object.keys(DE)).some(c => c.toLowerCase() === x.toLowerCase())) return; const c = connus.concat(Object.values(M).filter(m => m.syl.length > 1).map(m => m.mot)).find(c => memeSon(x, c)); if(c && !x.toLowerCase().startsWith(c.toLowerCase())) conseils.push([x, c]); });
+    const a = []; if(nets.length < 3) a.push("Raconte un peu plus : qui est-ce ? que fait-il ?"); if(!maj) a.push("Regarde le début : que faut-il à la première lettre ?"); if(!pt) a.push("Regarde la fin : que manque-t-il ?");
+    conseils.forEach(([x, c]) => a.push(`« ${x} » : on entend bien le mot. Il s'écrit « ${c} ».`));
+    if(a.length && !E.relu){ E.relu = true; msg(a.slice(0, 3).join(" ")); bip(420, .12, 0, .06); return peindreE(); }
+    E.phase = "relit"; msg("");
+    dit("Écoute ta phrase et relis-la. Tu peux encore toucher « Je corrige »."); criteres([["sens", "On comprend la phrase", false], ["sons", "On entend tous les sons dans les mots", false]]);
+    $("crit").insertAdjacentHTML("afterbegin", "<small>L'adulte coche ce qui est réussi :</small>");
+    $("crit").insertAdjacentHTML("beforeend", '<button type="button" class="btn btn-gris" id="btnCorrige" style="width:fit-content">✏️ Je corrige</button>');
+    $("btnCorrige").onclick = () => { E.phase = "ecrit"; $("crit").hidden = true; dit("Corrige ta phrase."); peindreE(); };
+    E.lib = {maj, pt, mots: nets.length}; peindreE(); ecouter();
+  }
+  function relireMain(){
+    E.phase = "relit"; dit("Relis ta phrase à voix haute."); criteres([["sens", "On comprend la phrase", false], ["maj", "La majuscule est là", false], ["pt", "Le point est là", false], ["esp", "Les mots sont séparés", false], ["sons", "On entend tous les sons dans les mots", false]]);
+    $("crit").insertAdjacentHTML("afterbegin", "<small>Coche ce qui est réussi :</small>"); peindreE();
+  }
+  function garderLibre(){
+    const main = R.ou === "cahier", t = main ? "" : phraseE();
+    noter({mots: [], main, brut: main ? null : E.brut, phrase: t, crit: Object.assign({"majuscule": main ? coche("maj") : E.lib.maj, "point": main ? coche("pt") : E.lib.pt}, main ? {"mots séparés": coche("esp")} : {}, {"phrase comprise": coche("sens"), "tous les sons": coche("sons")}), boite: !!E.boiteVue});
+    $("crit").hidden = true; msg("Ta case est prête !", true);
+  }
+
+  $("btnFini").onclick = () => {
+    if(!P.joue) return;
+    if(E.phase === "main") return E.et === 4 ? relireMain() : corriger();
+    if(E.phase === "corrige") return finCorrige();
+    if(E.phase === "relit") return garderLibre();
+    if(E.phase === "ecrit") E.et === 4 ? verifierLibre() : verifier();
+  };
+  $("btnDire").onclick = ecouter; $("btnLent").onclick = lentement; $("btnPasser").onclick = passer;
+  $("btnVoir").onclick = () => { $("modele").innerHTML = `À dicter : <b>${esc(texteDe(E.s))}</b>`; $("modele").hidden = !$("modele").hidden; };
+  document.addEventListener("keydown", e => {
+    if(!$("ecranJeu").classList.contains("actif") || !E || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector("#docEcrit")?.style.display === "flex") return;
+    if(E.phase !== "ecrit" && E.phase !== "point") return;
+    if(e.key === "Backspace"){ e.preventDefault(); effacer(); }
+    else if(e.key === " "){ e.preventDefault(); espace(); }
+    else if(e.key === "Enter" && !(e.target.tagName === "BUTTON" && !e.target.closest("#clav,#ligne"))){ e.preventDefault(); if(!$("btnFini").hidden && !$("btnFini").disabled) $("btnFini").click(); }
+    else if(e.key.length === 1 && (/[a-zà-ÿœ]/i.test(e.key) || (E.et > 2 && /[.!?'’-]/.test(e.key)))){ e.preventDefault(); taper(e.key); }
+  });
+
+  /* ================= Fin ================= */
+  const album = () => lireLS(cle("bd-album"), []);
+  function arreter(){ P.joue = false; clearTimeout(P.t); if(E) clearTimeout(E.tM); taire(); }
+  function versReglages(){ arreter(); peindre(); montrer("ecranReglages"); }
+  function terminer(arret){
+    arreter(); P.arret = arret === true;
+    const g = P.res.filter(r => r.et < 4), pr = g.filter(r => r.premier).length, inv = P.res.length - g.length;
+    $("titreFin").textContent = P.arret ? "■ Partie arrêtée" : pilote() ? "La BD de " + pilote() : "Ta BD est prête !";
+    P.bilan = [g.length && `Juste du premier coup : ${pr} sur ${g.length}`, inv && `${inv} phrase${inv > 1 ? "s" : ""} inventée${inv > 1 ? "s" : ""}`].filter(Boolean).join(", ");
+    $("scoreFin").textContent = P.bilan;
+    $("bd").innerHTML = P.res.map(r => `<figure><canvas width="800" height="500"></canvas><figcaption>${esc(r.phrase) || "✏️ écrite sur mon cahier"}</figcaption></figure>`).join("");
+    [...$("bd").querySelectorAll("canvas")].forEach((c, k) => dessiner(c, P.res[k].s, k, true));
+    const rev = [...new Set(P.res.flatMap(r => r.mots.filter(m => !m.bon && m.c).map(m => m.c)))]; P.rev = rev;
+    $("revoir").innerHTML = rev.length ? `<p style="text-align:center"><b>Mots à revoir :</b> ${rev.map(esc).join(", ")}</p>` : "";
+    ecrireLS(cle("bd-album"), album().concat(P.res.map(r => ({s: cleS(r.s), p: r.phrase, d: Date.now()}))).slice(-24));
+    if(!P.arret) [523, 659, 784].forEach((f, i) => bip(f, .2, i * .12, .07));
+    try{ TDC.note({s: g.length ? pr : inv, n: g.length || inv, g: !P.arret && pr === g.length, niv: R.et === 5 ? "Un peu de tout" : NOMS[R.et], d: P.bilan + (rev.length ? " (à revoir : " + rev.join(", ") + ")" : "") + (P.arret ? " (partie arrêtée)" : "")}); }catch(e){}
+    montrer("ecranFin"); scrollTo(0, 0);
+  }
+  $("btnStop").onclick = () => P.res.length ? terminer(true) : versReglages();
+  $("btnReglages").onclick = versReglages; $("btnGo").onclick = $("b-rejouer").onclick = lancer;
+
+  /* ================= Documents ================= */
+  const prenomDoc = () => { document.querySelector(".tdc-rappel.vu .tdc-x")?.click(); const i = document.querySelector("#docEcrit .de-prenom"); if(i && i.value !== pilote()){ i.value = pilote(); i.dispatchEvent(new Event("input")); } };
+  const enImage = async (s, k, nom = true, w = 480) => { const c = document.createElement("canvas"); c.width = w; c.height = w * .625; await dessiner(c, s, k, nom); try{ return c.toDataURL("image/jpeg", .82); }catch(e){ return ""; } };
+  const JEU = "Ma première BD";
+  async function imprimerBD(l, titre){
+    const im = await Promise.all(l.map((x, k) => enImage(x.s, k))), pol = R.cur ? "font-family:MarelleBaton,Marelle,cursive;" : "font-weight:bold;";
+    let h = ""; for(let i = 0; i < l.length; i += 2) h += `<tr style="break-inside:avoid">${[i, i + 1].map(k => l[k] ? `<td style="width:50%;border:3px solid #111;padding:0;vertical-align:top"><img src="${im[k]}" width="350" style="width:100%;display:block" alt=""><div style="${pol}font-size:20px;padding:6px 10px;min-height:46px;border-top:3px solid #111">${esc(l[k].p) || "&nbsp;"}</div></td>` : '<td style="border:none"></td>').join("")}</tr>`;
+    DocEcrit.ouvrir({titre, jeu: JEU, nom: titre, prenom: true, html: () => `<table style="width:100%;border-collapse:separate;border-spacing:10px;table-layout:fixed">${h}</table>`}); prenomDoc();
+  }
+  $("btnMaBD").onclick = () => imprimerBD(P.res.map(r => ({s: r.s, p: r.phrase})), "Ma BD");
+  $("btnAlbum").onclick = () => imprimerBD(album().map(x => ({s: deCle(x.s), p: x.p})).filter(x => x.s), "Mon album");
+  $("btnBilan").onclick = () => {
+    const ox = b => b ? "oui" : "non", res = r => r.passe ? "passé, modèle donné" : r.premier ? "juste" : r.main ? "à corriger : " + r.mots.filter(m => !m.bon).map(m => m.c).join(", ") : r.mots.filter(m => !m.bon).map(m => `${esc(m.c)} : ${m.son ? "tous les sons y sont, écriture à revoir" : m.vu ? "réussi après le modèle" : "réussi au 2e essai"}`).join("<br>");
+    const g = P.res.filter(r => r.et < 4), l = P.res.filter(r => r.et === 4), T = P.res.filter(r => r.et === 3), son = g.flatMap(r => r.mots).filter(m => m.son).length;
+    const n = {}; g.forEach(r => r.mots.forEach(m => { if(!m.bon && !m.son && m.c) new Set(info(m.c).plat.filter(t => !t.muet).map(t => t.g)).forEach(x => n[x] = (n[x] || 0) + 1); }));
+    const sons = Object.keys(n).filter(x => n[x] > 1).sort((a, b) => n[b] - n[a]).slice(0, 5);
+    DocEcrit.ouvrir({titre: "Bilan", jeu: JEU, nom: "Bilan Ma première BD", prenom: true, html: () => `
+      ${P.arret ? "<p>Partie arrêtée avant la fin : le bilan compte seulement ce qui a été écrit.</p>" : ""}<p>${P.bilan}. Écriture ${R.ou === "cahier" ? "à la main" : "à l'écran"}.</p><p>Sons déjà vus : ${SonsVus.vus().join(", ")}.</p>
+      ${g.length ? `<h2>Mots et phrases dictés</h2><table><tr><th>Attendu</th>${R.ou === "cahier" ? "" : "<th>Premier essai de l'enfant</th>"}<th>Résultat</th></tr>${g.map(r => `<tr><td><b>${esc(r.phrase)}</b>${r.et === 2 ? "<br><small>(dernier mot à écrire)</small>" : ""}</td>${R.ou === "cahier" ? "" : `<td>${esc(r.brut || "—")}</td>`}<td>${res(r)}</td></tr>`).join("")}</table>` : ""}
+      ${T.some(r => r.crit) ? `<h2>La phrase dictée, au premier essai</h2><table><tr><th>Phrase</th><th>Mots séparés</th><th>Majuscule</th><th>Point</th></tr>${T.filter(r => r.crit).map(r => `<tr><td>${esc(r.phrase)}</td><td>${ox(r.crit["mots séparés"])}</td><td>${ox(r.crit.majuscule)}</td><td>${ox(r.crit.point)}</td></tr>`).join("")}</table>` : ""}
+      ${l.length ? `<h2>Phrases inventées</h2>${l.map(r => `<p>${r.brut != null && r.brut !== r.phrase ? `Premier jet : ${esc(r.brut)}<br>` : ""}<b>${esc(r.phrase) || "Phrase écrite sur le cahier"}</b><br>${Object.keys(r.crit).map(k => `${k} : ${ox(r.crit[k])}`).join(" · ")}${r.boite ? " · boîte à mots ouverte" : ""}</p>`).join("")}<p><small>« Phrase comprise » et « tous les sons » sont cochés par l'adulte : « non » peut vouloir dire « pas coché ».</small></p>` : ""}
+      ${son ? `<p>${son > 1 ? son + " mots étaient écrits" : "Un mot était écrit"} comme on ${son > 1 ? "les" : "l'"}entend${son > 1 ? "" : ""} : les sons sont là, l'orthographe reste à mémoriser.</p>` : ""}${sons.length ? `<p>Sons souvent présents dans les mots à reprendre : <b>${sons.join(", ")}</b>.</p>` : ""}${P.rev.length ? `<p>Mots à revoir : <b>${P.rev.map(esc).join(", ")}</b>.</p>` : ""}`}); prenomDoc(); };
+
+  // Pour l'imprimé : phrases variées, sans toucher à l'ordre des parties.
+  $("btnCartes").onclick = async () => {
+    const l = choisir(3, Math.min(24, scenes(3).length)), im = await Promise.all(l.map((s, k) => enImage(s, k, true, 400)));
+    const PT = {coul: 1, a: 1, aime: 2, sur: 2, sous: 2};
+    DocEcrit.cartes({jeu: JEU, nom: "Cartes Ma première BD", joueurs: "2 à 4 joueurs", intro: "<p>Des cases de BD à raconter. Les phrases modèles sont faites avec les sons déjà vus.</p>",
+      cartes: l.map((s, k) => ({coul: PT[s.t] > 1 ? "#b3261e" : "#1f6fb8", tete: "J'écris la phrase", num: PT[s.t] + (PT[s.t] > 1 ? " étoiles" : " étoile"), haut: `<img src="${im[k]}" width="250" style="width:250px;max-width:100%;border:2px solid #111" alt="">`, bas: esc(texteDe(s))})),
+      regle: "<ol><li>Mélanger les cartes et les poser en pile. Chaque joueur a une ardoise.</li><li>Avant de jouer, replier le bas de chaque carte vers l'arrière, pour cacher la phrase modèle.</li><li>Retourner une carte et la poser au milieu.</li><li>Tous les joueurs écrivent une phrase qui va avec l'image.</li><li>On lit les ardoises. Une phrase que l'on comprend, avec sa majuscule et son point, gagne les étoiles de la carte. On déplie la carte pour comparer : une phrase différente du modèle compte aussi.</li><li>Le premier qui a 10 étoiles gagne.</li></ol>"});
+  };
+  $("btnFiche").onclick = async () => {
+    const A = choisir(1, Math.min(6, mots.length)), f2 = scenes(2).length, B = f2 ? choisir(2, Math.min(4, f2)) : [], f3 = scenes(3).length, C = f3 ? choisir(3, Math.min(3, f3)) : [];
+    const D = {t: "photo", p: "pe-" + melanger(PHOTOS.pe)[0]}, im = async l => Promise.all(l.map((s, k) => enImage(s, k, s.t !== "mot", 360)));
+    const [ia, ib, ic, id] = await Promise.all([im(A), im(B), im(C), im([D])]), trait = '<div style="border-bottom:1px solid #555;height:40px">&nbsp;</div>', img = (s, w) => `<img src="${s}" width="${w}" style="width:${w}px;border:2px solid #111" alt="">`;
+    const donne = [...new Set(C.flatMap(s => motsDe(s).map(x => x.toLowerCase())).filter(x => PETITS.includes(x) && !R.petits.includes(x)))];
+    let t = ""; for(let i = 0; i < A.length; i += 3) t += `<tr>${[0, 1, 2].map(j => A[i + j] ? `<td style="width:33%;text-align:center;border:none">${img(ia[i + j], 170)}${trait}</td>` : '<td style="border:none"></td>').join("")}</tr>`;
+    let n = 1;
+    DocEcrit.ouvrir({titre: "Fiche d'écriture", jeu: JEU, nom: "Fiche Ma première BD", prenom: true, html: () => { n = 1; return `
+      <h2>${n++}. J'écris le mot</h2><table style="width:100%">${t}</table>
+      ${B.length ? `<h2>${n++}. Je finis la phrase</h2><table style="width:100%">${B.map((s, k) => `<tr style="break-inside:avoid"><td style="width:150px;border:none">${img(ib[k], 130)}</td><td style="border:none;font-size:22px">${esc(motsDe(s).slice(0, -1).join(" "))} ……………………………… .</td></tr>`).join("")}</table>` : ""}
+      ${C.length ? `<div class="saut"></div><h2>${n++}. J'écris la phrase que l'on me dicte</h2>${donne.length ? `<p>Mots donnés : <b>${donne.join(", ")}</b></p>` : ""}<table style="width:100%">${C.map((s, k) => `<tr style="break-inside:avoid"><td style="width:190px;border:none">${img(ic[k], 170)}</td><td style="border:none">${trait}${trait}</td></tr>`).join("")}</table>` : ""}
+      <h2>${n++}. J'invente ma phrase</h2><table style="width:100%"><tr style="break-inside:avoid"><td style="width:230px;border:none">${img(id[0], 210)}</td><td style="border:none">${trait}${trait}${trait}</td></tr></table>
+      <p>Je relis : ☐ la majuscule &nbsp; ☐ le point &nbsp; ☐ les espaces entre les mots</p>
+      <div class="saut"></div><h2>Pour l'adulte : corrigé</h2><p><b>Mots :</b> ${A.map(s => esc(texteDe(s))).join(", ")}.</p>${B.length ? `<p><b>Phrases à finir :</b> ${B.map(s => esc(texteDe(s))).join(" ")}</p>` : ""}${C.length ? `<p><b>Phrases à dicter :</b> ${C.map(s => esc(texteDe(s))).join(" ")}</p>` : ""}
+      <p>Sons déjà vus : ${SonsVus.vus().join(", ")}.</p>`; }}); prenomDoc();
+  };
+
+  /* ================= Test de départ =================
+     Les sons connus sont testés par sons-vus.js (commun aux jeux de syllabes). Ensuite, deux dictées par niveau. */
+  const REG = REGLES.map(x => x[0]);
+  const TESTS = [
+    {nom: "un mot simple", et: 1, niv: 1, regles: ["#e"]},
+    {nom: "un mot plus difficile", et: 1, niv: 3, regles: ["#e", "#double", "#muet"]},
+    {nom: "une phrase courte", et: 2, niv: 2, regles: ["#e"]},
+    {nom: "une phrase plus longue", et: 5, niv: 3, regles: ["#e", "#double", "#muet"]}
+  ];
+  const PROCHES = {a:"oi", o:"au", i:"ue", u:"oi", "é":"ia", e:"ai", b:"dp", d:"bt", p:"bq", m:"nr", n:"mr", l:"tr", r:"lm", f:"vt", v:"fn", s:"zc", c:"sg", t:"dl", g:"cj", j:"gl", k:"tl", z:"s", q:"p", "è":"éa"};
+  function malEcrit(mot){
+    const l = [...mot], k = Math.random() * l.length | 0, c = l[k], x = PROCHES[c.toLowerCase()];
+    if(Math.random() < .35 && l.length > 3 && k < l.length - 1){ l.splice(k, 1); } else if(x) l[k] = x[Math.random() * x.length | 0]; else return "";
+    const r = l.join(""), maj = r[0] ? (c === l[k] ? r : (/[A-ZÉ]/.test(mot[0]) ? r[0].toUpperCase() + r.slice(1) : r)) : "";
+    return maj.toLowerCase() !== mot.toLowerCase() && !memeSon(maj, mot) && !/^(con|cul|pute?|bite?|pet)$/i.test(maj) ? maj : "";
+  }
+  function questionTest(n, i){
+    const S = new Set([...SonsVus.vus(), ...n.regles]), va = m => m.niv <= n.niv && m.need.every(x => S.has(x)), un = l => l[Math.random() * l.length | 0];
+    let txt, mot;
+    if(i < 2){ const l = Object.values(M).filter(m => va(m) && !m.P && (i ? m.niv === 3 || m.need.includes("#muet") || m.need.includes("#double") || m.plat.length > 4 : m.plat.length < 6)); const m = un(l); if(!m) return null; txt = mot = m.mot; }
+    else { const s = un(toutesScenes().filter(s => s.tous.every(va) && (i === 2 ? s.t === "a" : s.t === "sur" || s.t === "aime"))); if(!s) return null; txt = texteDe(s); mot = s.fin.mot; }
+    const pieges = new Set(); for(let k = 0; k < 60 && pieges.size < 3; k++){ const x = malEcrit(mot); if(x) pieges.add(i < 2 ? x : txt.replace(mot + ".", x + ".")); }
+    return {t: txt, dire: txt, pieges: [...pieges]};
+  }
+
+  // Tout ce que le jeu peut dire, pour le studio d'enregistrement de la voix.
+  window.STUDIO_BD = () => { const q = Object.values(M).filter(m => m.r.includes("q")), F = new Set();
+    toutesScenes().forEach(s => { const l = motsDe(s), n = defini(M[s.q]).length; F.add(l.slice(n).join(" ")); });
+    return [{titre: "Les personnages", textes: q.map(m => defini(m).join(" "))}, {titre: "Les objets à colorier", textes: Object.values(M).filter(m => m.c && !m.r.includes("q")).map(m => defini(m).join(" "))}, {titre: "La suite des phrases", textes: [...F]},
+      {titre: "Les mots", textes: Object.values(M).map(m => m.mot).concat(PETITS)}, {titre: "Les consignes", textes: ["Dis ta phrase à voix haute, puis écris-la.", "Dis ta phrase à voix haute, puis écris-la sur ton cahier.", "Que se passe-t-il ?"]}]; };
+
+  SonsVus.monter($("sons"), relireR);
+  relireR();
+  if(SonsVus.test) SonsVus.test({avant: document.querySelector("#ecranReglages .bloc"), ecrit: true, niveaux: TESTS.map((n, i) => ({nom: n.nom, q: () => questionTest(n, i)})),
+    appliquer: i => { const n = TESTS[i]; R.et = n.et; R.niv = n.niv; R.regles = n.regles.slice(); garder(); peindre(); }});
+  window.__bd = {M, P, E: () => E, R: () => R, memeSon, texteDe, motsDe, scenes, toutesScenes, dessiner, questionTest, TESTS, lancer, choisir};
+})();
+</script>
+</body>
+</html>

@@ -12,6 +12,7 @@
                     appliquer: function (i) { … } })
        phase test au départ : 1. les sons connus (une seule fois par enfant, pour tous ces jeux) → remplit la liste ;
        2. les niveaux du jeu, 2 questions par niveau, arrêt à la première erreur → appliquer(numéro du niveau à travailler).
+       ecrit: true → jeu d'écriture : les questions des niveaux sont des dictées (l'enfant écrit sur l'ardoise, ou choisit seul la bonne écriture).
        q(0) et q(1) donnent les 2 questions ; null si rien n'est possible avec les sons connus (question passée, sans erreur). Le bandeau « Refaire le test » se place devant « avant ». */
 (function () {
   if (window.SonsVus) return;
@@ -150,7 +151,7 @@
     if (!boite) { boite = el("div", "sv-test"); cfg.avant.parentNode.insertBefore(boite, cfg.avant); }
     majBandeau();
     ecran(sonsFaits ? "Un tout petit test avant de jouer" : "Un petit test avant de jouer",
-      sonsFaits ? "Les sons connus sont déjà réglés. Quelques lectures suffisent pour choisir le bon niveau de ce jeu." : "Il repère les sons que l'enfant connaît et règle le jeu. On s'arrête dès que cela devient difficile.");
+      sonsFaits ? "Les sons connus sont déjà réglés. " + (cfg.ecrit ? "Quelques mots à écrire" : "Quelques lectures") + " suffisent pour choisir le bon niveau de ce jeu." : "Il repère les sons que l'enfant connaît et règle le jeu. On s'arrête dès que cela devient difficile.");
     var go = function (seul) { return function () { sonsFaits ? niveau(seul, 0, 0) : groupe(seul, 0, [], []); }; };
     boite.appendChild(ligne([bouton("👂 Avec un adulte", "", go(false)), bouton("🎧 L'enfant tout seul", "", go(true)), bouton("Passer le test", "gris", arreterTest)]));
   }
@@ -225,10 +226,20 @@
     if (!q) return k < 1 ? niveau(seul, n, k + 1) : niveau(seul, n + 1, 0);   // rien de possible avec ces sons : question suivante
     dernierNiveau = n;
     var apres = function (ok) { if (!ok) return finir(n); if (k < 1) return niveau(seul, n, k + 1); niveau(seul, n + 1, 0); };
-    if (seul) return choisir("Lire · " + N.nom, "Écoute, puis touche ce que tu as entendu.", q.t, q.pieges || [], function () { taire(); dire(q.dire || q.t); }, apres);
+    if (seul) return choisir((cfg.ecrit ? "Écrire · " : "Lire · ") + N.nom, cfg.ecrit ? "Écoute, puis touche ce qui est bien écrit." : "Écoute, puis touche ce que tu as entendu.", q.t, q.pieges || [], function () { taire(); dire(q.dire || q.t); }, apres);
+    if (cfg.ecrit) return dictee(N, q, apres);
     ecran("Lire · " + N.nom, "L'enfant lit à voix haute.", true);
     boite.appendChild(el("div", "sv-mot", q.t));
     boite.appendChild(ligne([bouton("✓ Bien lu", "vert", function () { apres(true); }), bouton("✗ Pas encore", "orange", function () { apres(false); })]));
+  }
+  // Jeu d'écriture, avec un adulte : dicter, laisser écrire sur l'ardoise, puis montrer le modèle pour vérifier
+  function dictee(N, q, apres) {
+    var ecouter = function () { taire(); dire(q.dire || q.t); };
+    ecran("Écrire · " + N.nom, "L'enfant écoute et écrit sur l'ardoise. Ensuite, l'adulte montre le modèle.", true);
+    var mot = el("div", "sv-mot", q.t); mot.hidden = true; if (q.t.length > 12) mot.style.fontSize = "clamp(1.6rem,6vw,3rem)";
+    var juge = ligne([bouton("✓ Bien écrit", "vert", function () { taire(); apres(true); }), bouton("✗ Pas encore", "orange", function () { taire(); apres(false); })]); juge.style.display = "none";
+    var voir = bouton("Voir le modèle", "gris", function () { mot.hidden = false; juge.style.display = ""; voir.style.display = "none"; });
+    boite.appendChild(ligne([bouton("🔊 Écouter", "", ecouter), voir])); boite.appendChild(mot); boite.appendChild(juge); ecouter();
   }
   function finir(i) {
     noter(function (t) { t.j[JEU] = i; });

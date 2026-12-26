@@ -53,6 +53,17 @@
     });
     modifier("tdc-test-niveau", function (t) { Object.keys(t).forEach(function (j) { recent(t[j]); }); });
     modifier("tdc-test-sons", recent);
+    modifier("tdc-cloche", function (t) {   // étapes de « Ça va ou ça cloche ? » : « réussie » si elle l'a été une fois, phrases déjà vues réunies
+      var x = t[parti]; if (!x) return;
+      var g = t[garde] || (t[garde] = {});
+      Object.keys(x).forEach(function (e) {
+        if (!g[e]) { g[e] = x[e]; return; }
+        g[e].ok = !!(g[e].ok || x[e].ok);
+        if (!g[e].n && x[e].n) { g[e].s = x[e].s; g[e].n = x[e].n; }
+        g[e].vus = (g[e].vus || []).concat((x[e].vus || []).filter(function (i) { return (g[e].vus || []).indexOf(i) < 0; }));
+      });
+      delete t[parti];
+    });
     modifier("tdc-ferme", function (t) {   // étapes de la ferme des dix œufs : le palier le plus haut, « réussie » si elle l'a été une fois
       var x = t[parti]; if (!x) return;
       var g = t[garde] || (t[garde] = {});
@@ -70,6 +81,8 @@
         localStorage.setItem(debut + garde, JSON.stringify(g ? f(g, x) : x)); localStorage.removeItem(debut + parti);
       } catch (e) {}
     }
+    reunir("bd-album-p-", function (g, x) { return g.concat(x).sort(function (a, b) { return a.d - b.d; }).slice(-24); });
+    reunir("bd-reglages-p-", function (g) { return g; });
     reunir("tdc-sons-vus-p-", function (g, x) { for (var k in x) if (!g[k]) g[k] = x[k]; return g; });
     reunir("dragon-village-p-", function (g, x) { g.libres = g.libres || {}; for (var k in x.libres) g.libres[k] = Math.max(g.libres[k] || 0, x.libres[k]); return g; });
     reunir("lanternes-carnet-p-", function (g, x) {
@@ -143,6 +156,7 @@
     ["le-dragon-qui-a-avale-les-sons","Le dragon qui a avalé les sons","le-dragon-qui-a-avale-les-sons"],
     ["les-lanternes-des-sons","Les lanternes des sons","les-lanternes-des-sons"],
     ["le-petit-train-des-sons","Le petit train des sons","le-petit-train-des-sons"],
+    ["ma-premiere-bd","Ma première BD","ma-premiere-bd"],
     ["le-moulin-a-lire","Le moulin à lire","le-moulin-a-lire"],
     ["la-fabrique-des-mots","La fabrique des mots","la-fabrique-des-mots"],
     ["puissance-4-syllabique","Puissance 4 syllabique","puissance-4-syllabiques"],
@@ -153,6 +167,7 @@
     ["teleprompteur-de-lecture","Téléprompteur de lecture","teleprompteur-de-lecture"],
     ["le-chateau-des-detectives","Le Château des Détectives","le-chateau-des-detectives"],
     ["la-bibliotheque-des-contes","La Bibliothèque des contes","la-bibliotheque-des-contes"],
+    ["ca-va-ou-ca-cloche","Ça va ou ça cloche ?","ca-va-ou-ca-cloche"],
     ["les-devinettes-de-la-foret","Les devinettes de la forêt","les-devinettes-de-la-foret"]
   ]],
   ["Français : contes, orthographe", [
@@ -646,6 +661,7 @@
     "le-dragon-qui-a-avale-les-sons": { b: "#b-rejouer" },
     "les-lanternes-des-sons": { b: "#b-rejouer" },
     "le-petit-train-des-sons": { b: "#b-rejouer" },
+    "ma-premiere-bd": { b: "#b-rejouer" },
     "le-moulin-a-lire": { b: "#b-rejouer" },
     "la-fabrique-des-mots": { b: "#b-rejouer" },
     "la-roue-du-magicien": { b: "#b-rejouer" },
@@ -664,6 +680,7 @@
     "le-puzzle-du-chateau": { b: "#finNouveau" },
     "le-secret-de-la-pyramide": { b: "#finBoutons button" },
     "le-tape-taupe-des-additions": { b: "#again" },
+    "ca-va-ou-ca-cloche": { b: "#b-rejouer" },
     "les-devinettes-de-la-foret": { b: "#again" },
     "les-explorateurs-du-cerveau": { b: "#rejouer", menu: 1 },
     "les-fleches-de-robin": { b: "#b-rejouer" },

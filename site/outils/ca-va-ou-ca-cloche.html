@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- Cohérence d'une phrase, puis d'une petite histoire : l'enfant juge (ça va / ça cloche), puis il répare.
+     Aucune boucle d'animation, aucun fichier son : les cloches sont calculées une fois au moment de sonner. -->
+<head>
+<meta charset="UTF-8">
+<script src="/outils/mesure.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ça va ou ça cloche ?</title><link rel="canonical" href="https://toujourscap.com/post/ca-va-ou-ca-cloche/"><meta name="description" content="« Le poisson grimpe à l&#x27;arbre » : ça va ou ça cloche ? L&#x27;enfant écoute ou lit une phrase, dit si elle a du sens, puis choisit le mot qui la répare. 4 étapes…">
+<link rel="stylesheet" href="/fonts/polices.css">
+<style>
+  :root{--encre:#2b2a33;--noir:#1d1a16;--carte:#fffaf0;--ok:#1f8a4a;--ko:#c9491f;--bleu:#1f6fb8;--violet:#6a4bc4;--or:#f2c14e}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Andika",system-ui,sans-serif;color:var(--encre);min-height:100vh;overflow-x:hidden;background:linear-gradient(#8fcdf0,#d9f0fa 62%,#d9b98a 62%,#c09a66)}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/images/ca-va-ou-ca-cloche/decor.jpg) center/cover no-repeat}
+  h1{margin:.3em 0 .1em;text-align:center;font-size:clamp(1.6rem,4vw,2.4rem);color:var(--noir);text-shadow:0 0 10px #fff,0 0 4px #fff,0 0 4px #fff}
+  .sous{text-align:center;margin:0 auto 10px;width:fit-content;max-width:100%;font-weight:700;background:var(--carte);border:2px solid var(--noir);border-radius:16px;padding:4px 16px}
+  .ecran{display:none;padding:8px 12px 24px;max-width:1000px;margin:0 auto}
+  .ecran.actif{display:block}
+  .bloc{background:var(--carte);border:3px solid var(--noir);border-radius:22px;padding:12px 16px;margin:10px auto;max-width:900px;box-shadow:0 6px 18px rgba(40,50,10,.25)}
+  .bloc h2{font-size:1.12rem;margin:0 0 10px}
+  .eleve{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;padding:8px 14px}
+  .etapes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .etape{font:inherit;text-align:left;color:inherit;background:#f3eee0;border:3px solid transparent;border-radius:16px;padding:8px 10px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+  .etape[aria-pressed=true]{border-color:var(--violet);background:#efeafd}
+  .etape .num{flex:0 0 42px;height:42px;border-radius:50%;background:#fff;border:3px solid var(--noir);display:grid;place-items:center;font-weight:700;font-size:1.25rem}
+  .etape.faite .num{background:var(--or)}
+  .etape b{display:block;line-height:1.2}
+  .etape small{display:block;font-size:.9rem;line-height:1.3;margin-top:2px}
+  .etape em{font-style:normal;font-size:.85rem;font-weight:700;color:#7a4d00}
+  .options{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+  label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  input[type=checkbox],input[type=radio]{width:21px;height:21px}
+  select{font:inherit;padding:4px 8px;border-radius:8px;border:2px solid #cfc4a8;background:#fff}
+  .btn{font:inherit;font-weight:700;font-size:1.15rem;border:none;border-radius:16px;padding:10px 22px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);color:#fff;background:var(--bleu)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .btn:focus-visible,.etape:focus-visible,.rep:focus-visible,.juge:focus-visible,.ph:focus-visible{outline:3px solid #111;outline-offset:2px}
+  .go{background:#c4511b;display:block;margin:12px auto 10px;font-size:1.4rem;padding:13px 40px}
+  .vert{background:var(--ok)}
+  .stop{background:#fff;color:#b3261e;border:3px solid #b3261e;font-size:1.05rem;padding:6px 16px;min-height:44px;margin-left:auto}
+  .gris{background:#efe8d6;color:var(--encre);font-size:1rem;padding:9px 15px}
+  .rang{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+
+  .haut{display:flex;align-items:center;gap:10px;max-width:900px;margin:0 auto 8px;flex-wrap:wrap}
+  .pill{background:var(--carte);border:2px solid var(--noir);border-radius:999px;padding:3px 13px;font-weight:700}
+  /* le carillon : une cloche par phrase, suspendue à une poutre */
+  .carillon{display:flex;flex-wrap:wrap;gap:0 3px;background:linear-gradient(#8a5a2b 0 7px,transparent 7px);padding:4px 6px 0;border-radius:3px}
+  .carillon svg{width:28px;height:32px;color:#cfd3d8;display:block}
+  .carillon svg.b{color:var(--or)} .carillon svg.a{color:#ffe9a8} .carillon svg.r{color:#8d8a86} .carillon svg.ici{color:#fff}
+  .carillon.grand{justify-content:center;width:fit-content;max-width:100%;margin:10px auto;background:linear-gradient(#8a5a2b 0 12px,transparent 12px);padding:7px 10px 0}
+  .carillon.grand svg{width:56px;height:64px}
+  .sonne{animation:sonne .5s ease-in-out 1;transform-origin:50% 0}
+  @keyframes sonne{25%{transform:rotate(16deg)}60%{transform:rotate(-13deg)}85%{transform:rotate(6deg)}}
+  .carte{max-width:900px;margin:0 auto;background:var(--carte);border-radius:26px;border:4px solid var(--noir);box-shadow:0 8px 24px rgba(40,50,10,.3);padding:12px 16px 18px;text-align:center}
+  .consigne{font-size:clamp(1.1rem,2.6vw,1.35rem);font-weight:700;margin:0 0 8px;line-height:1.35}
+  .ecoute{font:inherit;border:2px solid var(--noir);background:#fff;border-radius:50%;width:44px;height:44px;cursor:pointer;vertical-align:middle;margin-right:6px;padding:0}
+  .phrase{font-size:clamp(1.6rem,5.2vw,2.5rem);line-height:1.5;margin:14px auto 18px;max-width:780px}
+  .histoire{font-size:clamp(1.25rem,3.6vw,1.75rem);max-width:720px;margin:8px auto 14px;display:grid;gap:7px;text-align:left}
+  .ph{font:inherit;color:inherit;text-align:left;line-height:1.35;background:#fff;border:3px solid #d8cdb2;border-radius:14px;padding:6px 14px}
+  button.ph{cursor:pointer;border-color:var(--noir)} .ph.faux{opacity:.45} .ph.la{border-color:#e69a28;background:#fff0db}
+  .cloche-mot{border:3px dashed #e69a28;background:#fff0db;border-radius:12px;padding:0 .3em;text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--ko)}
+  .bon-mot{border:3px solid var(--ok);background:#e7f4e4;border-radius:12px;padding:0 .3em}
+  .juges{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+  .juge{font:inherit;font-weight:700;font-size:clamp(1.3rem,4vw,1.75rem);min-width:min(43%,250px);min-height:104px;padding:8px 16px;border-radius:22px;border:4px solid var(--noir);cursor:pointer;color:var(--noir);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+  .juge svg{width:62px;height:62px} .juge.va{background:#bfe8c6} .juge.cl{background:#ffd79a}
+  .reps{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .choix{display:flex;align-items:center;gap:4px}
+  .rep{font:inherit;font-weight:700;font-size:clamp(1.25rem,3.6vw,1.6rem);min-height:62px;padding:8px 20px;border-radius:16px;border:3px solid var(--noir);background:#fff;cursor:pointer;color:inherit}
+  .rep.faux{opacity:.35;border-color:var(--ko)} .rep.juste{border-color:var(--ok);box-shadow:0 0 0 4px var(--ok)}
+  .rep:disabled,.juge:disabled{cursor:default}
+  .choix .ecoute{margin:0}
+  .aide{display:none;margin:14px auto 0;padding:10px 14px;border-radius:14px;font-size:1.15rem;line-height:1.45;max-width:760px}
+  .aide.non{display:block;background:#fff0db;border-left:7px solid #e69a28}
+  .aide.oui{display:block;background:#e7f4e4;border-left:7px solid var(--ok)}
+  .aide.sol{display:block;background:#e8f1fb;border-left:7px solid var(--bleu)}
+  .aide .emo{font-size:2rem;line-height:1.2;display:block}
+  .aide .btn{margin-top:8px}
+  .resultat h2{margin:.1em 0;font-size:1.6rem}
+  .defi{background:#efeafd;border:3px solid var(--violet);border-radius:16px;padding:8px 14px;max-width:620px;margin:14px auto;font-size:1.1rem}
+  .liens a{color:#174f86;font-weight:700}
+  @media (max-width:560px){.etapes{grid-template-columns:1fr}.carillon svg{width:20px;height:23px}.carillon.grand svg{width:38px;height:44px}.haut .btn{padding:4px 9px;order:1}.haut .carillon{order:2}.haut .pill{font-size:.92rem;padding:3px 9px}.carte{padding:10px 9px 14px}.juges{gap:10px}.juge{padding:6px 8px;min-height:96px}.ph{padding:5px 10px}}
+  @media (prefers-reduced-motion:reduce){.sonne{animation:none}}
+  @media print{body{background:none}body::before{display:none}}
+</style>
+<script src="tour-de-controle.js"></script>
+<script src="test-niveau.js"></script>
+<script src="voix.js"></script>
+<script src="document-ecrit.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-cloche" viewBox="0 0 56 64"><g stroke="#1d1a16" stroke-width="3" stroke-linejoin="round"><path d="M28 0 V9" stroke-width="4"/><circle cx="28" cy="54" r="6" fill="#7a5a1a"/><path d="M28 8 C42 8 43 24 45 36 C46 43 50 46 52 51 H4 C6 46 10 43 11 36 C13 24 14 8 28 8Z" fill="currentColor"/></g><path d="M20 17 C17 23 17 30 16 37" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/></symbol>
+  <symbol id="s-va" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#5cc26f" stroke="#1d1a16" stroke-width="4"/><path d="M18 33 L28 43 L46 22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="s-toc" viewBox="0 0 64 64"><g transform="rotate(18 32 6)"><g stroke="#1d1a16" stroke-width="3.2" stroke-linejoin="round"><circle cx="32" cy="54" r="6" fill="#7a5a1a"/><path d="M32 6 C46 6 47 22 49 35 C50 42 54 45 56 50 H8 C10 45 14 42 15 35 C17 22 18 6 32 6Z" fill="#f2c14e"/></g><g fill="none" stroke="#1d1a16" stroke-width="2.6" stroke-linecap="round"><path d="M22 23 l6 6 m0 -6 l-6 6 M36 23 l6 6 m0 -6 l-6 6 M25 40 q3.5 -5 7 0 t7 0"/></g></g><path d="M5 22 q-3 7 0 14 M60 40 q3 -5 1 -11" stroke="#1d1a16" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="ecran actif" id="e-reglages">
+  <h1>Ça va ou ça cloche ?</h1>
+  <p class="sous">Une phrase est bizarre ? Répare-la, et fais sonner le carillon !</p>
+  <div class="bloc eleve" id="eleve"></div>
+  <div id="test"></div>
+  <div class="bloc">
+    <h2>Choisis une étape</h2>
+    <div class="etapes" id="etapes"></div>
+  </div>
+  <button class="btn go" id="b-jouer">Jouer</button>
+  <div class="bloc">
+    <div class="options" role="radiogroup" aria-label="Qui lit la phrase ?"><b>Qui lit la phrase ?</b>
+      <label><input type="radio" name="lit" value="jeu" checked> 🔊 Le jeu la lit</label>
+      <label><input type="radio" name="lit" value="moi"> 📖 Je la lis tout seul</label></div>
+    <div class="options" style="margin-top:12px">
+      <label>Phrases <select id="nb"><option>4</option><option selected>8</option><option>14</option></select></label>
+      <label><input type="checkbox" id="o-son" checked> 🔔 Son des cloches</label></div>
+    <div class="rang" style="margin-top:12px"><button class="btn gris" id="b-cartes">🖨 Jeu de cartes à imprimer</button><button class="btn gris" id="b-fiche">🖨 Fiche d'exercices et corrigé</button></div>
+  </div>
+</div>
+
+<div class="ecran" id="e-jeu">
+  <div class="haut"><span class="pill" id="titre"></span><div class="carillon" id="avance" aria-hidden="true"></div><button class="btn stop" id="b-quitter">■ Arrêter</button></div>
+  <div class="carte"><p class="consigne"><button class="ecoute" id="b-ecoute" aria-label="Écouter">🔊</button><span id="consigne"></span></p>
+    <div id="zone"></div><div class="aide" id="aide" aria-live="polite"></div></div>
+</div>
+
+<div class="ecran" id="e-fin"><div class="carte resultat" id="fin"></div></div>
+
+<script>
+/* ---------- les phrases ----------
+   [mot qui cloche|mot juste|piège|piège] : la même phrase sert avec le mot juste (ça va) ou avec le mot qui cloche.
+   Les quatre mots s'accordent tous avec la phrase : seul le sens permet de choisir. Les pièges ne vont pas non plus.
+   Après # : l'explication, puis l'image montrée avec elle (jamais avant la réponse).
+   Étape 4 : une phrase par morceau, séparés par « / ». Toujours AJOUTER à la fin d'une liste : le rang sert de repère pour la révision. */
+const PHRASES = {
+1:`Le [poisson|chat|caillou|gâteau] grimpe à l'arbre. # Le chat a des griffes pour grimper. Le poisson, lui, nage dans l'eau. # 🐱🌳
+Le bébé boit du [sable|lait|bois|savon]. # Le lait se boit, mais pas le sable. # 🍼
+La vache mange [des clous|de l'herbe|des valises|des chaussures]. # La vache broute l'herbe du pré. # 🐄🌿
+Le chien [miaule|aboie|tricote|téléphone] devant la porte. # Le chien aboie. C'est le chat qui miaule. # 🐶
+La [chaise|poule|table|tasse] pond un œuf. # La poule pond des œufs. Une chaise n'est pas un animal. # 🐔🥚
+L'oiseau vole avec ses [oreilles|ailes|lunettes|dents]. # Pour voler, l'oiseau bat des ailes. # 🐦
+Je mets mes chaussures à mes [oreilles|pieds|coudes|genoux]. # Les chaussures vont aux pieds. # 👟
+Le [cochon|pilote|bébé|lapin] conduit l'avion. # Le pilote a appris à conduire un avion. # ✈️
+La neige est [chaude|froide|carrée|salée]. # La neige est froide : c'est de l'eau gelée. # ❄️
+Papa fait cuire [une moto|un poulet|un vélo|un canapé] dans le four. # Le poulet se mange. La moto, elle, roule sur la route. # 🍗
+Lina se lave les mains avec du [chocolat|savon|ketchup|beurre]. # Le savon nettoie. Le chocolat salit les mains. # 🧼
+Le [camion|cheval|lit|sapin] galope dans le pré. # Le cheval galope avec ses pattes. Le camion a des roues. # 🐴
+Le soir, je lis [un marteau|un livre|un citron|un ballon]. # Dans un livre, il y a des mots à lire. # 📖
+La grenouille nage dans [le fromage|la mare|le placard|la valise]. # Pour nager, il faut de l'eau. Il y en a dans la mare. # 🐸
+Tom coupe le pain avec [un nuage|un couteau|une plume|une éponge]. # Pour couper, il faut une lame, comme celle du couteau. # 🔪🍞
+L'éléphant attrape l'herbe avec sa [fourchette|trompe|ceinture|brosse]. # L'éléphant se sert de sa trompe comme d'une main. # 🐘
+Le bateau avance sur [le toit|la mer|le mur|le lit]. # Un bateau flotte sur l'eau. # ⛵
+Le maître écrit au tableau avec [une carotte|une craie|une banane|une cuillère]. # La craie laisse une trace sur le tableau. # 🏫
+Les [voitures|fleurs|chaises|pierres] poussent dans le jardin. # Les fleurs sont vivantes, elles poussent. Les voitures sont fabriquées. # 🌷
+Le boulanger vend [des tigres|du pain|des camions|des nuages]. # À la boulangerie, on achète du pain. # 🥖
+Il pleut : j'ouvre mon [cahier|parapluie|cartable|tiroir]. # Le parapluie protège de la pluie. # ☔
+Le train roule sur les [arbres|rails|vagues|nuages]. # Les roues du train sont posées sur les rails. # 🚆
+L'escargot porte sa [télévision|coquille|voiture|baignoire] sur son dos. # La coquille est la maison de l'escargot. # 🐌
+Le lapin mange [un marteau|une carotte|une lampe|une clé]. # La carotte se mange. Le marteau sert à planter des clous. # 🐰🥕`,
+2:`Je mange ma soupe avec une [fourchette|cuillère|serviette|nappe]. # La soupe est liquide : elle coule entre les dents de la fourchette. # 🥣
+En hiver, Lina met son [maillot de bain|manteau|pyjama|tablier] pour jouer dans la neige. # Dans la neige, il fait froid. Le manteau tient chaud. # 🧥❄️
+Le pompier éteint le feu avec [du bois|de l'eau|du papier|de la paille]. # L'eau éteint le feu. Le bois le fait grandir. # 🚒
+La nuit, on voit [le soleil|la lune|le trottoir|la plage] dans le ciel. # La nuit, le soleil est couché. On peut voir la lune. # 🌙
+Le dentiste soigne les [chaussures|dents|cheveux|pieds]. # Le mot « dentiste » vient du mot « dent ». # 🦷
+Avant de traverser, j'attends que les voitures [accélèrent|s'arrêtent|démarrent|klaxonnent]. # Quand les voitures sont arrêtées, je peux traverser. # 🚗
+Le facteur met [les crêpes|les lettres|les bottes|les œufs] dans la boîte aux lettres. # Le facteur apporte le courrier. # ✉️
+Quand j'ai soif, je bois un verre [de sel|d'eau|de farine|de riz]. # L'eau enlève la soif. Le sel donne encore plus soif. # 💧
+Au marché, Papi achète un kilo de [girafes|pommes|bateaux|voitures]. # Au marché, on achète des fruits et des légumes. # 🍎
+À la bibliothèque, on emprunte des [gâteaux|livres|manteaux|légumes]. # À la bibliothèque, il y a des livres à lire et à rapporter. # 📚
+Le jardinier arrose les fleurs avec [de la peinture|de l'eau|de la colle|de l'huile]. # Les fleurs boivent de l'eau pour vivre. # 🌻
+Pour planter un clou, Sami prend [un pinceau|un marteau|un crayon|une éponge]. # Il faut taper fort sur le clou, avec un outil dur. # 🔨
+Avec ses ciseaux, la coiffeuse coupe les [cailloux|cheveux|camions|fenêtres]. # La coiffeuse s'occupe des cheveux. # ✂️
+Après le bain, je me sèche avec [un arrosoir|une serviette|un verre d'eau|un savon]. # La serviette prend l'eau. L'arrosoir mouille. # 🛁
+La girafe a un très long [bec|cou|nez|klaxon]. # Avec son long cou, la girafe mange les feuilles en haut des arbres. # 🦒
+L'abeille fabrique du [beurre|miel|pain|jus d'orange]. # L'abeille fait le miel. Le beurre est fait avec du lait. # 🐝🍯
+Le petit de la poule est le [chaton|poussin|poulain|veau]. # Le chaton est le petit du chat. Le poussin est le petit de la poule. # 🐥
+Pour nager sous l'eau, Zoé met [un bonnet de laine|un masque|un tablier|une écharpe]. # Le masque protège les yeux et permet de voir sous l'eau. # 🐠
+On allume la lampe quand il fait [jour|nuit|chaud|beau]. # La nuit, on n'y voit rien sans lumière. # 💡
+Le boucher vend [des fleurs|de la viande|des livres|des chaussures]. # Les fleurs s'achètent chez le fleuriste. # 🥩
+Léo est tombé. Il met un pansement sur son [goûter|genou|cartable|dessin]. # Le pansement se met sur la peau, là où on s'est fait mal. # 🩹
+Un vélo a deux [pattes|roues|ailes|oreilles]. # Le vélo roule, il a des roues. Les pattes sont pour les animaux. # 🚲
+Avant de dormir, je me brosse les [genoux|dents|draps|murs]. # On brosse ses dents pour qu'elles restent propres. # 🪥
+À la piscine, on apprend à [skier|nager|jardiner|faire du vélo]. # Dans l'eau, on nage. Pour skier, il faut de la neige. # 🏊
+Pour faire une omelette, il faut casser des [verres|œufs|branches|assiettes]. # L'omelette est faite avec des œufs. # 🍳
+Quand le feu est [vert|rouge|bleu|rose], les voitures s'arrêtent. # Au feu rouge, on s'arrête. Au feu vert, on passe. # 🚦`,
+3:`Léo met son manteau parce qu'il a [chaud|froid|faim|sommeil]. # Le manteau réchauffe : on le met quand on a froid. # 🧥
+Nina a mal au ventre, alors elle [mange trois gâteaux|reste au lit|fait la course|danse]. # Quand on a mal au ventre, on se repose. # 🤒
+Il pleut très fort, donc la cour est [sèche|mouillée|brûlante|poussiéreuse]. # La pluie est de l'eau : elle mouille la cour. # 🌧️
+Sami a perdu sa clé, donc il ne peut pas [boire son lait|ouvrir la porte|mettre son bonnet|dire bonjour]. # La clé sert à ouvrir la porte. # 🔑
+Le bébé dort, donc il faut parler [fort|doucement|en criant|longtemps]. # Si on parle fort, le bébé se réveille. # 👶💤
+Je me lave les mains avant de [jouer dans la boue|manger|vider la poubelle|planter des fleurs]. # On mange avec des mains propres. La boue, elle, salit les mains. # 🧼🍽️
+Zoé met son cartable sur son dos pour aller [sous la douche|à l'école|dans son bain|au lit]. # Dans le cartable, il y a les affaires de l'école. # 🎒
+La glace a fondu parce qu'il fait [froid|chaud|nuit|sombre]. # La chaleur fait fondre la glace. # 🍦
+Tom a gagné la course parce qu'il a couru très [lentement|vite|mal|peu]. # Le plus rapide gagne la course. # 🏆
+Lina a très soif, alors elle [mange du sel|boit de l'eau|ferme le robinet|saute à la corde]. # Boire de l'eau enlève la soif. # 💧
+Le gâteau a brûlé parce qu'il est resté trop longtemps dans le [frigo|four|sac|panier]. # Le four est très chaud. Le frigo est froid. # 🔥🎂
+La plante est toute sèche parce que personne ne l'a [coiffée|arrosée|dessinée|habillée]. # Sans eau, une plante sèche. # 🪴
+Le vase est tombé, donc il est [neuf|cassé|réparé|content]. # Un vase est fragile : quand il tombe, il se casse. # 🏺
+Il fait nuit, mais Papi voit bien grâce à [son bonnet|sa lampe|ses chaussettes|sa soupe]. # La lampe éclaire dans le noir. # 🔦
+Le sac est trop lourd, alors Mamie [ajoute des livres|enlève des livres|le remplit encore|met des cailloux dedans]. # Pour qu'un sac soit moins lourd, il faut enlever des choses. # 👜
+Nina ouvre la fenêtre parce qu'elle a trop [froid|chaud|faim|soif]. # L'air frais du dehors aide quand on a trop chaud. # 🪟
+Le chat a peur du chien, alors il [lui fait un câlin|se sauve|joue avec lui|dort contre lui]. # Quand on a peur, on veut partir loin. # 🐱💨
+J'épluche la banane avant de la [coiffer|manger|repasser|peindre]. # On enlève la peau pour pouvoir manger la banane. # 🍌
+Zoé est contente parce qu'elle a [perdu son doudou|reçu un cadeau|cassé son jouet|mal aux dents]. # Un cadeau fait plaisir. Perdre son doudou rend triste. # 🎁
+Tom est en retard, alors il [se recouche|se dépêche|marche lentement|fait une sieste]. # Quand on est en retard, il faut aller plus vite. # ⏰
+La lumière est éteinte, donc la chambre est toute [claire|noire|sucrée|bruyante]. # Sans lumière, il fait noir. # 🌑
+Lina a rangé sa chambre, donc tout est [par terre|à sa place|en désordre|cassé]. # Ranger, c'est remettre chaque chose à sa place. # 🧸
+Il n'y a plus de pain, alors Papa va à la [piscine|boulangerie|gare|plage]. # Le pain s'achète à la boulangerie. # 🥖
+Le ballon est percé, donc il est tout [gonflé|plat|dur|neuf]. # L'air sort par le trou, et le ballon devient plat. # ⚽
+Léo met son casque de vélo pour protéger [ses pieds|sa tête|son goûter|sa montre]. # Le casque se met sur la tête. # 🚲
+Il a neigé toute la nuit, alors le jardin est tout [vert|blanc|sec|chaud]. # La neige est blanche et elle recouvre le sol. # ❄️`,
+4:`Il neige très fort. / Léo sort dans le jardin. / Il fait un bonhomme de [sable|neige|pain|paille]. / Il lui met une carotte pour le nez. # Léo est dehors quand il neige : il a de la neige pour faire son bonhomme. # ⛄
+Nina met son maillot de bain. / Elle saute dans [l'herbe|l'eau|la soupe|le sable]. / Elle nage avec sa sœur. # Nina a mis son maillot, et après elle nage : elle est donc dans l'eau. # 🏊
+Papi fait un gâteau. / Il casse des œufs. / Il ajoute [du savon|de la farine|des clous|du sable]. / Il met le gâteau au four. # Dans un gâteau, on met seulement des choses qui se mangent. # 🎂
+Tom est dans son lit. / Il [part à l'école|ferme les yeux|monte à vélo|joue au ballon]. / Il s'endort. # Tom est au lit et il s'endort : il ferme donc les yeux. # 😴
+Le chat a faim. / Il voit une souris. / La souris [mange le chat|se sauve|gronde le chat|porte le chat]. / Elle rentre vite dans son trou. # La souris est petite et elle a peur du chat. À la fin, elle est dans son trou. # 🐭
+Zoé plante une graine. / Elle l'arrose tous les jours. / Une [voiture|fleur|chaussure|maison] pousse. / Elle sent très bon. # D'une graine sort une plante. # 🌱
+Aujourd'hui, Sami a six ans. / Sur son gâteau, il y a [cent|six|deux|vingt] bougies. / Il souffle très fort. / Tout le monde chante. # On met une bougie pour chaque année. Sami a six ans. # 🎂
+Lina a perdu son chien. / Elle le cherche partout. / Elle entend [miauler|aboyer|klaxonner|ronronner] derrière la porte. / C'est son chien, il est là ! # C'est son chien derrière la porte, et un chien aboie. # 🐶
+Il pleut très fort. / Papa sort et ouvre son [journal|parapluie|cartable|cadeau]. / Il n'est pas mouillé. # Papa n'est pas mouillé, car le parapluie le protège. # ☔
+Léo monte dans le bus. / Il s'assoit près de la fenêtre. / Il regarde passer les [baleines|voitures|requins|sous-marins]. / Il descend devant l'école. # Le bus roule dans la rue. Les baleines vivent dans la mer. # 🚌
+Mamie a un petit chat tout blanc. / Il est très doux. / Il joue avec une balle. / Mamie caresse ses poils [verts|blancs|bleus|rouges]. # Au début, l'histoire dit que le chat est tout blanc. # 🐈
+Tom n'a pas de frère. / Il a une grande sœur. / Ce matin, il joue au ballon avec son [frère|papa|petit frère|grand frère]. # Au début, l'histoire dit que Tom n'a pas de frère. # ⚽
+Nina est malade. / Elle va chez le [coiffeur|médecin|boulanger|facteur]. / Il lui donne un sirop. / Elle va guérir. # Le médecin soigne les malades. # 🤒
+Il fait très chaud. / Zoé va jouer au soleil. / Pour se protéger, elle met [des gants|un chapeau de paille|un bonnet de laine|une grosse écharpe]. # Le chapeau protège du soleil. Les gants tiennent chaud. # 👒☀️
+Sami va au zoo. / Il voit un lion qui dort. / Il voit aussi un singe. / Le singe [conduit le bus|saute de branche en branche|lit le journal|vole dans le ciel]. # Le singe grimpe et saute dans les arbres. # 🐒
+Papa prépare des crêpes. / Il mélange la farine, les œufs et le lait. / Il fait chauffer la poêle. / Il verse la pâte dans [son bonnet|la poêle|le lavabo|sa chaussure]. # Papa a fait chauffer la poêle pour cuire les crêpes. # 🥞
+Léo a trois billes. / Il en perd une dans l'herbe. / Il ne la retrouve pas. / Maintenant, il a [dix|deux|sept|cinq] billes. # Trois billes, moins une bille perdue : il en reste deux. # 🔵🔵
+Le petit ours a peur du noir. / Maman ours [éteint la lampe|allume une petite lampe|ferme les volets|souffle la bougie]. / Il n'a plus peur. / Il s'endort. # Le petit ours n'a plus peur : il n'est donc plus dans le noir. # 🐻💡`
+};
+
+/* ---------- outils ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const hasard=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),un=l=>l[hasard(0,l.length-1)];
+const melanger=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=hasard(0,i);[l[i],l[j]]=[l[j],l[i]];}return l;};
+const s_=n=>n>1?"s":"";
+const nb_=t=>t.replace(/ ([?!:;»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");
+/* une ligne de PHRASES → {id, e, ph:[phrases avec §], k: rang de la phrase à trou, m:[cloche, juste, piège, piège], ex, im} */
+const BANQUE={};
+for(const e in PHRASES)BANQUE[e]=PHRASES[e].trim().split("\n").map((l,i)=>{const [t,ex,im]=l.split(" # "),m=t.match(/\[(.+?)\]/)[1].split("|"),ph=t.replace(/\[.+?\]/,"§").split(" / ");
+  return {id:e+"."+i,e:+e,ph,k:ph.findIndex(x=>x.includes("§")),m,ex,im};});
+const avec=(x,mot,sep=" ")=>x.ph.join(sep).replace("§",mot);          // tout le texte, avec ce mot
+const phraseCle=(x,mot)=>x.ph[x.k].replace("§",mot);                  // seulement la phrase à trou
+const trou=x=>x.e<4;
+const ETAPES=[
+  {nom:"C'est impossible !",d:"Des phrases courtes. « Le poisson grimpe à l'arbre. »"},
+  {nom:"Un seul mot cloche",d:"Il faut penser au sens de toute la phrase. « Je mange ma soupe avec une fourchette. »"},
+  {nom:"Parce que, donc, alors…",d:"Les deux idées doivent aller ensemble. « Léo met son manteau parce qu'il a chaud. »"},
+  {nom:"Une petite histoire",d:"Trois ou quatre phrases. Une seule ne va pas avec les autres."}
+];
+const SUITE=[["la-phrase-en-desordre","La phrase en désordre"],["les-devinettes-de-la-foret","Les devinettes de la forêt"],["le-chateau-des-detectives","Le Château des Détectives"]];
+const DIT={q:"Ça va, ou ça cloche ?",mot:"Quel mot répare la phrase ?",ou:"Touche la phrase qui cloche.",film:"Fais le film dans ta tête.",
+  siCloche:"Regarde bien : ça cloche ! Cherche comment la réparer.",siHist:"Quelque chose cloche dans cette histoire. Cherche la phrase qui ne va pas avec les autres.",
+  autre:"Non, ce mot ne va pas non plus. Fais le film dans ta tête, puis essaie un autre mot.",pasElle:"Cette phrase va bien avec l'histoire. Relis depuis le début et cherche ailleurs.",cEst:"C'est cette phrase qui cloche. Répare-la.",sens:"Cette phrase a du sens : cela peut arriver pour de vrai.",sensH:"Toutes les phrases vont ensemble : l'histoire a du sens."};
+
+/* ---------- voix ---------- */
+let dernierDit="";
+const leJeuLit=()=>$("input[name=lit]:checked").value==="jeu";
+function parler(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.88;speechSynthesis.speak(u);}catch(e){}}
+function dire(t){dernierDit=t;if(leJeuLit())parler(t);}
+$("#b-ecoute").onclick=()=>parler(dernierDit);
+
+/* ---------- cloches : « Frère Jacques », une note par phrase ; aucune image ni fichier son ---------- */
+const DO=523.25,RE=587.33,MI=659.25,FA=698.46,SOL=783.99,AIR=[DO,RE,MI,DO,DO,RE,MI,DO,MI,FA,SOL,MI,FA,SOL],TEMPS=[1,1,1,1,1,1,1,1,1,1,2,1,1,2];
+let ac=null;
+function tinte(f,dans=0){if(!$("#o-son").checked)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+  const t=ac.currentTime+dans;[[1,.22,1.5],[2.01,.1,.9],[2.98,.05,.5]].forEach(([k,v,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);});}catch(e){}}
+const cloche=c=>`<svg class="${c}" viewBox="0 0 56 64"><use href="#s-cloche"/></svg>`;
+function sonner(el){el.classList.remove("sonne");void el.getBoundingClientRect();el.classList.add("sonne");}
+function jouerAir(){const l=$$("#fin .carillon svg");try{speechSynthesis.cancel();}catch(e){}let t=0;jeton++;P.log.forEach((x,i)=>{if(x.res!=="r"){tinte(AIR[i],t);plusTard(()=>l[i]&&sonner(l[i]),t*1000);}t+=TEMPS[i]*.42;});}
+
+/* ---------- élève et mémoire ---------- */
+let jeton=0,P=null,S=null;const R={etape:1};
+const plusTard=(f,ms)=>{const j=jeton;setTimeout(()=>{if(j===jeton)f();},ms);};
+const qui=()=>{try{return TDC.pilote()||"·";}catch(e){return "·";}};
+const CLE="tdc-cloche"; // {"prénom":{"e1":{s,n,ok,vus:[rangs]}}}, regroupé par prénom dans tour-de-controle.js
+function memo(e,m){try{const t=JSON.parse(localStorage.getItem(CLE)||"{}"),g=t[qui()]||(t[qui()]={});if(m){g["e"+e]=Object.assign(g["e"+e]||{},m);localStorage.setItem(CLE,JSON.stringify(t));}return g["e"+e]||{};}catch(x){return {};}}
+function ecran(id){$$(".ecran").forEach(e=>e.classList.toggle("actif",e.id===id));try{window.scrollTo(0,0);}catch(e){}}
+function dessinerEleve(){const q=qui(),d=$("#eleve");d.innerHTML=`<span></span>`;d.firstChild.textContent=q==="·"?"👤 Aucun prénom choisi":"👤 Élève : "+q;
+  if(window.TDC&&TDC.quiJoue){const b=document.createElement("button");b.className="btn gris";b.textContent=q==="·"?"Choisir un prénom":"Changer d'élève";b.onclick=()=>{try{speechSynthesis.cancel();}catch(e){}TDC.quiJoue();};d.appendChild(b);}else if(q==="·")d.hidden=true;}
+function dessinerEtapes(){$("#etapes").innerHTML=ETAPES.map((e,i)=>{const m=memo(i+1);return `<button type="button" class="etape${m.ok?" faite":""}" data-e="${i+1}" aria-pressed="${R.etape===i+1}"><span class="num">${i+1}</span><span><b>${nb_(e.nom)}</b><small>${nb_(e.d)}</small>${m.n?`<em>${m.ok?"🔔 réussie":"en cours"} · dernier : ${m.s}/${m.n}</em>`:""}</span></button>`;}).join("");
+  $$(".etape").forEach(b=>b.onclick=()=>choisir(+b.dataset.e));}
+function choisir(e){R.etape=e;dessinerEtapes();}
+
+/* ---------- partie ---------- */
+/* d'abord les phrases ratées (révision espacée, 1/3 au plus), puis celles que l'enfant n'a pas encore vues */
+function tirer(e,nb){const B=BANQUE[e];let vus=memo(e).vus||[],l=[];
+  try{l=TDC.rev.dus(Math.max(1,Math.round(nb/3)),k=>k.startsWith(e+".")).map(k=>B.find(x=>x.id===k)).filter(Boolean);}catch(x){}
+  let neuf=melanger(B.filter((x,i)=>!vus.includes(i)&&!l.includes(x)));
+  if(l.length+neuf.length<nb){const reste=B.filter(x=>!l.includes(x)&&!neuf.includes(x));neuf=neuf.concat(melanger(reste));vus=[];}
+  l=melanger(l.concat(neuf.slice(0,nb-l.length)));
+  memo(e,{vus:[...new Set(vus.concat(l.map(x=>B.indexOf(x))))]});
+  // un peu plus de la moitié cloche, sans qu'on puisse deviner le compte ; jamais plus de 3 réponses pareilles de suite
+  const c=Math.round(nb*.55)+hasard(nb>4?-1:0,1);let v;do v=melanger(l.map((_,i)=>i<c));while(/(true,?){4}|(false,?){4}/.test(v.join(",")));
+  return l.map((x,i)=>({x,faux:v[i]}));}
+function jouer(){P={L:tirer(R.etape,+$("#nb").value),i:0,log:[],e:R.etape};$("#titre").textContent=P.e+". "+ETAPES[P.e-1].nom;ecran("e-jeu");question();}
+function avance(){$("#avance").innerHTML=P.L.map((_,i)=>cloche(P.log[i]?P.log[i].res:i===P.i?"ici":"")).join("");}
+function consigne(t){$("#consigne").textContent=nb_(t);}
+function texte(x,mot,cl){const h=`<span class="${cl||""}">${mot}</span>`;return trou(x)?`<div class="phrase">${nb_(x.ph[0]).replace("§",cl?h:mot)}</div>`:`<div class="histoire">${x.ph.map((p,i)=>`<div class="ph${cl==="cloche-mot"&&i===x.k?" la":""}">${nb_(p).replace("§",cl?h:mot)}</div>`).join("")}</div>`;}
+
+function question(){jeton++;avance();$("#aide").className="aide";$("#aide").innerHTML="";if(P.i>=P.L.length)return fin();
+  const q=P.L[P.i];S={x:q.x,faux:q.faux,mot:q.x.m[q.faux?0:1],errJ:0,errO:0,errR:0,fini:false};
+  consigne(DIT.q);
+  $("#zone").innerHTML=texte(S.x,S.mot)+`<div class="juges"><button class="juge va"><svg><use href="#s-va"/></svg>Ça va</button><button class="juge cl"><svg><use href="#s-toc"/></svg>Ça cloche</button></div>`;
+  $(".juge.va").onclick=()=>juger(false);$(".juge.cl").onclick=()=>juger(true);
+  dire(avec(S.x,S.mot)+(P.i?"":" "+DIT.q));}
+function juger(rep){if(rep===S.faux){if(!rep)return conclure();return trou(S.x)?reparer():chercher();}
+  S.errJ=1;
+  if(!S.faux)return conclure();                       // la phrase allait bien : on explique
+  const m=trou(S.x)?DIT.siCloche:DIT.siHist;(trou(S.x)?reparer:chercher)(m);}
+function aide(t){const a=$("#aide");a.className="aide non";a.textContent=nb_(t);if(a.getBoundingClientRect().bottom>innerHeight)a.scrollIntoView({block:"nearest"});}
+
+/* étape 4 : toucher la phrase qui ne va pas avec les autres */
+function chercher(m){consigne(DIT.ou);if(m)aide(m);else $("#aide").className="aide";
+  $("#zone").innerHTML=`<div class="histoire">${S.x.ph.map((p,i)=>`<button class="ph" data-i="${i}">${nb_(p).replace("§",S.mot)}</button>`).join("")}</div>`;dire(m||DIT.ou);
+  $$("#zone .ph").forEach(b=>b.onclick=()=>{if(+b.dataset.i===S.x.k)return reparer();
+    S.errO++;b.disabled=true;b.classList.add("faux");if(S.errO>1)return reparer(DIT.cEst);aide(DIT.pasElle);dire(DIT.pasElle);});}
+/* choisir le mot qui répare */
+function reparer(m){consigne(DIT.mot);if(m)aide(m);else $("#aide").className="aide";
+  const l=melanger(S.x.m.slice(1));
+  $("#zone").innerHTML=texte(S.x,S.mot,"cloche-mot")+`<div class="reps">${l.map(w=>`<span class="choix"><button class="rep">${w}</button>${leJeuLit()?`<button class="ecoute" aria-label="Écouter ${w}">🔊</button>`:""}</span>`).join("")}</div>`;
+  $$("#zone .choix").forEach((c,i)=>{const b=c.querySelector(".rep"),e=c.querySelector(".ecoute");if(e)e.onclick=()=>parler(l[i]);b.onclick=()=>{if(S.fini||b.disabled)return;
+    if(l[i]===S.x.m[1])return conclure();
+    S.errR++;b.disabled=true;b.classList.add("faux");if(S.errR>1)return conclure();aide(DIT.autre);dire(DIT.autre);};});
+  dire((m||DIT.mot)+" "+l.join(", ")+".");}
+
+function conclure(){if(S.fini)return;S.fini=true;const x=S.x,err=S.errJ+S.errO+S.errR,res=!err?"b":S.errR>1||(S.errJ&&!S.faux)?"r":"a",bonne=avec(x,x.m[1]);
+  P.log[P.i]={x,faux:S.faux,res,errJ:S.errJ,errO:S.errO,errR:S.errR};
+  try{res==="b"?TDC.rev.bon(x.id,phraseCle(x,x.m[0])):TDC.rev.rate(x.id,phraseCle(x,x.m[0]));}catch(e){}
+  avance();consigne(S.faux?"Phrase réparée :":"Ça va !");if(!trou(x)&&S.faux)consigne("Histoire réparée :");
+  $("#zone").innerHTML=texte(x,x.m[1],S.faux?"bon-mot":"");
+  const mot=res==="b"?un(["Bravo !","Bien vu !","Bien joué !","C'est ça !"]):res==="a"?"Oui, tu as réussi à la réparer !":"Regarde bien :";
+  const sol=S.faux?x.ex:trou(x)?DIT.sens:DIT.sensH;
+  const a=$("#aide");a.className="aide "+(res==="r"?"sol":"oui");a.innerHTML=`<span class="emo">${x.im}</span><b>${nb_(mot)}</b> ${nb_(sol)}<div><button class="btn vert" id="suite">Suivant ▶</button></div>`;
+  if(res!=="r"){tinte(AIR[P.i]);sonner($$("#avance svg")[P.i]);}
+  dernierDit=(S.faux?bonne+" ":"")+sol;const d=res==="r"||S.faux?dernierDit:mot;
+  plusTard(()=>{const g=dernierDit;dire(d);dernierDit=g;},res==="r"?0:700);
+  const b=$("#suite");b.onclick=()=>{P.i++;question();};b.focus({preventScroll:true});if(b.getBoundingClientRect().bottom>innerHeight)b.scrollIntoView({block:"end"});}
+
+function fin(){const n=P.L.length,c=k=>P.log.filter(l=>l.res===k).length,b=c("b"),a=c("a"),ok=!P.stop&&b>=Math.ceil(n*.8),E=ETAPES[P.e-1];
+  memo(P.e,{s:b,n,ok:ok||!!memo(P.e).ok});
+  try{TDC.note({s:b,n,d:`${E.nom} : ${b} phrase${s_(b)} réussie${s_(b)} du premier coup, ${a} avec aide`,g:ok,niv:"Étape "+P.e});}catch(e){}
+  const muettes=n-a-b,conseil=P.stop?"Tes réponses sont gardées. Tu pourras rejouer quand tu veux.":ok?(P.e<4?`L'étape ${P.e} est réussie. Tu peux passer à l'étape ${P.e+1}.`:"Tu as réussi la dernière étape !"):b<n*.4&&P.e>1?`C'était difficile. Tu peux reprendre l'étape ${P.e-1}, puis revenir ici.`:muettes?"Des cloches sont restées muettes. Rejoue pour entendre tout l'air !":"Rejoue cette étape pour tout trouver du premier coup.";
+  $("#fin").innerHTML=`${P.stop?"<h2>■ Partie arrêtée</h2>":""}<h2>${a+b?`${a+b} cloche${s_(a+b)} sonne${a+b>1?"nt":""} !`:"Le carillon attend encore."}</h2>
+    <div class="carillon grand">${P.log.map(l=>cloche(l.res)).join("")}</div>
+    ${a+b&&$("#o-son").checked?`<button class="btn" id="b-air">🔔 Écouter mon carillon</button>`:""}
+    <p><b>${b}</b> du premier coup, <b>${a}</b> avec un coup de pouce, sur ${n}.</p><p style="font-weight:700">${nb_(conseil)}</p>
+    <div class="rang">${ok&&P.e<4?`<button class="btn vert" id="b-apres">Étape ${P.e+1} ▶</button>`:""}<button class="btn" id="b-rejouer">Rejouer</button><button class="btn gris" id="b-menu">Choisir une étape</button><button class="btn gris" id="b-bilan">📄 Bilan</button></div>
+    <div class="defi"><b>À toi\u00a0!</b> Invente une phrase qui cloche et dis-la à quelqu'un. Saura-t-il la réparer\u00a0?</div>
+    <p class="liens">Pour continuer : ${SUITE.map(s=>`<a href="/post/${s[0]}/" target="_top">${s[1]}</a>`).join(" · ")}</p>`;
+  ecran("e-fin");dire(conseil);
+  if($("#b-air"))$("#b-air").onclick=jouerAir;if($("#b-apres"))$("#b-apres").onclick=()=>{choisir(P.e+1);jouer();};
+  $("#b-rejouer").onclick=jouer;$("#b-menu").onclick=menu;$("#b-bilan").onclick=bilan;}
+function menu(){jeton++;try{speechSynthesis.cancel();}catch(e){}dessinerEleve();dessinerEtapes();ecran("e-reglages");}
+$("#b-jouer").onclick=jouer;
+/* Arrêter en cours de partie : les réponses déjà données sont gardées ; aucune réponse encore : retour aux réglages */
+$("#b-quitter").onclick=()=>{const n=P.log.length;if(!n)return menu();jeton++;P.stop=n<P.L.length;P.L.length=n;fin();};
+
+/* ---------- documents ---------- */
+const NOM="Ça va ou ça cloche ?";
+function bilan(){const L=P.log,C=L.filter(l=>l.faux),V=L.filter(l=>!l.faux),T={b:"réussi du premier coup",a:"réussi avec un coup de pouce",r:"non réussi (réponse expliquée)"},lit=leJeuLit()?"lues par le jeu":"lues par l'élève";
+  const li=(t,s,n)=>n?`<tr><td>${t}</td><td>${s} sur ${n}</td></tr>`:"";
+  DocEcrit.ouvrir({titre:"Bilan de la partie",jeu:NOM,nom:"Bilan ca va ou ca cloche",html:()=>`<p>Étape ${P.e} : <b>${ETAPES[P.e-1].nom}</b>. Phrases ${lit}.</p><h2>Ce que l'élève a su faire</h2><table>
+    ${li("Repérer un texte qui cloche",C.filter(l=>!l.errJ).length,C.length)}${li("Accepter un texte qui a du sens",V.filter(l=>!l.errJ).length,V.length)}${P.e===4?li("Trouver la phrase qui cloche, du premier coup",C.filter(l=>!l.errO).length,C.length):""}${li("Trouver le mot qui répare, du premier coup",C.filter(l=>!l.errR).length,C.length)}</table>
+    <h2>Phrase par phrase</h2><table><tr><th>Phrase proposée</th><th>Réponse attendue</th><th>Résultat</th></tr>${L.map(l=>`<tr><td>${avec(l.x,l.x.m[l.faux?0:1])}</td><td>${l.faux?"Ça cloche : "+l.x.m[1]:"Ça va"}</td><td>${T[l.res]}</td></tr>`).join("")}</table>`});}
+$("#b-cartes").onclick=()=>{const e=R.etape,C=["#c4511b","#1f6fb8","#6a4bc4","#1f8a4a"][e-1],B=melanger(BANQUE[e]).slice(0,e<4?24:16),v=melanger(B.map((_,i)=>i<B.length*.6));
+  DocEcrit.cartes({jeu:NOM,nom:"Cartes ca va ou ca cloche etape "+e,intro:`<p>Étape ${e} : <b>${ETAPES[e-1].nom}</b> (${B.length} cartes à découper)</p>`,
+    regle:`<p>Un joueur lit la carte à voix haute. Les autres montrent leur pouce : levé si ça va, baissé si ça cloche. Si ça cloche, le premier qui répare la phrase gagne la carte. On vérifie avec la réponse écrite à l'envers, mais toute réparation qui a du sens est bonne.</p><p>Variante : chacun garde une carte et change un mot pour la faire clocher autrement.</p>`,
+    cartes:B.map((x,i)=>({coul:C,tete:"Ça va ou ça cloche ?",num:i+1,haut:`<p style="font-size:${e<4?21:16}px;line-height:1.45;${e<4?"margin-top:26px":"text-align:left;margin:4px 0"}">${avec(x,x.m[v[i]?0:1],e<4?" ":"<br>")}</p>`,bas:v[i]?`Ça cloche. « ${phraseCle(x,`<b>${x.m[1]}</b>`)} »`:"Ça va !"}))});};
+$("#b-fiche").onclick=()=>{const e=R.etape,Pz="………………………………",B=melanger(BANQUE[e]),li=l=>`<table style="width:100%">${l.join("")}</table>`;let q,r;
+  if(e<4){const a=B.slice(0,8),v=melanger(a.map((_,i)=>i<5)),b=B.slice(8,12),m=b.map(x=>melanger(x.m.slice(1)));
+    q=`<h2>1. Lis la phrase. Coche : ça va ou ça cloche ?</h2>${li(a.map((x,i)=>`<tr><td style="padding:7px">${avec(x,x.m[v[i]?0:1])}</td><td style="white-space:nowrap">☐ ça va</td><td style="white-space:nowrap">☐ ça cloche</td></tr>`))}
+      <h2>2. Barre le mot qui cloche. Entoure celui qui répare la phrase.</h2>${b.map((x,i)=>`<p>${avec(x,x.m[0])}<br><b>${m[i].join(" &nbsp; · &nbsp; ")}</b></p>`).join("")}`;
+    r=`<p><b>1.</b></p>${a.map((x,i)=>`<p>${avec(x,x.m[v[i]?0:1])} <b>${v[i]?"Ça cloche ("+x.m[1]+").":"Ça va."}</b></p>`).join("")}<p><b>2.</b> ${b.map(x=>`<s>${x.m[0]}</s> → ${x.m[1]}`).join(" ; ")}</p>`;}
+  else{const a=B.slice(0,4);q=`<h2>1. Dans chaque histoire, barre la phrase qui cloche. Puis écris-la en la réparant.</h2>${a.map(x=>`<p>${avec(x,x.m[0],"<br>")}<br>✏️ ${Pz}${Pz}</p>`).join("")}`;r=`<p><b>1.</b></p>${a.map(x=>`<p>${phraseCle(x,`<b>${x.m[1]}</b>`)}</p>`).join("")}`;}
+  q+=`<h2>${e<4?3:2}. Invente une phrase qui cloche. Demande à un camarade de la réparer.</h2><p style="line-height:2.4">${Pz}${Pz}<br>${Pz}${Pz}</p>`;
+  DocEcrit.ouvrir({titre:`Fiche d'exercices, étape ${e}`,jeu:NOM,nom:"Fiche ca va ou ca cloche etape "+e,html:()=>q+`<div class="saut"><h2>Corrigé</h2>${r}<p>Une autre réparation est juste si la phrase a du sens.</p></div>`});};
+
+/* ---------- test de départ : 2 phrases à compléter par étape (4 mots au choix, donc peu de hasard) ---------- */
+const testDepart=()=>{const T={};TDC_TEST({ou:"#test",appliquer:i=>choisir(i+1),niveaux:ETAPES.map((E,i)=>({nom:`Étape ${i+1} · ${E.nom}`,q:k=>{
+  T[i]=T[i]||[];const x=un(BANQUE[i+1].filter(y=>!T[i].includes(y)));T[i].push(x);
+  return {consigne:"Quel mot va bien ?",q:avec(x,"……","\n"),taille:i<3?26:21,tailleChoix:21,choix:[x.m[1],x.m[0],x.m[2],x.m[3]],dire:"Quel mot va bien ? "+avec(x,"hum hum")+" "+melanger(x.m).join(", ")+"."};}}))});};
+dessinerEleve();dessinerEtapes();testDepart();
+/* changement d'élève (« Qui joue ? ») : la partie s'arrête, puis ses étapes et son test à lui */
+let vuQui=qui();document.addEventListener("click",()=>setTimeout(()=>{if(qui()===vuQui)return;vuQui=qui();$("#test").innerHTML="";R.etape=1;menu();testDepart();},60),true);
+/* tout ce que le jeu dit, pour le studio d'enregistrement */
+window.STUDIO_CLOCHE=()=>{const T=Object.values(BANQUE).flat(),u=l=>[...new Set(l)];return {consignes:Object.values(DIT),
+  textes:[1,2,3,4].map(e=>u(BANQUE[e].flatMap(x=>e<4?[avec(x,x.m[0]),avec(x,x.m[1])]:x.ph.flatMap(p=>p.includes("§")?[p.replace("§",x.m[0]),p.replace("§",x.m[1])]:[p])))),mots:u(T.flatMap(x=>x.m.slice(1))),explications:u(T.map(x=>x.ex))};};
+window.__cloche={BANQUE,avec,tirer,etat:()=>({P,S})};
+</script>
+</body>
+</html>
